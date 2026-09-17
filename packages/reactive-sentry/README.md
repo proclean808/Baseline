@@ -19,7 +19,7 @@ It may not:
 - apply a CanonicalPatch;
 - edit evidence or receipts.
 
-Logic Lattice is the policy-decision authority. Canonicalization additionally requires a current commit grant, passing independent verification, an exact base-state match, and a SignedReceipt.
+Logic Lattice is the policy-decision authority. Canonicalization additionally requires a current commit grant, passing independent verification, an exact base-state match, and a prepared and validated SignedReceipt. The CanonicalPatch and exact SignedReceipt publication must commit atomically; failure of either commits neither.
 
 `REACTIVE != SELF-AUTHORIZING`
 
