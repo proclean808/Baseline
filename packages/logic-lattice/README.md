@@ -2,7 +2,7 @@
 
 Logic Lattice is BaseLine’s policy-decision authority.
 
-It canonicalizes a proposed action and evaluates identity, delegation, capability scope, transitive composition risk, freshness, preconditions, approvals, reversibility, idempotency, conflicts, execution binding, and evidence requirements.
+It deterministically normalizes a proposed action for policy evaluation and evaluates identity, delegation, capability scope, transitive composition risk, freshness, preconditions, approvals, reversibility, idempotency, conflicts, execution binding, and evidence requirements.
 
 It may deny a request or issue a signed, scoped, expiring grant. It does not execute, verify, or canonicalize mutations.
 
