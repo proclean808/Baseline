@@ -56,10 +56,13 @@ signed signal
   -> independent verification
   -> Logic Lattice CommitGrant
   -> BetaDroid exact pre-commit enforcement
-  -> atomic canonical patch
-  -> Evidence Ledger + SignedReceipt
+  -> prepare immutable SignedReceipt candidate
+  -> validate receipt signature, evidence bindings, grant, target ref, and expected base state
+  -> atomic commit { CanonicalPatch + exact SignedReceipt publication }
   -> post-commit event
 ```
+
+The receipt candidate is prepared before mutation, but it becomes the authoritative receipt only if the atomic commit succeeds. Any signing, validation, base-state, patch, or publication failure aborts the transaction and leaves canonical state unchanged. Neither BetaDroid nor the Evidence Ledger may substitute, regenerate, or alter the receipt inside the commit.
 
 ## Required semantic separations
 
@@ -70,6 +73,8 @@ ADMISSION != MUTATION AUTHORITY
 EXECUTION AUTHORITY != COMMIT AUTHORITY
 EXECUTED != VERIFIED
 VERIFIED != CANONICAL
+NO RECEIPT != CANONICALIZATION
+PATCH COMMIT <=> RECEIPT COMMIT
 LOG != EVIDENCE
 LOGICAL CENTRALIZATION != SINGLE FAILURE DOMAIN
 ```
@@ -87,6 +92,7 @@ BaseLine may claim the governed reactive-monorepo category only when evidence de
 - independent postcondition verification;
 - idempotent replay and conflict handling;
 - append-only evidence and signed receipts;
+- atomic CanonicalPatch commit and exact SignedReceipt publication with rollback on either failure;
 - tested recovery and degraded-mode behavior;
 - measured responsiveness, resilience, and capacity envelopes.
 
