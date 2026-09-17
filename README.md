@@ -27,8 +27,8 @@ SIGNAL
   -> EXECUTE
   -> VERIFY
   -> COMMIT-GATE
-  -> CANONICALIZE
-  -> RECEIPT
+  -> PREPARE-RECEIPT
+  -> ATOMIC-COMMIT(PATCH + RECEIPT)
 ```
 
 - **Reactive Central Sentry** correlates signals and enforces pre-existing admission, quarantine, and hold rules. It cannot create policy, issue grants, execute mutations, verify its own work, or write canonical state.
@@ -47,7 +47,8 @@ SIGNAL
 - A proposal does not imply a grant.
 - Execution does not imply acceptance.
 - Verification does not imply canonicalization.
-- A claim does not become canonical without a current commit grant, passing independent verification, and a SignedReceipt.
+- A claim does not become canonical without a current commit grant, passing independent verification, and a prepared and validated SignedReceipt committed atomically with the CanonicalPatch.
+- CanonicalPatch commit and SignedReceipt publication are one indivisible operation; failure of either commits neither.
 - Silo A does not confer authority to Silo A'.
 - No agent enters Council duty with undeclared retained state.
 - No agent exits with unaccounted confidential material or unreceipted mutations.
