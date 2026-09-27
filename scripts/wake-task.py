@@ -17,13 +17,13 @@ SUBJECT = re.compile(r"^\[BASELINE WAKE\]\s*(.+)$", re.I)
 MAX_BYTES = 256_000
 
 
-def ingest(raw, approved):
+def ingest(raw, approved, verified):
     if len(raw) > MAX_BYTES:
         raise SystemExit("REJECTED: message exceeds limit")
     msg = email.message_from_bytes(raw, policy=policy.default)
     sender = parseaddr(msg.get("From", ""))[1].casefold()
-    if sender != approved.casefold():
-        raise SystemExit("REJECTED: sender not approved")
+    if verified.casefold() != approved.casefold() or sender != verified.casefold():
+        raise SystemExit("REJECTED: sender not verified and approved")
     match = SUBJECT.match(str(msg.get("Subject", "")))
     if not match:
         raise SystemExit("REJECTED: subject lacks [BASELINE WAKE]")
@@ -62,9 +62,12 @@ def ingest(raw, approved):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--approved-sender", required=True)
+    p.add_argument("--verified-sender", required=True,
+                   help="Authenticated sender supplied by a trusted mail receiver")
     p.add_argument("--file", type=Path, help="RFC822 .eml; default is stdin")
     a = p.parse_args()
-    ingest(a.file.read_bytes() if a.file else sys.stdin.buffer.read(), a.approved_sender)
+    ingest(a.file.read_bytes() if a.file else sys.stdin.buffer.read(),
+           a.approved_sender, a.verified_sender)
 
 
 if __name__ == "__main__":
