@@ -8,14 +8,12 @@ Only `publish` commits receipt files. It does not write canonical state.
 ## On each phone
 
 Clone the **Baseline** repository into `~/Baseline` with your existing Git
-credentials; do not paste a token into chat or a script. While this change is
-on its review branch, run in Termux on each phone:
+credentials; do not paste a token into chat or a script. Run in Termux on each phone:
 
 ```bash
 if [ ! -d "$HOME/Baseline/.git" ]; then git clone https://github.com/proclean808/Baseline.git "$HOME/Baseline"; fi
 cd "$HOME/Baseline"
-git fetch origin codex/duo-shared-state-bootstrap
-git switch codex/duo-shared-state-bootstrap 2>/dev/null || git switch --track -c codex/duo-shared-state-bootstrap origin/codex/duo-shared-state-bootstrap
+git switch main
 git pull --ff-only
 python3 packages/duo-bridge/duo.py init S26
 python3 packages/duo-bridge/duo.py pair
@@ -47,9 +45,12 @@ if Git credentials or branch sync are missing; the local receipt remains in
 
 ```bash
 cd ~/Baseline
-git pull --ff-only
-python3 packages/duo-bridge/duo.py brief
+python3 scripts/agent-entry.py --agent codex
 ```
+
+Use `claude`, `grok`, `gemini`, or the registered CLI adapter ID in place of
+`codex`. The command pulls the repo, reads the bounded briefing and that
+agent's mailbox, and returns `ENTRY_BLOCKED` if Git or context loading fails.
 
 The `brief` output is bounded state for an agent adapter to supply at session
 startup. It cannot automatically inject context into an existing ChatGPT,
