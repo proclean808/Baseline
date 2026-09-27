@@ -67,8 +67,8 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         status = new TextView(this);
         status.setText("0TapDance: same Wi-Fi, NFC on, both screens unlocked");
         box.addView(status);
-        add(box, "S25: Start speaker", v -> startSpeaker());
-        add(box, "S26: Arm microphone + NFC tap", v -> armReader());
+        add(box, "S25: Start speaker", v -> { getSharedPreferences("session", MODE_PRIVATE).edit().putString("role", "s25").apply(); startSpeaker(); });
+        add(box, "S26: Arm microphone + NFC tap", v -> { getSharedPreferences("session", MODE_PRIVATE).edit().putString("role", "s26").apply(); armReader(); });
         add(box, "Stop", v -> stop());
         setContentView(box);
     }
@@ -202,6 +202,12 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         if (socket != null) { socket.close(); socket = null; }
         if (recorder != null) { try { recorder.stop(); } catch (Exception ignored) {} recorder.release(); recorder = null; }
         if (player != null) { try { player.stop(); } catch (Exception ignored) {} player.release(); player = null; }
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        String role = getSharedPreferences("session", MODE_PRIVATE).getString("role", "");
+        if ("s25".equals(role) && !running.get()) startSpeaker();
+        if ("s26".equals(role) && !reader) armReader();
     }
     @Override protected void onPause() {
         super.onPause();
