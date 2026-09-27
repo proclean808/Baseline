@@ -1,61 +1,68 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
 
-if [[ "${PREFIX:-}" != /data/data/com.termux/files/usr ]]; then
-  echo 'BLOCKED: run inside Termux on the phone.' >&2
+termux_prefix=/data/data/com.termux/files/usr
+if [[ ! -x "$termux_prefix/bin/node" || ! -d /data/data/com.termux/files/home ]]; then
+  echo 'BLOCKED: run this in Termux on an Android phone.' >&2
   exit 2
 fi
-
-mkdir -p "$PREFIX/tmp"
+export PREFIX="$termux_prefix"
 export TMPDIR="$PREFIX/tmp"
 export DISABLE_AUTOUPDATER=1
+mkdir -p "$TMPDIR" "$HOME/.local/bin" "$HOME/.local/share/baseline/claude-cli" "$HOME/.local/share/baseline/mcp"
 
-for tool in node npm npx python3 timeout; do
-  if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "BLOCKED: missing $tool. Install Termux nodejs-lts and python packages first." >&2
-    exit 2
-  fi
+for tool in npm python3 timeout; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "BLOCKED: missing $tool (install Termux nodejs-lts and python)." >&2; exit 2; }
 done
 
-echo '=== EXISTING CLAUDE ==='
-if command -v claude >/dev/null 2>&1 && timeout 20 claude --version; then
-  echo 'Existing Claude CLI responds; retaining it.'
-else
-  echo 'Installing pinned JavaScript Claude Code for Android/Termux.'
-  npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.112
-  hash -r
-  timeout 20 claude --version
+cli="$HOME/.local/share/baseline/claude-cli/node_modules/@anthropic-ai/claude-code/cli.js"
+if [[ ! -f "$cli" ]] || [[ $("$PREFIX/bin/node" "$cli" --version) != '2.1.112 (Claude Code)' ]]; then
+  npm install --prefix "$HOME/.local/share/baseline/claude-cli" --no-save --no-audit --no-fund @anthropic-ai/claude-code@2.1.112
 fi
+cat > "$HOME/.local/bin/claude" <<'SH'
+#!/data/data/com.termux/files/usr/bin/bash
+exec /data/data/com.termux/files/usr/bin/node "$HOME/.local/share/baseline/claude-cli/node_modules/@anthropic-ai/claude-code/cli.js" "$@"
+SH
+chmod 700 "$HOME/.local/bin/claude"
 
-mkdir -p "$HOME/.claude"
 python3 - <<'PY'
-import json, os, pathlib
-path = pathlib.Path.home() / '.claude' / 'settings.json'
-if path.exists():
-    data = json.loads(path.read_text())
-    if not isinstance(data, dict): raise SystemExit('BLOCKED: settings.json must be a JSON object')
-else: data = {}
+import json
+from pathlib import Path
+home = Path.home()
+line = 'export PATH="$HOME/.local/bin:$PATH"'
+for name in ('.bashrc', '.profile'):
+    path = home / name
+    content = path.read_text() if path.exists() else ''
+    if not content.rstrip().endswith(line):
+        path.write_text(content.rstrip() + '\n' + line + '\n')
+settings = home / '.claude/settings.json'
+settings.parent.mkdir(exist_ok=True)
+data = json.loads(settings.read_text()) if settings.exists() else {}
+if not isinstance(data, dict): raise SystemExit('BLOCKED: Claude settings must be a JSON object')
 env = data.setdefault('env', {})
-if not isinstance(env, dict): raise SystemExit('BLOCKED: settings.json env must be a JSON object')
+if not isinstance(env, dict): raise SystemExit('BLOCKED: Claude env must be a JSON object')
 env['DISABLE_AUTOUPDATER'] = '1'
-temp = path.with_name('settings.json.tmp')
+temp = settings.with_suffix('.json.tmp')
 temp.write_text(json.dumps(data, indent=2) + '\n')
 temp.chmod(0o600)
-temp.replace(path)
+temp.replace(settings)
 PY
-
-echo '=== REGISTER DESKTOP COMMANDER ==='
-if ! timeout 20 claude mcp get desktop-commander >/dev/null 2>&1; then
-  claude mcp add --scope user desktop-commander -- npx -y @wonderwhy-er/desktop-commander@0.2.51
-fi
-
-echo '=== VERIFY ==='
-command -v claude
+export PATH="$HOME/.local/bin:$PATH"
+echo '=== CLAUDE ==='
 claude --version
+
+server="$HOME/.local/share/baseline/mcp/node_modules/@wonderwhy-er/desktop-commander/dist/index.js"
+if [[ ! -f "$server" ]]; then
+  npm install --prefix "$HOME/.local/share/baseline/mcp" --no-save --no-audit --no-fund @wonderwhy-er/desktop-commander@0.2.51
+fi
+if ! timeout 20 claude mcp get desktop-commander 2>&1 | grep -q 'Status:.*Connected'; then
+  claude mcp remove desktop-commander -s user >/dev/null 2>&1 || true
+  claude mcp add --scope user desktop-commander -- "$PREFIX/bin/node" "$server"
+fi
+echo '=== MCP ==='
 claude mcp get desktop-commander
-echo '=== CLAUDE ACCOUNT AUTH ==='
+echo '=== AUTH ==='
 if ! claude auth status >/dev/null 2>&1; then
   claude auth login
 fi
 claude auth status --text
-echo 'CLI installed, account signed in, MCP registered. Run claude and check /mcp for live server connectivity.'
