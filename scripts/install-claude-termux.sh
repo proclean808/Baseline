@@ -11,8 +11,16 @@ export TMPDIR="$PREFIX/tmp"
 export DISABLE_AUTOUPDATER=1
 mkdir -p "$TMPDIR" "$HOME/.local/bin" "$HOME/.local/share/baseline/claude-cli" "$HOME/.local/share/baseline/mcp"
 
-for tool in npm python3 timeout; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "BLOCKED: missing $tool (install Termux nodejs-lts and python)." >&2; exit 2; }
+missing=()
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then missing+=(nodejs-lts); fi
+if ! command -v python3 >/dev/null 2>&1; then missing+=(python); fi
+if ! command -v timeout >/dev/null 2>&1; then missing+=(coreutils); fi
+if ((${#missing[@]})); then
+  command -v pkg >/dev/null 2>&1 || { echo 'BLOCKED: Termux pkg command missing.' >&2; exit 2; }
+  pkg install -y "${missing[@]}"
+fi
+for tool in node npm python3 timeout; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "BLOCKED: missing $tool after package install." >&2; exit 2; }
 done
 
 cli="$HOME/.local/share/baseline/claude-cli/node_modules/@anthropic-ai/claude-code/cli.js"
