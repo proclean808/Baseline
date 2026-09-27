@@ -10,11 +10,11 @@ Status: DESIGN ONLY. No Docker Compose host, Android endpoints, live model route
 - **Model layer:** A versioned provider registry exposes bounded model capabilities (Grok, Codex, Claude, Gemini, local inference). Providers propose typed actions; the model does not directly commit side effects. Voice is an optional input/output adapter into the same task API.
 - **Orchestrator:** A structured LLM may decompose a user request into candidate tasks. Deterministic policy, not model prose, chooses owner, capabilities, preconditions, and whether a task can execute.
 
-## Eddie GPT voice control plane: anti-drift brake
+## SpinDrift voice control plane: EddyGPT anti-drift brake
 
-`eddie_gate.py` is a deterministic voice-to-proposal gate. Given a JSON envelope, it checks a transcript hash, a verbatim anchor from that transcript, one explicit target device and capability, current Baseline Git HEAD and briefing hash, and a bounded loop fingerprint. It prints `BLOCKED` (exit 2) or `PROPOSAL_ONLY` (exit 0), always with `execution_authority: NONE`. It has no microphone, voice model, device transport, task queue, or authorization binding yet. A voice adapter must supply the transcript and authenticated origin; a separate Lattice authority must authorize execution. The string anchor is a provenance check, not semantic proof that the model interpreted the user correctly. The caller must persist `prior_fingerprints` outside the model for replay detection.
+`../spindrift/eddy_gpt_gate.py` is a deterministic voice-to-proposal gate. Given a JSON envelope, it checks a transcript hash, a verbatim anchor from that transcript, one explicit target device and capability, current Baseline Git HEAD and briefing hash, and a bounded loop fingerprint. It prints `BLOCKED` (exit 2) or `PROPOSAL_ONLY` (exit 0), always with `execution_authority: NONE`. It has no microphone, voice model, device transport, task queue, or authorization binding yet. A voice adapter must supply the transcript and authenticated origin; a separate Lattice authority must authorize execution. The string anchor is a provenance check, not semantic proof that the model interpreted the user correctly. The caller must persist `prior_fingerprints` outside the model for replay detection.
 
-Example once a voice adapter supplies a real envelope: `python3 integrations/tandock/eddie_gate.py --input envelope.json --repo .`. Regression checks: `python3 -m unittest discover -s integrations/tandock -p 'test_*.py' -v`.
+Example once a voice adapter supplies a real envelope: `python3 integrations/spindrift/eddy_gpt_gate.py --input envelope.json --repo .`. Regression checks: `python3 -m unittest discover -s integrations/spindrift -p 'test_*.py' -v`.
 
 ## Task contract
 
