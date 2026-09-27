@@ -87,7 +87,7 @@ not bridge hosted chat sessions until their launchers run these commands.
 ## Email wake intake (receiver required)
 
 A mail receiver must deliver the complete RFC822 message to stdin of
-`python3 scripts/wake-task.py --approved-sender jonbehr808@gmail.com`.
+`python3 scripts/wake-task.py --approved-sender jonbehr808@gmail.com --verified-sender AUTHENTICATED_SENDER`. The receiver must determine `AUTHENTICATED_SENDER` from trusted mailbox authentication, not from the email header.
 The script accepts only that exact sender and `[BASELINE WAKE]` subject prefix,
 rejects oversized or empty instructions, deduplicates `Message-ID`, and writes
 `state/tasks/<id>.json` with `QUEUED_UNAUTHORIZED`. Run `duo.py publish` to
@@ -100,3 +100,15 @@ could not be created because the account already has its five available tasks;
 the connected Make team has no Gmail, GitHub, or AI Agent connection. Do not
 claim always-on email wake until a receiver is connected and a real email
 creates a task in Baseline.
+
+## Assigned work and visual trace
+
+`python3 scripts/agent-entry.py --agent codex` returns the registered role, current task, skill list, knowledge paths, briefing, targeted inbox, and up to 20 previous events for that agent. Other registered IDs are `claude`, `gemini`, and `grok`. The assignment is bounded task context, not a hidden conversation memory or an execution grant.
+
+```bash
+python3 scripts/agent-trace.py record --agent codex --task shared-state --phase VERIFY --summary "Two checkout handoff passed" --evidence state/acks/RECEIPT.json
+python3 scripts/agent-trace.py board
+python3 packages/duo-bridge/duo.py publish
+```
+
+Open `state/trace-board.html` in a browser for status cards and an event timeline. Trace events are append-only JSON under `state/trace/`, self-reported, and tied to the checkout HEAD; cite actual receipts for verification. Regenerate the board after pulling fresh events. Unregistered agents stop at the entry gate until an explicit bounded assignment is added.
