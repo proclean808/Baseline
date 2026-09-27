@@ -22,7 +22,7 @@ Every task carries `task_id`, `idempotency_key`, `origin_session`, `target_devic
 4. **CD:** A signed release manifest identifies the artifact digest, minimum app version, target devices, and rollback version. Each phone reports install and health receipts independently. No auto-promote from a passing build alone.
 5. **Execution:** Device acknowledges the lease, executes, returns signed evidence including input hash, output hash, device ID, timestamps, and tool exit status.
 6. **Verification:** A separate verifier checks expected postconditions and marks the task verified. Canonical merge follows the existing Baseline SignedReceipt rule.
-7. **Reactive signals:** A versioned signal event can propose a task but cannot skip gates 1–6. `RSI FLs` is retained verbatim as an unresolved signal/feature abbreviation; do not silently translate it into a trading indicator or execution permission.
+7. **Recursive Feedback Loops (FLs):** A versioned observation or verified result may trigger an evaluator that compares actual versus expected state and proposes the next bounded task. Each iteration receives a new task ID and parent ID and must pass gates 1–6 independently. Persist iteration count, budget, deadline, state version, and termination reason. Stop at the goal, a blocker, unchanged state, stale evidence, budget limit, repeated task fingerprint, or explicit user stop. A loop cannot authorize itself or retry an ambiguous side effect. `RSI` remains undefined in the supplied phrase; it is not assumed to mean a trading indicator.
 
 ## File transfer
 
@@ -37,5 +37,6 @@ The sending phone selects a file, hashes it, and uploads encrypted chunks to the
 - Send a non-sensitive test file S26 to S25; verify byte-for-byte hash and receipt, then reverse direction.
 - Propose a code edit and capture CI, candidate SHA, deployment manifest, phone health checks, and rollback proof.
 - Demonstrate that stale hydration, denied capability, and failed verification each stop execution or commit.
+- Run one feedback loop with an observed mismatch, one authorized corrective task, independent verification, and convergence; separately show repeated-state detection stops a loop without duplicate side effects.
 
 References: https://tanstack.com/start/latest/docs/framework/react/guide/server-routes ; https://docs.docker.com/engine/install/ ; https://docs.docker.com/reference/compose-file/services/ ; https://developer.android.com/training/secure-file-sharing ; https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks
