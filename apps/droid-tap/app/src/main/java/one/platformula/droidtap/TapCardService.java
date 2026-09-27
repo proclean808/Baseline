@@ -18,12 +18,14 @@ public final class TapCardService extends HostApduService {
     @Override public byte[] processCommandApdu(byte[] apdu, Bundle extras) {
         if (!Arrays.equals(apdu, SELECT)) return hex("6A82");
         try {
+            String token = getSharedPreferences("session", MODE_PRIVATE).getString("token", "");
+            if (token == null || !token.matches("[0-9a-f]{64}")) return hex("6A82");
             for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!n.isUp() || n.isLoopback()) continue;
                 if (!n.getName().startsWith("wlan")) continue;
                 for (InetAddress a : Collections.list(n.getInetAddresses())) {
                     if (a.isLoopbackAddress() || a.isLinkLocalAddress() || a.getAddress().length != 4) continue;
-                    byte[] address = (a.getHostAddress() + ":18423").getBytes(StandardCharsets.US_ASCII);
+                    byte[] address = (a.getHostAddress() + ":18423|" + token).getBytes(StandardCharsets.US_ASCII);
                     byte[] response = Arrays.copyOf(address, address.length + 2);
                     response[response.length - 2] = (byte) 0x90;
                     response[response.length - 1] = 0;
