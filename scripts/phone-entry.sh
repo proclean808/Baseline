@@ -38,7 +38,7 @@ capture() {
 }
 
 if command -v termux-wake-lock >/dev/null 2>&1; then
-  termux-wake-lock || echo 'UNAVAILABLE wake-lock: check Termux:API' >&2
+  timeout 3 termux-wake-lock || echo 'UNAVAILABLE wake-lock: check Termux:API' >&2
 else
   echo 'UNAVAILABLE wake-lock: install Termux:API app and termux-api package' >&2
 fi
@@ -67,7 +67,7 @@ if (( speak )); then
   if command -v termux-tts-speak >/dev/null 2>&1; then termux-tts-speak "Baseline $role ready" || true; fi
 fi
 if command -v termux-notification >/dev/null 2>&1; then
-  termux-notification --id 2627 --title 'Baseline' --content "$role context ready" >/dev/null 2>&1 || true
+  timeout 3 termux-notification --id 2627 --title 'Baseline' --content "$role context ready" >/dev/null 2>&1 || true
 fi
 printf 'Context: %s\n' "$root/docs/CONTEXT.md"
 for document in AGENTS.md docs/CONTEXT.md protocols/COUNCIL_ENTRY_EXIT.md; do
