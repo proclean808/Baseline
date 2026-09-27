@@ -69,7 +69,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         box.addView(status);
         add(box, "S25: Start speaker", v -> { getSharedPreferences("session", MODE_PRIVATE).edit().putString("role", "s25").apply(); startSpeaker(); });
         add(box, "S26: Arm microphone + NFC tap", v -> { getSharedPreferences("session", MODE_PRIVATE).edit().putString("role", "s26").apply(); armReader(); });
-        add(box, "Stop", v -> stop());
+        add(box, "Stop", v -> { getSharedPreferences("session", MODE_PRIVATE).edit().remove("role").apply(); if (reader && nfc != null) { nfc.disableReaderMode(this); reader = false; } stop(); say("Stopped"); });
         setContentView(box);
     }
     private void add(LinearLayout box, String label, View.OnClickListener action) {
