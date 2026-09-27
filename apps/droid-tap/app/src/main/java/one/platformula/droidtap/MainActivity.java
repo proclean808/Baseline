@@ -21,6 +21,9 @@ import android.widget.TextView;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.security.SecureRandom;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -36,11 +39,23 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
     private AudioRecord recorder;
     private AudioTrack player;
     private boolean reader;
+    private InetAddress authorizedAddress;
+    private int authorizedPort;
 
     private static byte[] hex(String s) {
         byte[] out = new byte[s.length()/2];
         for (int i = 0; i < out.length; i++) out[i] = (byte) Integer.parseInt(s.substring(i*2,i*2+2),16);
         return out;
+    }
+    private static String toHex(byte[] input) {
+        StringBuilder out = new StringBuilder(input.length * 2);
+        for (byte b : input) out.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
+        return out.toString();
+    }
+    private static String proof(String keyHex, String message) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(hex(keyHex), "HmacSHA256"));
+        return toHex(mac.doFinal(message.getBytes(StandardCharsets.US_ASCII)));
     }
     private void say(String s) { runOnUiThread(() -> status.setText(s)); }
     @Override public void onCreate(Bundle state) {
@@ -88,19 +103,25 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                 say("NFC endpoint missing"); return;
             }
             String endpoint = new String(response, 0, response.length-2, StandardCharsets.US_ASCII);
-            String[] pair = endpoint.split(":");
-            if (pair.length != 2 || !pair[0].matches("[0-9.]+") || Integer.parseInt(pair[1]) != PORT) {
+            String[] parts = endpoint.split("\\\\|", -1);
+            String[] pair = parts[0].split(":");
+            if (parts.length != 2 || !parts[1].matches("[0-9a-f]{64}") || pair.length != 2 || !pair[0].matches("[0-9.]+") || Integer.parseInt(pair[1]) != PORT) {
                 say("Invalid endpoint"); return;
             }
             ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 75);
             tone.startTone(ToneGenerator.TONE_PROP_BEEP, 170);
             new android.os.Handler(getMainLooper()).postDelayed(tone::release, 300);
             say("Bloop. Connecting to " + endpoint);
-            startMic(InetAddress.getByName(pair[0]));
+            startMic(InetAddress.getByName(pair[0]), parts[1]);
         } catch (Exception ex) { say("Tap failed: " + ex.getClass().getSimpleName()); }
     }
     private void startSpeaker() {
         stop();
+        byte[] code = new byte[32];
+        new SecureRandom().nextBytes(code);
+        if (!getSharedPreferences("session", MODE_PRIVATE).edit().putString("token", toHex(code)).commit()) {
+            say("Pairing token unavailable"); return;
+        }
         running.set(true);
         new Thread(() -> {
             try {
@@ -118,18 +139,26 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                     DatagramPacket packet = new DatagramPacket(bytes, bytes.length);
                     try {
                         socket.receive(packet);
-                        if (packet.getLength() == 5 && new String(packet.getData(), packet.getOffset(), 5, StandardCharsets.US_ASCII).equals("HELLO")) {
-                            byte[] ack = "READY".getBytes(StandardCharsets.US_ASCII);
-                            socket.send(new DatagramPacket(ack, ack.length, packet.getAddress(), packet.getPort()));
-                            say("Bloop. S26 connected; speaker active");
-                        } else if (packet.getLength() > 0) player.write(packet.getData(), packet.getOffset(), packet.getLength());
+                        String text = new String(packet.getData(), packet.getOffset(), packet.getLength(), StandardCharsets.US_ASCII);
+                        if (text.startsWith("HELLO:")) {
+                            String[] hello = text.split(":", -1);
+                            String token = getSharedPreferences("session", MODE_PRIVATE).getString("token", "");
+                            if (hello.length != 3 || !hello[1].matches("[0-9a-f]{64}") || token == null || !token.matches("[0-9a-f]{64}") || !proof(token, hello[1] + ":S26").equals(hello[2])) continue;
+                            authorizedAddress = packet.getAddress();
+                            authorizedPort = packet.getPort();
+                            byte[] ack = ("READY:" + proof(token, hello[1] + ":S25")).getBytes(StandardCharsets.US_ASCII);
+                            socket.send(new DatagramPacket(ack, ack.length, authorizedAddress, authorizedPort));
+                            say("Paired: S26 connected; speaker active");
+                        } else if (packet.getLength() > 0 && packet.getAddress().equals(authorizedAddress) && packet.getPort() == authorizedPort) {
+                            player.write(packet.getData(), packet.getOffset(), packet.getLength());
+                        }
                     } catch (java.net.SocketTimeoutException ignored) { }
                 }
             } catch (Exception ex) { say("Speaker failed: " + ex.getClass().getSimpleName()); }
             finally { stop(); }
         }, "droid-tap-speaker").start();
     }
-    private void startMic(InetAddress target) {
+    private void startMic(InetAddress target, String token) {
         if (running.get()) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             say("Microphone permission missing"); return;
@@ -138,13 +167,16 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         new Thread(() -> {
             try {
                 socket = new DatagramSocket();
-                byte[] hello = "HELLO".getBytes(StandardCharsets.US_ASCII);
+                byte[] challenge = new byte[32];
+                new SecureRandom().nextBytes(challenge);
+                String nonce = toHex(challenge);
+                byte[] hello = ("HELLO:" + nonce + ":" + proof(token, nonce + ":S26")).getBytes(StandardCharsets.US_ASCII);
                 socket.send(new DatagramPacket(hello, hello.length, target, PORT));
                 socket.setSoTimeout(1500);
                 byte[] ack = new byte[16];
                 DatagramPacket reply = new DatagramPacket(ack, ack.length);
                 socket.receive(reply);
-                if (!reply.getAddress().equals(target) || !new String(ack, 0, reply.getLength(), StandardCharsets.US_ASCII).equals("READY"))
+                if (!reply.getAddress().equals(target) || !new String(ack, 0, reply.getLength(), StandardCharsets.US_ASCII).equals("READY:" + proof(token, nonce + ":S25")))
                     throw new IllegalStateException("peer did not confirm");
                 socket.setSoTimeout(0);
                 int minimum = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
@@ -164,6 +196,9 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
     }
     private void stop() {
         running.set(false);
+        getSharedPreferences("session", MODE_PRIVATE).edit().remove("token").apply();
+        authorizedAddress = null;
+        authorizedPort = 0;
         if (socket != null) { socket.close(); socket = null; }
         if (recorder != null) { try { recorder.stop(); } catch (Exception ignored) {} recorder.release(); recorder = null; }
         if (player != null) { try { player.stop(); } catch (Exception ignored) {} player.release(); player = null; }
