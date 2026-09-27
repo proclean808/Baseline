@@ -102,7 +102,7 @@ def publish():
     """Publish only new observation receipts; leave canonical state untouched."""
     if not (REPO / ".git").exists():
         raise SystemExit("BLOCKED: Baseline is not a git checkout: " + str(REPO))
-    files = sorted(str(p.relative_to(REPO)) for sub in ("inbox", "messages", "acks", "tasks")
+    files = sorted(str(p.relative_to(REPO)) for sub in ("inbox", "messages", "acks", "tasks", "trace")
                    for p in (REPO / "state" / sub).glob("*.json"))
     if not files:
         raise SystemExit("BLOCKED: no messages or observed receipts to publish")
@@ -117,7 +117,7 @@ def publish():
         if not staged:
             print("NO_NEW_RECEIPTS")
             return
-        git("commit", "-m", "Record agent messages and duo observations")
+        git("commit", "-m", "Record agent messages, trace, and duo observations")
         branch = git("branch", "--show-current").stdout.strip()
         if not branch:
             raise SystemExit("BLOCKED: detached HEAD; commit retained locally")
