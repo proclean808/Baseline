@@ -103,7 +103,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                 say("NFC endpoint missing"); return;
             }
             String endpoint = new String(response, 0, response.length-2, StandardCharsets.US_ASCII);
-            String[] parts = endpoint.split("\\\\|", -1);
+            String[] parts = endpoint.split("\\|", -1);
             String[] pair = parts[0].split(":");
             if (parts.length != 2 || !parts[1].matches("[0-9a-f]{64}") || pair.length != 2 || !pair[0].matches("[0-9.]+") || Integer.parseInt(pair[1]) != PORT) {
                 say("Invalid endpoint"); return;
