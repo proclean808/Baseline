@@ -74,3 +74,20 @@ if ! claude auth status >/dev/null 2>&1; then
   claude auth login
 fi
 claude auth status --text
+echo '=== BASELINE CHECKOUT ==='
+missing=()
+if ! command -v git >/dev/null 2>&1; then missing+=(git); fi
+if ! command -v gh >/dev/null 2>&1; then missing+=(gh); fi
+if ((${#missing[@]})); then pkg install -y "${missing[@]}"; fi
+if ! gh auth status >/dev/null 2>&1; then gh auth login --hostname github.com --git-protocol https --web; fi
+if [[ ! -d "$HOME/Baseline/.git" ]]; then
+  gh repo clone proclean808/Baseline "$HOME/Baseline" -- --depth 1 --branch codex/threadlocker-export-import --single-branch
+fi
+branch=$(git -C "$HOME/Baseline" branch --show-current)
+if [[ "$branch" != codex/threadlocker-export-import ]]; then
+  echo "BLOCKED: ~/Baseline is on $branch; select the intended branch manually." >&2
+  exit 2
+fi
+git -C "$HOME/Baseline" pull --ff-only
+node "$HOME/Baseline/scripts/context-entry.mjs" > "$HOME/.local/share/baseline/last-context-entry.log"
+echo 'BASELINE_ENTRY_READY: monorepo context saved locally.'
