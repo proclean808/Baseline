@@ -13,3 +13,5 @@ Any agent invoked as a council member MUST pass the Council Entry Protocol befor
 9. No canonical patch without a current grant, passing verification, and SignedReceipt.
 
 Machine-readable policy: `.council/duty-policy.json`.
+
+At the start of every Baseline task, before proposing an action, run `npm run entry` from the repository root (or `node scripts/context-entry.mjs` if npm is unavailable), read its complete output, then verify dated claims against live sources. If entry exits nonzero, repair the missing files before continuing. This procedure loads bounded context only; it does not grant authority over every source named in the briefing.
