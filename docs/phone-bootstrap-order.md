@@ -11,7 +11,7 @@ Device roles: S26 Ultra is the operator; S25 Ultra is the keeper. Check each mod
 
 ## Observed on 2026-09-27
 
-- S26 `SM-S948U1` connected through Desktop Commander. Official CLI `2.1.112` ran through `$HOME/.local/bin/claude`; Desktop Commander `0.2.51` reported **Connected** after registration by direct Node command.
+- S26 `SM-S948U1` connected through Desktop Commander. Official CLI `2.1.112` runs through `$HOME/.local/bin/claude`. An old `claude-code-termux@1.0.180` symlink in Termux's global `bin` caused the screenshot's missing package error; it was backed up as `claude.termux-edition` and the global launcher redirected to the pinned CLI. Plain `claude --version` and `proot -b $PREFIX/tmp:/tmp claude --version` both returned `2.1.112`. Desktop Commander `0.2.51` reported **Connected**. Android Downloads access and `~/Baseline` checkout were verified.
 - `~/Baseline` cloned on the S26 from `codex/threadlocker-export-import`, with the Claude installer, context entry, and ChatGPT export importer present.
 - S26 Claude OAuth was opened and is awaiting user approval; sign-in is not verified.
 - Debug APK SHA-256: `40fbb4687600455624dc037797c64fa1b55ded68957390b15d6cce6124b6fb34`. Downloaded to S26 `~/Baseline/private/apk/app-debug.apk`; Android installer intent was sent, installation is unverified.
