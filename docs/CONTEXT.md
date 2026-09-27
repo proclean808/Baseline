@@ -7,7 +7,7 @@ Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **
 - `proclean808/Baseline` (private): governed control-plane and reusable local-first monorepo. It does not replace product repositories.
 - `proclean808/PlatFormula-One-v2`: product build source recorded in the September 19 ThreadLocker bundle. Recheck branch, commit, and deployment before editing.
 - `proclean808/open-volo-v2`: reported Vercel Autopilot project. Its relationship to the product build source needs fresh verification.
-- Phone-side `~/Platformula`: a separate Termux checkout reported by the operator; this runtime does not mount either phone. Do not claim that edits here changed a phone.
+- Phone-side `~/Platformula` is a separate Termux checkout. On 2026-09-27 the S26 Ultra (`SM-S948U1`) was reachable through Desktop Commander and `~/Baseline` was cloned there on `codex/threadlocker-export-import`; check connectivity and checkout again each session. The S25 was not connected.
 
 ## Current invariants
 
@@ -37,7 +37,8 @@ Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **
 - `docs/android-entry.md`: S26/S25 Termux boot entry, wake lock, sensor checks, and Android trigger limits.
 - `apps/droid-tap/README.md`: 0TapDance NFC contact handshake and foreground S26 microphone to S25 speaker prototype; device test pending.
 - `docs/mirror-handshake.md`: two-phone TCP text exchange with mutual shared-code challenge and matching session receipts; NFC handoff still separate.
-- `scripts/install-claude-termux.sh`: pinned Termux Claude Code installation, account login, and Desktop Commander MCP registration; run on each phone after peer tap, before collection.
+- `scripts/install-claude-termux.sh`: pinned official Termux Claude Code installation, account login, and Desktop Commander MCP registration. The S26 reported CLI `2.1.112` and MCP Connected on 2026-09-27; OAuth sign-in was initiated and remains unverified. Run the script on the S25 after peer tap. The NFC APK and physical tap are still untested.
+- `docs/phone-bootstrap-order.md`: observed states and the ordered tap, CLI, identity, context, export collection flow.
 - `tests/threadlocker.test.mjs`: fixture based smoke validation.
 - `protocols/COUNCIL_ENTRY_EXIT.md`: bounded council admission and egress.
 - September 27 account export inventory in the operator intake: source of export availability claims. This report is outside this Git repository; request it if unavailable in a new runtime.
