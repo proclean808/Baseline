@@ -2,7 +2,7 @@
 
 Device roles: S26 Ultra is the operator; S25 Ultra is the keeper. Check each model on its own device with `getprop ro.product.model`.
 
-1. Install the 0TapDance APK from `apps/droid-tap/` on both devices, enable NFC and use the same local Wi-Fi. Select **Keeper** on the S25 and **Operator** on the S26. Touch their backs and confirm the same pairing ID on both. Source exists; an APK build and physical tap have not yet been verified.
+1. Install the 0TapDance APK from `apps/droid-tap/` on both devices, enable NFC and use the same local Wi-Fi. Select **Keeper** on the S25 and **Operator** on the S26. Touch their backs and confirm the same pairing ID on both. A debug APK built successfully in GitHub Actions run `36341043518`; installation and the physical tap have not yet been verified.
 2. Run `bash scripts/install-claude-termux.sh` in each phone's Termux. The script pins official `@anthropic-ai/claude-code@2.1.112` in a local directory, invokes it with Termux's Node binary, configures Desktop Commander with its direct Node entry point, checks MCP connectivity, then begins Claude account sign-in. A registered MCP entry alone is not a connectivity check.
 3. Approve `claude auth login` on **each** device, then run `claude auth status --text` on each. Claude identity applies to Claude Code; it does not authorize ChatGPT or Google accounts.
 4. Open the Baseline checkout and run `node scripts/context-entry.mjs`. On the S26, run `bash scripts/phone-entry.sh s26`; on the S25, use `s25`. These read repo instructions and save a local phone snapshot. Grant Termux:API permissions if sensor readings are wanted.
@@ -14,4 +14,5 @@ Device roles: S26 Ultra is the operator; S25 Ultra is the keeper. Check each mod
 - S26 `SM-S948U1` connected through Desktop Commander. Official CLI `2.1.112` ran through `$HOME/.local/bin/claude`; Desktop Commander `0.2.51` reported **Connected** after registration by direct Node command.
 - `~/Baseline` cloned on the S26 from `codex/threadlocker-export-import`, with the Claude installer, context entry, and ChatGPT export importer present.
 - S26 Claude OAuth was opened and is awaiting user approval; sign-in is not verified.
+- Debug APK SHA-256: `40fbb4687600455624dc037797c64fa1b55ded68957390b15d6cce6124b6fb34`. Downloaded to S26 `~/Baseline/private/apk/app-debug.apk`; Android installer intent was sent, installation is unverified.
 - S25 has not appeared in the connected device list. Its software and pairing state are unverified.
