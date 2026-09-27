@@ -16,4 +16,4 @@ The first implemented brake is `eddy_gpt_gate.py`. It reads a JSON candidate tas
 
 Run local checks: `python3 -m unittest discover -s integrations/spindrift -p 'test_*.py' -v`.
 
-Naming: SpinDrift = system/feedback layer; EddyGPT = voice command interface; TanDock = two-phone device link. Status: deterministic gate tested in a local Git fixture; no live voice or phone runtime verified. See [TanDock architecture](../tandock/README.md).
+Naming: SpinDrift = system/feedback layer; EddyGPT = voice command interface; TanDock = two-phone device link. [Orbital](../orbital/README.md) is a candidate governed API/data gateway on a Docker host; it is not the two-phone transport or an installed component. Status: deterministic gate tested in a local Git fixture; no live voice or phone runtime verified. See [TanDock architecture](../tandock/README.md).
