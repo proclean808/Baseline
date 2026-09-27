@@ -8,6 +8,10 @@ Spin also has distinct product meanings: **route** a task between S26 and S25, *
 
 SpinDrift is the proposed orchestration and feedback loop layer above the two-phone TanDock transport. EddyGPT is its voice control plane, not a model SKU or a currently connected microphone.
 
+## Anti-Drift Gates
+
+The gate report names transcript integrity, anchored intent, current state, device routing, and bounded loop checks. An invalid envelope blocks at the envelope gate. Every result reports execution authorization as `UNCONNECTED`; passing proposal checks does not execute a command. Future runtime gates must bind user/device identity, Lattice authorization, lease and idempotency, tool result, and postcondition evidence before any side effect.
+
 The first implemented brake is `eddy_gpt_gate.py`. It reads a JSON candidate task, checks transcript binding and an exact anchor, a single target and capability, current Git HEAD and briefing bytes, and a bounded replay fingerprint. Exit 0 means `PROPOSAL_ONLY`; exit 2 means `BLOCKED`. A blocked request may include a deterministic `correction_hint` for the next proposal; it never silently alters or executes the task. Both mean `execution_authority: NONE`. An authenticated voice adapter and Lattice authorization are required before this becomes an execution path. A caller must maintain prior fingerprints outside the LLM; this script itself does not provide durable replay prevention, semantic intent validation, or a device lease.
 
 Run local checks: `python3 -m unittest discover -s integrations/spindrift -p 'test_*.py' -v`.
