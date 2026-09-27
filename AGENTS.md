@@ -13,3 +13,5 @@ Any agent invoked as a council member MUST pass the Council Entry Protocol befor
 9. No canonical patch without a current grant, passing verification, and SignedReceipt.
 
 Machine-readable policy: `.council/duty-policy.json`.
+
+At entry, read `docs/CONTEXT.md` for the current project routing and ThreadLocker intake status. Verify its dated claims against live sources. Do not interpret access to that file as a grant to use every source named in it.
