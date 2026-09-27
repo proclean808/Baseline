@@ -1,6 +1,6 @@
 # SpinDrift powered by EddyGPT
 
-**We Catch Your Drift.**
+**Design reference:** LangSmith's existing campaign uses “We catch your drift.” This is attribution, not a proposed original SpinDrift tagline. See https://www.langchain.com/ and https://docs.langchain.com/langsmith/online-evaluations-llm-as-judge .
 
 The driving metaphor is a fast turn with the rear end sliding. SpinDrift observes the difference between intended trajectory and measured result, proposes a bounded correction, verifies whether that correction regained the target, and repeats within an explicit budget. A brake is reserved for stale signals, unsafe or unauthorized actions, repeated overshoot, or an unresolved side effect. No model gets to invent traction by merely claiming success.
 
