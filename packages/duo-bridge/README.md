@@ -15,7 +15,8 @@ on its review branch, run in Termux on each phone:
 if [ ! -d "$HOME/Baseline/.git" ]; then git clone https://github.com/proclean808/Baseline.git "$HOME/Baseline"; fi
 cd "$HOME/Baseline"
 git fetch origin codex/duo-shared-state-bootstrap
-git switch -C codex/duo-shared-state-bootstrap --track origin/codex/duo-shared-state-bootstrap
+git switch codex/duo-shared-state-bootstrap 2>/dev/null || git switch --track -c codex/duo-shared-state-bootstrap origin/codex/duo-shared-state-bootstrap
+git pull --ff-only
 python3 packages/duo-bridge/duo.py init S26
 python3 packages/duo-bridge/duo.py pair
 python3 packages/duo-bridge/duo.py start
