@@ -5,10 +5,10 @@ Status: **source prototype, not a tested APK**. Source is in `apps/droid-tap`. A
 ## The motion
 
 1. Both phones connect to the same Wi-Fi or the same phone hotspot. Both screens remain on and unlocked, NFC enabled.
-2. Install the same debug APK on both. On **S25**, open 0TapDance and press **S25: Start speaker**. It listens locally on UDP port `18423` and emulates an NFC card containing its current Wi-Fi IPv4 address.
-3. On **S26**, open 0TapDance and press **S26: Arm microphone + NFC tap**. Grant microphone permission.
+2. Install the same debug APK on both. On **S25**, open 0TapDance and press **S25: Start speaker** once to save its role. On later launches it starts listening automatically while the app is foreground. It listens locally on UDP port `18423` and emulates an NFC card containing its current Wi-Fi IPv4 address.
+3. On **S26**, open 0TapDance and press **S26: Arm microphone + NFC tap** once to save its role. Grant microphone permission. On later launches it arms NFC automatically while the app is foreground.
 4. Touch the **backs near the NFC antennas**. S26 reads S25's address and a fresh 256-bit pairing code from the emulated card, sounds a short bloop, sends a challenge authenticated with that code, and requires S25's authenticated `READY` reply. S26 then streams 16 kHz mono PCM from its mic to the S25 speaker.
-5. Tap **Stop** on either phone. The microphone and speaker stop when their respective activities leave the foreground.
+5. Tap **Stop** on either phone to clear its saved role. The microphone and speaker stop when their respective activities leave the foreground.
 
 The physical tap is the trigger, local endpoint exchange, and short-lived code handoff. The code is generated when S25 starts listening and discarded on Stop. NFC is not the audio carrier. The spoken word `location` can refer to a geofence or to a network address; this prototype exchanges the **network address**. Geographic location is a separate opted-in sensor in `scripts/phone-entry.sh`.
 
