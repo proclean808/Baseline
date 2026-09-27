@@ -82,3 +82,20 @@ Valid kinds: `Choice` (1–500 text characters), `Score` (number 0–1), `Null`
 (empty). The IDs and payloads are in `state/messages/`; read receipts are in
 `state/acks/`. This is an actual repo mailbox between CLI processes. It does
 not bridge hosted chat sessions until their launchers run these commands.
+
+## Email wake intake (receiver required)
+
+A mail receiver must deliver the complete RFC822 message to stdin of
+`python3 scripts/wake-task.py --approved-sender jonbehr808@gmail.com`.
+The script accepts only that exact sender and `[BASELINE WAKE]` subject prefix,
+rejects oversized or empty instructions, deduplicates `Message-ID`, and writes
+`state/tasks/<id>.json` with `QUEUED_UNAUTHORIZED`. Run `duo.py publish` to
+share that queued task through Git. An authorized worker must explicitly claim
+and run the task under the Council Entry Protocol; an email is never an
+execution grant.
+
+The receiver is **not active** in this branch. The ChatGPT Gmail event trigger
+could not be created because the account already has its five available tasks;
+the connected Make team has no Gmail, GitHub, or AI Agent connection. Do not
+claim always-on email wake until a receiver is connected and a real email
+creates a task in Baseline.
