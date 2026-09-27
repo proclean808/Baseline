@@ -10,7 +10,7 @@ mkdir -p "$PREFIX/tmp"
 export TMPDIR="$PREFIX/tmp"
 export DISABLE_AUTOUPDATER=1
 
-for tool in node npm npx python3; do
+for tool in node npm npx python3 timeout; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "BLOCKED: missing $tool. Install Termux nodejs-lts and python packages first." >&2
     exit 2
@@ -53,4 +53,9 @@ echo '=== VERIFY ==='
 command -v claude
 claude --version
 claude mcp get desktop-commander
-echo 'CLI installed and MCP registered. Run claude to sign in; use /mcp inside Claude to check live server connectivity.'
+echo '=== CLAUDE ACCOUNT AUTH ==='
+if ! claude auth status >/dev/null 2>&1; then
+  claude auth login
+fi
+claude auth status --text
+echo 'CLI installed, account signed in, MCP registered. Run claude and check /mcp for live server connectivity.'
