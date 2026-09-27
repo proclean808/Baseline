@@ -37,7 +37,7 @@ Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **
 - `docs/android-entry.md`: S26/S25 Termux boot entry, wake lock, sensor checks, and Android trigger limits.
 - `apps/droid-tap/README.md`: 0TapDance NFC contact handshake and foreground S26 microphone to S25 speaker prototype; device test pending.
 - `docs/mirror-handshake.md`: two-phone TCP text exchange with mutual shared-code challenge and matching session receipts; NFC handoff still separate.
-- `scripts/install-claude-termux.sh`: pinned official Termux Claude Code installation, account login, and Desktop Commander MCP registration. The S26 reported CLI `2.1.112` and MCP Connected on 2026-09-27; OAuth sign-in was initiated and remains unverified. Run the script on the S25 after peer tap. The NFC APK and physical tap are still untested.
+- `scripts/install-claude-termux.sh`: pinned official Termux Claude Code installation, account login, and Desktop Commander MCP registration. The S26 reported CLI `2.1.112` and MCP Connected on 2026-09-27; OAuth sign-in was initiated and remains unverified. Run the script on the S25 after peer tap. The NFC debug APK built in Actions run `36341043518`; installation and physical tap are still untested.
 - `docs/phone-bootstrap-order.md`: observed states and the ordered tap, CLI, identity, context, export collection flow.
 - `tests/threadlocker.test.mjs`: fixture based smoke validation.
 - `protocols/COUNCIL_ENTRY_EXIT.md`: bounded council admission and egress.
