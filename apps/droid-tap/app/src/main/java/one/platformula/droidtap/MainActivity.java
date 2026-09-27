@@ -115,7 +115,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 75);
             tone.startTone(ToneGenerator.TONE_PROP_BEEP, 170);
             new android.os.Handler(getMainLooper()).postDelayed(tone::release, 300);
-            say("Bloop. Connecting to " + endpoint);
+            say("Bloop. Connecting to " + pair[0] + ":" + PORT);
             startMic(InetAddress.getByName(pair[0]), parts[1]);
         } catch (Exception ex) { say("Tap failed: " + ex.getClass().getSimpleName()); }
     }
@@ -177,7 +177,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                 byte[] hello = ("HELLO:" + nonce + ":" + proof(token, nonce + ":S26")).getBytes(StandardCharsets.US_ASCII);
                 socket.send(new DatagramPacket(hello, hello.length, target, PORT));
                 socket.setSoTimeout(1500);
-                byte[] ack = new byte[16];
+                byte[] ack = new byte[128];
                 DatagramPacket reply = new DatagramPacket(ack, ack.length);
                 socket.receive(reply);
                 if (!reply.getAddress().equals(target) || !new String(ack, 0, reply.getLength(), StandardCharsets.US_ASCII).equals("READY:" + proof(token, nonce + ":S25")))
