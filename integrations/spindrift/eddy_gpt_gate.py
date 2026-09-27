@@ -11,6 +11,15 @@ import sys
 ID = re.compile(r"^[a-zA-Z0-9_.:-]{1,128}$")
 CAPABILITIES = {"hello", "file_transfer", "repo_edit"}
 DEVICES = {"S26", "S25"}
+RECOVERY = {
+    "UNANCHORED_INTENT": "Restate the requested action using an exact phrase from the voice transcript.",
+    "UNKNOWN_DEVICE": "Choose exactly one registered target device: S26 or S25.",
+    "UNKNOWN_CAPABILITY": "Select one declared capability: hello, file_transfer, or repo_edit.",
+    "STALE_GIT_HEAD": "Rehydrate from the current Baseline commit before proposing again.",
+    "STALE_BRIEFING": "Rehydrate from the current Baseline briefing before proposing again.",
+    "REPEATED_TASK": "Stop this loop; inspect the last result before proposing a different correction.",
+    "LOOP_BUDGET_EXCEEDED": "Stop this loop; request a new bounded task rather than retrying.",
+}
 
 
 def digest(data):
@@ -91,6 +100,7 @@ def main():
         reasons, fingerprint = ["INPUT_UNAVAILABLE: " + type(exc).__name__], None
     result = {"gate": "eddygpt.v1", "decision": "BLOCKED" if reasons else "PROPOSAL_ONLY",
               "reasons": reasons, "task_fingerprint": fingerprint,
+              "correction_hint": next((RECOVERY[r] for r in reasons if r in RECOVERY), None),
               "execution_authority": "NONE"}
     print(json.dumps(result, sort_keys=True))
     return 2 if reasons else 0
