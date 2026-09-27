@@ -35,6 +35,7 @@ Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **
 
 - `docs/threadlocker-import.md`: importer usage and format limits.
 - `docs/android-entry.md`: S26/S25 Termux boot entry, wake lock, sensor checks, and Android trigger limits.
+- `apps/droid-tap/README.md`: 0TapDance NFC contact handshake and foreground S26 microphone to S25 speaker prototype; device test pending.
 - `tests/threadlocker.test.mjs`: fixture based smoke validation.
 - `protocols/COUNCIL_ENTRY_EXIT.md`: bounded council admission and egress.
 - September 27 account export inventory in the operator intake: source of export availability claims. This report is outside this Git repository; request it if unavailable in a new runtime.
