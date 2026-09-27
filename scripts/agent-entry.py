@@ -30,9 +30,17 @@ def main():
     call("git", "pull", "--ff-only")
     head = call("git", "rev-parse", "HEAD")
     briefing = json.loads(call(sys.executable, "packages/duo-bridge/duo.py", "brief"))
+    assignments = json.loads((REPO / "state" / "assignments.json").read_text(encoding="utf-8"))
+    if assignments.get("schema") != "baseline.assignments.v1" or a.agent not in assignments["agents"]:
+        raise SystemExit("ENTRY_BLOCKED no registered bounded assignment for this agent")
+    assignment = assignments["agents"][a.agent]
     inbox = json.loads(call(sys.executable, "scripts/agent-bus.py", "inbox", "--agent", a.agent))
+    trace = sorted((json.loads(p.read_text(encoding="utf-8")) for p in
+                    (REPO / "state" / "trace").glob("*.json")),
+                   key=lambda e: (e.get("at", ""), e.get("id", "")))
+    trace = [e for e in trace if e.get("agent") == a.agent][-20:]
     print(json.dumps({"status": "ENTRY_BRIEFING_LOADED", "agent": a.agent,
-                      "git_head": head, "briefing": briefing, "inbox": inbox,
+                      "git_head": head, "briefing": briefing, "assignment": assignment, "inbox": inbox, "prior_trace": trace,
                       "execution_authority": "NONE"}, indent=2))
 
 
