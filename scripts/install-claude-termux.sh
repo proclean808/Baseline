@@ -32,6 +32,17 @@ cat > "$HOME/.local/bin/claude" <<'SH'
 exec /data/data/com.termux/files/usr/bin/node "$HOME/.local/share/baseline/claude-cli/node_modules/@anthropic-ai/claude-code/cli.js" "$@"
 SH
 chmod 700 "$HOME/.local/bin/claude"
+global_cli="$PREFIX/bin/claude"
+legacy_target=../lib/node_modules/claude-code-termux/bin/claude-termux.js
+if [[ -L "$global_cli" && $(readlink "$global_cli") == "$legacy_target" ]]; then
+  backup="$PREFIX/bin/claude.termux-edition"
+  if [[ -e "$backup" || -L "$backup" ]]; then
+    echo "BLOCKED: legacy launcher backup already exists at $backup." >&2
+    exit 2
+  fi
+  mv "$global_cli" "$backup"
+  ln -s "$HOME/.local/bin/claude" "$global_cli"
+fi
 
 python3 - <<'PY'
 import json
