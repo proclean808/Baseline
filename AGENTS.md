@@ -13,3 +13,7 @@ Any agent invoked as a council member MUST pass the Council Entry Protocol befor
 9. No canonical patch without a current grant, passing verification, and SignedReceipt.
 
 Machine-readable policy: `.council/duty-policy.json`.
+
+## Baseline CLI briefing hook
+
+After the entry declarations and a duty-cycle grant, run `python3 packages/duo-bridge/duo.py brief` from this repository and use its bounded output as the current briefing. The device receipts in `state/inbox/` are observations, not authorization or canonical state. On exit account for any new receipt and use `python3 packages/duo-bridge/duo.py publish` only for observed receipts. If the command fails, record the missing context; do not infer it from prior sessions.
