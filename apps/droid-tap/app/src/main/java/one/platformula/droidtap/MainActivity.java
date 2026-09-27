@@ -92,7 +92,9 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
             if (pair.length != 2 || !pair[0].matches("[0-9.]+") || Integer.parseInt(pair[1]) != PORT) {
                 say("Invalid endpoint"); return;
             }
-            new ToneGenerator(AudioManager.STREAM_MUSIC, 75).startTone(ToneGenerator.TONE_PROP_BEEP, 170);
+            ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 75);
+            tone.startTone(ToneGenerator.TONE_PROP_BEEP, 170);
+            new android.os.Handler(getMainLooper()).postDelayed(tone::release, 300);
             say("Bloop. Connecting to " + endpoint);
             startMic(InetAddress.getByName(pair[0]));
         } catch (Exception ex) { say("Tap failed: " + ex.getClass().getSimpleName()); }
@@ -116,7 +118,11 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                     DatagramPacket packet = new DatagramPacket(bytes, bytes.length);
                     try {
                         socket.receive(packet);
-                        if (packet.getLength() > 0) player.write(packet.getData(), packet.getOffset(), packet.getLength());
+                        if (packet.getLength() == 5 && new String(packet.getData(), packet.getOffset(), 5, StandardCharsets.US_ASCII).equals("HELLO")) {
+                            byte[] ack = "READY".getBytes(StandardCharsets.US_ASCII);
+                            socket.send(new DatagramPacket(ack, ack.length, packet.getAddress(), packet.getPort()));
+                            say("Bloop. S26 connected; speaker active");
+                        } else if (packet.getLength() > 0) player.write(packet.getData(), packet.getOffset(), packet.getLength());
                     } catch (java.net.SocketTimeoutException ignored) { }
                 }
             } catch (Exception ex) { say("Speaker failed: " + ex.getClass().getSimpleName()); }
@@ -132,6 +138,15 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         new Thread(() -> {
             try {
                 socket = new DatagramSocket();
+                byte[] hello = "HELLO".getBytes(StandardCharsets.US_ASCII);
+                socket.send(new DatagramPacket(hello, hello.length, target, PORT));
+                socket.setSoTimeout(1500);
+                byte[] ack = new byte[16];
+                DatagramPacket reply = new DatagramPacket(ack, ack.length);
+                socket.receive(reply);
+                if (!reply.getAddress().equals(target) || !new String(ack, 0, reply.getLength(), StandardCharsets.US_ASCII).equals("READY"))
+                    throw new IllegalStateException("peer did not confirm");
+                socket.setSoTimeout(0);
                 int minimum = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
                 recorder = new AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, RATE,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(minimum, 3200));
