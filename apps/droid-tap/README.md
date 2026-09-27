@@ -14,7 +14,7 @@ The physical tap is the trigger, local endpoint exchange, and short-lived code h
 
 ## Build and test gate
 
-Open `apps/droid-tap` in Android Studio with an Android 35 SDK, JDK 17, and compatible Gradle 8.11.1 installation; build the debug APK and install it on both phones. The project has no checked-in Gradle wrapper binaries, so use your verified local Gradle installation. Test in this order: both screens open → S25 listener → S26 NFC detection → `READY` on both screens → speak near S26 → audio on S25 → Stop. Check device logs if the NFC field fails to select the service or the UDP reply times out. Other Wi-Fi interfaces, VPN routing, Samsung NFC behavior, and background policies require physical verification.
+Open `apps/droid-tap` in Android Studio with an Android 35 SDK, JDK 17, and compatible Gradle 8.11.1 installation; build the debug APK and install it on both phones. The project has no checked-in Gradle wrapper binaries, so use your verified local Gradle installation. Test in this order: both screens open → S25 listener → S26 NFC detection → both screens show the same `Paired #` receipt → speak near S26 → audio on S25 → Stop. Check device logs if the NFC field fails to select the service or the UDP reply times out. Other Wi-Fi interfaces, VPN routing, Samsung NFC behavior, and background policies require physical verification.
 
 ## Limits and next iteration
 
