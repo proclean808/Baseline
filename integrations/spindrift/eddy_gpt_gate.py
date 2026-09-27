@@ -20,6 +20,13 @@ RECOVERY = {
     "REPEATED_TASK": "Stop this loop; inspect the last result before proposing a different correction.",
     "LOOP_BUDGET_EXCEEDED": "Stop this loop; request a new bounded task rather than retrying.",
 }
+GATE_ERRORS = {
+    "transcript": {"INVALID_UTTERANCE", "TRANSCRIPT_HASH_MISMATCH"},
+    "intent": {"UNANCHORED_INTENT", "INVALID_OBJECTIVE", "INVALID_EXPECTED_OUTCOME"},
+    "state": {"STALE_GIT_HEAD", "GIT_UNAVAILABLE", "STALE_BRIEFING", "BRIEFING_UNAVAILABLE"},
+    "routing": {"UNKNOWN_DEVICE", "UNKNOWN_CAPABILITY", "INVALID_TASK_ID", "INVALID_ORIGIN_SESSION"},
+    "loop": {"LOOP_BUDGET_EXCEEDED", "MISSING_PARENT_TASK", "INVALID_PRIOR_FINGERPRINTS", "REPEATED_TASK"},
+}
 
 
 def digest(data):
@@ -98,9 +105,17 @@ def main():
         reasons, fingerprint = validate(task, args.repo.resolve())
     except (OSError, ValueError) as exc:
         reasons, fingerprint = ["INPUT_UNAVAILABLE: " + type(exc).__name__], None
+    gates = {name: ("BLOCKED" if any(reason in errors for reason in reasons) else "PASS")
+             for name, errors in GATE_ERRORS.items()}
+    if reasons and all(value == "PASS" for value in gates.values()):
+        gates["envelope"] = "BLOCKED"
+    else:
+        gates["envelope"] = "PASS"
+    gates["execution_authorization"] = "UNCONNECTED"
     result = {"gate": "eddygpt.v1", "decision": "BLOCKED" if reasons else "PROPOSAL_ONLY",
               "reasons": reasons, "task_fingerprint": fingerprint,
               "correction_hint": next((RECOVERY[r] for r in reasons if r in RECOVERY), None),
+              "anti_drift_gates": gates,
               "execution_authority": "NONE"}
     print(json.dumps(result, sort_keys=True))
     return 2 if reasons else 0
