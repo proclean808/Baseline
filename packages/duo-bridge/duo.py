@@ -102,7 +102,7 @@ def publish():
     """Publish only new observation receipts; leave canonical state untouched."""
     if not (REPO / ".git").exists():
         raise SystemExit("BLOCKED: Baseline is not a git checkout: " + str(REPO))
-    files = sorted(str(p.relative_to(REPO)) for sub in ("inbox", "messages", "acks")
+    files = sorted(str(p.relative_to(REPO)) for sub in ("inbox", "messages", "acks", "tasks")
                    for p in (REPO / "state" / sub).glob("*.json"))
     if not files:
         raise SystemExit("BLOCKED: no messages or observed receipts to publish")
