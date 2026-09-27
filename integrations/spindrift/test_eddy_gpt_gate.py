@@ -65,6 +65,18 @@ class DriftGateTest(unittest.TestCase):
         self.assertIn("UNKNOWN_DEVICE", errors)
         self.assertIn("MISSING_PARENT_TASK", errors)
 
+    def test_cli_returns_specific_correction_without_authority(self):
+        self.task["anchor"] = "send a trade"
+        path = self.repo / "voice.json"
+        path.write_text(json.dumps(self.task))
+        p = subprocess.run(["python3", str(FILE), "--input", str(path), "--repo", str(self.repo)],
+                           text=True, capture_output=True)
+        self.assertEqual(p.returncode, 2)
+        result = json.loads(p.stdout)
+        self.assertEqual(result["decision"], "BLOCKED")
+        self.assertIn("exact phrase", result["correction_hint"])
+        self.assertEqual(result["execution_authority"], "NONE")
+
 
 if __name__ == "__main__":
     unittest.main()
