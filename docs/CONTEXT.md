@@ -19,7 +19,7 @@ Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **
 
 ## Thread export state (snapshot 2026-09-27)
 
-- `scripts/import_chatgpt_export.py` accepts an official ChatGPT export ZIP or `conversations.json` and emits local JSONL, preserving parent IDs and content structures. Run with `python3 scripts/import_chatgpt_export.py ~/Downloads/chatgpt-export.zip --output ./private/threadlocker/messages.jsonl`.
+- `scripts/import_chatgpt_export.py` accepts an official ChatGPT export ZIP or `conversations.json` and emits local JSONL, preserving parent IDs and content structures. Run with `python3 scripts/import_chatgpt_export.py "$HOME/storage/downloads/chatgpt-export.zip" --output ./private/threadlocker/messages.jsonl`.
 - The script does not fetch account history or other providers. No official account export ZIP was available in the September 27 intake; the available archive consisted of project handoffs and compiled text, not a complete account transcript.
 - The intake report identifies expired ChatGPT export links and Google Takeout initiation messages; it does not prove that an export was downloaded. A fresh ZIP must be supplied for account-wide ingestion.
 - Prior compiled outputs reside in the operator's private intake; never copy raw messages, access links, secrets, or token-bearing URLs into this repository.
