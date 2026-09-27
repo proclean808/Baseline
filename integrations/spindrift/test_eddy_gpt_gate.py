@@ -75,6 +75,9 @@ class DriftGateTest(unittest.TestCase):
         result = json.loads(p.stdout)
         self.assertEqual(result["decision"], "BLOCKED")
         self.assertIn("exact phrase", result["correction_hint"])
+        self.assertEqual(result["anti_drift_gates"]["intent"], "BLOCKED")
+        self.assertEqual(result["anti_drift_gates"]["state"], "PASS")
+        self.assertEqual(result["anti_drift_gates"]["execution_authorization"], "UNCONNECTED")
         self.assertEqual(result["execution_authority"], "NONE")
 
 
