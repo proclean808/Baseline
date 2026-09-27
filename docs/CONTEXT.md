@@ -1,0 +1,39 @@
+# Project context entry point
+
+Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **navigation index**, not a substitute for current repository state or an authority grant. Read the cited source before asserting a fact; keep proposals, executions, and verified outcomes separate. Follow `AGENTS.md` and `protocols/COUNCIL_ENTRY_EXIT.md`.
+
+## Repo routing
+
+- `proclean808/Baseline` (private): governed control-plane and reusable local-first monorepo. It does not replace product repositories.
+- `proclean808/PlatFormula-One-v2`: product build source recorded in the September 19 ThreadLocker bundle. Recheck branch, commit, and deployment before editing.
+- `proclean808/open-volo-v2`: reported Vercel Autopilot project. Its relationship to the product build source needs fresh verification.
+- Phone-side `~/Platformula`: a separate Termux checkout reported by the operator; this runtime does not mount either phone. Do not claim that edits here changed a phone.
+
+## Current invariants
+
+- Logic Lattice: models propose; a separate authority authorizes; an executor acts; evidence and verification precede canonical state.
+- Session, work thread, execution context, and canonical state are different objects.
+- Record whether a result was OBSERVED, PROPOSED, AUTHORIZED, EXECUTED, or VERIFIED; no status is inferred from a chat response.
+- Device roles: S26 Ultra operator; S25 Ultra keeper. Device connectivity, tools, and permissions must be checked on the devices for each run.
+- ThreadLocker: preserve raw conversation graph and provenance; normalize into an index; keep full account exports private and out of Git.
+
+## Thread export state (snapshot 2026-09-27)
+
+- `scripts/import_chatgpt_export.py` accepts an official ChatGPT export ZIP or `conversations.json` and emits local JSONL, preserving parent IDs and content structures. Run with `python3 scripts/import_chatgpt_export.py ~/Downloads/chatgpt-export.zip --output ./private/threadlocker/messages.jsonl`.
+- The script does not fetch account history or other providers. No official account export ZIP was available in the September 27 intake; the available archive consisted of project handoffs and compiled text, not a complete account transcript.
+- The intake report identifies expired ChatGPT export links and Google Takeout initiation messages; it does not prove that an export was downloaded. A fresh ZIP must be supplied for account-wide ingestion.
+- Prior compiled outputs reside in the operator's private intake; never copy raw messages, access links, secrets, or token-bearing URLs into this repository.
+
+## Work at entry
+
+1. Read `AGENTS.md`, this file, and the relevant package contract. State source and freshness for material claims.
+2. Check the target repo and branch, worktree status, tests, and the latest intake manifest. Do not reconstruct missing history from memory.
+3. For thread work, ingest the supplied export locally and reconcile source SHA-256, conversation count, and message count before deduplication.
+4. Produce an egress record: changed paths, tests, receipts, retained artifacts, and unresolved gaps.
+
+## Evidence map
+
+- `docs/threadlocker-import.md`: importer usage and format limits.
+- `tests/threadlocker.test.mjs`: fixture based smoke validation.
+- `protocols/COUNCIL_ENTRY_EXIT.md`: bounded council admission and egress.
+- September 27 account export inventory in the operator intake: source of export availability claims. This report is outside this Git repository; request it if unavailable in a new runtime.
