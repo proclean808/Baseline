@@ -1,0 +1,55 @@
+# Duo bridge in Baseline
+
+This package lives in `proclean808/Baseline`. It records paired phone `hello`
+receipts under `state/inbox/` as **observed, unverified evidence**. Pair secrets,
+node-local state, logs, and process IDs stay under ignored `.local/duo/`.
+Only `publish` commits receipt files. It does not write canonical state.
+
+## On each phone
+
+Clone or pull the **Baseline** repository into `~/Baseline`. Use your existing
+Git credentials; do not paste a token into a chat or script. In Termux:
+
+```bash
+cd ~/Baseline
+git pull --ff-only
+python3 packages/duo-bridge/duo.py init S26
+python3 packages/duo-bridge/duo.py pair
+python3 packages/duo-bridge/duo.py start
+```
+
+On the second phone, replace `S26` with `S25` and run `pair 'CODE_FROM_S26'`
+instead of bare `pair`. The first phone prints the pair code locally. Do not
+commit or send it to a model. `start` prints candidate IP addresses. Use a
+reachable Wi-Fi/hotspot/USB-tether IP, not an MTP file-transfer connection.
+
+## Prove and publish
+
+On S26, pass the S25 IP; on S25, pass the S26 IP:
+
+```bash
+cd ~/Baseline
+python3 packages/duo-bridge/duo.py hello OTHER_PHONE_IP
+python3 packages/duo-bridge/duo.py status
+python3 packages/duo-bridge/duo.py publish
+```
+
+`CROSS_NODE_HELLO_PASS` requires two different node IDs and an authenticated
+response. Repeat the `hello` and `publish` on the other phone. A push can fail
+if Git credentials or branch sync are missing; the local receipt remains in
+`state/inbox/`. Pull before retrying if the remote advanced.
+
+## Load context into a new CLI model session
+
+```bash
+cd ~/Baseline
+git pull --ff-only
+python3 packages/duo-bridge/duo.py brief
+```
+
+The `brief` output is bounded state for an agent adapter to supply at session
+startup. It cannot automatically inject context into an existing ChatGPT,
+Claude, Grok, or Gemini conversation. A model/session integration must invoke
+`brief` and pass its output, then account for its own actions under the Council
+Entry and Exit Protocol. Receipt publication is evidence sharing, not a signed
+canonical patch.
