@@ -2,7 +2,7 @@
 
 `scripts/mirror_peer.py` connects the S26 and S25 over their existing local network. Each end sends a random 256-bit challenge, proves possession of the **same shared code** with HMAC-SHA256, exchanges one text message, and prints the same short session ID plus a receipt. The `--instance` label can be any chatbot name, but it is a self-declared label, **not proof of that provider account or the same model mind**. The code proves possession of the secret on two devices.
 
-This is a working transport-level counterpart to the NFC tap. The 0TapDance Android app currently exchanges S25's network address via NFC and carries one-way audio on UDP 18423. The mirror script uses **TCP 18424** and does not yet receive the NFC event automatically. Both paths must run on the same reachable network.
+This is a working transport-level counterpart to the NFC tap. The 0TapDance Android app exchanges S25's network address **and a fresh pairing code** via NFC, then authenticates a UDP handshake and carries one-way audio on UDP 18423. It shows the same `Paired #` receipt on both screens. The mirror script independently uses a manually shared code over **TCP 18424** for text; it does not yet receive the NFC event automatically. Both paths must run on the same reachable network.
 
 ## S25 keeper
 
