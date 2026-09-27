@@ -22,6 +22,7 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.security.SecureRandom;
+import java.security.MessageDigest;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -51,6 +52,9 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
         StringBuilder out = new StringBuilder(input.length * 2);
         for (byte b : input) out.append(String.format(java.util.Locale.ROOT, "%02x", b & 255));
         return out.toString();
+    }
+    private static String sessionId(String keyHex, String nonce) throws Exception {
+        return toHex(MessageDigest.getInstance("SHA-256").digest((keyHex + ":" + nonce).getBytes(StandardCharsets.US_ASCII))).substring(0, 16);
     }
     private static String proof(String keyHex, String message) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
@@ -148,7 +152,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                             authorizedPort = packet.getPort();
                             byte[] ack = ("READY:" + proof(token, hello[1] + ":S25")).getBytes(StandardCharsets.US_ASCII);
                             socket.send(new DatagramPacket(ack, ack.length, authorizedAddress, authorizedPort));
-                            say("Paired: S26 connected; speaker active");
+                            say("Paired #" + sessionId(token, hello[1]) + ": S26 connected; speaker active");
                         } else if (packet.getLength() > 0 && packet.getAddress().equals(authorizedAddress) && packet.getPort() == authorizedPort) {
                             player.write(packet.getData(), packet.getOffset(), packet.getLength());
                         }
@@ -184,7 +188,7 @@ public final class MainActivity extends Activity implements NfcAdapter.ReaderCal
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(minimum, 3200));
                 if (recorder.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("mic init");
                 recorder.startRecording();
-                say("S26 microphone streaming to S25");
+                say("Paired #" + sessionId(token, nonce) + ": S26 microphone streaming to S25");
                 byte[] bytes = new byte[640];
                 while (running.get()) {
                     int n = recorder.read(bytes, 0, bytes.length);
