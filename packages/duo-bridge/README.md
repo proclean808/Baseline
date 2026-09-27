@@ -57,3 +57,28 @@ Claude, Grok, or Gemini conversation. A model/session integration must invoke
 `brief` and pass its output, then account for its own actions under the Council
 Entry and Exit Protocol. Receipt publication is evidence sharing, not a signed
 canonical patch.
+
+## Agent-to-agent mailbox
+
+Each CLI agent must fetch the same Baseline branch before receiving and publish
+its own message or acknowledgment afterward. Messages are typed proposals;
+reading them never authorizes execution.
+
+```bash
+cd ~/Baseline
+python3 scripts/agent-bus.py send --from-agent codex --to-agent grok --kind Choice --value 'inspect-peer-receipt'
+python3 packages/duo-bridge/duo.py publish
+```
+
+In the Grok CLI worktree, run `git pull --ff-only`, then:
+
+```bash
+python3 scripts/agent-bus.py inbox --agent grok
+python3 scripts/agent-bus.py ack --agent grok --id MESSAGE_ID_FROM_INBOX
+python3 packages/duo-bridge/duo.py publish
+```
+
+Valid kinds: `Choice` (1–500 text characters), `Score` (number 0–1), `Null`
+(empty). The IDs and payloads are in `state/messages/`; read receipts are in
+`state/acks/`. This is an actual repo mailbox between CLI processes. It does
+not bridge hosted chat sessions until their launchers run these commands.
