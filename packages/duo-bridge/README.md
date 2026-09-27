@@ -7,12 +7,15 @@ Only `publish` commits receipt files. It does not write canonical state.
 
 ## On each phone
 
-Clone or pull the **Baseline** repository into `~/Baseline`. Use your existing
-Git credentials; do not paste a token into a chat or script. In Termux:
+Clone the **Baseline** repository into `~/Baseline` with your existing Git
+credentials; do not paste a token into chat or a script. While this change is
+on its review branch, run in Termux on each phone:
 
 ```bash
-cd ~/Baseline
-git pull --ff-only
+if [ ! -d "$HOME/Baseline/.git" ]; then git clone https://github.com/proclean808/Baseline.git "$HOME/Baseline"; fi
+cd "$HOME/Baseline"
+git fetch origin codex/duo-shared-state-bootstrap
+git switch -C codex/duo-shared-state-bootstrap --track origin/codex/duo-shared-state-bootstrap
 python3 packages/duo-bridge/duo.py init S26
 python3 packages/duo-bridge/duo.py pair
 python3 packages/duo-bridge/duo.py start
