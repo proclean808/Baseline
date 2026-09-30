@@ -76,3 +76,8 @@ Current public `www.platformula.one` crawl exposes a short founder-intelligence 
 Gmail message `1a0ed91f98f3e70e` from `notifications@vercel.com` to `proclean808@gmail.com`, timestamp 2026-09-29 14:29:21 UTC, says Vercel found Speed Insights Plus enabled on one project while billing zero projects. Vercel states that it will begin billing an additional $10/month at the next billing cycle, with no retroactive charge, and says the feature can be downgraded before cycle end. This is a Vercel billing correction, not evidence that Codex Work enabled the feature. The email does not identify the project or who enabled it. Current project-list/get-project connector results do not expose the Speed Insights Plus flag. No Vercel setting was changed. Treat the add-on as ENABLED / project UNKNOWN / upcoming +$10 monthly until verified in the Vercel dashboard or billing record.
 
 The same user-provided screenshot displays a separate Builder.io GitHub OAuth alert for the `proclean808` account at 2026-09-29 20:18 PDT. Authorization provenance and intent have not been checked. Do not infer compromise or revoke without owner verification.
+
+
+## Service summary hydration — verified 2026-09-30T21:49:44.126Z
+
+Hydration dynamically selects the newest dated service summary in knowledge/operations/service-summary-YYYY-MM-DD.md, includes its path/digest in the receipt, and injects up to 5,000 characters into Codex/Claude SessionStart. Missing summary blocks hydration. Direct Codex hook payload and Claude Code --init-only SessionStart both injected the current service summary on Alpha. ChatGPT Work has no repository SessionStart hook exposed here; Work hydration remains an explicit step. Session-close summary generation still needs a reviewed writer and cold-start test.
