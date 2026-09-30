@@ -27,7 +27,7 @@ Shared state must be explicit per run (include/exclude), with Baseline canonical
 - Upstream package requires Node.js >=24 and routes to local provider CLIs, Antigravity, and Ollama.
 - S26 has Node v24.18.0. The pinned package installed successfully (96 packages).
 - Target test: the Node entrypoint initialized as MCP v1.1.0 and returned `tools/list`; tools include `ask-llm`, `multi-llm`, `ping`, `get-usage-stats`, and `diagnose`.
-- Android adaptation is not complete. Its generated executable fails because Termux lacks `/usr/bin/env`; the server works when invoked via the Termux Node binary and installed package path. Add and verify a Termux wrapper before host registration.
+- Android adaptation: npm's generated executable fails because Termux lacks `/usr/bin/env`; a dedicated `ask-llm-termux` wrapper now invokes the Node entrypoint by absolute Termux paths. `ask-llm-termux doctor --json` exits 0 and detects Codex, Claude, Grok, and Ollama. MCP startup/tool discovery passed separately.
 - Upstream prerequisites list Linux/macOS; Android is not listed as a supported host. Treat the observed MCP initialization as a compatibility proof, not a vendor support claim.
 - The release changelog advertises `doctor --live`, but the installed v1.1.0 CLI returned `unknown_argument`. Do not rely on that flag without an upstream fix/release.
 
@@ -60,7 +60,7 @@ Observed before new installation:
 | Member | Installed | Authenticated / live status |
 |---|---|---|
 | Claude Code | Yes, 2.1.112 | `claude auth status`: logged out. Subscription login opened the browser flow and is waiting for account-owner approval. |
-| Codex | No | Pinned Termux build `@mmmbuto/codex-cli-termux@0.156.1-termux.1` install was still running at last observation; verify exit, version, then native ChatGPT login. Apache-2.0 community fork; package integrity is recorded in the ledger. |
+| Codex | Yes, `codex-cli 0.156.1` | Pinned Termux build `@mmmbuto/codex-cli-termux@0.156.1-termux.1` installed and version-checked. `codex login --device-auth` is waiting for account-owner approval; native status reports not logged in. |
 | Grok | Grok Build CLI present | Auth unknown. One bridge call exited 1 and was classified as a safety/usage refusal. Device-code login failed DNS lookup to `auth.x.ai`; no authentication claim. |
 | Antigravity/Gemini | No `agy` or `gemini` binary | Google's official CLI installation docs list macOS, Linux, and Windows; Android/Termux is not listed. Compatibility is unverified. Ask LLM's upstream docs state Gemini CLI is enterprise-seat-only since 2026-06-18; consumer AI Pro/Ultra should use Antigravity where supported. |
 | Ollama | Yes, 0.31.1 | Server started on loopback; `qwen3.5:4b` is installed. Raw API returned an empty final response after 16 thinking tokens (114.65 seconds evaluation, about 0.14 tokens/sec). Ask LLM MCP call timed out at 180 seconds. Not accepted for an interactive Council turn on this S26 CPU path. |
@@ -83,9 +83,9 @@ The Ask LLM MCP server initialized successfully. That proves transport startup a
 ## Current gate
 
 - S26 execution: PASS.
-- Ask LLM MCP process startup/tool discovery: PASS; Android wrapper and host registration: pending.
+- Ask LLM MCP process startup/tool discovery: PASS; Termux wrapper and doctor: PASS; host registration and authenticated calls: pending.
 - Claude: BLOCKED pending account-owner browser approval.
-- Codex: install pending at last observation; authentication/smoke pending.
+- Codex: installed/version-checked; device login pending owner approval; authenticated smoke pending.
 - Grok: BLOCKED by auth endpoint DNS failure; authenticated smoke not proven.
 - Google: BLOCKED pending an Android-compatible authenticated CLI; do not treat enterprise Gemini CLI as the user's consumer subscription.
 - Ollama: BLOCKED for interactive S26 Council use by observed CPU latency and empty capped response.
