@@ -1,5 +1,5 @@
 # Session service summary — 2026-09-30
-Updated: 2026-09-30T21:49:44Z (2026-09-30T14:49:44-07:00 America/Los_Angeles)
+Updated: 2026-09-30T21:52:04Z (2026-09-30T14:52:04-07:00 America/Los_Angeles)
 Canonical repo: proclean808/Baseline
 Branch: codex/baseline-council-bootstrap-20260930
 Starting HEAD: 9720be2d8012bff6959ea7311b4711b773168eed
@@ -30,9 +30,16 @@ Claude CLI installed but not logged in. Codex CLI installed but device authoriza
 ## Requested Vercel action
 User asked to identify the exact project and disable Speed Insights Plus. Current API cannot identify it; browser authentication is required. No mutation has occurred. Resume after owner sign-in: inspect Speed Insights per project, find the single Plus-enabled project, disable/downgrade it, read back feature and next-cycle billing state, then ledger the result. Do not enable this per-project add-on elsewhere.
 
+## Session-start hydration and exit rule verified — 2026-09-30T21:51:17.106Z
+
+Baseline AGENTS.md now requires dated service-summary closure, ledger event, verification, commit/push/read-back, and final commit link after substantive work. Hydration injects up to 2,200 characters of agent duty instructions so this rule is in the bounded startup context.
+
 ## Handoff mechanism verified — 2026-09-30T21:49:44.126Z
 Baseline hydration selects the newest knowledge/operations/service-summary-YYYY-MM-DD.md, includes its path and digest in the receipt, injects up to 5,000 characters, and fails closed when none exists. The Codex SessionStart hook payload included this summary and the billing/bot status. Claude Code --init-only ran its configured SessionStart hook successfully and injected 11,083 characters including the summary. Unit tests: 6/6 PASS; repository validation PASS. Five worker worktrees were fast-forwarded to the implementation commit and each hydrated PASS.
 Limitation: ChatGPT Work does not expose a repo SessionStart hook in this runtime. Codex/Claude startup injection is automatic; generation/update of the summary at session close remains an explicit finalization step, not automatic transcript capture.
+
+## Hydration excerpt expanded — 2026-09-30T21:52:04.221Z
+The first 5,000-character cap cut off the later unknown-provenance section during a test. Increased the summary excerpt cap to 8,000 characters; the hydration test checks that the bot provenance caveat is included. This correction is included in the next commit.
 
 ## Grok bots
 No evidence in today's retrieved RDM trace or Baseline shows Grok custom bots were created. Today's Grok CLI was unauthenticated and check-in did not reach Grok. This does not determine who created bots in another application/session; authorship remains UNKNOWN.
@@ -43,5 +50,5 @@ No evidence in today's retrieved RDM trace or Baseline shows Grok custom bots we
 - Phone/provider playbook: knowledge/operations/council-and-phone-operations-2026-09-30.md
 - Grok attempt (not delivered): knowledge/operations/council-checkin-grok-2026-09-30.md
 - Donor qualification: knowledge/research/council-orchestration-patterns-2026-09-30.md
-- Prior event IDs: evt-pf1-20260930-029 through evt-pf1-20260930-034; this audit: evt-pf1-20260930-035.
+- Prior event IDs: evt-pf1-20260930-029 through evt-pf1-20260930-036; this closure: evt-pf1-20260930-037.
 Next: (1) authenticate Vercel, disable exact add-on and verify; (2) inspect Grok bot provenance; (3) authenticate/qualify providers with bounded calls; (4) prove explicit-membership relay; (5) implement session-close summary writer and verify a fresh-session cold start; (6) return to phone reboot/triggers.

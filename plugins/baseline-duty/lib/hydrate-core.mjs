@@ -186,7 +186,7 @@ function hydrateCore(options = {}) {
     excerpt(readme, 500),
     '',
     'AGENT DUTY INSTRUCTIONS',
-    excerpt(instructions, 700),
+    excerpt(instructions, 2200),
     '',
     'LATEST LEDGER STATE',
     excerpt(ledger, 1200),
@@ -198,7 +198,7 @@ function hydrateCore(options = {}) {
     excerpt(recoveryHydration, 800),
     '',
     'LATEST SESSION SERVICE SUMMARY: ' + (serviceSummaryPath ? path.relative(root, serviceSummaryPath) : 'MISSING'),
-    excerpt(serviceSummary, 5000),
+    excerpt(serviceSummary, 8000),
     '',
     'If this receipt is BLOCKED, stop execution. For consequential work, append ENTRY and EXIT evidence. Never convert BLOCKED or UNKNOWN into PASS.'
   ].join('\n');
