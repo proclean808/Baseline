@@ -9,6 +9,9 @@ test('hydration passes from a Baseline checkout with valid ledger state', () => 
   assert.equal(result.receipt.repository, 'proclean808/Baseline');
   assert.ok(result.receipt.commit_sha);
   assert.match(result.brief, /BASELINE COUNCIL ENTRY: PASS/);
+  assert.ok(result.receipt.granted_sources.some((source) => /^knowledge\/operations\/service-summary-\d{4}-\d{2}-\d{2}\.md$/.test(source)));
+  assert.match(result.brief, /LATEST SESSION SERVICE SUMMARY/);
+  assert.match(result.brief, /Grok bots/);
 });
 
 test('hydration fails closed outside a Baseline checkout', () => {

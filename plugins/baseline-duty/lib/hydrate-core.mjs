@@ -52,6 +52,13 @@ function newestDatedFile(dir, extension) {
   return candidates.sort().at(-1) || null;
 }
 
+function newestServiceSummary(root) {
+  const dir = path.join(root, 'knowledge/operations');
+  if (!fs.existsSync(dir)) return null;
+  const names = fs.readdirSync(dir).filter((name) => /^service-summary-\d{4}-\d{2}-\d{2}\.md$/.test(name)).sort();
+  return names.length ? path.join(dir, names.at(-1)) : null;
+}
+
 function readOptional(root, relative) {
   try { return fs.readFileSync(path.join(root, relative), 'utf8'); } catch { return ''; }
 }
@@ -107,6 +114,13 @@ function hydrateCore(options = {}) {
 
   const ledger = ledgerPath ? fs.readFileSync(ledgerPath, 'utf8') : '';
   const events = eventsPath ? fs.readFileSync(eventsPath, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+  const serviceSummaryPath = newestServiceSummary(root);
+  if (!serviceSummaryPath) failures.push('No dated session service summary found in knowledge/operations.');
+  const serviceSummary = serviceSummaryPath ? fs.readFileSync(serviceSummaryPath, 'utf8') : '';
+  if (serviceSummaryPath) {
+    const content = fs.readFileSync(serviceSummaryPath);
+    files.push({ path: path.relative(root, serviceSummaryPath), sha256: digest(content), bytes: content.length });
+  }
   let lastEvent = null;
   if (events.length) {
     try { lastEvent = JSON.parse(events.at(-1)); }
@@ -128,7 +142,7 @@ function hydrateCore(options = {}) {
     }
   }
   const timestamp = new Date().toISOString();
-  const sourceSet = REQUIRED.concat([ledgerPath, eventsPath].filter(Boolean));
+  const sourceSet = REQUIRED.concat([ledgerPath, eventsPath, serviceSummaryPath].filter(Boolean));
   const receipt = {
     receipt_type: 'baseline_hydration',
     receipt_version: 1,
@@ -182,6 +196,9 @@ function hydrateCore(options = {}) {
     '',
     'RECOVERY REGISTER: HYDRATION SECTION',
     excerpt(recoveryHydration, 800),
+    '',
+    'LATEST SESSION SERVICE SUMMARY: ' + (serviceSummaryPath ? path.relative(root, serviceSummaryPath) : 'MISSING'),
+    excerpt(serviceSummary, 5000),
     '',
     'If this receipt is BLOCKED, stop execution. For consequential work, append ENTRY and EXIT evidence. Never convert BLOCKED or UNKNOWN into PASS.'
   ].join('\n');
