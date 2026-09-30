@@ -1,5 +1,5 @@
 # Session service summary — 2026-09-30
-Updated: 2026-09-30T21:53:28Z (2026-09-30T14:53:28-07:00 America/Los_Angeles)
+Updated: 2026-09-30T21:54:39Z (2026-09-30T14:54:39-07:00 America/Los_Angeles)
 Canonical repo: proclean808/Baseline
 Branch: codex/baseline-council-bootstrap-20260930
 Starting HEAD: 9720be2d8012bff6959ea7311b4711b773168eed
@@ -56,5 +56,5 @@ No evidence in today's retrieved RDM trace or Baseline shows Grok custom bots we
 - Phone/provider playbook: knowledge/operations/council-and-phone-operations-2026-09-30.md
 - Grok attempt (not delivered): knowledge/operations/council-checkin-grok-2026-09-30.md
 - Donor qualification: knowledge/research/council-orchestration-patterns-2026-09-30.md
-- Prior event IDs: evt-pf1-20260930-029 through evt-pf1-20260930-036; this closure: evt-pf1-20260930-037.
+- Relevant event IDs: evt-pf1-20260930-029 through evt-pf1-20260930-039; consult the machine ledger for later events.
 Next: (1) authenticate Vercel, disable exact add-on and verify; (2) inspect Grok bot provenance; (3) authenticate/qualify providers with bounded calls; (4) prove explicit-membership relay; (5) implement session-close summary writer and verify a fresh-session cold start; (6) return to phone reboot/triggers.
