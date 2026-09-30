@@ -59,3 +59,14 @@ Current official builder/automation pages sell outcomes and show a route to comp
 - Replit app builder: https://replit.com/usecases
 - Android shared storage and Termux: https://github.com/termux/termux-app#storage
 - Baseline canonical ledger contract: `evidence/ledger/README.md`
+
+
+## S26 repository and Vercel inventory — 2026-09-30
+
+Read-only inventory found these Git checkout directories under Termux home: `.openclaw-hub`, `Apktool`, `Baseline`, `ClaraVerse`, `Lean.Brokerages.Template`, `OpenGrox`, `PCAPdroid`, `Platformula`, `chatbox`, `droidclaw`, `hermes-agent`, `llama-kotlin-android`, `llm-council`, `llm-council-bash`, `local-multi-llm`, `localmcpcoder`, `modular`, `sessions`. This is a discovery list, not a claim that every directory is a monorepo or an active product. Most inspected roots had an origin URL and clean status. `droidclaw`, `local-multi-llm`, and `localmcpcoder` each showed one local change. `Platformula` had 20 status entries, no resolvable HEAD, and no reported origin; preserve it and inspect its Git metadata before any repair or reset.
+
+Baseline is the only repo with five verified member worktrees at this checkpoint. Do not multiply worktrees into all discovered repos yet. First classify each repo as canonical app, donor, archive, or device tooling; identify its upstream, dirty state, build/test commands, secrets boundary, and project owner. Then use the same reviewed worker template for the active app repos.
+
+The connected Vercel team inventory lists 20 projects. Eight names appear PF1-related: `platformula-autopilot`, `platformula1-v2`, `plat-formula-one`, `plat-formula-one-4pb4`, `plat-formula-one-px9m`, `v0-platformula1`, `v0-platformulaone`, and `project-plrs3`. The connector reports `live:false` for every one inspected; latest deployments may say READY while their target is null, and some projects have SSO protection. `platformula-autopilot` reports framework Python; `plat-formula-one-4pb4` and `plat-formula-one-px9m` report Next.js; `v0-platformula1` reports Vite. These fields do not establish the canonical Git repo, production domain, or deployment intent. Do not deploy or alter domains until the project-to-repository-to-domain map is verified.
+
+Current public `www.platformula.one` crawl exposes a short founder-intelligence claim and links to `platformula-one.manus.space`. The Manus app URL was inaccessible to the read-only crawler in this pass. Therefore inspect the app in an authenticated browser and compare it against the Vercel project inventory before selecting the canonical web app.
