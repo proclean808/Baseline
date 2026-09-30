@@ -1,5 +1,5 @@
 # Session service summary — 2026-09-30
-Updated: 2026-09-30T21:52:04Z (2026-09-30T14:52:04-07:00 America/Los_Angeles)
+Updated: 2026-09-30T21:53:28Z (2026-09-30T14:53:28-07:00 America/Los_Angeles)
 Canonical repo: proclean808/Baseline
 Branch: codex/baseline-council-bootstrap-20260930
 Starting HEAD: 9720be2d8012bff6959ea7311b4711b773168eed
@@ -43,6 +43,12 @@ The first 5,000-character cap cut off the later unknown-provenance section durin
 
 ## Grok bots
 No evidence in today's retrieved RDM trace or Baseline shows Grok custom bots were created. Today's Grok CLI was unauthenticated and check-in did not reach Grok. This does not determine who created bots in another application/session; authorship remains UNKNOWN.
+
+## Final cold-start checks — 2026-09-30T21:53:28.459Z
+- Temporarily removed the dated summary; hydration returned BLOCKED with the expected missing-summary failure. Restored it immediately after the check.
+- Claude Code --init-only invoked the configured SessionStart hook successfully and included the current Baseline brief.
+- All five worker worktrees are clean at the same current commit and each hydration receipt returned PASS.
+- Root acceptance after final ledger update: unit tests 6/6, npm run validate PASS, direct Codex hook confirms service summary, bot-provenance caveat, and close-out rule.
 
 ## Evidence index and next actions
 - Daily ledger: evidence/ledger/2026/09/2026-09-30.md
