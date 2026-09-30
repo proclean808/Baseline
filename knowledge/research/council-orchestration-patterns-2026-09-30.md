@@ -21,3 +21,11 @@ Reviewed 2026-09-30. Sources are upstream project/product pages; Android behavio
 3. Syncthing peer/folder setup on Alpha and Beta.
 4. Alpha task-envelope ping -> Beta watcher ACK -> receipt synced back.
 5. Next: test daemon survival and Android boot/button trigger; then qualify authenticated providers and multi-member relay.
+
+
+## Alpha/Termux qualification update — 2026-09-30
+Pinned upstream `ryderderder/orchestrator` at `5bc35eb1432dafe2f49faaf80a900c7a2af0c336` (MIT). S26 has Python 3.14.6 and tmux 3.7c; invoking the Python source directly works and reports Android as the environment.
+The upstream executable's `#!/usr/bin/env python3` shebang fails on Termux because `/usr/bin/env` is absent. No upstream install script, provider CLI installer, config initializer or global integration was run.
+Upstream test suite: 446 tests, 19 skipped, 2 failures on Termux. One failure is the already-in-tmux installer path returning 126 from the missing shebang interpreter; the second provider-discovery test expected `locked out` but received `found` in its isolated installer scenario.
+`doctor` confirms tmux/Python are usable but reports no config, no statusline wiring, and missing install-source metadata. Providers: Claude locked out, Codex locked out, Grok quiet based on an inferred local-data heuristic, Gemini not installed. `grok models` then explicitly reported “not authenticated”; a no-call route dry-run nevertheless selected Grok. Therefore, never treat the Grok heuristic/route result as Council readiness.
+Decision: good source for provider CLI, tmux teammate, worktree, routing and lifecycle patterns. Not accepted as the live Android Council runner until a Termux launcher and strict native-auth gate are verified. No model call was made and no config/provider auth was changed.
