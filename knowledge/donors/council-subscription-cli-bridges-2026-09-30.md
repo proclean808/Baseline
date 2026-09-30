@@ -1,96 +1,97 @@
-# Council Subscription-CLI Bridge Donors — 2026-09-30
+# Council Bridge Donors and S26 Qualification — 2026-09-30
 
-Status: DONOR DECISION / IMPLEMENTATION CANDIDATE
-Canonical product spelling: PlatFormula.One
-Target: use already-paid, already-authenticated local AI applications/CLIs live and directly. Do not replace them with a developer-API-key farm.
+Status: implementation in progress; Council is NOT GREEN.
+Canonical product spelling: PlatFormula.One.
+Canonical state: `proclean808/Baseline`.
+Policy: use paid subscription CLIs and native authentication where supported. Do not substitute a developer API-key farm.
 
 ## Requirement
 
-Expose authenticated Council members through machine-callable MCP and/or OpenAI-compatible HTTP while retaining their native subscription/CLI authentication and persistent sessions.
+Expose the user's authenticated Council CLIs through machine-callable MCP and/or HTTP while preserving native auth and supported session continuity:
 
-Council targets:
-- OpenAI Codex / ChatGPT-side coding agent
-- Anthropic Claude Code
-- Google Gemini / Antigravity
+- OpenAI Codex / ChatGPT plan
+- Anthropic Claude Code subscription
+- Google Antigravity/Gemini
 - xAI Grok
 - Ollama/local models
 
-Shared-state goal:
-- selected thread/update material can be distributed to included Council members without manual copy/paste;
-- members can be explicitly included or excluded per run;
-- Baseline remains durable canonical state;
-- Logic Lattice remains authorization boundary;
-- Evidence Ledger records who did what, when, with what result.
+Shared state must be explicit per run (include/exclude), with Baseline canonical, Logic Lattice governing consequential actions, and Evidence Ledger recording observations and outcomes.
 
-## Primary donors
+## Donor qualification
 
-### superstruct/great.sh
-- Repository: https://github.com/superstruct/great.sh
-- License: Apache-2.0
-- Language: Rust
-- Role candidate: smallest unified binary/MCP bridge.
-- Qualification target: detect installed authenticated Claude/Codex/Gemini/Grok/Ollama CLIs and expose them without separate developer API keys.
-- Do not treat as accepted until target-device build/runtime tests pass.
+### Lykhoyda/ask-llm — selected MCP bridge candidate
 
-### Cycl0o0/rAInbow-Code
-- Repository: https://github.com/Cycl0o0/rAInbow-Code
-- License: AGPL-3.0
-- Language: Go
-- Repository description explicitly targets Claude Code, OpenAI Codex, Antigravity/Gemini and Grok collaboration on one shared project, with a turn-taking multi-agent relay and MCP bridge.
-- Role candidate: Council collaboration/session/relay donor.
-- License boundary must be reviewed before code assimilation. Prefer process boundary if needed.
-
-### drewstone/cli-bridge
-- Repository: https://github.com/drewstone/cli-bridge
+- Repository: https://github.com/Lykhoyda/ask-llm
+- Release installed on S26: `@ask-llm/mcp@1.1.0`, released 2026-09-29
 - License: MIT
-- Language: TypeScript
-- Repository description: expose coding-CLI subscriptions including Claude Code and Codex as one OpenAI-compatible HTTP API with persistent session resume.
-- Role candidate: HTTP compatibility plane above authenticated subscription CLIs.
+- Upstream package requires Node.js >=24 and routes to local provider CLIs, Antigravity, and Ollama.
+- S26 has Node v24.18.0. The pinned package installed successfully (96 packages).
+- Target test: the Node entrypoint initialized as MCP v1.1.0 and returned `tools/list`; tools include `ask-llm`, `multi-llm`, `ping`, `get-usage-stats`, and `diagnose`.
+- Android adaptation is not complete. Its generated executable fails because Termux lacks `/usr/bin/env`; the server works when invoked via the Termux Node binary and installed package path. Add and verify a Termux wrapper before host registration.
+- Upstream prerequisites list Linux/macOS; Android is not listed as a supported host. Treat the observed MCP initialization as a compatibility proof, not a vendor support claim.
+- The release changelog advertises `doctor --live`, but the installed v1.1.0 CLI returned `unknown_argument`. Do not rely on that flag without an upstream fix/release.
 
-## Existing local-model plane
+### superstruct/great.sh — bridge confirmed, unsuitable for paid-subscription-only composition
 
-doublewordai/llmux remains the local inference-server multiplexer. It is not the subscription-agent bridge.
+- Repository: https://github.com/superstruct/great.sh
+- License: Apache-2.0; Rust.
+- It is a real multi-backend MCP bridge for Gemini, Codex, Claude, Grok, and Ollama.
+- Its README's backend diagram specifies API keys for Gemini, Codex, and Grok, while Claude uses login and Ollama is local. That does not meet the no-developer-key requirement for the paid frontier members. Do not select it for this composition without verified subscription-auth support.
 
-Proposed composition:
+### Cycl0o0/rAInbow-Code — relay candidate, not installed
 
-paid authenticated CLIs
-  -> great.sh-style unified MCP bridge
-  -> rAInbow-style Council relay/session semantics
-  -> cli-bridge-style OpenAI-compatible HTTP facade where useful
-  -> ModelCLAW
-  -> Logic Lattice
-  -> executor
-  -> Evidence Ledger
-  -> Baseline
+- Repository: https://github.com/Cycl0o0/rAInbow-Code
+- License: AGPL-3.0.
+- The repository describes Claude Code, Codex, Antigravity/Gemini, and Grok collaboration, a turn-taking relay, shared project workspace, and MCP tools.
+- No S26 build/runtime qualification has been performed. Review AGPL boundaries before assimilation; retain a process boundary if evaluated.
 
-Local inference:
-Ollama/llama.cpp/etc -> llmux -> same ModelCLAW capability plane.
+### drewstone/cli-bridge — HTTP candidate, not installed
 
-## Acceptance gate
+- Repository: https://github.com/drewstone/cli-bridge
+- License: MIT.
+- Candidate for an OpenAI-compatible HTTP facade over coding CLIs. No S26 build/runtime qualification has been performed.
 
-1. Pin exact upstream commits/releases and record licenses.
-2. Build/test each donor untouched before modification.
-3. Verify actual target-device compatibility (S26/Termux aarch64 and Linux where applicable).
-4. Detect installed provider binaries; never infer availability.
-5. Verify native authentication/session state without extracting or copying secrets.
-6. One smoke request per Council member.
-7. Verify persistent session/resume where supported.
-8. Run one multi-member Council prompt with explicit include/exclude membership.
-9. Capture per-member request/result timestamps and transcript/artifact references.
-10. Logic Lattice gate for consequential actions.
-11. Write ENTRY/EXECUTION/VERIFICATION/EXIT events to Evidence Ledger.
-12. Commit configuration/adapters/evidence to Baseline and read back.
-13. Only then mark provider/Council path GREEN.
+## S26 execution and provider evidence
 
-## Current evidence status
+Target identified by `getprop ro.product.model`: `SM-S948U1`. The Remote Desktop Commander Termux executor is reachable (pong at 2026-09-30T11:41:07.812Z). The account link's display label did not match the observed device model.
 
-- Donor repositories were verified through GitHub on 2026-09-30.
-- great.sh: public, Apache-2.0, Rust.
-- rAInbow-Code: public, AGPL-3.0, Go; repository metadata explicitly describes Claude/Codex/Antigravity-Gemini/Grok collaboration and MCP bridge.
-- cli-bridge: public, MIT, TypeScript; repository metadata explicitly describes subscription-CLI to OpenAI-compatible HTTP bridging with persistent session resume.
-- S26 execution remains BLOCKED at the remote executor transport in the current ChatGPT path; no target-device installation or smoke test is claimed from this record.
-- llmux 2.4.0 was previously recorded as installed on both AlphaBetaDroids; operational model-switching still requires a fresh verified smoke test.
+Observed before new installation:
 
-## Next implementation gate
+| Member | Installed | Authenticated / live status |
+|---|---|---|
+| Claude Code | Yes, 2.1.112 | `claude auth status`: logged out. Subscription login opened the browser flow and is waiting for account-owner approval. |
+| Codex | No | Pinned Termux build `@mmmbuto/codex-cli-termux@0.156.1-termux.1` install was still running at last observation; verify exit, version, then native ChatGPT login. Apache-2.0 community fork; package integrity is recorded in the ledger. |
+| Grok | Grok Build CLI present | Auth unknown. One bridge call exited 1 and was classified as a safety/usage refusal. Device-code login failed DNS lookup to `auth.x.ai`; no authentication claim. |
+| Antigravity/Gemini | No `agy` or `gemini` binary | Google's official CLI installation docs list macOS, Linux, and Windows; Android/Termux is not listed. Compatibility is unverified. Ask LLM's upstream docs state Gemini CLI is enterprise-seat-only since 2026-06-18; consumer AI Pro/Ultra should use Antigravity where supported. |
+| Ollama | Yes, 0.31.1 | Server started on loopback; `qwen3.5:4b` is installed. Raw API returned an empty final response after 16 thinking tokens (114.65 seconds evaluation, about 0.14 tokens/sec). Ask LLM MCP call timed out at 180 seconds. Not accepted for an interactive Council turn on this S26 CPU path. |
 
-Restore executable S26 transport -> inspect installed CLI binaries/auth state -> pin donor revisions -> build/test donor(s) untouched -> individual provider smoke tests -> Council relay test -> ledger receipts -> Baseline commit/read-back -> Vercel Gateway page/tab.
+The Ask LLM MCP server initialized successfully. That proves transport startup and tool discovery only; it does not prove provider auth or Council relay acceptance.
+
+## Acceptance gates
+
+1. Pin donor release/commit and record license and package integrity.
+2. Build/install untouched upstream donor and record target-device compatibility.
+3. Detect each provider executable and inspect auth status without reading or copying secrets.
+4. Run one bounded smoke call per authenticated member.
+5. Verify persistent session/resume where supported.
+6. Run multi-member relay with explicit include/exclude membership and capture every member result.
+7. Verify latency and usable response content, not just process exit code.
+8. Store ENTRY, DISCOVERY, EXECUTION, VERIFICATION, COMMIT, and EXIT events in the Evidence Ledger.
+9. Commit configuration and evidence to Baseline and read back the exact blob/commit.
+10. Only then mark Council GREEN and proceed to the PlatFormula.One Vercel Gateway tab.
+
+## Current gate
+
+- S26 execution: PASS.
+- Ask LLM MCP process startup/tool discovery: PASS; Android wrapper and host registration: pending.
+- Claude: BLOCKED pending account-owner browser approval.
+- Codex: install pending at last observation; authentication/smoke pending.
+- Grok: BLOCKED by auth endpoint DNS failure; authenticated smoke not proven.
+- Google: BLOCKED pending an Android-compatible authenticated CLI; do not treat enterprise Gemini CLI as the user's consumer subscription.
+- Ollama: BLOCKED for interactive S26 Council use by observed CPU latency and empty capped response.
+- Multi-member Council relay: NOT RUN; no authenticated quorum.
+- Vercel Gateway implementation: not started because the preceding Council gate is not green.
+
+## Evidence
+
+Detailed machine events for this execution are in `evidence/ledger/events/2026/09/2026-09-30.jsonl`. The original donor repository references remain links above; current S26 results supersede any earlier note that S26 transport was still unavailable.
