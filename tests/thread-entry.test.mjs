@@ -26,6 +26,10 @@ test('entry receipt binds opening time, HEAD, and SHA-256 source digests', (t) =
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, `fixture ${file}\n`);
   }
+  const headFile = path.join(root, '.git', 'refs', 'heads', 'main');
+  fs.mkdirSync(path.dirname(headFile), { recursive: true });
+  fs.writeFileSync(path.join(root, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+  fs.writeFileSync(headFile, `${fixtureSha}\n`);
   const result = writeEntry(parseArgs(fixtureArgs), root, '2026-10-02T16:34:31.000Z');
   assert.equal(result.thread_opened_at, '2026-10-02T16:33:34.000Z');
   assert.equal(result.repo_commit_sha, fixtureSha);
@@ -44,5 +48,11 @@ test('entry blocks if opening time, repo HEAD, or required sources are missing',
   assert.throws(() => parseArgs(fixtureArgs.map((x, i) => i === 3 ? 'bad-sha' : x)), /40-character current Git HEAD SHA/);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'baseline-entry-missing-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const headFile = path.join(root, '.git', 'refs', 'heads', 'main');
+  fs.mkdirSync(path.dirname(headFile), { recursive: true });
+  fs.writeFileSync(path.join(root, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+  fs.writeFileSync(headFile, `${fixtureSha}\n`);
   assert.throws(() => writeEntry(parseArgs(fixtureArgs), root), /required source unavailable:/);
+  const otherHeadArgs = fixtureArgs.map((value, index) => index === 3 ? '1111111111111111111111111111111111111111' : value);
+  assert.throws(() => writeEntry(parseArgs(otherHeadArgs), root, '2026-10-02T16:34:31.000Z'), /supplied repo commit does not match checkout HEAD/);
 });
