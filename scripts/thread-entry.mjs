@@ -35,8 +35,34 @@ export function parseArgs(argv) {
   return result;
 }
 
+function readCheckoutHead(root) {
+  const gitEntry = path.join(root, '.git');
+  if (!fs.existsSync(gitEntry)) fail('checkout .git metadata is unavailable');
+  let gitDir = gitEntry;
+  if (fs.statSync(gitEntry).isFile()) {
+    const pointer = fs.readFileSync(gitEntry, 'utf8').trim().match(/^gitdir:\s*(.+)$/);
+    if (!pointer) fail('checkout .git pointer is invalid');
+    gitDir = path.resolve(root, pointer[1]);
+  }
+  const headText = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
+  if (/^[0-9a-f]{40}$/i.test(headText)) return headText;
+  const ref = headText.match(/^ref:\s*(refs\/(?:heads|remotes|tags)\/[A-Za-z0-9._/-]+)$/);
+  if (!ref || ref[1].split('/').includes('..')) fail('checkout HEAD ref is invalid');
+  const refFile = path.join(gitDir, ...ref[1].split('/'));
+  if (fs.existsSync(refFile)) return fs.readFileSync(refFile, 'utf8').trim();
+  const packed = path.join(gitDir, 'packed-refs');
+  if (fs.existsSync(packed)) {
+    const line = fs.readFileSync(packed, 'utf8').split(/\r?\n/).find((item) => item.endsWith(` ${ref[1]}`));
+    if (line) return line.split(' ', 1)[0];
+  }
+  fail(`checkout HEAD target unavailable: ${ref[1]}`);
+}
+
 export function writeEntry(args, root = process.cwd(), recordedAt = new Date().toISOString()) {
   root = path.resolve(root);
+  const checkoutHead = readCheckoutHead(root);
+  if (!/^[0-9a-f]{40}$/i.test(checkoutHead)) fail('checkout HEAD is malformed');
+  if (checkoutHead.toLowerCase() !== args['repo-commit'].toLowerCase()) fail('supplied repo commit does not match checkout HEAD');
   const baselineSources = [
     'README.md',
     'AGENTS.md',
