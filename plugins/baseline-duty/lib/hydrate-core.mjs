@@ -106,6 +106,7 @@ function hydrateCore(options = {}) {
   try { policy = JSON.parse(readOptional(root, '.council/duty-policy.json')); }
   catch { failures.push('Invalid JSON: .council/duty-policy.json'); }
   if (policy && policy.entry_state !== 'AUTHORIZED_STATELESSNESS') failures.push('Duty policy entry_state is not AUTHORIZED_STATELESSNESS.');
+  if (policy && policy.exit_state !== 'ACCOUNTED_EGRESS') failures.push('Duty policy exit_state is not ACCOUNTED_EGRESS.');
 
   const ledgerPath = newestDatedFile(path.join(root, 'evidence/ledger'), '.md');
   const eventsPath = newestDatedFile(path.join(root, 'evidence/ledger/events'), '.jsonl');
@@ -158,7 +159,7 @@ function hydrateCore(options = {}) {
     working_tree: status ? 'dirty' : 'clean',
     retained_state_assumptions: retained,
     available_tools: toolList,
-    granted_sources: sourceSet.map((x) => path.relative(root, x)),
+    granted_sources: sourceSet.map((x) => path.isAbsolute(x) ? path.relative(root, x) : x),
     source_files: files,
     latest_event_id: lastEvent?.event_id || null,
     latest_event_result: lastEvent?.result || null,

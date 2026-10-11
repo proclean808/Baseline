@@ -1,22 +1,21 @@
 #!/usr/bin/env node
-import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { hydrateCore } from '../plugins/baseline-duty/lib/hydrate-core.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const required = ['AGENTS.md', 'docs/CONTEXT.md', 'protocols/COUNCIL_ENTRY_EXIT.md'];
-const missing = required.filter((path) => !existsSync(resolve(root, path)));
-if (missing.length) {
-  console.error(`BASELINE_ENTRY_BLOCKED missing ${missing.join(', ')}`);
-  process.exit(1);
+const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
+  const split = arg.indexOf('=');
+  return [arg.slice(2, split), arg.slice(split + 1)];
+}));
+const missing = ['actor', 'runtime', 'role', 'tools', 'retained'].filter((key) => !args[key]?.trim());
+const result = missing.length
+  ? { ok: false, failures: ['Missing entry declarations: ' + missing.join(', ')], receipt: null, brief: '' }
+  : hydrateCore({ cwd: root, actor: args.actor, runtime: args.runtime, role: args.role,
+      tools: args.tools.split(',').filter(Boolean), retained: args.retained });
+if (args.format === 'json') process.stdout.write(JSON.stringify(result) + '\n');
+else {
+  process.stdout.write(result.brief + '\n');
+  console.log(result.ok ? 'ENTRY_READY: no authority granted.' : 'BASELINE_ENTRY_BLOCKED: ' + result.failures.join('; '));
 }
-
-console.log(`BASELINE_ENTRY ${new Date().toISOString()}`);
-for (const path of required) {
-  console.log(`\n=== ${path} ===\n${readFileSync(resolve(root, path), 'utf8')}`);
-}
-const git = spawnSync('git', ['status', '--short', '--branch'], { cwd: root, encoding: 'utf8' });
-if (git.status === 0) console.log(`\n=== git status ===\n${git.stdout}`);
-else console.log('\n=== git status ===\nUnavailable; verify checkout and branch before editing.');
-console.log('ENTRY_READY: check dated claims against live sources before use; no authority or account history is conferred by this briefing.');
+if (!result.ok) process.exitCode = 2;

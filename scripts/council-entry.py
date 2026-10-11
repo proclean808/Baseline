@@ -2,7 +2,7 @@
 """PlatFormula.One Council entry: bounded context and evidence receipt, no authority grant."""
 import argparse, datetime, hashlib, json, os, pathlib, subprocess, sys, tempfile
 
-CANONICAL = ["AGENTS.md", ".council/duty-policy.json", "docs/CONTEXT.md", "protocols/COUNCIL_ENTRY_EXIT.md", "scripts/context-entry.mjs"]
+CANONICAL = ["AGENTS.md", ".council/duty-policy.json", "docs/CONTEXT.md", "protocols/COUNCIL_ENTRY_EXIT.md", "scripts/context-entry.mjs", "plugins/baseline-duty/lib/hydrate-core.mjs"]
 
 def sha(data): return hashlib.sha256(data).hexdigest()
 def block(message): raise SystemExit("BLOCKED: " + message)
@@ -25,13 +25,18 @@ def main():
     head=subprocess.run(["git","rev-parse","HEAD"],cwd=root,text=True,capture_output=True,check=True).stdout.strip()
     status=subprocess.run(["git","status","--porcelain","--",*CANONICAL],cwd=root,text=True,capture_output=True,check=True).stdout
     if status.strip(): block("canonical files dirty")
-    result=subprocess.run(["node","scripts/context-entry.mjs"],cwd=root,text=True,capture_output=True,timeout=90)
-    if result.returncode or "ENTRY_READY" not in result.stdout: block("context entry failed: "+result.stderr[-500:])
+    result=subprocess.run(["node","scripts/context-entry.mjs","--format=json",
+        "--actor="+args.actor,"--runtime="+args.runtime,"--role="+args.role,
+        "--tools="+args.tools,"--retained="+args.retained_state],cwd=root,text=True,capture_output=True,timeout=90)
+    try: hydration=json.loads(result.stdout)
+    except json.JSONDecodeError: block("invalid hydration response: "+result.stderr[-500:])
+    if result.returncode or not hydration.get("ok"): block("context entry failed: "+"; ".join(hydration.get("failures",[])))
     hashes={name:sha((root/name).read_bytes()) for name in CANONICAL}
     record={"schema":"platformula.one/council-entry/v1","state":"ENTRY_READY","authority_granted":False,
         "actor_id":args.actor,"runtime":args.runtime,"role":args.role,"available_tools":args.tools,
         "granted_sources":args.sources,"retained_state_assumptions":args.retained_state,
-        "commit":head,"canonical_sha256":hashes,"briefing_sha256":sha(result.stdout.encode()),
+        "commit":head,"canonical_sha256":hashes,"briefing_sha256":sha(hydration["brief"].encode()),
+        "hydration_receipt":hydration["receipt"],
         "timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat()}
     state=pathlib.Path.home()/".local/state/PlatFormula.One/council"
     state.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -44,7 +49,7 @@ def main():
         os.replace(tmp,dest)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
-    sys.stdout.write(result.stdout)
+    sys.stdout.write(hydration["brief"]+"\nENTRY_READY: no authority granted.\n")
     print("PLATFORMULA.ONE_ENTRY_PASS",str(dest),"AUTHORITY=NONE")
 if __name__=="__main__":
     main()

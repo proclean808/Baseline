@@ -16,6 +16,11 @@ These existing implementations are combined here, with a single `npm run check` 
 It runs the Node suite, repository validation, and Python continuity harness suite. Python 3.10+
 and Node 20+ are required; no third-party runtime packages are added.
 
+Manual Council entry, Codex and Claude startup adapters now use the same hydration core. Manual
+entry includes the newest summary and ledger, blocks when either is missing, and carries that
+source receipt in its Council entry record. The core reports repository-relative source paths.
+Adapter process tests prove payload generation; they do not prove host hook invocation or model delivery.
+
 ## Entry and evidence
 
 Run `node scripts/hydrate.mjs --format=brief` before project work. On a committed checkout, run
@@ -57,7 +62,8 @@ or independent on-device verification was available in this runtime. Council rem
   (release 2026-10-11 02:01 PDT).
 - Mobile Harness v1.0.7 APK: <https://github.com/techjarves/Mobile-Harness/releases/download/v1.0.7/mobile-harness-online-v1.0.7.apk>
   (release 2026-10-11 00:15 PDT).
-- Neither app is confirmed as the news-feed item. Neither was installed.
+- Neither app is confirmed as the news-feed item. The user reported both installed and configured
+  at 2026-10-11 10:36 PDT. This runtime did not install them or verify their device state.
 - First supplied Google share resolves to <https://www.youtube.com/watch?v=anPsS6huQk0>,
   titled "Introducing EmbeddingGemma 2: An open model for natively multimodal embeddings".
 - S5 source resolves to <https://www.youtube.com/watch?v=zH3XQ0Pqif8>; video page failed to load.
