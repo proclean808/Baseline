@@ -40,7 +40,9 @@ class AgentctlTests(unittest.TestCase):
             prompt = self.prompt_file(tmp)
             code = """assert '--tools' in sys.argv and sys.argv[sys.argv.index('--tools')+1] == ''
 assert '--strict-mcp-config' in sys.argv
-assert sys.argv[sys.argv.index('--permission-mode')+1] == 'plan'
+assert sys.argv[sys.argv.index('--permission-mode')+1] == 'dontAsk'
+assert '--append-system-prompt' in sys.argv
+assert 'final answer in plain text' in sys.argv[sys.argv.index('--append-system-prompt')+1]
 assert sys.argv[sys.argv.index('--setting-sources')+1] == ''
 assert 'ANTHROPIC_API_KEY' not in os.environ
 assert '$(literal)' in sys.stdin.read()
@@ -72,6 +74,41 @@ print(json.dumps({'type':'result','subtype':'success','is_error':False,'result':
             files = list(Path(tmp).glob("*.claude.stderr"))
             self.assertEqual(len(files), 1)
             self.assertEqual(files[0].stat().st_mode & 0o777, 0o600)
+
+    def test_claude_tool_markup_rejected_before_answer_file(self):
+        for answer in ('<function_calls><invoke name="Write">text</invoke></function_calls>',
+                       '<InVoKe name="Write"/>', '< / function_calls >',
+                       '&lt;invoke name="Write"&gt;text&lt;/invoke&gt;',
+                       '<tool_use>text</tool_use>', '<ant:invoke name="Write"/>'):
+            with self.subTest(answer=answer), tempfile.TemporaryDirectory() as tmp:
+                code = "print(json.dumps({'type':'result','subtype':'success','is_error':False,'result':" + repr(answer) + "}))"
+                fake = self.fake_claude(tmp, code)
+                with patch.object(agent, "need", return_value=fake), patch.object(agent, "private_dir", return_value=Path(tmp)), self.assertRaisesRegex(agent.AgentError, "tool-call markup"):
+                    agent.claude_answer(self.prompt_file(tmp))
+                self.assertEqual(list(Path(tmp).glob('*.answer.txt')), [])
+
+    def test_spoken_answer_plain_text_and_fenced_code(self):
+        self.assertEqual(agent.validate_spoken_answer('  Four.\n'), 'Four.')
+        self.assertEqual(agent.validate_spoken_answer('Compare 3 < 5 and 5 > 3.'), 'Compare 3 < 5 and 5 > 3.')
+        with self.assertRaisesRegex(agent.AgentError, 'fenced code'):
+            agent.validate_spoken_answer('```xml\n<response>Example</response>\n```')
+
+    def test_tts_tool_markup_refused_before_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(tmp) / 'text';text.write_text('<invoke name="Write">text</invoke>');text.chmod(0o600)
+            with patch.object(agent, "need", return_value='fake-tts'), patch.object(agent.subprocess, 'run') as run:
+                with self.assertRaisesRegex(agent.AgentError, 'tool-call markup'):
+                    agent.speak(text)
+                run.assert_not_called()
+
+    def test_voice_tool_markup_stops_before_tts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prompt = self.prompt_file(tmp)
+            fake = self.fake_claude(tmp, "print(json.dumps({'type':'result','subtype':'success','is_error':False,'result':'<function_calls><invoke name=\"Write\"/></function_calls>'}))")
+            with patch.object(agent, 'need', return_value=fake), patch.object(agent, 'private_dir', return_value=Path(tmp)), patch.object(agent, 'capture_speech', return_value={'transcript_path':str(prompt)}), patch.object(agent, 'speak') as tts:
+                with self.assertRaisesRegex(agent.AgentError, 'failed during claude'):
+                    agent.voice()
+                tts.assert_not_called()
 
     def test_bounded_cli_stdout_cap(self):
         with tempfile.TemporaryDirectory() as tmp:

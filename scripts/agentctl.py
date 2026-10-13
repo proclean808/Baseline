@@ -3,9 +3,11 @@
 import argparse
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import selectors
 import signal
@@ -20,6 +22,16 @@ LAUNCHER_SHA = "98a1209a9a2acefe9d3edf3b165022dbe5b094ce4777fa6594a02a2e3655319b
 BACKEND_SHA = "ef8514274321679d97f1c7f2ad251890d7f073f2fca743859f379bff55085ac8"
 CLAUDE_OUTPUT_LIMIT = 128 * 1024
 CLAUDE_TIMEOUT = 90
+SPOKEN_ANSWER_INSTRUCTION = (
+    "Return only your final answer in plain text suitable for spoken playback. "
+    "Keep it concise. You have no tools in this turn. Do not simulate tool calls, "
+    "file writes, execution, XML, JSON, fenced code, or a planning workflow. "
+    "If an action requires a tool, state that limitation in ordinary spoken language."
+)
+TOOL_MARKUP = re.compile(
+    r"<\s*/?\s*(?:[A-Za-z_][\w.-]*:)?(?:function_calls?|invoke|tool_calls?|tool_use)\b",
+    re.IGNORECASE,
+)
 
 
 class AgentError(ValueError):
@@ -133,6 +145,7 @@ def private_text(path):
 def speak(path):
     command = need("termux-tts-speak")
     data = private_text(path)
+    validate_spoken_answer(data.decode("utf-8"))
     root = private_dir()
     out, output = private_output(root, ".tts.stdout")
     err, errors = private_output(root, ".tts.stderr")
@@ -208,6 +221,19 @@ def bounded_cli(args, prompt, env, cwd, output, errors, timeout=CLAUDE_TIMEOUT, 
                     stream.close()
 
 
+def validate_spoken_answer(answer):
+    """Reject simulated tool transcripts before storing an answer or invoking TTS."""
+    if not isinstance(answer, str) or not answer.strip() or len(answer) > 8000:
+        raise AgentError("Claude answer is empty or exceeds the size limit")
+    if any(not c.isprintable() and c not in "\n\r\t" for c in answer):
+        raise AgentError("Claude answer contains control characters")
+    if TOOL_MARKUP.search(html.unescape(answer)):
+        raise AgentError("Spoken answer contains tool-call markup")
+    if "```" in answer or "~~~" in answer:
+        raise AgentError("Spoken answer contains fenced code")
+    return answer.strip()
+
+
 def claude_answer(transcript):
     command = need("claude")
     prompt = private_text(transcript)
@@ -216,7 +242,8 @@ def claude_answer(transcript):
     err, errors = private_output(root, ".claude.stderr")
     out.close();err.close()
     args = [command, "-p", "--tools", "", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
-            "--output-format", "json", "--setting-sources", "", "--permission-mode", "plan"]
+            "--output-format", "json", "--setting-sources", "", "--permission-mode", "dontAsk",
+            "--append-system-prompt", SPOKEN_ANSWER_INSTRUCTION]
     bounded_cli(args, prompt, pro_environment(), root, output, errors)
     try:
         result = json.loads(output.read_bytes())
@@ -225,11 +252,7 @@ def claude_answer(transcript):
     if (not isinstance(result, dict) or result.get("type") != "result" or result.get("subtype") != "success"
             or result.get("is_error") is not False):
         raise AgentError("Claude did not return a successful result")
-    answer = result.get("result")
-    if not isinstance(answer, str) or not answer.strip() or len(answer) > 8000:
-        raise AgentError("Claude answer is empty or exceeds the size limit")
-    if any(not c.isprintable() and c not in "\n\r\t" for c in answer):
-        raise AgentError("Claude answer contains control characters")
+    answer = validate_spoken_answer(result.get("result"))
     stream, path = private_output(root, ".answer.txt")
     with stream:
         stream.write((answer.strip() + "\n").encode())
