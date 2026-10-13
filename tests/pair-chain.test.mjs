@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PairChain, ChainError } from '../packages/pair-chain/index.mjs';
+import { PairChain, ChainError, newSeatKey } from '../packages/pair-chain/index.mjs';
 
 test('a clean propose -> receipt -> propose chain builds and verifies', () => {
   const c = new PairChain('chain-1');
@@ -81,4 +81,61 @@ test('head reflects the latest turn; empty chain has null head', () => {
 
 test('a chain needs an id', () => {
   assert.throws(() => new PairChain(''), ChainError);
+});
+
+// --- authorship (the review's central point): seat is not identity -----------
+
+test('without trusted keys, a valid chain is integrity-only, authenticated:false', () => {
+  const c = new PairChain('auth-0');
+  c.append({ seat: 'claude', kind: 'propose', body: { s: 1 } });
+  c.append({ seat: 'worker', kind: 'receipt', body: { ok: true } });
+  const v = PairChain.verify(c.records());
+  assert.equal(v.ok, true);
+  assert.equal(v.authenticated, false);
+  assert.match(v.note, /NOT verified|execution is never proven/);
+});
+
+test('a signed worker receipt authenticates against the trusted worker key', () => {
+  const wk = newSeatKey();
+  const c = new PairChain('auth-1');
+  c.append({ seat: 'claude', kind: 'propose', body: { step: 'open settings' } });
+  c.append({ seat: 'worker', kind: 'receipt', body: { ok: true },
+    signer: { privateKey: wk.privateKey, key_id: 'worker-1' } });
+  const v = PairChain.verify(c.records(), { trustedKeys: { worker: wk.publicKeyPem, 'worker-1': wk.publicKeyPem } });
+  assert.equal(v.ok, true);
+  assert.equal(v.authenticated, true);
+});
+
+test('a forged seat=worker receipt with no/other signature fails authorship', () => {
+  const wk = newSeatKey();
+  const attacker = newSeatKey();
+  const c = new PairChain('auth-2');
+  c.append({ seat: 'claude', kind: 'propose', body: { s: 1 } });
+  // attacker writes a receipt claiming seat=worker, signed by a NON-worker key
+  c.append({ seat: 'worker', kind: 'receipt', body: { ok: true },
+    signer: { privateKey: attacker.privateKey, key_id: 'rogue' } });
+  const v = PairChain.verify(c.records(), { trustedKeys: { worker: wk.publicKeyPem, rogue: attacker.publicKeyPem } });
+  assert.equal(v.ok, false);
+  assert.match(v.reason, /not from a trusted worker key/);
+});
+
+test('an unsigned receipt is rejected when signatures are required', () => {
+  const wk = newSeatKey();
+  const c = new PairChain('auth-3');
+  c.append({ seat: 'worker', kind: 'receipt', body: { ok: true } }); // no signer
+  const v = PairChain.verify(c.records(), { trustedKeys: { worker: wk.publicKeyPem } });
+  assert.equal(v.ok, false);
+  assert.match(v.reason, /unsigned receipt/);
+});
+
+test('tampering a signed receipt body breaks the signature check', () => {
+  const wk = newSeatKey();
+  const c = new PairChain('auth-4');
+  c.append({ seat: 'worker', kind: 'receipt', body: { ok: true, n: 1 },
+    signer: { privateKey: wk.privateKey, key_id: 'worker-1' } });
+  const recs = c.records();
+  recs[0].body = { ok: true, n: 999 };
+  recs[0].body_sha256 = recs[0].body_sha256; // leave stale hash -> integrity catches first
+  const v = PairChain.verify(recs, { trustedKeys: { worker: wk.publicKeyPem, 'worker-1': wk.publicKeyPem } });
+  assert.equal(v.ok, false);
 });

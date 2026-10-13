@@ -4,9 +4,21 @@
   "summary": "Repo-as-bus handoff between two independent agents (e.g. a ChatGPT seat and a Claude seat) with a phone-side Termux worker as the only executor. Neither agent links to the other; each writes typed turn records into a shared tree and reads the other's. The repo is the wire. No agent authorizes its own proposal; execution is the worker's, canonicalization is the Sentry's.",
   "pattern": "agent A writes TURN(propose) -> worker reads, executes, writes TURN(receipt) -> agent B reads receipt, writes next TURN(propose) -> ...",
   "turn_record": {
-    "fields": ["turn_id", "chain_id", "seq", "seat", "kind", "parent", "body", "body_sha256", "prev_sha256", "ts"],
+    "fields": ["turn_id", "chain_id", "seq", "seat", "kind", "parent", "body", "body_sha256", "prev_sha256", "ts", "key_id", "sig"],
     "seat_values": ["claude", "chatgpt", "worker"],
     "kind_values": ["propose", "receipt", "note", "handoff", "halt"]
+  },
+  "three_checks": {
+    "comment": "These are independent. A pass on one is not a pass on another; never report a structurally valid chain as authorized or executed.",
+    "integrity": "records unmodified and contiguous — hash chain (prev_sha256) + monotonic seq.",
+    "authorship": "a receipt was actually written by the worker — proven by an Ed25519 signature over the turn, verified against a trusted worker public key. The self-declared seat field is NOT authorship.",
+    "execution": "that the claimed action really happened — NOT established by this chain. Requires execution evidence checked by Logic Lattice / the Reactive Sentry."
+  },
+  "authorship": {
+    "scheme": "ed25519",
+    "signable": "chain_id, seq, seat, kind, parent, body_sha256, prev_sha256, ts",
+    "rule": "receipt turns MUST be signed by a key bound to seat=worker; verify(records,{trustedKeys}) rejects unsigned or wrongly-signed receipts. Private keys are provisioned out of band and never written into a turn or the repo.",
+    "without_keys": "verify() with no trustedKeys returns authenticated:false — integrity only. A caller must not treat that as authorized execution."
   },
   "chain_rules": {
     "monotonic_seq": "seq increments by exactly 1 per chain; a gap or repeat is a break.",
