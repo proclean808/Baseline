@@ -1,0 +1,86 @@
+{
+  "contract": "device-control/v1",
+  "role": "device-control",
+  "summary": "One typed capability surface over heterogeneous Android device-control donors. The adapter proposes effects; it never self-authorizes. Logic Lattice bands and the Reactive Sentry stand between a proposed effect and any canonical acceptance.",
+  "capabilities": {
+    "observe": [
+      "screen.read",
+      "screen.capture",
+      "ui.focused",
+      "apps.installed",
+      "apps.recent",
+      "notifications.read",
+      "sensors.read",
+      "battery.read",
+      "clipboard.get"
+    ],
+    "actuate": [
+      "ui.tap",
+      "ui.long_press",
+      "ui.swipe",
+      "ui.scroll",
+      "ui.type",
+      "nav.back",
+      "nav.home",
+      "app.open",
+      "clipboard.set",
+      "shell.exec"
+    ]
+  },
+  "routing": {
+    "comment": "Default Logic Lattice band per capability. observe is reversible/low-consequence; actuation and shell carry consequence and go no lower than the stated band. A favorable score never lowers a MANDATORY floor.",
+    "bands": {
+      "screen.read": "LOW",
+      "screen.capture": "LOW",
+      "ui.focused": "LOW",
+      "apps.installed": "LOW",
+      "apps.recent": "LOW",
+      "notifications.read": "INTERMEDIATE",
+      "sensors.read": "INTERMEDIATE",
+      "battery.read": "LOW",
+      "clipboard.get": "INTERMEDIATE",
+      "ui.tap": "INTERMEDIATE",
+      "ui.long_press": "INTERMEDIATE",
+      "ui.swipe": "INTERMEDIATE",
+      "ui.scroll": "LOW",
+      "ui.type": "HIGH",
+      "nav.back": "LOW",
+      "nav.home": "LOW",
+      "app.open": "INTERMEDIATE",
+      "clipboard.set": "INTERMEDIATE",
+      "shell.exec": "HIGH"
+    },
+    "mandatory_floors": {
+      "ui.type": "HIGH",
+      "shell.exec": "HIGH"
+    }
+  },
+  "effect_envelope": {
+    "comment": "Every adapter call returns this shape. outcome is never inferred from transport success; challenge_echo proves the return path when the capability supports it.",
+    "fields": [
+      "capability",
+      "adapter_id",
+      "request_id",
+      "status",
+      "outcome",
+      "challenge_echo",
+      "observed",
+      "error",
+      "ms"
+    ],
+    "status_values": ["ok", "denied", "unsupported", "failed", "unknown"],
+    "outcome_values": ["observed", "actuated", "refused", "no_effect", "unknown"]
+  },
+  "adapter_declaration": {
+    "comment": "Each adapter declares which capabilities it actually implements. A capability absent from `supports` must return status=unsupported, never a fabricated success.",
+    "required_fields": ["adapter_id", "donor", "transport", "supports", "probe"]
+  },
+  "invariants": [
+    "TRANSPORT SUCCESS != VERIFIED OUTCOME",
+    "An adapter proposes; Logic Lattice authorizes; the Reactive Sentry admits.",
+    "A capability not in the adapter's declared `supports` set yields status=unsupported.",
+    "shell.exec and ui.type never route below HIGH regardless of score.",
+    "UNKNOWN outcome (e.g. probe timeout) fails toward re-verification, never toward LOW.",
+    "No raw secret is placed in an effect argument, a probe challenge, or a returned observation."
+  ]
+}
