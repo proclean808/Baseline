@@ -2,7 +2,7 @@
 
 13 October 2026, America/Los_Angeles.
 
-85 screenshot row occurrences; 52 resolved URL occurrences; 33 unresolved/error/clipped rows. 16 additional unique URLs from the matching retained phase2_5 references. Counts are evidence accounting, not a claim to have recovered all 110 original source-panel entries.
+85 screenshot row occurrences; 56 resolved URL occurrences; 29 unresolved/error/clipped rows. 16 additional unique URLs from the matching retained phase2_5 references. Counts are evidence accounting, not a claim to have recovered all 110 original source-panel entries.
 
 The earlier All_Recovered_Hyperlinks mixture and Scaler navigation URLs are excluded. Each screenshot is transcribed top to bottom. Image ordering is not assumed to prove an uninterrupted source-panel sequence. Repeated hits and unrelated name matches are preserved rather than counted as qualified donors. The low-resolution screenshots show titles and snippets, not all destination URLs. Unresolved destinations are explicit; no href is invented.
 
@@ -13,7 +13,7 @@ The earlier All_Recovered_Hyperlinks mixture and Scaler navigation URLs are excl
 3. [Plugin marketplace](<https://docs.daily.dev/plugin-marketplace/>)
 4. [Your stack, your rules: Introducing custom agents](<https://daily.dev/posts/your-stack-your-rules-introducing-custom-agents-in-github-copilot-for-observability-iac-and-secu-nkj9tnfme>)
 5. [daily.dev MCP server](<https://docs.daily.dev/mcp-server/>)
-6. daily.dev app — App Store — **URL unresolved**
+6. [daily.dev app — App Store](<https://apps.apple.com/us/app/daily-dev/id6740634400>)
 7. [Sign in with daily.dev (OAuth apps)](<https://docs.daily.dev/oauth-apps/>)
 8. [daily.dev Docs](<https://docs.daily.dev/>)
 9. [dailydotdev/apps](<https://github.com/dailydotdev/apps>)
@@ -54,14 +54,14 @@ The earlier All_Recovered_Hyperlinks mixture and Scaler navigation URLs are excl
 ## 20553.jpg
 
 64. [A CMOS Battery Quiz! PIC (45KB)](<https://ftp.thinkpads.com/viewtopic.php?p=594544>)
-65. Dock I — ThinkWiki — **URL unresolved**
+65. [Dock I — ThinkWiki](<https://www.thinkwiki.org/wiki/ThinkPad_Dock_I_(3545)>)
 66. [A CMOS Battery Quiz! PIC (45KB) — second occurrence](<https://ftp.thinkpads.com/viewtopic.php?p=594544>)
 67. AVAILABLE INNOVATION PORTFOLIOS — **URL unresolved**
 68. A2X OBD Codes — EOBDcode.com — **URL unresolved**
 69. AVAILABLE INNOVATION PORTFOLIOS — repeated — **URL unresolved**
 70. What is virtually every video, OS, Software and more — Thinkpads Forum — **URL unresolved**
 71. University of Warwick institutional repository — **URL unresolved**
-72. IBM Thinkpad T2x, X2x, TransNote Blink of Death — **URL unresolved**
+72. [IBM Thinkpad T2x, X2x, TransNote Blink of Death](<https://ext.ret.rocks/index.php/randoms/thinkpad-tips/ibm-thinkpad-blink-of-death>)
 73. Forge Mods — Java Edition Free Download — Minecraft — **URL unresolved**
 74. DOI: 10.18181/aucsm.2016.0016 — **URL unresolved**
 75. MRC Series relay catalog — **URL unresolved**
@@ -70,7 +70,7 @@ The earlier All_Recovered_Hyperlinks mixture and Scaler navigation URLs are excl
 78. Building AI Agent for DevOps — repeated Reddit result — **URL unresolved**
 79. Building AI Agent for DevOps — repeated Reddit result — **URL unresolved**
 80. [daily.dev accidentally requested excessive GitHub permissions during auth migration](<https://www.reddit.com/r/github/comments/1sfswk4/dailydev_accidentally_requested_excessive_github/>)
-81. Automated DevOps Pipeline Generation for Code Repositories using Large Language Models — **URL unresolved**
+81. [Automated DevOps Pipeline Generation for Code Repositories using Large Language Models](<https://arxiv.org/abs/2312.13225>)
 82. [When AI Agents Touch CI/CD Configurations: Frequency and Success](https://arxiv.org/abs/2601.17413)
 83. [planetarium/a2x](<https://github.com/planetarium/a2x>)
 84. [planetarium/a2x releases](<https://github.com/planetarium/a2x/releases>)

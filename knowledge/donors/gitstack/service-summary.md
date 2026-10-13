@@ -67,3 +67,23 @@ origin/HEAD (upstream falls back to master) and a shallow clone without the
 main/threadlocker merge base. Fetched origin/main, set local origin/HEAD and
 unshallowed history without resetting any user branches. Source verification
 and the complete artifact manifest passed after pulling the pushed commit.
+
+KAGE S26 target run: pinned source installed under
+~/.local/share/statestack/kage-729873ec. Local session viewer is running at
+http://127.0.0.1:9876 with dispatch disabled. HTTP page and sessions API both
+returned 200; dispatch probe returned 403. Current worktree has zero matching
+native sessions, so the viewer does not fabricate imported history. First
+phone suite: 171 passed / 1 failed because the doctor fixture replaces PATH
+and the upstream fallback assumes /usr/bin/git. Wrote build-info.json from
+the actual verified Git commit, as the packaged install's version mechanism
+supports; targeted doctor retest and the full target rerun both passed. The S26 run
+reported 172 pass / 0 fail under Node v26.4.0. No model
+workers or private transcript exports started.
+
+Final S26 KAGE evidence: HTTP page, session API and doctor API returned 200;
+readonly dispatch returned 403. Native-session bridging tests used sanitized
+fixtures; no authenticated model-resume session is claimed. Phone log SHA-256:
+c52ecafb6102db5dfc5ec061bceaefc66853c0fc43be05c4ee3e0bb2421c8d15.
+Pinned build metadata SHA-256:
+2d958f96afab6802e613e6502847228b515d68dfff12c4fd70455518408ce0cb.
+The running process is local to Termux, not an Android boot service.
