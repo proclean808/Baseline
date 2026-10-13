@@ -50,7 +50,7 @@ Result: PARTIAL. Local integration verified; Samsung deployment BLOCKED; Council
 - Direct S26 system-info and bash tools returned MCP -32603 Internal error. No phone-side command
   succeeded. No phone checkout, provider, app, agent or service was changed in this session.
 - Re-read canonical main contracts and both device registries/pings after renewed instructions.
-  Both remained Offline. Separate PlatFormula.ONE S26U Executor info/pwd also returned -32603.
+  Both remained Offline. Separate PlatFormula.One S26U Executor info/pwd also returned -32603.
 - Gave an upstream npx command without verifying the remote launcher; user corrected it.
   Historical installer establishes upstream 0.2.51 for Claude local MCP only. Offered read-only
   package/launcher inventory instead.

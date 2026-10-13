@@ -1,6 +1,6 @@
 # Project context entry point
 
-Read this file at the beginning of Baseline and PlatFormula.ONE work. It is a **navigation index**, not a substitute for current repository state or an authority grant. Read the cited source before asserting a fact; keep proposals, executions, and verified outcomes separate. Follow `AGENTS.md` and `protocols/COUNCIL_ENTRY_EXIT.md`.
+Read this file at the beginning of Baseline and PlatFormula.One work. It is a **navigation index**, not a substitute for current repository state or an authority grant. Read the cited source before asserting a fact; keep proposals, executions, and verified outcomes separate. Follow `AGENTS.md` and `protocols/COUNCIL_ENTRY_EXIT.md`.
 
 ## Current continuation — 2026-10-11
 
