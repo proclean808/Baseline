@@ -1,0 +1,25 @@
+{
+  "contract": "pair-chain/v1",
+  "role": "pair-chain",
+  "summary": "Repo-as-bus handoff between two independent agents (e.g. a ChatGPT seat and a Claude seat) with a phone-side Termux worker as the only executor. Neither agent links to the other; each writes typed turn records into a shared tree and reads the other's. The repo is the wire. No agent authorizes its own proposal; execution is the worker's, canonicalization is the Sentry's.",
+  "pattern": "agent A writes TURN(propose) -> worker reads, executes, writes TURN(receipt) -> agent B reads receipt, writes next TURN(propose) -> ...",
+  "turn_record": {
+    "fields": ["turn_id", "chain_id", "seq", "seat", "kind", "parent", "body", "body_sha256", "prev_sha256", "ts"],
+    "seat_values": ["claude", "chatgpt", "worker"],
+    "kind_values": ["propose", "receipt", "note", "handoff", "halt"]
+  },
+  "chain_rules": {
+    "monotonic_seq": "seq increments by exactly 1 per chain; a gap or repeat is a break.",
+    "hash_chain": "prev_sha256 of a turn equals body_sha256 of the turn at seq-1; the first turn's prev_sha256 is the empty-string sha256.",
+    "single_writer_per_seq": "two turns at the same (chain_id, seq) is a fork and is rejected; the later writer must re-read and advance.",
+    "worker_is_sole_executor": "only a seat=worker turn may carry kind=receipt with an executed outcome; an agent seat claiming execution is rejected.",
+    "no_self_authorization": "a propose turn is never self-authorizing; authority/verification live in Logic Lattice and the Reactive Sentry, not in this chain."
+  },
+  "invariants": [
+    "The repo is the only channel; no agent holds a live link to another agent or to a device.",
+    "A turn is admissible only if seq is contiguous and prev_sha256 matches the predecessor body.",
+    "Only seat=worker produces an executed receipt; agent seats propose and read.",
+    "No raw secret is written into a turn body.",
+    "A halt turn stops the chain; nothing after a halt is admissible until a new chain_id."
+  ]
+}
