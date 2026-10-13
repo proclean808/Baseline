@@ -1,0 +1,28 @@
+{
+  "contract": "multiplexer/v1",
+  "role": "multiplexer",
+  "summary": "Routes many independent model/app/browser sessions through one surface without collapsing identity, context, credentials, or authority. The multiplexer is a router and an audit boundary, not an authority. A session is a lease to be reached; it is never a grant to mutate, and it never confers authority on another session.",
+  "objects": {
+    "session": "An opened, independently-identified channel to one model, app, or browser. Carries its own identity, context scope, and credential reference. Opening or reaching a session grants nothing beyond observation of that session.",
+    "route": "A single typed message from one session (or the operator) to another, recorded with a correlation id. A to X, X to X, X to platform, platform to X are all the same record shape."
+  },
+  "check_in_out": {
+    "comment": "Every session enters through CHECK_IN and leaves through CHECK_OUT, mirroring Council Entry/Exit. The record is for traceability; it is not a control leash over the session's own provider.",
+    "check_in_required": ["session_id", "principal", "model_or_app", "credential_ref", "declared_scope"],
+    "check_out_required": ["session_id", "routes_emitted", "routes_received", "retained_context", "unresolved"]
+  },
+  "invariants": [
+    "MODEL SESSION != WORK THREAD != EXECUTION CONTEXT != CANONICAL STATE",
+    "Reaching a session does not authorize acting through it.",
+    "One session's authority never transfers to another via a route (no sideways authority).",
+    "A credential is referenced by handle; no raw secret enters a session record or a route payload.",
+    "Routing is fully traceable: every route has a correlation id, a from, a to, and a recorded direction.",
+    "The multiplexer cannot grant authority; it can only deliver a message an authority already permitted.",
+    "An unknown or checked-out session cannot be a route target."
+  ],
+  "non_goals": [
+    "It does not open sessions the principal is not entitled to open.",
+    "It does not interconnect model instances outside this operator's own entitled sessions.",
+    "It does not execute, authorize, or canonicalize; those remain with Logic Lattice and the Reactive Sentry."
+  ]
+}
