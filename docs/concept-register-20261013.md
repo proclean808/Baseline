@@ -64,6 +64,31 @@ The Hermes Agent README advertises reusable skills, memory, session search and a
 
 The final seven entries are stable glossary identifications, not version, installation or target-compatibility audits. Their inclusion does not create seven new implementation dependencies.
 
+## Later owner proposals: voice, bridge and visible observation
+
+These additions preserve the original register. They are working names and metaphors, not installed brands, trademark claims or new mechanisms.
+
+| Recorded name / supplied imagery | Classification | Intended concept and present boundary |
+|---|---|---|
+| Callosum / CorpusCallosum / BrainBridge | Owner-proposed connector branding | A metaphor for exchange between two systems/phones. No neurobiological mechanism or claim that one structure performs all thinking is implied. |
+| Temp-Oral — voice control 🧠 | Owner-proposed voice-interface label | Possible name for explicit voice input/output around the operator. Keep real microphone permissions, CLI outcomes and TTS evidence distinct from branding. |
+| air-plane ✈️ / Air-Plane | Owner-proposed coordination-plane label | Both the supplied spelling and normalized variant are retained. Agent/device coordination is the proposed purpose; an aircraft or new deployed service is not implied. |
+| Air-Portal | Owner-proposed portal label | Possible entry/view into the coordination plane; no published portal or domain ownership is established. |
+| Tele-pathy 🌉📲 | Owner-proposed phone-handoff label | The current implementation is Syncthing file exchange with harmless ping/ACK receipts. The operator reports two successful exchanges; the retained `knowledge/operations/syncthing-beta-handshake-20261013.json` receipt inspected here records an ACK. This proves transport acknowledgment, not telepathy, identical model state, shell control or consumption of the file by a model. |
+| Tele-Vision 🤖+🤖+🤖🌉+📱📲, extended with 🖥+👀 | Owner-proposed visible multi-agent/phone/desktop-observer view | Proposed view of tasks, phone connections, handoffs, results and exportable execution evidence. Desktop/eyes imagery extends the same concept rather than creating a separate product. It provides no hidden reasoning or private chain-of-thought extraction capability. Money imagery supplies no funding or income claim. |
+| 💧🧠😛 | Interpretation of supplied imagery, not a new product name | Interpreted as hydration + retained context + voice, associated with Temp-Oral/Tele-Vision. This mapping is an interpretation, not an explicit new owner definition. |
+
+## Additional named donors and identity checks
+
+| Name | Qualification | Disposition |
+|---|---|---|
+| OpenManus | Existing [FoundationAgents/OpenManus](https://github.com/FoundationAgents/OpenManus) open-source agent framework, pinned for the bounded review at `3309bf4e416fb1c74b008f3e86494439a31bad53`. | See [OpenManus donor review](openmanus-donor-review-20261013.md). Planning/tool/MCP capabilities are useful donor leads; phone compatibility, durable archive integration and execution grants are not automatic. |
+| MetaGPT | The root operator's current primary [README check](https://github.com/FoundationAgents/MetaGPT) identifies a multi-agent framework organized around roles and SOPs, with a Python constraint of `>=3.9,<3.12` and additional Node/pnpm components. | Separate donor qualification, not another unreviewed native-Termux installation. Contributor overlap does not equate it with OpenManus. No runtime test was performed in this register update. |
+| GemGPT | The root operator found at least two different primary repositories: [muhammad-fiaz/GemGPT](https://github.com/muhammad-fiaz/GemGPT), a Gemma/PyTorch/Gradio project, and [SingularityLabs-ai/bard-on-chatgpt-extension](https://github.com/SingularityLabs-ai/bard-on-chatgpt-extension), a Bard/ChatGPT browser extension. | Ambiguous intended identity. Preserve the name without selecting either project or claiming either works on the phones. This is a brief identity reconciliation, not a full teardown. |
+| OpenOpen.ai | The root operator's stronger primary-domain result showed a parked resources page at `www.openopen.ai`; a fresh apex DNS lookup failed in that run. | Unresolved/parked-domain evidence, not a verified working software donor. No implementation or account access is inferred. |
+
+The root operator's anonymous public-web check around 20:34 UTC on October 13 returned HTTP 200 from `https://platformula.one`, with a frameset pointing to `https://platformula-one.manus.space`. That establishes a public routing relationship, not a complete functional customer-chat test. The hosted Manus Space site is a different object from the open-source OpenManus framework; acquiring framework source does not confer control of the hosted site's account, deployment or domain.
+
 ## Practical wiring proposal
 
 Retain the present Node/Python operator and private file formats. Add concepts as registry metadata before adding services or languages.
