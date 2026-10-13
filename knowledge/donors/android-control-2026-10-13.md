@@ -87,3 +87,26 @@ stub `invoke` reporting `status:"unknown"`). Tests: `tests/device-control.test.m
 - Live `invoke` bindings — blocked: no connected device; adapters ship as
   declarations only.
 - On-device verification of any effect — NOT RUN.
+
+## Addendum — autodroid wired as a proposer, + Vosk STT (2026-10-13)
+
+- **autodroid** (`proclean808/autodroid` @ `f9fbd6b37ac3692b2c2243e36392e4bcee657083`).
+  `bin/worker.py` (sha256 `7ec12a71b2078fd56f1038cb178810a72242e3687f5259d32d2994dc9e013a92`)
+  is a PLANNER seat: reads a goal, calls local Ollama, writes an
+  `autodroid.receipt.v1` with `policy {allow_shell:false, allow_network:false,
+  side_effects:"none"}`. It performs no device actuation. `policy.json` blocks
+  banking/authenticator/wallet apps and requires confirm for send_message /
+  purchase / external_write. Receipts are content-hashed (`receipt_sha256` over a
+  canonical JSON form). Path B (`crossrepo.py`) is a Git superproject/submodule
+  control plane, out of scope for device control.
+  WIRING: because autodroid actuates nothing, it is NOT a device-control adapter.
+  It is wired as a PROPOSER via `packages/device-control/planner.mjs`: a
+  `planned` receipt's steps become device-control proposals (`authorized:false`),
+  each carrying its Logic Lattice band; non-action steps are surfaced as
+  `unmapped`, never guessed into an actuation; `rejected`/`needs_clarification`
+  receipts forward nothing.
+- **Vosk** (`alphacep/vosk-api`, Apache-2.0) added as the first `voice-control/v1`
+  STT adapter (`packages/voice-control/`). Offline, Kaldi-based, Termux-capable;
+  the engine Dicio uses. Declared only (stub transcribe, status=unknown → not
+  forwardable). Fail-closed floor 0.6: a transcript below the floor, empty, or of
+  unknown confidence is never forwarded to intent.

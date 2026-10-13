@@ -1,0 +1,25 @@
+{
+  "contract": "voice-control/v1",
+  "role": "voice-control",
+  "summary": "Speech-to-text front of the control plane. An STT adapter transcribes an audio span into text with a confidence, and the layer fails closed: a transcript below the confidence floor, empty, or low-quality never becomes a command. Transcription is observation; it authorizes nothing.",
+  "pipeline": "mic -> wake -> STT(this) -> intent -> multiplexer route -> device-control proposeEffect -> Logic Lattice band -> execute",
+  "stt_result": {
+    "fields": ["adapter_id", "request_id", "status", "text", "confidence", "lang", "ms", "error"],
+    "status_values": ["ok", "low_confidence", "empty", "failed", "unknown"]
+  },
+  "fail_closed": {
+    "default_floor": 0.6,
+    "comment": "confidence < floor -> status low_confidence and no text is forwarded; empty/failed/unknown likewise forward nothing. Only status=ok with confidence >= floor yields a transcript an intent layer may act on.",
+    "forwardable_status": ["ok"]
+  },
+  "adapter_declaration": {
+    "required_fields": ["adapter_id", "engine", "offline", "license", "models", "transcribe"]
+  },
+  "invariants": [
+    "TRANSCRIPT != COMMAND != AUTHORIZED ACTION.",
+    "A transcript below the confidence floor is never forwarded to intent.",
+    "An STT adapter performs no device actuation and holds no credential.",
+    "Offline adapters must not reach the network to transcribe.",
+    "The audio span and transcript are observations; they carry no authority."
+  ]
+}
