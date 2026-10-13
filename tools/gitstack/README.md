@@ -33,3 +33,30 @@ Use create/restack/rebase/pull only on work you intend to change. Do not run
 upstream's scenario `reset` against a personal repository: it deletes branches
 and resets hard. The upstream `list` command calls `gh pr list`, so it is not
 an offline branch viewer. The included verifier never invokes that command.
+
+## Repository setup diagnosed on the actual phone
+
+This single-branch Baseline clone initially had no `origin/HEAD` and no
+`origin/main`. Gitstack fell back to `master` and `show-base` failed. Fetching
+`main` and setting the local remote HEAD fixes the default-branch discovery:
+
+```bash
+git fetch origin refs/heads/main:refs/remotes/origin/main
+git remote set-head origin main
+```
+
+Use the repository's actual default branch in other projects. Existing local
+branches must be preserved; these commands only refresh remote-tracking refs.
+If there is no local default branch, create it at its fetched remote ref.
+If `git merge-base HEAD origin/main` exits 1 and the checkout is shallow,
+complete the history first:
+
+```bash
+if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+  git fetch --unshallow origin
+fi
+```
+
+The S26 clone was shallow. After fetching the default branch, assigning
+origin/HEAD and completing history, default-branch ancestry became available.
+No reset, rebase or force push is needed for this setup.

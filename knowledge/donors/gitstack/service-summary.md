@@ -61,3 +61,9 @@ Entry file SHA-256:
 Unresolved: full 110-source drawer; remaining blurred URLs; S25 runtime;
 production signatures and hardware trust; real multi-model session resume;
 Docker-backed coding container; full product UI repair and deployment.
+
+Actual Baseline phone invocation diagnosed two setup defects: missing
+origin/HEAD (upstream falls back to master) and a shallow clone without the
+main/threadlocker merge base. Fetched origin/main, set local origin/HEAD and
+unshallowed history without resetting any user branches. Source verification
+and the complete artifact manifest passed after pulling the pushed commit.
