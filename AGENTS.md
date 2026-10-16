@@ -11,6 +11,8 @@ Any agent invoked as a council member MUST pass the Council Entry Protocol befor
 7. Trace material inputs and outputs.
 8. On exit, run `ACCOUNTED_EGRESS`: enumerate outputs, mutations, receipts, retained artifacts, and unresolved claims.
 9. No canonical patch without a current grant, passing verification, and SignedReceipt.
+10. Before relying on external claims, pass `protocols/research-gate.md`. Search snippets are discovery only; implementation requires grade A or B evidence.
+11. If research contradicts the active plan, stop, mark it BLOCKED, preserve work without merge/deploy, and switch to the corrected path inside the authorized scope.
 
 Machine-readable policy: `.council/duty-policy.json`.
 
