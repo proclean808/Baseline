@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "purpose": "Coordinate agent admission, concurrency, pacing, backpressure, downshift, and resynchronization without collapsing authority boundaries.",
+  "gears": {
+    "NEUTRAL": {"max_active_agents": 0, "mutation_allowed": false},
+    "FIRST": {"max_active_agents": 1, "mutation_allowed": false},
+    "SECOND": {"max_active_agents": 3, "mutation_allowed": false},
+    "THIRD": {"max_active_agents": 6, "mutation_allowed": true},
+    "FOURTH": {"max_active_agents": 12, "mutation_allowed": true}
+  },
+  "preflight_required": [
+    "council_admitted",
+    "grant_valid",
+    "capability_declared",
+    "context_within_budget",
+    "latency_within_envelope",
+    "queue_within_envelope",
+    "verification_capacity_available"
+  ],
+  "transition_rules": {
+    "upshift_requires": ["all_active_agents_synced", "backpressure_clear", "verification_headroom_positive"],
+    "downshift_on": ["queue_pressure", "latency_breach", "verification_lag", "stale_context", "agent_desync", "error_rate_breach"],
+    "emergency_state": "NEUTRAL"
+  },
+  "invariants": [
+    "concurrency_never_exceeds_gear_limit",
+    "standby_agents_do_not_inherit_active_authority",
+    "upshift_never_bypasses_preflight",
+    "downshift_never_revokes_evidence_accounting",
+    "no_agent_mutation_without_current_grant",
+    "verification_capacity_must_scale_with_execution_capacity"
+  ]
+}
