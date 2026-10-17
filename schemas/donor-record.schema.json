@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baseline.local/schemas/donor-record.schema.json",
+  "title": "Baseline Donor Record",
+  "type": "object",
+  "required": ["donor_id", "source", "name", "canonical_url", "observed_at", "status", "taxonomy", "provenance"],
+  "properties": {
+    "donor_id": {"type": "string", "pattern": "^DNR-[A-F0-9]{16}$"},
+    "source": {"type": "string"},
+    "name": {"type": "string", "minLength": 1},
+    "canonical_url": {"type": "string", "format": "uri"},
+    "repository_url": {"type": ["string", "null"], "format": "uri"},
+    "description": {"type": ["string", "null"]},
+    "license": {"type": ["string", "null"]},
+    "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "content_hash": {"type": ["string", "null"]},
+    "status": {"enum": ["OBSERVED", "SCANNED", "MATCHED", "QUALIFIED", "ADMITTED", "REJECTED"]},
+    "taxonomy": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "matchups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "assessed_at", "scores", "evidence"],
+        "properties": {
+          "target": {"type": "string"},
+          "assessed_at": {"type": "string", "format": "date-time"},
+          "scores": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 5}},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "sift": {
+      "type": "object",
+      "properties": {
+        "last_checked_at": {"type": ["string", "null"], "format": "date-time"},
+        "signal_score": {"type": "number", "minimum": 0},
+        "signals": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["collector", "source_url"],
+      "properties": {
+        "collector": {"type": "string"},
+        "source_url": {"type": "string", "format": "uri"},
+        "retrieved_at": {"type": ["string", "null"], "format": "date-time"},
+        "raw_ref": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
