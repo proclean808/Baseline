@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p evidence/android-host
+test -r /dev/kvm
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" > evidence/android-host/sdk.log 2>&1
+for entry in "alpha:5554" "beta:5556"; do
+  name="${entry%:*}"
+  port="${entry#*:}"
+  printf 'no\n' | avdmanager create avd --force --name "$name" --package "system-images;android-35;google_apis;x86_64"
+  emulator -avd "$name" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 1536 > "evidence/android-host/$name-emulator.log" 2>&1 &
+done
+python3 - <<'PY'
+import subprocess,time
+for serial in ("emulator-5554","emulator-5556"):
+    deadline=time.monotonic()+420
+    while time.monotonic()<deadline:
+        p=subprocess.run(["adb","-s",serial,"shell","getprop","sys.boot_completed"],capture_output=True,timeout=15)
+        if p.returncode==0 and p.stdout.strip()==b"1": break
+        time.sleep(3)
+    else: raise SystemExit("BOOT_FAILED: "+serial)
+    subprocess.run(["adb","-s",serial,"shell","input","keyevent","KEYCODE_WAKEUP"],check=True)
+    subprocess.run(["adb","-s",serial,"shell","wm","dismiss-keyguard"],check=True)
+PY
+adb version > evidence/android-host/adb-version.txt
+emulator -version > evidence/android-host/emulator-version.txt 2>&1
+adb devices -l > evidence/android-host/devices.txt
+python3 tools/android-incubator/acceptance.py --serial emulator-5554 --serial emulator-5556 --evidence evidence/android-acceptance
