@@ -2,12 +2,16 @@
 set -euo pipefail
 mkdir -p evidence/android-host
 test -r /dev/kvm
+export ANDROID_AVD_HOME="$RUNNER_TEMP/pf-avds"
+mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" > evidence/android-host/sdk.log 2>&1
 for entry in "alpha:5554" "beta:5556"; do
   name="${entry%:*}"
   port="${entry#*:}"
-  printf 'no\n' | avdmanager create avd --force --name "$name" --package "system-images;android-35;google_apis;x86_64"
+  printf 'no\n' | avdmanager create avd --force --name "$name" --path "$ANDROID_AVD_HOME/$name.avd" --package "system-images;android-35;google_apis;x86_64"
+  printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/$name.avd" > "$ANDROID_AVD_HOME/$name.ini"
+  test -s "$ANDROID_AVD_HOME/$name.avd/config.ini"
   emulator -avd "$name" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader_indirect -memory 1536 > "evidence/android-host/$name-emulator.log" 2>&1 &
 done
 python3 - <<'PY'
