@@ -1,0 +1,31 @@
+name: Auto Mate Android acceptance
+on:
+  push:
+    branches: [codex/auto-mate-android-acceptance-20261019]
+    paths: ['.github/workflows/auto-mate-android.yml']
+permissions:
+  contents: read
+concurrency:
+  group: auto-mate-android-isolated
+  cancel-in-progress: false
+jobs:
+  two-emulators:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Enable runner KVM access
+        run: |
+          sudo chmod 666 /dev/kvm
+      - name: Boot and test two isolated Android emulators
+        run: bash tools/android-incubator/run-two-emulators.sh
+      - name: Retain evidence including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: auto-mate-android-evidence
+          path: evidence/android*
+          retention-days: 7
+          if-no-files-found: error
