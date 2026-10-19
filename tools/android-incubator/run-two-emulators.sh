@@ -25,6 +25,17 @@ for serial in ("emulator-5554","emulator-5556"):
     else: raise SystemExit("BOOT_FAILED: "+serial)
     subprocess.run(["adb","-s",serial,"shell","input","keyevent","KEYCODE_WAKEUP"],check=True)
     subprocess.run(["adb","-s",serial,"shell","wm","dismiss-keyguard"],check=True)
+    subprocess.run(["adb","-s",serial,"shell","input","keyevent","82"],check=True)
+    ready=time.monotonic()+180
+    while time.monotonic()<ready:
+        subprocess.run(["adb","-s",serial,"shell","am","start","-W","-a","android.settings.SETTINGS"],capture_output=True,timeout=30)
+        focus=subprocess.run(["adb","-s",serial,"shell","dumpsys","window"],capture_output=True,timeout=30).stdout.decode(errors="replace")
+        if any("mCurrentFocus" in line and "com.android.settings/" in line for line in focus.splitlines()):
+            break
+        time.sleep(3)
+    else:
+        raise SystemExit("INTERACTIVE_READY_FAILED: "+serial)
+    subprocess.run(["adb","-s",serial,"shell","input","keyevent","KEYCODE_HOME"],check=True)
 PY
 adb version > evidence/android-host/adb-version.txt
 emulator -version > evidence/android-host/emulator-version.txt 2>&1 || true
