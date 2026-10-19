@@ -27,6 +27,6 @@ for serial in ("emulator-5554","emulator-5556"):
     subprocess.run(["adb","-s",serial,"shell","wm","dismiss-keyguard"],check=True)
 PY
 adb version > evidence/android-host/adb-version.txt
-emulator -version > evidence/android-host/emulator-version.txt 2>&1
+emulator -version > evidence/android-host/emulator-version.txt 2>&1 || true
 adb devices -l > evidence/android-host/devices.txt
 python3 tools/android-incubator/acceptance.py --serial emulator-5554 --serial emulator-5556 --evidence evidence/android-acceptance
