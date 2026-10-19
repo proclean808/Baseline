@@ -1,0 +1,37 @@
+name: Ultra Vision Tandem donor validation
+on:
+  push:
+    branches: [codex/auto-mate-android-acceptance-20261019]
+    paths: ['.github/workflows/ultra-vision-tandem.yml']
+permissions:
+  contents: read
+jobs:
+  validate-donor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: hydro13/tandem-browser
+          ref: 3b613cfd4c299609ca7ca415d638c1b71c6ba5de
+          persist-credentials: false
+      - name: Preserve upstream source and license
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/upstream-commit.txt
+          git archive --format=tar.gz HEAD > evidence/tandem-upstream-source.tar.gz
+          cp LICENSE evidence/LICENSE.upstream
+          sha256sum evidence/tandem-upstream-source.tar.gz > evidence/SHA256SUMS.txt
+      - name: Install pinned dependency graph
+        run: npm ci > evidence/npm-ci.log 2>&1
+      - name: Compile and run upstream tests
+        run: |
+          npm run compile > evidence/compile.log 2>&1
+          npm test > evidence/tests.log 2>&1
+      - name: Retain source and validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ultra-vision-tandem-source-and-tests
+          path: evidence/
+          retention-days: 7
