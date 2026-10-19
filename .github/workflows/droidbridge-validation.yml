@@ -1,0 +1,35 @@
+name: DroidBridge isolated APK validation
+on:
+  push:
+    branches: [codex/auto-mate-android-acceptance-20261019]
+    paths:
+      - .github/workflows/droidbridge-validation.yml
+      - tools/android-incubator/droidbridge-validation.py
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - name: Download pinned standalone APK
+        run: |
+          curl --fail --location --retry 3 --max-time 180 https://github.com/zephyr7030/DroidBridge/releases/download/apk-v0.5.7/droidbridge-0.5.7-arm64-v8a.apk -o droidbridge.apk
+          echo "198d654abf13ec739eeba176f9438fd8e6ef40be63b5c97a9d31f5ced32f125e  droidbridge.apk" | sha256sum --check
+      - name: Boot two actual Android emulators
+        run: |
+          sed '/^python3 tools\/android-incubator\/acceptance.py /d' tools/android-incubator/run-two-emulators.sh > /tmp/boot-two-emulators.sh
+          bash /tmp/boot-two-emulators.sh
+      - name: APK launch and restart evidence
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 tools/android-incubator/droidbridge-validation.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: droidbridge-android-evidence
+          path: evidence/
+          retention-days: 7
