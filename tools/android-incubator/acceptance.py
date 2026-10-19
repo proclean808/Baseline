@@ -55,7 +55,7 @@ def main():
         raise TimeoutError('verification deadline expired: ' + serial)
 
     def focused(serial):
-        return run(serial, 'shell', 'dumpsys', 'window', 'windows').decode(errors='replace')
+        return run(serial, 'shell', 'dumpsys', 'window').decode(errors='replace')
 
     def screenshot(serial, label):
         b = run(serial, 'exec-out', 'screencap', '-p')
