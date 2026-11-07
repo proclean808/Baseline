@@ -11,7 +11,7 @@ def intake(data):
     profile["assistant"]="Joyce"
     profile["created_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
     profile["agent"]={"name":"Joyce","company":profile["company"],"mission":profile["intent"],"authority":"draft-only","sources":["founder intake"]}
-    profile["pitch"]=f'{profile["company"] is building toward this founder-stated goal: {profile["intent"]}. Founder: {profile["founder"]}. Market size, traction and financial claims require evidence.'
+    profile["pitch"]=f'{profile["company"]} is building toward this founder-stated goal: {profile["intent"]}. Founder: {profile["founder"]}. Market size, traction and financial claims require evidence.'
     DB.parent.mkdir(mode=0o700,exist_ok=True)
     with sqlite3.connect(DB) as db:
         db.execute("CREATE TABLE IF NOT EXISTS profiles(id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
