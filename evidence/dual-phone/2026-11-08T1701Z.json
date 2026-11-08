@@ -1,0 +1,172 @@
+{
+  "schema": "platformula.recovery.evidence.v1",
+  "run_utc": "2026-11-08T17:01:30Z",
+  "branch": "recovery/dual-phone-20261108",
+  "policy": {
+    "joyce_model": "gemini-4-argon",
+    "fallback_allowed": false,
+    "new_paid_service": false,
+    "private_keys_exported": false,
+    "public_ssh_exposed": false,
+    "profile_security_bypassed": false
+  },
+  "device_control": {
+    "interface": "Desktop Commander",
+    "device_id": "1fa4ed11-283f-4c39-b861-a6531b8a2c1a",
+    "reported_name": "localhost",
+    "online": true
+  },
+  "devices": {
+    "s25u": {
+      "model": "SM-S938U1",
+      "identity_source": "getprop ro.product.model on connected Termux shell",
+      "identity_observed_utc": "2026-11-08T16:56:58Z",
+      "current_wifi_ip": "192.168.5.107",
+      "ip_observed_utc": "2026-11-08T16:57:17Z",
+      "status": "independently_identified"
+    },
+    "s26u": {
+      "model": "SM-S948U1",
+      "identity_source": "prior user-pasted Termux output; not independently rechecked in this run",
+      "last_reported_wifi_ip": "172.16.29.3",
+      "status": "unreachable_from_connected_device"
+    }
+  },
+  "checks": [
+    {
+      "utc": "2026-11-08T16:56:58Z",
+      "device": "s25u",
+      "command": "getprop ro.product.model",
+      "exit_code": 0,
+      "outcome": "SM-S938U1"
+    },
+    {
+      "utc": "2026-11-08T16:56:58Z",
+      "device": "s25u",
+      "command": "adb devices -l",
+      "exit_code": 0,
+      "outcome": "one entry emulator-5554 model SM_S938U1; local S25U, not S26U"
+    },
+    {
+      "utc": "2026-11-08T16:57:16Z",
+      "device": "s25u",
+      "command": "command -v ssh sshd ssh-agent ssh-add git termux-battery-status termux-wifi-connectioninfo; ssh -V",
+      "exit_code": 0,
+      "outcome": "all executable; OpenSSH_10.6p2"
+    },
+    {
+      "utc": "2026-11-08T16:57:17Z",
+      "device": "s25u",
+      "command": "timeout 15s termux-battery-status; timeout 15s termux-wifi-connectioninfo",
+      "exit_code": 0,
+      "outcome": "both Termux API calls returned JSON; Wi-Fi IP 192.168.5.107"
+    },
+    {
+      "utc": "2026-11-08T16:57:21Z",
+      "device": "s25u",
+      "command": "ssh -o BatchMode=yes -o ConnectTimeout=8 -T git@github.com",
+      "exit_code": 1,
+      "outcome": "GitHub greeting: Hi proclean808! You've successfully authenticated; exit 1 is expected because GitHub provides no shell"
+    },
+    {
+      "utc": "2026-11-08T16:57:30Z",
+      "device": "s25u",
+      "command": "adb shell pm list users; adb shell pm list packages | rg -i 'monkey|shizuku|harness|termux|macro|tasker|droidvnc|nix|teamviewer'",
+      "exit_code": 0,
+      "outcome": "user 0, Dual App 95, Secure Folder 150 listed; com.termux, com.termux.api, af.shizuku.plus.api, com.androidharness.app, MacroDroid and droidVNC-NG present; no MonkeySSH package match in accessible listing; Secure Folder package query denied"
+    },
+    {
+      "utc": "2026-11-08T16:57:25Z",
+      "device": "s25u",
+      "command": "timeout 3 bash -c '</dev/tcp/172.16.29.3/{8022,5800,5900,5555}'",
+      "exit_codes_by_port": {
+        "5555": 124,
+        "5800": 124,
+        "5900": 124,
+        "8022": 124
+      },
+      "outcome": "prior S26U address did not respond"
+    },
+    {
+      "utc": "2026-11-08T16:58:06Z",
+      "device": "s25u",
+      "command": "timeout 8 curl http://172.16.29.3:5800/; adb shell ip route",
+      "exit_codes": {
+        "curl": 124,
+        "route": 0
+      },
+      "outcome": "noVNC endpoint timeout; current S25U Wi-Fi route is 192.168.4.0/23"
+    },
+    {
+      "utc": "2026-11-08T16:58:11Z",
+      "device": "s25u",
+      "command": "adb shell pidof and ps -A for Shizuku Plus, AndroidHarness, droidVNC-NG, Termux API",
+      "exit_code": 0,
+      "outcome": "af.shizuku.plus.api PID 13045; shizuku_plus_server PID 21646; com.androidharness.app:harness PID 27319; droidVNC-NG PID 15300; Termux API PID 15356; functional control test pending"
+    },
+    {
+      "utc": "2026-11-08T16:58:27Z",
+      "device": "s25u",
+      "command": "ssh-agent -a $PREFIX/tmp/platformula-ssh-agent.sock; ssh-add ~/.ssh/id_ed25519; ssh-add -l",
+      "exit_codes": {
+        "agent_start": 0,
+        "add": 0,
+        "list": 0
+      },
+      "outcome": "existing Ed25519 identity loaded; fingerprint SHA256:i+ItxogKN78AT+AboUgu1Ffxni8ehaYEgq6rln+kQPo; private key mode 600; no key generated or overwritten"
+    },
+    {
+      "utc": "2026-11-08T16:58:48Z",
+      "device": "s25u",
+      "command": "SSH_AUTH_SOCK=$PREFIX/tmp/platformula-ssh-agent.sock ssh -o IdentityAgent=$PREFIX/tmp/platformula-ssh-agent.sock -o BatchMode=yes -T git@github.com",
+      "exit_code": 1,
+      "outcome": "GitHub authenticated as proclean808 through loaded agent; expected no-shell exit 1"
+    },
+    {
+      "utc": "2026-11-08T17:00:47Z",
+      "device": "s25u",
+      "command": "create ~/.config/platformula/ssh-agent.env; append source line to ~/.bashrc; bash -ic 'ssh-add -l'",
+      "exit_code": 0,
+      "outcome": "new interactive shell reused agent and listed same Ed25519 identity; original bashrc sha256 38465b18937d3ec81ba83dd709f6c30a1d5fdbcb0d99e8d215a18d1ff87167cb; new sha256 f783b21d569e5323959976d863dcb722b3172a3db04ea5ed97cbf7d54e747352"
+    },
+    {
+      "utc": "2026-11-08T17:01:12Z",
+      "device": "s25u",
+      "command": "ps -A | rg '[s]shd'; wc -l ~/.ssh/authorized_keys; adb shell pm list packages -3 --user 0 | wc -l",
+      "exit_codes": {
+        "sshd_filter": 1,
+        "authorized_keys_count": 0,
+        "package_count": 0
+      },
+      "outcome": "sshd not running; zero authorized key lines; 545 third-party packages in user 0"
+    },
+    {
+      "utc": "2026-11-08T16:59:29Z",
+      "device": "s25u",
+      "command": "timeout 2 bash -c '</dev/tcp/192.168.4.1/{8022,5800,5900,5555}'",
+      "exit_codes_by_port": {
+        "5555": 124,
+        "5800": 124,
+        "5900": 124,
+        "8022": 124
+      },
+      "outcome": "current Wi-Fi gateway did not answer known service ports"
+    }
+  ],
+  "acceptance": {
+    "two_independently_identified_phones": false,
+    "authenticated_cross_phone_ssh": false,
+    "working_joyce_voice_agent": false,
+    "joyce_live_model_test": false,
+    "monkeyssh_session_test": false
+  },
+  "blocker": {
+    "observed": "Only one Desktop Commander device online; its getprop is S25U. Prior S26U IP no longer routes from S25U after S25U moved to 192.168.4.0/23.",
+    "exact_user_action": "On S26U, connect Desktop Commander as a second online device in the same account; keep it unlocked for the first identity and connectivity check."
+  },
+  "notes": [
+    "No claim that MonkeySSH is absent: package-name search did not cover app labels or Secure Folder.",
+    "No SSH server start because access policy and cross-phone authorized key have not been confirmed.",
+    "No Joyce substitute model or paid call was used."
+  ]
+}
