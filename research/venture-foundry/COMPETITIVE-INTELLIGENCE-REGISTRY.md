@@ -177,3 +177,39 @@ Research only. No installation, runtime verification, or endorsement.
 
 ## 14 Deep feature-extraction backlog — first three YC phone approaches
 **Targets:** Cyclon, Blue, Phone Harness (first three in previous YC comparison). For each, extract source-verifiable UI, OS strategy, concurrency, voice/touch, device coverage, automation primitives, developer interfaces, background execution, privacy/security, offline/cloud split, product maturity, and implementation restrictions. Source-claimed is not independently validated. Compare feature-by-feature before choosing architecture.
+
+## 15 Source-extracted YC feature inventory — Cyclon / Blue / Phone Harness (2026-11-14)
+**All company product descriptions are SOURCE-CLAIMED unless code/release verified.**
+### 15.1 Cyclon (YC Fall 2026)
+Primary: https://www.ycombinator.com/companies/cyclon
+- OS-level AI interface; one-touch agent spawning; agent control of existing apps; background execution; notification triage and persistent user-defined rules; preemptive preparation of requested media; explicit user approval before sharing.
+- Prompt-to-native-app: code written in sandbox, tested, auto-fixed and installed as an actual app; APIs supported; example Spanish-learning app.
+- Device: limited initial Pixel 8a preinstalled; proprietary hardware under development. Early access/preorder claimed $199; recheck before action.
+- Not established: open-source OS, SDK/API for external agent controllers, local-only inference, device-farm concurrency, iOS support, export of generated app source, tested performance.
+- Candidate donor abstractions: background agent/task lifecycle, notifications-to-actions, approval checkpoint, on-phone generated app installer.
+### 15.2 Blue (YC Summer 2025)
+Primary: https://www.ycombinator.com/companies/blue ; https://www.ycombinator.com/companies/blue/jobs/gj0qXag-senior-staff-aosp-platform-engineer ; https://www.ycombinator.com/companies/blue/jobs/O0BPM6c-android-engineer ; https://www.ycombinator.com/companies/blue/jobs/kHLdEyR-senior-staff-backend-engineer
+- Blue OS on Pixel 10 Pro; AI chief-of-staff can act across apps, concurrent background tasks, notification/SMS/email triage, FYI or draft-for-approval, voice/text delegation, memory of people/preferences, 13-language dictation.
+- Existing signed-in app sessions; claims 2FA handling; encrypted Secure Vault and autofill; migration from iPhone through Mac of contacts/messages/photos/apps/passwords (validate exact compatibility and security claims).
+- AOSP engineering details surfaced by job specification: SystemUI/keyguard, framework overlays, default permissions, role grants, SELinux, privileged services, hidden/virtual displays, signed OTA, staged rollout and recovery; real-device tests and crash/ANR reporting.
+- Operational backend: messaging, vault, backups/restore drills, rate limits, token budgets, per-user inference spend, local-vs-cloud balancing, rollback. Product design includes Messages, Notes, Recorder, Phone and Photos apps.
+- Marketing launch lists $1299 or trade-in offer; pricing and launch conditions may change.
+- Not established: source code/license availability, air-gapped mode, native iOS app execution on Android, public agent extension API, reproducible independent OS build.
+- Donor abstractions: system-wide attention queue, approval inbox, private vault, multi-task scheduler, recovery and OTA discipline, cross-device onboarding.
+### 15.3 Phone Harness (YC Fall 2026)
+Primary: https://phone-harness.com/ ; https://github.com/phone-harness/phone-harness ; https://github.com/phone-harness/mcp
+- Open-source Python CLI + skill, MIT license (repository); control via tap/type/scroll, screenshot and text discovery, Android accessibility tree; one set of helpers across phone types.
+- Local Android requires adb from macOS/Linux/Windows; local iPhone requires Mac iPhone Mirroring macOS 15+, iOS 18+, Accessibility/Screen Recording permission. No app on phone is not equivalent to no host/connection requirement.
+- Cloud Android via adb and real cloud iPhone via HTTPS; browser live viewer, persistent logins, multiple devices, device profiles; hosted MCP currently cloud devices only. Integrations mention Claude Code, Codex, Hermes.
+- Public limitations: locked devices need owner; iPhone unlock interrupts mirroring; OCR misses unlabeled icons; no multi-touch, camera/Face ID, DRM content.
+- Published pricing at research: Android $0.05/min; Plus $20/month with 1000 minutes; real iPhone $80/month ($64 annual) or more with eSIM. Recheck.
+- Not established: local no-ADB control, complete iOS emulation, offline hosted operations, reliability on S25/S26.
+- Donor abstractions: portable phone action schema, read-screen -> act -> verify loop, hosted-device adapter, cloud/local split, Hermes skill bridge, visible live viewer.
+### 15.4 Proposed composition (NOT IMPLEMENTED)
+Cyclon: OS-wide background work + on-phone app creation. Blue: attention, approvals, vault, durable multitask and OS reliability. Phone Harness: common device I/O adapters and real iPhone path. PlatFormula-owned differentiators: phone-native visual enclave, local-first and air-gap mode, multi-device council, independent evidence receipts, third-party app execution, user-defined schema.
+### 15.5 First acceptance stages
+A. Inventory existing S25/S26 control tools, privileges, screen viewer and active signed-in Chrome sessions (read-only).
+B. Verify one visible screen capture and one reversible tap/text action, with user override.
+C. Complete one Claude/ChatGPT response handoff in same visible UI; preserve exact request/response receipts.
+D. Add independent second task on S26 and measure concurrency without interrupting foreground use.
+E. Validate third-party app import and run; only then investigate physical iOS device mirroring or iOS app compatibility path.
