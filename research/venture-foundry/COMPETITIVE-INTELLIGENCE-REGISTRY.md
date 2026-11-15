@@ -151,3 +151,16 @@ Research only. No installation, runtime verification, or endorsement.
 3. Prove Claude/ChatGPT handoff with actual returned messages, not a browser launch.
 4. Compare Genspark GenTeam vs custom CouncilCLAW for long-lived shared context and local-agent attachment.
 5. Benchmark ADK Android local agent against Termux Qwen for latency, energy and memory.
+
+## 12 Phone-native, visible, offline-first competitor architectures — 2026-11-14
+- Cyclon (YC F26) https://www.ycombinator.com/companies/cyclon — AI phone with OS-integrated app and background agents. CUSTOM PHONE PLATFORM; vendor claims.
+- Blue (YC) https://www.ycombinator.com/companies/blue — Blue OS on Pixel 10 Pro, concurrent background tasks, voice control. CUSTOM OS; vendor claims.
+- Phone Harness (YC F26) https://www.ycombinator.com/companies/industry/open-source/san-francisco-bay-area — existing iOS/Android agent tap/type/scroll; no jailbreak/app installation claimed. EXISTING DEVICE.
+- Tilo (YC F26) https://www.ycombinator.com/companies/industry/open-source/san-francisco-bay-area — Linux shared agent OS, MCP typed actions and shared state. CUSTOM OS, NON-ANDROID.
+- Cactus Compute (YC S25) https://www.ycombinator.com/companies/cactus-compute ; https://github.com/cactus-compute/cactus — local offline model inference, MCP tools, optional cloud fallback. LOCAL INFERENCE.
+- RunAnywhere (YC W26) https://www.ycombinator.com/companies/runanywhere ; https://github.com/RunanywhereAI/runanywhere-android — fleet-managed local/hybrid inference. LOCAL/HYBRID INFERENCE.
+- Google ADK Android official https://developer.android.com/ai/adk ; https://github.com/google/adk-kotlin — Android native local/cloud agents; LiteRT-LM tool calling available, Gemini Nano ML Kit backend lacks tool calling per repository documentation at research time.
+- API vs MCP: API is an interface to functions/data; MCP standardizes model-facing tool discovery/calls and may wrap local or remote APIs. Offline means all inference, state, control and tools run locally, with cloud calls disabled.
+- PlatFormula design invariant: visible local control plane, user interruption/takeover, locally verifiable receipts, explicit permission gates, optional cloud lanes; never claim custom OS required.
+- Verification priority: live screen view, tap, text entry, Claude round trip, local offline inference, task concurrency, rollback, signed evidence, thermal/power profiling.
+- Research status: SOURCE-CLAIMED, NOT independently benchmarked. Broader recursive search graph remains incomplete.
