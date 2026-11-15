@@ -71,3 +71,11 @@ Principle: source-backed claims; distinguish marketed capability from verified e
 - IMPLEMENTED: committed code with reproducible test.
 - DEPLOYED: production URL and deployment receipt.
 Do not promote one state to another without evidence.
+
+## 2026-11-14 discovery — LinkedIn Mobile / cross-device agents
+- LinkedIn engineering, primary source: https://news.linkedin.com/2025/linkedin-s-ai-stack--expanding-to-build-tomorrow-s-agents — agent skill registry, orchestrator, synchronous/asynchronous messages, mobile/web clients, cross-device state sync, OpenTelemetry tracing, access control. Published architecture, not proof of code reuse by others.
+- LinkedIn Cognitive Memory Agent, primary source: https://www.linkedin.com/blog/engineering/ai/the-linkedin-generative-ai-application-tech-stack-personalization-with-cognitive-memory-agent — persistent stateful context and runtime learning; published March 26, 2026.
+- MWM AI Mobile Squad, primary announcement: https://www.googlecloudpresscorner.com/2026-06-04-MWM-AI-Partners-with-Google-Cloud-to-Launch-New-Mobile-Agents-for-App-Creators-and-Entrepreneurs — designer/product/developer agents building native Android/iOS apps; under-three-minute claim is vendor-stated, not independently benchmarked.
+- AI Ventures, official: https://ai.ventures/ — now advertises 30 startups and gated investor sign-in; reconcile changing portfolio counts against archived snapshots before reporting growth.
+- Plugin gap: available LinkedIn connector supports person lookup, not generalized LinkedIn post/feed search or Android app control. Social intelligence options discovered: Clay, Similarweb, ZoomInfo (not connected; capabilities and terms require validation).
+- Follow-up: compare published architecture to ConductorCLAW and S25/S26; prioritize cross-device state sync, scoped agent registry, auditable grants, and event-driven watcher. Do not infer IP theft or unauthorized access from functional similarity.
