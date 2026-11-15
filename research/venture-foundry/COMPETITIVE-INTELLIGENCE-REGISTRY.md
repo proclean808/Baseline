@@ -123,3 +123,31 @@ Status: RESEARCH ONLY. Links represent source claims, not validated installation
 ### 10.5 Mandatory diligence gates
 - License/SPDX and dependency supply chain; actual reproducible build; S25/S26 compatibility; user-consented Accessibility permissions; security and credential isolation; export rights; incremental cost; failure recovery; test receipts.
 - Techstars portfolio scan remains OPEN: no specific company verified in this research pass. Do not imply exhaustive coverage of Product Hunt, YC, Techstars or global landscape.
+
+## 11 Edge ecosystem reconnaissance — Genspark, F-Droid, ADK, virtual displays (2026-11-14)
+Research only. No installation, runtime verification, or endorsement.
+### 11.1 Genspark orchestration / council
+- GenTeam https://www.genspark.ai/helpcenter/genteam — persistent agents in channels, tasks, cloud computers and locally connected Claude Code/Codex/Cursor/OpenCode; compelling HyperLoop reference.
+- Super App https://www.genspark.ai/helpcenter/super-app — shared login, tabbed Super Agent/GenMail/GenTeam/GenCode, synced tasks, one notification center. Desktop-specific, not proof of Android equivalent.
+- Workflows https://www.genspark.ai/helpcenter/workflows — event/schedule triggers, run history, approvals and credit tracking; phone browser management, Android app doesn't run workflows.
+- Genspark Code https://www.genspark.ai/helpcenter/ai-developer — prompt-to-app and Android builds, claimed; compare Atoms.
+### 11.2 F-Droid / Termux / Shizuku / no-ADB agent control
+- Termux https://f-droid.org/en/packages/com.termux/ and Termux:API https://f-droid.org/packages/com.termux.api/ — OS capability gateway; same-signing-key requirement for add-on.
+- Shizuku curated list https://github.com/timschneeb/awesome-shizuku and catalog https://github.com/K3NOXOFFICIAL/shizuku-fdroid-repo/blob/Main/CATALOG.md — discover forks (Shizuku Next, Plus, Stellar, Xhizuku), watchdogs, agents.
+- Zafiro https://github.com/niki914/zafiro — BYOK, on-device screen automation, Shizuku, skills, MCP, shell/Python, SSH; untested.
+- AccessDroid https://github.com/yashas-13/accessdroid-termux — Termux Accessibility bridge for actual taps/swipes/type/screenshot without ADB; requires explicit Accessibility grant; inspect permissions before install.
+- Virtual Screen https://shizustore.com/apps/virtual-screen — isolated secondary Android display, on-phone MCP, receipts, user takeover; compare with Ghost Display https://github.com/gitWRLD999/ghost-display (Samsung Fold7 proof only), Agent-VScreen https://github.com/timschneeb/awesome-shizuku.
+- MagicDesk https://github.com/mekhontsev/magicdesk — Android native multiwindow + Linux graphical workspace, Termux, MCP; candidate for multi-tab enclave.
+### 11.3 ADK disambiguation
+- Google Agent Development Kit Kotlin 1.0 (Sep 9, 2026) https://developers.googleblog.com/announcing-adk-for-kotlin-10-building-production-ready-ai-agents-in-kotlin-android-and-beyond/ — local LiteRT-LM/ML Kit, Firebase hybrid, Room/AppSearch persistent state.
+- Google Android Accessory Development Kit (historical ADK) — separate hardware-accessory protocol lineage; do not conflate with agent framework.
+### 11.4 Hardware edge, phone farms, mining and threat boundaries
+- Distinguish legitimate SBC/Android clusters for CI, device testing, edge inference, monitoring and distributed queues from crypto-mining, click farms, account farms, unauthorized remote-control and botnets.
+- Study economics: power draw, thermal throttling, battery wear, bandwidth, ARM memory, OS process limits, operator labor and security isolation. Crypto mining on smartphones is usually poor fit; no profitability claim without measured hashes/watts and current network economics.
+- DO NOT adopt unauthorized access, covert device control, fraudulent engagement or cryptojacking. Any privileged action requires owner authorization and auditable receipts.
+### 11.5 Tests to prioritize
+1. Verify existing S25/S26 permissions and services; don't install duplicate control apps.
+2. Prove background virtual display and separate physical foreground with reversible takeover.
+3. Prove Claude/ChatGPT handoff with actual returned messages, not a browser launch.
+4. Compare Genspark GenTeam vs custom CouncilCLAW for long-lived shared context and local-agent attachment.
+5. Benchmark ADK Android local agent against Termux Qwen for latency, energy and memory.
