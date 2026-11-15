@@ -89,3 +89,13 @@ Primary evidence: https://www.googlecloudpresscorner.com/2026-06-04-MWM-AI-Partn
 - Risks/constraints: vendor lock-in, source export tier, native signing/publishing authority, app-store policy review, recurring runtime cost, generated-code provenance, and portfolio tenant isolation. No independent evidence for 400 simultaneous companies.
 - Mod Squad proposed slices: (1) concept intake/score; (2) PM/design/code agent chain; (3) build farm and test on S25/S26; (4) signed artifacts and evidence; (5) publish with approvals; (6) operate telemetry and customer support; (7) portfolio learning; (8) isolated venture cells. Claims are PROPOSED until code and tests exist.
 - Comparative conclusion: MWM already claims BUILD/RUN/SCALE; avoid falsely saying it only builds apps. PlatFormula differentiator would need independently demonstrated cross-device execution, multi-venture isolation, verified autonomous operations, and live investor access.
+
+## 09 Mobile AI application factories — MWM Mobile Squad
+**Canonical bucket:** 09 MOBILE-APP-FACTORIES (cross-reference 07 proprietary execution architecture and 08 implementation backlog).
+- **Company/product:** MWM AI / Mobile Squad — https://mwm.ai/mwm-ai
+- **Source:** https://www.googlecloudpresscorner.com/2026-06-04-MWM-AI-Partners-with-Google-Cloud-to-Launch-New-Mobile-Agents-for-App-Creators-and-Entrepreneurs
+- **Sub-buckets:** 09.1 Product discovery (Theo); 09.2 UX/design (Mira); 09.3 Native engineering (Cody); 09.4 Orchestration/shared context; 09.5 Cloud build infrastructure; 09.6 Monetization; 09.7 Operational analytics; 09.8 Distribution/growth.
+- **Commercial:** https://mwm.ai/pricing — previously observed Pro $49/month and Pro+ $149/month; reconfirm before purchase.
+- **Mod Squad reuse targets:** isolated venture-cell intake; agent handoff contracts; device test farm; signed test evidence; human-approved store publishing; post-launch operations; portfolio learning.
+- **Verification status:** vendor claims SOURCE-CLAIMED; Mod Squad extensions PROPOSED, not IMPLEMENTED or DEPLOYED.
+- **Acceptance gates:** independently reproduce native app build; inspect source export/license; verify on S25/S26; capture build/test receipts; validate tenant isolation; calculate per-app marginal cost.
