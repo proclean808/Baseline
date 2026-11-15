@@ -1,0 +1,26 @@
+{
+  "_comment": "Copy to ~/.config/fe-dev/devices.json on each CONTROLLER host. No secrets here: identity is a path to a private key that never leaves the controller. One key per agent per device.",
+  "timeout_s": 30,
+  "devices": {
+    "s25": {
+      "expect_model": "SM-S938U1",
+      "transports": [
+        { "id": "s25-ssh-tailnet", "type": "ssh", "host": "s25.<your-tailnet>.ts.net", "port": 8022, "user": "<termux-user>", "identity": "~/.ssh/fe_claude_s25", "known_hosts": "~/.config/fe-dev/known_hosts", "carries": ["sshd"] },
+        { "id": "s25-rescue-dropbear", "type": "ssh", "host": "s25.<your-tailnet>.ts.net", "port": 8023, "user": "<termux-user>", "identity": "~/.ssh/fe_claude_s25", "known_hosts": "~/.config/fe-dev/known_hosts", "carries": ["dropbear"] },
+        { "id": "s25-desktop-commander", "type": "manual", "carries": ["kora-desktop-commander-keeper"], "note": "vendor relay; agents use it directly; harness cannot drive it" }
+      ],
+      "peers": {
+        "s26": { "host": "s26.<your-tailnet>.ts.net", "port": 8022, "user": "<termux-user>", "identity": "~/.ssh/fe_s25_to_s26", "known_hosts": "~/.ssh/known_hosts" }
+      }
+    },
+    "s26": {
+      "expect_model": "<S26 model from getprop ro.product.model>",
+      "transports": [
+        { "id": "s26-ssh-tailnet", "type": "ssh", "host": "s26.<your-tailnet>.ts.net", "port": 8022, "user": "<termux-user>", "identity": "~/.ssh/fe_claude_s26", "known_hosts": "~/.config/fe-dev/known_hosts", "carries": ["sshd"] }
+      ],
+      "peers": {
+        "s25": { "host": "s25.<your-tailnet>.ts.net", "port": 8022, "user": "<termux-user>", "identity": "~/.ssh/fe_s26_to_s25", "known_hosts": "~/.ssh/known_hosts" }
+      }
+    }
+  }
+}
