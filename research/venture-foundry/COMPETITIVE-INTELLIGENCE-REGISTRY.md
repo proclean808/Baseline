@@ -99,3 +99,27 @@ Primary evidence: https://www.googlecloudpresscorner.com/2026-06-04-MWM-AI-Partn
 - **Mod Squad reuse targets:** isolated venture-cell intake; agent handoff contracts; device test farm; signed test evidence; human-approved store publishing; post-launch operations; portfolio learning.
 - **Verification status:** vendor claims SOURCE-CLAIMED; Mod Squad extensions PROPOSED, not IMPLEMENTED or DEPLOYED.
 - **Acceptance gates:** independently reproduce native app build; inspect source export/license; verify on S25/S26; capture build/test receipts; validate tenant isolation; calculate per-app marginal cost.
+
+## 10 Cross-source donor candidates — 2026-11-14 discovery
+Status: RESEARCH ONLY. Links represent source claims, not validated installation or licensing.
+### 10.1 On-device UI control and phone farms
+- Omni https://github.com/stevancarlon/omni — native Kotlin Accessibility agent + self-hostable Elixir backend; investigate screen control without working ADB.
+- Android Agent MCP https://github.com/baiamansama/android-agent-mcp — on-device accessibility tree and verified semantic actions; benchmark latency claims.
+- MobileUse https://github.com/MadeAgents/mobile-use — Android GUI agent with reflection and AndroidWorld/AndroidLab evaluation; ADB-dependent.
+- Mobilerun/Droidrun https://github.com/appwiz/droidrun — cross-model Android/iOS automation, accessibility/screenshot observability; compare to already-installed MobileRun.
+- Ghost in the Droid https://github.com/ghost-in-the-droid/android-agent — multi-device queues, stream, reusable skill creator, Claude/Codex demos; ADB-dependent Android path.
+- Nyral https://github.com/aixtin/nyral — on-phone browser, SSH, SQLite memory, Accessibility; inspect permissions/security.
+- Android Use https://github.com/j0taaa/android-use — no-ADB Accessibility agent; candidate for S25/S26 proof.
+- PocketClaw https://github.com/HARAmartino/PocketClaw — on-device Accessibility and signed plugin claims; scrutinize conflicting offline/cloud marketing claims and security.
+### 10.2 Browser agents and automated onboarding
+- Retriever AI https://www.producthunt.com/products/rtrvr-ai — Chrome/cloud browser agent and cross-site workflows (vendor claims).
+- Strawberry https://www.producthunt.com/products/strawberry?launch=strawberry-1-0 — browser-based AI companions and delegated work (vendor claims).
+- Neophyte https://www.producthunt.com/products/neophyte — automated onboarding usability tests; candidate founder-first-session evaluator.
+### 10.3 App factories and model-to-builder bridges
+- Floot https://www.producthunt.com/products/floot — Claude/ChatGPT connector to app building and publishing; test code ownership and commercial terms.
+- Modaal https://www.producthunt.com/products/modaal-ai-agent-for-ios-android-native — parallel native Swift/Kotlin generation, source export; compare with MWM and Atoms.
+### 10.4 Education / founder enablement
+- Proposed founder curriculum: voice idea intake -> visible agent reasoning -> guided build -> independent test -> proof ledger -> business operations -> investor presentation. No validated implementation yet.
+### 10.5 Mandatory diligence gates
+- License/SPDX and dependency supply chain; actual reproducible build; S25/S26 compatibility; user-consented Accessibility permissions; security and credential isolation; export rights; incremental cost; failure recovery; test receipts.
+- Techstars portfolio scan remains OPEN: no specific company verified in this research pass. Do not imply exhaustive coverage of Product Hunt, YC, Techstars or global landscape.
