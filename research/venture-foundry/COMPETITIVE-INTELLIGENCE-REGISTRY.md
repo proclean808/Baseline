@@ -164,3 +164,16 @@ Research only. No installation, runtime verification, or endorsement.
 - PlatFormula design invariant: visible local control plane, user interruption/takeover, locally verifiable receipts, explicit permission gates, optional cloud lanes; never claim custom OS required.
 - Verification priority: live screen view, tap, text entry, Claude round trip, local offline inference, task concurrency, rollback, signed evidence, thermal/power profiling.
 - Research status: SOURCE-CLAIMED, NOT independently benchmarked. Broader recursive search graph remains incomplete.
+
+## 13 Product requirements — multi-runtime concurrent mobile fabric (2026-11-14)
+**Status:** USER-REQUESTED PRODUCT VISION; NOT IMPLEMENTED. Preserve separately from vendor capabilities.
+- User-controlled, visible phone-native control plane: touch/voice/takeover, inspectable execution, pause/stop, local-first and optional air-gap.
+- Concurrent workloads: multiple model sessions, agents, apps, browser tabs, virtual displays and multiple phone/board nodes; queueing, resource scheduling and independent task receipts. Concurrency and background limits must be measured on Android, not presumed.
+- Extensible workload layer: execute outputs from third-party builders (including Atoms and other 'kids' apps) through auditable adapters, without automatically granting broad device permissions.
+- Cross-platform/iOS repertoire: distinguish (a) home-screen UI imitation, (b) remote control of an authorized physical iOS device, (c) browser-based iOS access, (d) real iOS simulator requiring supported Apple tooling, (e) native Swift build/sign/distribution. A trusted-device pairing is not proof of iOS emulation; do not claim Android can run iOS apps natively without demonstrated compatibility.
+- Local agent API and MCP lanes may coexist; offline configuration requires local tools/models/state and disconnected cloud lanes.
+- Acceptance tests: one live visible agent roundtrip; parallel independent tasks; isolate identities and permissions; suspend/resume/takeover; cross-device failover; iOS pathway proof with legitimate authorized hardware; source export and signing; resource/thermal metrics; signed receipts.
+- Design freeze is explicitly deferred until user supplies the ultimate schema and capability composition.
+
+## 14 Deep feature-extraction backlog — first three YC phone approaches
+**Targets:** Cyclon, Blue, Phone Harness (first three in previous YC comparison). For each, extract source-verifiable UI, OS strategy, concurrency, voice/touch, device coverage, automation primitives, developer interfaces, background execution, privacy/security, offline/cloud split, product maturity, and implementation restrictions. Source-claimed is not independently validated. Compare feature-by-feature before choosing architecture.
