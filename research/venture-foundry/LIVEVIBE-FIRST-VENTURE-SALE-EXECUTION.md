@@ -38,3 +38,6 @@ Private test using an approved sample venture record -> pitch loads -> investor 
 - Acquire's pre-revenue SaaS/AI requirements: https://help.acquire.com/what-pre-revenue-businesses-are-allowed
 - Example $15k asking (not sale): https://app.acquire.com/public/58pg1ejyfe-test-ai-apps-for-prompt-injection-and-data-leaks-before-release
 - Example $25k asking (not sale): https://app.acquire.com/public/7m6b2bdzp3-ai-video-outreach-platform-for-personalized-multichannel-prospecting-pre-revenue
+
+## Founder correction — 2026-11-15
+The founder rejects founder-engine's small prototype as an embarrassing, inadequate product or investor-facing experience. Inspecting public/index.html and public/pitch.html confirms a utilitarian form-based prototype: meeting-notes action-item example, simple synthetic geometric figures and browser speech. A health response is infrastructure evidence only, not commercial readiness, product quality or proof of a suitable venture. Do not present this prototype as the first sale, finished pitch or recommended front end. Its code can be evaluated as background components only if useful. Identify a substantial venture from the existing portfolio and assess real product quality, buyer appeal and operational maturity before recommending it. Investor-facing quality must match the founder's ambition.
