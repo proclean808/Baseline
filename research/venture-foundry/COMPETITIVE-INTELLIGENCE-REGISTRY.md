@@ -213,3 +213,19 @@ B. Verify one visible screen capture and one reversible tap/text action, with us
 C. Complete one Claude/ChatGPT response handoff in same visible UI; preserve exact request/response receipts.
 D. Add independent second task on S26 and measure concurrency without interrupting foreground use.
 E. Validate third-party app import and run; only then investigate physical iOS device mirroring or iOS app compatibility path.
+
+
+## 2026-11-15 action queue — Android orchestration and YC donor disposition
+Status: TRIAGED / NOT INSTALLED / NOT VERIFIED ON S26. Existing registry sections 10–12 remain canonical; this queue links candidates to acceptance gates rather than duplicating marketing claims.
+
+| Candidate | Canonical bucket | Action | Acceptance evidence |
+|---|---|---|---|
+| Cactus Compute (https://github.com/cactus-compute/cactus) | 12 LOCAL INFERENCE | P1: benchmark against existing Termux Qwen on S26, check license, Android build, offline inference and tool calling | reproducible latency, memory, battery and model-quality measurements; commit and receipt |
+| Phone Harness (https://www.ycombinator.com/companies/phone-harness) | 10.1 PHONE UI CONTROL / 12 EXISTING DEVICE | P0: inspect official install/transport docs, test no-ADB claims on S26; avoid replacing working adapters prematurely | device-identified tap/type/scroll with screen evidence and rollback |
+| Cyclon (https://cyclon.ai/) | 12 CUSTOM PHONE PLATFORM | P2: competitor watch, not a direct Galaxy APK installation target | source-backed OS/phone capabilities and release updates |
+| Tilo (https://www.ycombinator.com/companies/tilo) | 12 SHARED AGENT OS | P2: study shared-state and typed-MCP design for KORA; Linux product, not Galaxy OS installer | design comparison, licensing, reproducible prototype if appropriate |
+| Epicenter (https://epicenter.so/) | 11 MEMORY / LOCAL-FIRST (cross-ref 07) | P1: evaluate SQLite/plain-text sync and Whispering against AI_Brain/Obsidian/Hermes | import/export proof, conflict tests, data ownership and license audit |
+| Desktop Commander (https://mcp.desktopcommander.app/) | 07 CONTROL PLANE / 11 PHONE ACCESS | P0: confirm S26 remote agent registration and device identity before any write; S25 is not an acceptable substitute | two distinct registered device IDs, S26 identity receipt and command output |
+| MacroDroid + Shizuku + Termux + DroidVNC-NG | 07 CONTROL PLANE / 11 PHONE ACCESS | P0: inventory versions and permissions; wire watchdog and VNC intent only after confirming target and access key locally | start/status/recovery receipts, authorization and rollback tests |
+
+Dependency gate: no S26 installation, mutation or 'deployed' status until S26 is explicitly visible and identified. No additional purchases or factory reset. Record SOURCE CLAIM, IMPLEMENTED, DEPLOYED and VERIFIED separately. Review current upstream docs and licenses before install. This queue is research/backlog work only.
