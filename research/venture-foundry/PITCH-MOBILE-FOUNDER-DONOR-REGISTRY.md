@@ -58,3 +58,18 @@ Acceptance: one authorized test company with stage, owner, document evidence, DD
 - ChatGPT plugin search for Lab08 Lens found no exact match. Existing connected HubSpot provides a CRM alternative, but not equivalent technical diligence capabilities.
 - Donor decision: map Lens' evidence -> observation -> assessment -> deal-stage workflow to Founder Engine's existing venture, investor, session, Q&A and immutable audit models. Evaluate API/terms and tenant boundaries before any implementation or sensitive data transfer. Avoid introducing a second canonical investor database.
 - Acceptance: authorized per-tenant read, evidence-linked assessment, scoped stage transition, provenance receipt and independent permission check. STATUS: CAPTURED / NOT CONNECTED / NOT TESTED.
+
+
+## 2026-11-15 — LiveVibe Lab AI-Native Venture Studio: delivery and investor action queue
+
+Naming: LiveVibe Lab AI-Native Venture Studio is the first build and has a distinct investor-facing identity. PlatFormula.One is separate. Investor experience presents the studio's deal flow; internal build systems remain separate.
+
+| Bucket | Candidate | Disposition and next test |
+|---|---|---|
+| Interactive HTML distribution | Send https://www.send.co/mcp/docs | User screenshot shows connected in Claude. Not connected in this ChatGPT session. Test self-contained pitch publication and mobile interaction; verify external API/CORS and permissions before connecting live Q&A. Plan-dependent custom domain, access controls and webhooks: https://www.send.co/pricing. No publication verified. |
+| Investor discovery | OpenVC https://www.openvc.app/ | Founder investor search and tracked deck outreach advertised. No matching ChatGPT plugin found 2026-11-15; account, API, embedding, investor verification and terms unverified. Inspect signed-in founder workflow and whether external interactive pitch URLs can be shared; do not submit a pitch or contact investors without explicit authorization. |
+| Real-time voice / avatar | LiveKit Agents https://docs.livekit.io/intro/basics/agents/ | Existing known candidate, not a new discovery. Framework handles realtime media and agent sessions; requires a running agent and LiveKit server/cloud. Provider plugins generally require separate authentication/billing https://docs.livekit.io/agents/models/realtime/. Test founder-engine evidence Q&A with interruption and actual provider, cost and latency; no working integration claimed. |
+| Investor diligence documents | Papermark https://github.com/papermark/papermark | Separate document room candidate. Data rooms, Q&A and advanced permissions are in commercial enterprise code https://github.com/papermark/papermark/blob/main/ee/README.md. Review terms before reuse. No install or integration. |
+| App building / execution | sandboxd https://github.com/tastyeffectco/sandboxd | MIT-licensed candidate: coding agents, container isolation and preview URLs, requires Docker. Compare with existing founder-engine; test on suitable host, do not assume Docker works on phones. Not installed/tested. |
+
+P0: inspect and run existing founder-engine pitch flow before adding a new stack; prove question -> evidence-cited answer, access boundary and session receipt. P1: validate Send publication + backend connection and OpenVC founder workflow. Track actual tests and blockers here; vendor claims are not verified results.
