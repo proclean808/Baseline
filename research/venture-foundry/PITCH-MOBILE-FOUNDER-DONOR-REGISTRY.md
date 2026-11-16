@@ -38,3 +38,17 @@ P0: extend EXISTING founder-engine interactive pitch; verify runtime and S26 dev
 P1: extract reusable design system and founder methodology, preserving attribution.
 P2: deck export / investor analytics / optional avatars.
 DO NOT: create another disconnected slide-deck MVP, treat source inventory as installed software, or install proprietary Cyclon as an APK.
+
+
+## 05 Venture deal intelligence and diligence — Lab08 Lens (P1)
+Source: Anthropic Community Connector description supplied 2026-11-15.
+- Product: Lab08 Lens, venture-capital pipeline and due-diligence workspace.
+- MCP endpoint: https://api.lens.lab08.com/mcp
+- Auth: organizational Lens account and tenant-scoped OAuth. Community connector: Anthropic does not verify or control the developer's tools.
+- Read capabilities: companies, owners/stages, evidence, observations, outside-in assessment, tech DD/moat, compliance, dependency graph, meetings/transcripts, files, email, DMs and notes.
+- Write/action capabilities: create companies from URL or pitch deck, change stage/lead, upload documents, approve/reject findings, link evidence, launch/poll outside-in DD; per-company agent chat.
+- Advertised tools include list_companies, get_company, create_company, list_company_evidence, list_company_dependency_graph, list_company_meeting_transcripts, chat_with_company, check_company_dd_progress, link_evidence.
+- Fit: reference design for Founder Engine deal-flow and diligence; use tenant-isolated company dossier + linked claims/evidence + agent answer + deal-stage transitions.
+- ChatGPT plugin search: exact Lens connector not found; HubSpot already installed and can serve CRM actions, but does NOT imply Lens-specific DD functionality.
+- Disposition: RESEARCH / EVALUATE, NOT CONNECTED, NOT IMPORTED. Avoid copying confidential third-party tenant data. Compare Lens feature surface against existing founder-engine milestone-3 APIs before building.
+Acceptance: one authorized test company with stage, owner, document evidence, DD status, cited agent answer, and audit receipt; verify OAuth tenant isolation and revoke behavior. Do not start scans or mutate real deals without authorization.
