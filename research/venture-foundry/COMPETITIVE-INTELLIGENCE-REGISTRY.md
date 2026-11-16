@@ -229,3 +229,44 @@ Status: TRIAGED / NOT INSTALLED / NOT VERIFIED ON S26. Existing registry section
 | MacroDroid + Shizuku + Termux + DroidVNC-NG | 07 CONTROL PLANE / 11 PHONE ACCESS | P0: inventory versions and permissions; wire watchdog and VNC intent only after confirming target and access key locally | start/status/recovery receipts, authorization and rollback tests |
 
 Dependency gate: no S26 installation, mutation or 'deployed' status until S26 is explicitly visible and identified. No additional purchases or factory reset. Record SOURCE CLAIM, IMPLEMENTED, DEPLOYED and VERIFIED separately. Review current upstream docs and licenses before install. This queue is research/backlog work only.
+
+
+## 2026-11-16 UTC evidence delta — venture bucket watchdog
+Review timestamp: 2026-11-16 UTC (local 2026-11-15). Evidence classes: SOURCE-CLAIMED = vendor/repository statements; INDEPENDENTLY-VERIFIED = externally reproduced result; PROPOSED = PlatFormula evaluation; IMPLEMENTED / DEPLOYED = demonstrated PlatFormula artifacts only. This update records research, not implementation or deployment.
+
+### 01 AI-native venture studios
+- **Awake Venture Studio / ForgeOS** — https://awakeventurestudio.com/ — company site references May 20, 2026 open-source ForgeOS announcement and shared AI-first venture factory with centralized ModelOps, legal and funding infrastructure. SOURCE-CLAIMED; actual ForgeOS repository/license NOT VERIFIED. P1: locate primary ForgeOS source, audit commercial reuse, compare shared venture-cell architecture.
+- **UDOR Studios** — https://www.udor.ai/ — 2026 construction-focused AI venture studio embedded in Fontaine business; vendor claims live construction testing, $400M+ annual host-company revenue and Pact partnership. SOURCE-CLAIMED; no independent traction verification. P2: compare embedded domain validation to PlatFormula's founder-specific test environments.
+
+### 02 Startup idea inventories
+- **BigIdeasDB** — https://bigideasdb.com/ — vendor describes idea discovery from 1M+ complaints, revenue intelligence, market datasets and hosted MCP; figures vary within same page (6,040 vs 8,000+ tracked startups). SOURCE-CLAIMED, internally inconsistent. P1: inspect MCP access terms and provenance before using as idea feed; do not repeat numbers as verified.
+
+### 03 Crypto / investment networks
+- **Republic tokenization stack** — dated May 5, 2026 primary announcement https://republic.com/insights/republic/animoca-tokenization ; company overview https://republic.com/about — Republic says it tokenized Animoca Brands ordinary shares on Solana with BitGo custody and INX ATS secondary trading. SOURCE-CLAIMED; transaction, entity license and investor eligibility not independently checked here. P2: extract modular issuer/custodian/transfer/ATS separation; do not imply PlatFormula can issue/trade securities without counsel and licensed partners.
+
+### 04 Recurring hackathons / Brightidea claim
+- **Exact wording CONFIRMED AS VENDOR CLAIM**: Brightidea official https://www.brightidea.com/solution/hackathon/ states “We launch a new Hackathon event every 47 hours” (47 is an asserted launch cadence, NOT independently verified from a dated event feed). Existing Brightidea bucket retained; no duplicate company record. P1: require dated event archive before classifying INDEPENDENTLY-VERIFIED.
+
+### 05 Autonomous-agent and software-factory hackathons
+- **HackAgent** — https://github.com/openbuildxyz/hackagent — organizer/event registration, submissions, AI-assisted review, agent APIs, Next.js + Supabase reference. Repo README states Apache-2.0 code license and separate trademark restrictions; LICENSE content/dependencies still need independent audit. SOURCE-CLAIMED (repository documentation), not tested. P1 donor for recurring hackathon workflow, approvals, submissions and evidence.
+- **Life OS multi-app hackathon (September 2026)** — https://github.com/SaurabhVelankar/multi-app-ai-agent-hackathon — LangGraph, mock connectors, approval and audit trails, documented mock-mode reproducibility. SOURCE-CLAIMED; license not verified, therefore no commercial-code reuse approval. P1: inspect evals, contracts and license before sandbox test.
+- **Microsoft agentic factory hack** — https://github.com/microsoft/agentic-factory-hack — five-agent predictive-maintenance workshop with A2A, traces and persistent threads. SOURCE-CLAIMED; license not verified. P2 donor for orchestrated acceptance tests.
+
+### 06 Live conversational investor interfaces
+- **Answir** — https://answir.ai/ — company claims 24/7 company-authorized investor Q&A over text/voice, citations, engagement analytics and human escalation/live presentations. SOURCE-CLAIMED, not independently benchmarked. P1: compare investor data approval/citation and live handoff to proposed PlatFormula investor concierge; distinguish public-company IR from startup fundraising.
+- **Schwab Charley** — September 30, 2026 announcement https://pressroom.aboutschwab.com/press-releases/press-release/2026/Meet-Charley-Schwabs-New-AI-Powered-Assistant-Designed-to-Help-Clients-Get-Answers-and-Take-Action/default.aspx — phased October rollout of voice/text investment client assistant. SOURCE-CLAIMED; not proof of public API or investor-pitch product. P2 comparator.
+
+### 07 Architecture comparators and reusable open source
+- **Microsoft Agensh** — https://github.com/microsoft/Agensh — announced open-source October 24, 2026; October 29 notes Claude Code/Codex/Pi/Copilot backends; decentralized task claiming and verification, reproducibility guides. Repository explicitly states MIT license; dependency/license review still required. SOURCE-CLAIMED; vendor benchmark of up to 1,024 agents NOT independently reproduced. P0: inspect ACP adapter, durable shared board, verification loop and resource budget.
+- **OpenWOP v2** — https://github.com/openwop/openwop — protocol for durable suspend/resume, approvals, replay, idempotency, signed packs, SDKs and conformance suite. Repo declares Apache-2.0 code, CC BY 4.0 spec; confirm LICENSE and transitive dependencies. SOURCE-CLAIMED; independent implementation not proven. P0: run v2 conformance against isolated KORA reference host; compare with Logic Lattice.
+- **HackAgent** also maps to 07 for Vercel/Supabase reference architecture; its Supabase dependency is not a reason to reintroduce Supabase into PlatFormula without approval.
+
+### 08 Actionable gaps / priority order
+1. P0: OpenWOP conformance spike and Agensh ACP/Claude adapter review; record license file hashes, dependency licenses, resource requirements and tests before reuse.
+2. P1: HackAgent's event lifecycle and Life OS mock connector harness as isolated prototypes, not direct production imports.
+3. P1: investor concierge authorized-document corpus + citation + escalation acceptance test informed by Answir; no investment recommendation or unauthorized data disclosure.
+4. P1: Brightidea's 47-hour metric remains SOURCE-CLAIMED until independently timestamped event records are obtained.
+5. P2: Republic-style licensed intermediary mapping before any tokenized venture/security concept; no compliance inference.
+6. GAP: no PlatFormula IMPLEMENTED or DEPLOYED state established by these sources. S25/S26 runtime, license review, signed evidence and commercial reuse remain separate gates.
+
+Deduplication: Brightidea already existed in the registry; this entry only verifies exact wording and retains SOURCE-CLAIMED classification. This delta intentionally excludes general YC/Techstars/Product Hunt donor scanning.
