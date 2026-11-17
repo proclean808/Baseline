@@ -141,3 +141,32 @@ Recovered from prior PlatFormula.One discussions and research-file summaries. Th
 | Agent & Device Lab | REAgentCX | URL_UNVERIFIED | agent ecosystem concept | source-check |
 
 Reconciliation control: 58 candidates checked against original intake; 58 missing rows appended. Existing rows preserved. Follow-up must dedupe against competitive-intelligence registry and the 26-entry website catalog, verify primary URLs and claims, then generate a machine-readable handoff. Do not publish these rows directly.
+
+## Registry-to-intake reconciliation — 2026-11-16
+
+These URLs appear in the existing competitive-intelligence registry but not in the intake above. They are **research references**, not vetted partners or authorized Manus actions. URLs and vendor claims remain unverified. Avoid duplicate promotion into the live catalog. Each requires source validation and classification before handoff.
+
+| Reference | URL from competitive registry | Status |
+|---|---|---|
+| AI Ventures, official | https://ai.ventures/ | RESEARCH_ONLY / VERIFY |
+| Seshadri Ventures | https://www.seshadri.vc/ | RESEARCH_ONLY / VERIFY |
+| Meta3Ventures | https://meta3ventures.com/about/ | RESEARCH_ONLY / VERIFY |
+| The Unnamed Roads | https://www.theunnamedroads.com/investors | RESEARCH_ONLY / VERIFY |
+| Athanor | https://athanor.studio/ | RESEARCH_ONLY / VERIFY |
+| Founders Factory | https://foundersfactory.com/ | RESEARCH_ONLY / VERIFY |
+| VentureVault | https://www.venturevault.space/ | RESEARCH_ONLY / VERIFY |
+| Candidate source repository (license, ownership and code quality not yet audited) | https://github.com/Stevekaplanai/venturevault | RESEARCH_ONLY / VERIFY |
+| Venture Vault VC | https://venturevault.vc/ | RESEARCH_ONLY / VERIFY |
+| Noetic | https://www.mynoetic.com/ | RESEARCH_ONLY / VERIFY |
+| EVOLVE | https://evolve-8090.devpost.com/rules | RESEARCH_ONLY / VERIFY |
+| Agentware | https://www.agentwarehack.com/ | RESEARCH_ONLY / VERIFY |
+| reveal.js | https://github.com/hakimel/reveal.js | RESEARCH_ONLY / VERIFY |
+| Naimi presentation-kit | https://github.com/NaimiAI/presentation-kit | RESEARCH_ONLY / VERIFY |
+| LinkedIn engineering, primary source | https://news.linkedin.com/2025/linkedin-s-ai-stack--expanding-to-build-tomorrow-s-agents | RESEARCH_ONLY / VERIFY |
+| LinkedIn Cognitive Memory Agent, primary source | https://www.linkedin.com/blog/engineering/ai/the-linkedin-generative-ai-application-tech-stack-personalization-with-cognitive-memory-agent | RESEARCH_ONLY / VERIFY |
+| MWM AI Mobile Squad, primary announcement | https://www.googlecloudpresscorner.com/2026-06-04-MWM-AI-Partners-with-Google-Cloud-to-Launch-New-Mobile-Agents-for-App-Creators-and-Entrepreneurs | RESEARCH_ONLY / VERIFY |
+| Awake Venture Studio / ForgeOS | https://awakeventurestudio.com/ | RESEARCH_ONLY / VERIFY |
+| UDOR Studios | https://www.udor.ai/ | RESEARCH_ONLY / VERIFY |
+| BigIdeasDB | https://bigideasdb.com/ | RESEARCH_ONLY / VERIFY |
+| Life OS multi-app hackathon (September 2026) | https://github.com/SaurabhVelankar/multi-app-ai-agent-hackathon | RESEARCH_ONLY / VERIFY |
+| Answir | https://answir.ai/ | RESEARCH_ONLY / VERIFY |
