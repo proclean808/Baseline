@@ -270,3 +270,36 @@ Review timestamp: 2026-11-16 UTC (local 2026-11-15). Evidence classes: SOURCE-CL
 6. GAP: no PlatFormula IMPLEMENTED or DEPLOYED state established by these sources. S25/S26 runtime, license review, signed evidence and commercial reuse remain separate gates.
 
 Deduplication: Brightidea already existed in the registry; this entry only verifies exact wording and retains SOURCE-CLAIMED classification. This delta intentionally excludes general YC/Techstars/Product Hunt donor scanning.
+
+
+## 2026-11-17 UTC primary-source follow-up — protocol packaging and hackathon operating model
+Review date: 2026-11-17 UTC. Delta-only; the 2026-11-16 section remains canonical for the eight bucket baseline. Evidence class SOURCE-CLAIMED unless explicitly stated; no PlatFormula IMPLEMENTED/DEPLOYED claim.
+
+### 07 Architecture — OpenWOP implementation surface (P0, materially more actionable)
+- Primary: https://github.com/openwop/openwop ; https://github.com/openwop/openwop-examples ; https://github.com/openwop/openwop-sdks ; https://github.com/openwop/openwop-app-install
+- Current upstream README identifies independently versioned **v2.46.44** conformance/spec-artifacts packages and **v2.10.0** TypeScript/Python/Go client SDK line; pin compatible majors rather than assuming the conformance and SDK numbers match. SOURCE-CLAIMED package versions, not independently installed or executed. 
+- Upstream now explicitly directs prospective independent implementers to `docs/IMPLEMENT-CORE.md` and identifies an open gap: **first independent protocol implementation**. The organization separately publishes example hosts (including SQLite and WASM), SDKs, CLI, and a public white-label install bundle derived from a private app. **White-label distribution is not equivalent to open-source availability of the underlying private app.** SOURCE-CLAIMED.
+- Upstream states code Apache-2.0, specification CC BY 4.0; this is a repository license declaration, **not a completed file-by-file/transitive license audit**. P0 next action: verify actual LICENSE texts and lockfiles, run pinned conformance against isolated SQLite example host, record passed/failed tests, and separately compare approval and replay semantics with Logic Lattice.
+
+### 05 / 07 HackAgent — deployability gap clarified (P1)
+- Primary: https://github.com/openbuildxyz/hackagent . README identifies Next.js + Supabase/Postgres, Vercel, optional queue worker, `/api/v1` agent integration, reviewer workflows, and example env/seed. The app requires a configured Supabase project for auth and database-backed pages. SOURCE-CLAIMED; no PlatFormula runtime verification.
+- README declares Apache-2.0 code licensing and separate trademark limits; actual LICENSE/dependencies not yet audited. P1 next action: isolate event lifecycle interfaces and mock database/auth adapters before proposing any migration into the existing PlatFormula stack; do **not** assume Vercel-only deployment is functional.
+
+### 04 Brightidea — exact metric and new feature line (P1)
+- Primary: https://www.brightidea.com/solution/hackathon/ . Exact statement still visible: **“We launch a new Hackathon event every 47 hours”**. This is SOURCE-CLAIMED, not an independently verified event cadence. Page also advertises **Spring 2026 Hackathon 6**, automated event scheduling, project rooms, onboarding wizard, and analytics. SOURCE-CLAIMED product features; release/version is a newly captured comparator detail, not proof of recent change since last registry run.
+- Next action: compare Hackathon 6's published lifecycle features against HackAgent and the ROZETTA arena acceptance matrix; obtain timestamped event history before elevating cadence verification.
+
+### 07 Agensh — reproducibility boundary (P0)
+- Primary: https://github.com/microsoft/Agensh . Upstream documents Docker Compose single-node setup, Claude/Codex/Pi/Copilot ACP adapters and a reported benchmark up to 1,024 agents. MIT license is upstream-declared; benchmark is SOURCE-CLAIMED and not reproduced. P0 next action: run a **two-agent**, capped-resource, isolated test before evaluating scale; no Android/Termux compatibility claim.
+
+### 01 / 02 / 03 / 06 — no material new primary-source delta established in this pass
+- Existing Awake/UDOR, BigIdeasDB, Republic, and Answir/Schwab records retained without duplication. No new traction, funding, legal-compliance, API availability, or commercial license assertions added.
+
+### 08 Implementation gap — action order
+1. P0: OpenWOP pinned v2 conformance against a local reference host, with immutable receipt and dependency-license review.
+2. P0: Agensh Claude ACP two-agent test, resource limits and verifier evidence; do not infer a 1,024-agent production capability.
+3. P1: HackAgent API/event schema extraction and database dependency isolation; no automatic Supabase reintroduction.
+4. P1: Brightidea Hackathon 6 feature matrix and independently timestamped event audit.
+5. P1: Investor concierge remains proposed pending authorized corpus, citation verification, escalation and disclosure tests.
+
+This update records verified **presence of statements in primary documentation**, not independently reproduced product capabilities. No code, deployment, commits beyond this registry update, or legal clearance is implied.
