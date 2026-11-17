@@ -74,3 +74,70 @@ PlatFormula.One Partnerships
 
 ## Site publication gate
 Draft listings may be shown as **independent tool research** only after content and links are checked. Do not call candidates 'partners', 'approved', 'integrated', 'available', or 'affiliate' absent supporting evidence. Do not infer licenses from README badges. Existing site tabs must be inspected before mapping these categories to live navigation.
+
+## Historical reconciliation — 2026-11-17
+
+Recovered from prior PlatFormula.One discussions and research-file summaries. These are **missing candidate references**, not verified partnerships, licensed donors, live integrations, or approved website content. URLs are historical leads, not freshly validated. `URL_UNVERIFIED` means do not invent a domain. Entries labeled “concept” are internal concepts, not external vendors. Source provenance: prior discussion 2026-10-28, 2026-11-07, 2026-11-16/17; historical research files `PlatFormula_One_Interactive_Studio_Market_Map_Claude_Handoff_2026-10-31.md`, `PlatFormula-One research.md`, and `PlatFormula_One_Unified_Hub_and_Venture_Studio_Build_Plan_2026-11-11.md`. Manus handoff status: PENDING_REVIEW for all entries below. No external contact authorized.
+
+| Proposed site tab | Candidate | Historical URL lead | Capability | Next gate |
+|---|---|---|---|---|
+| Venture Studio Comparators | StartOpX | https://startopx.com/ | founder operating system | source-check |
+| Venture Studio Comparators | Alexandria Lab | https://alexandrialab.com/accelerator | conversational accelerator | source-check |
+| Venture Studio Comparators | Humano | https://humano.ai/ | venture factory | source-check |
+| Venture Studio Comparators | Stack Ventures | URL_UNVERIFIED | venture studio reference | source-check |
+| Venture Studio Comparators | Attack Capital | URL_UNVERIFIED | venture studio reference | source-check |
+| Venture Studio Comparators | StartupDevKit | URL_UNVERIFIED | startup development platform | source-check |
+| Venture Studio Comparators | AI Startup House | URL_UNVERIFIED | startup studio reference | source-check |
+| Venture Studio Comparators | BTU AI Accelerator | URL_UNVERIFIED | accelerator reference | source-check |
+| Venture Studio Comparators | Foothold Foundry | https://footholdfoundry.com/ | venture foundry comparator | source-check |
+| Venture Studio Comparators | Startive.ai | https://www.startive.ai/ | AI startup platform | source-check |
+| Venture Studio Comparators | Ottomately | https://www.ottomately.com/ | automation platform | source-check |
+| Venture Studio Comparators | Nucleus | URL_UNVERIFIED | founder platform | source-check |
+| Venture Studio Comparators | CoFounder.AI | URL_UNVERIFIED | cofounder assistant | source-check |
+| Venture Studio Comparators | Launchology | URL_UNVERIFIED | founder launch platform | source-check |
+| Venture Studio Comparators | Founders360 | URL_UNVERIFIED | founder platform | source-check |
+| Venture Studio Comparators | Skillivus | URL_UNVERIFIED | skills platform | source-check |
+| Venture Studio Comparators | Planless | URL_UNVERIFIED | planning platform | source-check |
+| Venture Studio Comparators | Foveate | URL_UNVERIFIED | interactive founder/investor platform | source-check |
+| Venture Studio Comparators | X100 Apply | URL_UNVERIFIED | accelerator applications | source-check |
+| Venture Studio Comparators | SMB AI | URL_UNVERIFIED | SMB AI platform | source-check |
+| Venture Studio Comparators | WorkflowStack AI | URL_UNVERIFIED | workflow stack | source-check |
+| Venture Studio Comparators | TechStack Directory | URL_UNVERIFIED | stack discovery | source-check |
+| Venture Studio Comparators | Vertical Horizon | URL_UNVERIFIED | venture platform | source-check |
+| Venture Studio Comparators | Staiup | URL_UNVERIFIED | startup platform | source-check |
+| Venture Studio Comparators | OpenYabby | URL_UNVERIFIED | startup platform | source-check |
+| Venture Studio Comparators | SparkOS | URL_UNVERIFIED | founder OS | source-check |
+| Venture Studio Comparators | AI Accelerator Kit | URL_UNVERIFIED | accelerator toolkit | source-check |
+| Venture Studio Comparators | StartupCouncilAI | URL_UNVERIFIED | founder council | source-check |
+| Venture Studio Comparators | Adya | URL_UNVERIFIED | AI platform | source-check |
+| Pitch & Story | Dream x Destiny | URL_UNVERIFIED | avatar pitch reference | source-check |
+| Pitch & Story | Leadde | URL_UNVERIFIED | AI presentation | source-check |
+| Pitch & Story | InnovatePitch | URL_UNVERIFIED | pitch tool | source-check |
+| Pitch & Story | D-ID | https://www.d-id.com/ | avatar video | source-check |
+| Pitch & Story | Vestoin | URL_UNVERIFIED | talking-deck reference | source-check |
+| Pitch & Story | Seminara | URL_UNVERIFIED | talking-deck reference | source-check |
+| Pitch & Story | Bolt Slides | URL_UNVERIFIED | slides reference | source-check |
+| Pitch & Story | FIKR Pitch | URL_UNVERIFIED | interactive pitch | source-check |
+| Pitch & Story | Immersive | URL_UNVERIFIED | interactive investor presentation | source-check |
+| Pitch & Story | Presenton | https://presenton.ai/ | editable presentation generation | source-check |
+| Pitch & Story | TalkinDeck | URL_UNVERIFIED | interactive AI pitch | source-check |
+| Programs & Hackathons | Techstars | https://www.techstars.com/ | accelerator ecosystem | source-check |
+| Programs & Hackathons | SOSV | https://sosv.com/ | accelerator investor | source-check |
+| Investor & Capital | NFX | https://www.nfx.com/ | venture investor platform | source-check |
+| Investor & Capital | AngelList | https://www.angellist.com/ | startup investing infrastructure | source-check |
+| Investor & Capital | Wellfound | https://wellfound.com/ | startup talent platform | source-check |
+| Investor & Capital | Dealroom | https://dealroom.co/ | venture intelligence | source-check |
+| Investor & Capital | PitchBook | https://pitchbook.com/ | venture intelligence | source-check |
+| Investor & Capital | Founders Fund | https://foundersfund.com/ | venture fund design reference | source-check |
+| Build Studio | Emergent | https://emergent.sh/ | AI app builder | source-check |
+| Build Studio | Factory.ai | https://factory.ai/ | agent software development | source-check |
+| Build Studio | Ray | https://www.ray.io/ | distributed compute | source-check |
+| Agent & Device Lab | Browser Harness | URL_UNVERIFIED | browser control reference | source-check |
+| Agent & Device Lab | SHUT AI | URL_UNVERIFIED | sovereign local harness | source-check |
+| Agent & Device Lab | MOLT Exchange | URL_UNVERIFIED | agent task marketplace concept | source-check |
+| Agent & Device Lab | MOLT Book | URL_UNVERIFIED | task and vendor order book concept | source-check |
+| Agent & Device Lab | X Change | URL_UNVERIFIED | settlement concept | source-check |
+| Agent & Device Lab | Alpha WrApps | URL_UNVERIFIED | wrapper concept | source-check |
+| Agent & Device Lab | REAgentCX | URL_UNVERIFIED | agent ecosystem concept | source-check |
+
+Reconciliation control: 58 candidates checked against original intake; 58 missing rows appended. Existing rows preserved. Follow-up must dedupe against competitive-intelligence registry and the 26-entry website catalog, verify primary URLs and claims, then generate a machine-readable handoff. Do not publish these rows directly.
