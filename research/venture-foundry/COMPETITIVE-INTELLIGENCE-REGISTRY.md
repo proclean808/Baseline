@@ -303,3 +303,35 @@ Review date: 2026-11-17 UTC. Delta-only; the 2026-11-16 section remains canonica
 5. P1: Investor concierge remains proposed pending authorized corpus, citation verification, escalation and disclosure tests.
 
 This update records verified **presence of statements in primary documentation**, not independently reproduced product capabilities. No code, deployment, commits beyond this registry update, or legal clearance is implied.
+
+
+## 2026-11-18 UTC evidence delta — streamed-browser workspace and isolation boundary
+Review date: 2026-11-18 UTC (2026-11-17 Pacific). New evidence concentrated in buckets 07 and 08; other buckets reviewed for change, not duplicated. SOURCE-CLAIMED denotes primary documentation, not independently reproduced execution. No PlatFormula IMPLEMENTED/DEPLOYED status asserted here.
+
+### 07 Architecture comparator — SealSkin on Selkies (new candidate; P0)
+- Primary source: https://github.com/selkies-project/sealskin ; official docs https://docs.sealskin.app/ ; upstream runtime https://docs.linuxserver.io/images/docker-chrome/ .
+- SealSkin explicitly describes itself as a self-hosted, multi-client platform for streaming isolated containerized desktop applications to browsers and phones, built on Selkies and LinuxServer application images. Its public repository includes a server, web client, browser extension, mobile shells, tests and documentation. SOURCE-CLAIMED; no public guest-session end-to-end verification. This is an architectural comparator for PlatFormula's proposed real-provider-web-app workspace, **not** evidence Gemini Live works through its microphone bridge.
+- Repository displays **MPL-2.0** and includes a LICENSE file. License metadata/file presence VERIFIED FROM PRIMARY REPOSITORY LISTING; actual text, dependency tree, trademark, asset and redistribution review NOT COMPLETED. Do not label commercial reuse approved.
+- Upstream quickstart offers a Docker-based installer and Duck DNS/TLS path, but this is a third-party installation script: inspect script and pin image digests before execution. No installation or deployment performed in this research pass.
+- Action: evaluate SealSkin's session isolation, user identity, mobile shell and browser-extension interfaces against the existing PlatFormula Selkies Compose harness. Record actual image versions, license obligations and Android microphone/voice round-trip tests before integration.
+
+### 08 Critical implementation/security gap — streamed Chrome is not a harmless iframe (P0)
+- Primary: https://docs.linuxserver.io/images/docker-chrome/ (documentation retrieved 2026-11-18 UTC); base platform https://docs.linuxserver.io/images/docker-baseimage-selkies/ .
+- LinuxServer explicitly warns its Chrome container exposes a privileged desktop, including a terminal with passwordless sudo; default web interface has **no authentication**. Its CUSTOM_USER/PASSWORD basic authentication is described as suitable only for a trusted local network, not sufficient by itself for public internet exposure. HTTPS is required for browser media/WebCodecs; port 3001 is HTTPS with self-signed certificate by default. SOURCE-CLAIMED documentation verified as published; no independent penetration test.
+- P0 correction to proposed architecture: **never expose one shared persistent authenticated Chrome profile to multiple visitors**. Require per-user container/session isolation, robust identity-aware reverse proxy, websocket support, resource caps, session expiration, profile lifecycle, egress policy, terminal/privilege lockdown, and an explicit threat-model review. A single shared Vercel environment variable pointing at a persistent Chrome instance is not a multi-tenant deployment design.
+- P0 test matrix: HTTPS iframe embedding and CSP/frame-ancestors; authentication and cookie behavior; browser permissions for mic and autoplay; bidirectional audio and interrupt latency; Google sign-in and provider terms; Android Chrome S25/S26; cross-user session isolation; host escape/privilege exposure; cleanup after logout. Record screenshots, logs and reproducible pass/fail receipts. **No successful Gemini Live embedded conversation independently verified.**
+- Source-level distinction: Chrome/Selkies container capability is SOURCE-CLAIMED; PlatFormula's earlier React embed and Compose configuration, if present in its separate repo, are not proof of a running secure service. Do not mark IMPLEMENTED or DEPLOYED without artifact/host verification.
+
+### 04 Brightidea metric — no change in classification
+- https://www.brightidea.com/solution/hackathon/ still displays the exact vendor claim **“We launch a new Hackathon event every 47 hours”**. SOURCE-CLAIMED; no independent timestamped event dataset establishing cadence. The Spring 2026 Hackathon 6 features remain in the 2026-11-17 record.
+
+### 01 / 02 / 03 / 05 / 06 — no new material delta confirmed
+- Retain Awake/UDOR, BigIdeasDB, Republic, HackAgent and Answir/Schwab records from 2026-11-16 without duplicating them. No independently verified traction, regulatory status, license clearance or investor-interface deployment newly established.
+
+### Prioritized action queue
+1. **P0:** prototype one isolated Selkies/SealSkin browser session behind authenticated HTTPS, with no shared Google profile; capture native Gemini Live microphone/audio results as pass/fail, not inferred capability.
+2. **P0:** review Chrome image's documented privilege boundary and SealSkin MPL-2.0 LICENSE/dependencies; do not deploy internet-facing before lockdown.
+3. **P1:** compare SealSkin orchestration against OpenWOP's durable approval/replay model as separate control-plane vs browser-execution layers.
+4. **P1:** continue OpenWOP conformance and Agensh two-agent tests from previous delta; no execution evidence in this pass.
+
+This is a research registry update only. It does not represent code execution, deployed infrastructure, tested voice, legal clearance or a new product launch.
