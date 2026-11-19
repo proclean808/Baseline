@@ -335,3 +335,33 @@ Review date: 2026-11-18 UTC (2026-11-17 Pacific). New evidence concentrated in b
 4. **P1:** continue OpenWOP conformance and Agensh two-agent tests from previous delta; no execution evidence in this pass.
 
 This is a research registry update only. It does not represent code execution, deployed infrastructure, tested voice, legal clearance or a new product launch.
+
+
+## 2026-11-19 UTC evidence follow-up — SealSkin collaboration surface and architecture separation
+Review timestamp: 2026-11-18 20:49 PST / 2026-11-19 UTC. Delta-only; earlier eight-bucket entries retained. All third-party functionality below is SOURCE-CLAIMED (primary repository documentation), not independently executed.
+
+### 07 / 06 SealSkin collaboration-room capability — newly captured comparator (P1)
+- Primary: https://github.com/selkies-project/sealskin ; documentation index https://docs.sealskin.app/
+- In addition to isolated application streaming already registered, the SealSkin README explicitly describes **collaboration rooms** with chat, voice/video, gamepad slots and transfer of mouse/keyboard control; **cleanroom vs persistent-home** sessions; and **server-hosted launcher/dashboard/admin UI** shared by browser extension and mobile shells. SOURCE-CLAIMED; not a tested multi-user investor session.
+- Architectural implication (PROPOSED): compare a one-presenter/many-observer investor demo room and explicit input handoff to PlatFormula's Council/Logic Lattice authorization model. Voice/video inside a collaboration room is **not proof** that Gemini Live's microphone or third-party Google login works in streamed Chrome. Do not merge these two acceptance criteria.
+- License: upstream repository lists MPL-2.0 and a LICENSE file (primary repository metadata checked); file contents, embedded assets, transitive dependencies, mobile-app distribution terms and commercial obligations remain **NOT AUDITED**. No commercial reuse clearance.
+
+### 04 Brightidea unchanged; metric remains unverified
+- Primary: https://www.brightidea.com/solution/hackathon/
+- The exact statement **“We launch a new Hackathon event every 47 hours”** remains visible. SOURCE-CLAIMED; there is still no independently checked, timestamped event corpus to validate the cadence. No new Brightidea record added.
+
+### 05 / 07 Open-source component status — no independently demonstrated change
+- HackAgent https://github.com/openbuildxyz/hackagent still documents Apache-2.0 code and separate trademark restrictions, and Supabase-backed deployment requirements. SOURCE-CLAIMED, no dependency audit or executed deployment.
+- Agensh https://github.com/microsoft/Agensh documents MIT and ACP adapters for Claude Code/Codex/Pi/Copilot. The reported 1,024-agent scale and benchmark remain SOURCE-CLAIMED, not reproduced.
+- OpenWOP https://github.com/openwop/openwop still advertises Apache-2.0 code / CC BY 4.0 specification and a need for its first independent protocol implementation. SOURCE-CLAIMED; no conformance result or commercial review.
+
+### 01 / 02 / 03 / 05 / 06 / 08 delta disposition
+- No new independently corroborated venture-studio traction, idea-inventory provenance, crypto network regulatory status, autonomous-hackathon deployment, or investor-interface usage established in this pass. Earlier entries remain canonical; do not duplicate general YC/Techstars/Product Hunt radar.
+
+### Actionable implementation gap, prioritized
+1. P0: Demonstrate one identity-isolated Selkies/SealSkin Chrome session over authenticated HTTPS, verify mic/speaker and Gemini Live end-to-end on Android; log each gate separately.
+2. P1: Prototype SealSkin collaboration-room presenter/observer roles with explicit control-transfer authorization, recording and session revocation. Verify no cross-user browser-profile or credential leakage.
+3. P1: Audit actual MPL-2.0 LICENSE and dependencies before copying SealSkin code; evaluate cleanroom/persistent-profile retention separately.
+4. P1: Keep OpenWOP conformance, Agensh two-agent harness and HackAgent lifecycle evaluation in separate reproducible test lanes; do not infer implemented/deployed status from upstream README.
+
+Classification: SOURCE-CLAIMED upstream descriptions; PROPOSED PlatFormula evaluations; no new independently verified functional execution, IMPLEMENTED or DEPLOYED claim. This entry records research only.
