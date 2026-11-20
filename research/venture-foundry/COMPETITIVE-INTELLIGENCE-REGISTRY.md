@@ -365,3 +365,19 @@ Review timestamp: 2026-11-18 20:49 PST / 2026-11-19 UTC. Delta-only; earlier eig
 4. P1: Keep OpenWOP conformance, Agensh two-agent harness and HackAgent lifecycle evaluation in separate reproducible test lanes; do not infer implemented/deployed status from upstream README.
 
 Classification: SOURCE-CLAIMED upstream descriptions; PROPOSED PlatFormula evaluations; no new independently verified functional execution, IMPLEMENTED or DEPLOYED claim. This entry records research only.
+
+
+## 2026-11-20 UTC source check — Brightidea feature comparator (2026-11-19 PST)
+Review date: 2026-11-19 PST. Delta-only, no duplicate company entries. Classification distinguishes publication evidence from operational verification.
+
+### 04 / 05 Brightidea hackathon interface details (P2)
+- Primary: https://www.brightidea.com/solution/hackathon/ (checked 2026-11-19). The current official feature list explicitly includes **AI-Powered Whiteboard** (generates/organizes sticky-note ideas), **Tablet Judging Experience**, **Team Building** matching, and **Top Proposals Dashboard**, alongside previously recorded scheduling, onboarding and project rooms. **SOURCE-CLAIMED** feature descriptions; these are newly captured comparison fields, **not** a verified new release or tested functionality. Vendor also describes the platform as SOC 2-compliant; this is **SOURCE-CLAIMED**, with no audit report reviewed and no legal/compliance inference for PlatFormula.
+- The exact published claim **“We launch a new Hackathon event every 47 hours”** remains **SOURCE-CLAIMED**. No independent timestamped event history was found to substantiate that cadence. No new metric entry is created.
+- **PROPOSED** action: add whiteboard ideation, tablet/mobile judging, team formation, proposal ranking and judge evidence receipts to the ROZETTA/Botcast Arena comparator matrix; prioritize reproducible workflow tests over feature-copying.
+
+### 07 / 08 No independently verified runtime delta
+- Primary sources rechecked: https://github.com/selkies-project/sealskin ; https://github.com/microsoft/Agensh ; https://github.com/openwop/openwop . Existing SealSkin collaboration/session isolation, Agensh ACP harness and OpenWOP protocol/conformance descriptions remain canonical. No new dated release, tested compatibility, independently verified benchmark or dependency-license clearance established in this check. Upstream license declarations remain SealSkin MPL-2.0, Agensh MIT, OpenWOP Apache-2.0 code / CC BY 4.0 specification; **not** a transitive-license audit.
+- **PROPOSED P0** remains one identity-isolated HTTPS Selkies browser session with Android microphone/speaker and Gemini Live acceptance receipts; then SealSkin presenter/observer authorization tests. No IMPLEMENTED or DEPLOYED status established by this research.
+
+### 01 / 02 / 03 / 06 disposition
+No material new primary-source change established for venture studios, idea inventories, crypto/investment networks or conversational investor interfaces. Existing records retained; general YC/Techstars/Product Hunt donor radar excluded.
