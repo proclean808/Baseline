@@ -381,3 +381,22 @@ Review date: 2026-11-19 PST. Delta-only, no duplicate company entries. Classific
 
 ### 01 / 02 / 03 / 06 disposition
 No material new primary-source change established for venture studios, idea inventories, crypto/investment networks or conversational investor interfaces. Existing records retained; general YC/Techstars/Product Hunt donor radar excluded.
+
+
+## 2026-11-21 UTC evidence delta — Agensh updated benchmark disclosure (2026-11-20 PST)
+Review date: 2026-11-20 PST. Primary sources checked: https://github.com/microsoft/Agensh ; https://github.com/openwop/openwop ; https://github.com/selkies-project/sealskin ; https://www.brightidea.com/solution/hackathon/ . Delta-only; no YC/Techstars/Product Hunt donor duplication.
+
+### 07 Agensh — newly observed model-specific benchmark (P1)
+- The official Agensh README now reports a **GPT-6.1-sol high-reasoning** six-hour Pandoc test-pass result of **56.19% with one agent versus 79.59% with 32 agents** (41.64% relative improvement). SOURCE-CLAIMED published benchmark; not independently reproduced. This is a newly observed README statement, **not** evidence of a release dated today or production scalability. Source: https://github.com/microsoft/Agensh .
+- Existing earlier GPT-5.6-sol benchmark and 1,024-agent scaling claims remain separate; do not merge results across model, task or agent count. Upstream declares MIT licensing; LICENSE/dependency audit and runnable test receipts remain pending. PROPOSED: run a capped two-agent ACP test with reproducible pass/fail and budget logs before adoption.
+
+### 04 Brightidea — exact metric remains vendor-claimed
+- Official page still states **“We launch a new Hackathon event every 47 hours.”** SOURCE-CLAIMED frequency; no independently verified event timestamps or cadence. Source: https://www.brightidea.com/solution/hackathon/ . No duplicate metric record.
+
+### 07 / 08 OpenWOP and SealSkin — no verified deployment change
+- OpenWOP documentation continues to describe replay, approval, idempotency, SDKs, reference hosts and a call for its first independent implementation. Upstream declares Apache-2.0 code / CC BY 4.0 spec. SOURCE-CLAIMED; no conformance run or transitive-license verification in this pass. https://github.com/openwop/openwop
+- SealSkin continues to document isolated streamed desktop sessions and collaboration rooms; repository declares MPL-2.0. SOURCE-CLAIMED; no isolated Android audio test, security review or license dependency audit. https://github.com/selkies-project/sealskin
+
+### 01 / 02 / 03 / 05 / 06 / 08 disposition
+- No additional material primary-source change substantiated in this targeted check. Existing venture-studio, idea-inventory, crypto/investment, autonomous-hackathon and investor-interface entries retained. No PlatFormula IMPLEMENTED or DEPLOYED state inferred.
+- Priority: (1) Agensh two-agent controlled reproduction; (2) OpenWOP conformance and LICENSE/dependency verification; (3) isolated authenticated SealSkin browser + Android mic/audio acceptance; (4) independently timestamped Brightidea event-cadence audit. All PROPOSED until evidenced.
