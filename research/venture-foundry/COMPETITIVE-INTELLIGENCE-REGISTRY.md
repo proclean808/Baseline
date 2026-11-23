@@ -400,3 +400,40 @@ Review date: 2026-11-20 PST. Primary sources checked: https://github.com/microso
 ### 01 / 02 / 03 / 05 / 06 / 08 disposition
 - No additional material primary-source change substantiated in this targeted check. Existing venture-studio, idea-inventory, crypto/investment, autonomous-hackathon and investor-interface entries retained. No PlatFormula IMPLEMENTED or DEPLOYED state inferred.
 - Priority: (1) Agensh two-agent controlled reproduction; (2) OpenWOP conformance and LICENSE/dependency verification; (3) isolated authenticated SealSkin browser + Android mic/audio acceptance; (4) independently timestamped Brightidea event-cadence audit. All PROPOSED until evidenced.
+
+
+## 2026-11-23 UTC delta — human/agent co-browsing and portable 360-tour supply (2026-11-22 PST)
+Review date: 2026-11-23 UTC. Primary sources and repository LICENSE files inspected. Newly identified comparators, not claims of new releases today. All features SOURCE-CLAIMED unless explicitly described as a verified repository artifact; PlatFormula integration remains PROPOSED, not IMPLEMENTED or DEPLOYED.
+
+### 07 / 08 Browser control — lyra-browser (new P1)
+- Primary: https://github.com/Intrect-io/lyra-browser ; license: https://github.com/Intrect-io/lyra-browser/blob/main/LICENSE
+- Upstream describes a visible Chromium browser controlled through a FastMCP server, user takeover/approval gates, persistent profile, and append-only audit.jsonl; also documents headless and Cloudflare/Hermes modes. SOURCE-CLAIMED behavior, not locally tested.
+- GitHub LICENSE text was directly retrieved and identifies **MIT** (repository artifact independently checked; transitive dependencies and asset licenses NOT audited).
+- PROPOSED: isolated single-user Chrome handoff test with consent, session revocation, audit evidence, and Android viewer; do not assume one persistent profile is safe for multiple founders.
+
+### 07 / 08 Browser control — browsermcp-plus (new P1)
+- Primary: https://github.com/Novpix/browsermcp-plus ; license: https://github.com/Novpix/browsermcp-plus/blob/main/LICENSE
+- Upstream describes Chrome-extension + local MCP server, per-agent tabs, background interaction, browser profiles, uploads, and read/write browser tools. Its own warning says agents can act as the signed-in user. SOURCE-CLAIMED features, no execution test.
+- GitHub LICENSE text was directly retrieved and identifies **Apache-2.0** (repository artifact independently checked; dependency/extension licensing NOT audited).
+- PROPOSED: compare tab-scoped authorization, prompt-injection defenses, password/CAPTCHA handoff and audit receipts against lyra and Logic Lattice. Do not expose a shared signed-in profile or treat MCP annotations as sufficient authorization.
+
+### 06 / 07 Portable real-estate tour builder — new candidate with material license constraint (P1)
+- Primary: https://github.com/tobleron/robust-virtual-tour-builder ; license: https://github.com/tobleron/robust-virtual-tour-builder/blob/main/LICENSE
+- Upstream describes a local-first 360-degree panorama tour builder with scene hotspots, floors, export and a hosted portal. Its README advertises version 5.3.11 dated 2026-04-16; SOURCE-CLAIMED maturity/version, not tested.
+- GitHub LICENSE text was directly retrieved and identifies **AGPL-3.0**. This is a material distribution/network-copyleft review gate for a proprietary/white-label PlatFormula product. **No commercial reuse clearance asserted.** Evaluate isolated interoperability or an alternative with compatible terms before copying code.
+- PROPOSED: import a legally usable demo panorama into a standalone scene viewer; test hotspot navigation, mobile rendering, digital-twin narration, accessible fallback, and agent-to-human offer escalation. Do not infer licensed real-estate brokerage authority or transaction approval.
+
+### 04 Brightidea cadence — unchanged
+- Primary: https://www.brightidea.com/solution/hackathon/
+- Exact vendor wording remains **“We launch a new Hackathon event every 47 hours”**. SOURCE-CLAIMED; no independently timestamped event dataset. No new frequency claim.
+
+### 01 / 02 / 03 / 05 — no material verified delta
+- No newly substantiated venture-studio traction, startup-idea inventory provenance, crypto/investment regulatory status or autonomous-hackathon deployment identified in this targeted pass. Existing entries remain canonical. General YC/Techstars/Product Hunt donor radar excluded.
+
+### Action queue (PROPOSED)
+1. P0: choose one browser-control lane and prove per-user identity isolation, revocation, audit receipts and Android access; never share persistent authenticated Chrome across customers.
+2. P1: prototype 360 panorama/hotspot scene plus an authorized conversational representative; separate simulated offer intent from binding financial/real-estate transaction.
+3. P1: conduct full license/dependency review for lyra-browser (MIT), browsermcp-plus (Apache-2.0), and especially virtual-tour-builder (AGPL-3.0) before code reuse.
+4. P1: retain existing OpenWOP conformance, Agensh two-agent reproduction and SealSkin audio/session tests as independent acceptance gates.
+
+Classification: SOURCE-CLAIMED upstream behavior; INDEPENDENTLY-VERIFIED repository LICENSE text presence/type; PROPOSED integration/tests. No PlatFormula IMPLEMENTED/DEPLOYED claim, no security certification, no legal clearance.
