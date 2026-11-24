@@ -437,3 +437,31 @@ Review date: 2026-11-23 UTC. Primary sources and repository LICENSE files inspec
 4. P1: retain existing OpenWOP conformance, Agensh two-agent reproduction and SealSkin audio/session tests as independent acceptance gates.
 
 Classification: SOURCE-CLAIMED upstream behavior; INDEPENDENTLY-VERIFIED repository LICENSE text presence/type; PROPOSED integration/tests. No PlatFormula IMPLEMENTED/DEPLOYED claim, no security certification, no legal clearance.
+
+
+## 2026-11-24 UTC evidence delta — venture factory, conversational decks and agent judging (2026-11-23 PST)
+Newly observed primary-source evidence, not necessarily newly launched products. No general YC/Techstars/Product Hunt donor scanning.
+
+### 01 / 07 Factory Zero — shared venture foundation (new comparator)
+- https://factory0.ventures/ — SOURCE-CLAIMED: reusable FZ stack, serial-numbered ventures, contributions flowing back into shared infrastructure, 24 ventures of which 18 use the stack. Counts not independently verified; source availability and license not established. PROPOSED: compare venture manifest, reusable component promotion and human-device test receipts against TurboFlow.
+
+### 05 Agentware — existing record upgraded with organizer rules
+- https://www.agentwarehack.com/ — SOURCE-CLAIMED scheduled Nov 27–30 2026, 18:00 UTC start/end; full rubric scheduled Nov 26, judging through Dec 10, winners Dec 11. Team formation closes Nov 23; registration availability not confirmed. Organizer requires runnable open-source submissions under OSI-approved terms, real tool actions, bounded spending and human approval, and rejects fabricated demos. No submitted project license or event outcome verified.
+- PROPOSED: adopt reproducible judge-run setup, adversarial trap pack, stop/approval tests and near-miss reports for Botcast Arena. Recheck full rubric Nov 26; no event participation claimed.
+
+### 06 MIRA — direct conversational pitch-deck comparator
+- https://mira-ir.com/ — SOURCE-CLAIMED branded document/deck/data-room agents, approved-source citations, refusal of unsupported questions, website widgets, shareable links and interaction analytics; explicitly targets startups and accelerators. No voice/3D capability, customer counts, independent accuracy or compliance established. PROPOSED: test approved pitch corpus, citation accuracy, document-level permissions, unsupported-question refusal and human handoff. Do not treat illustrative dashboard figures as traction.
+
+### 07 / 08 Pannellum — permissive panorama viewer alternative
+- https://pannellum.org/documentation/overview/ ; https://github.com/mpetroff/pannellum/blob/master/COPYING — SOURCE-CLAIMED WebGL/JS viewer with static hosting, JSON configuration, hotspots, linked panoramas, video and JS API. INDEPENDENTLY-VERIFIED repository artifact: COPYING contains MIT license text (blob 7572f3bc27cbc4fbd73c5db0cf561bc50edb8fcb); dependencies and media rights not audited. No runtime test. Panorama navigation is not full geometry-based 3D.
+- PROPOSED P1: prefer evaluation of this viewer over copying AGPL tour-builder code; connect scene IDs and hotspots to authorized agent context, test mobile rendering and accessibility with licensed imagery.
+
+### 04 / 02 / 03 disposition
+- https://www.brightidea.com/solution/hackathon/ retains exact wording “We launch a new Hackathon event every 47 hours” (SOURCE-CLAIMED, no independent event corpus). No duplicate metric entry.
+- No material new idea-inventory or crypto/investment-network evidence established in limited search; existing records retained.
+
+### 08 action queue
+- P0 existing isolated browser identity/audio and OpenWOP/Agensh gates remain open.
+- P1 build an isolated Pannellum scene-context plus approved-document conversational pitch test; log citations, refusals, permissions and human escalation.
+- P1 review Agentware full rubric on Nov 26 and map judging requirements to evidence receipts.
+- No PlatFormula IMPLEMENTED or DEPLOYED claim, independent product performance test or legal clearance in this research delta.
