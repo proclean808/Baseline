@@ -465,3 +465,27 @@ Newly observed primary-source evidence, not necessarily newly launched products.
 - P1 build an isolated Pannellum scene-context plus approved-document conversational pitch test; log citations, refusals, permissions and human escalation.
 - P1 review Agentware full rubric on Nov 26 and map judging requirements to evidence receipts.
 - No PlatFormula IMPLEMENTED or DEPLOYED claim, independent product performance test or legal clearance in this research delta.
+
+
+## 2026-11-25 UTC evidence delta — portable voice stack and idea-to-builder inventory (2026-11-24 PST)
+Newly registered comparators, not necessarily newly launched. No general donor radar duplication.
+
+### 02 Idea inventory
+- https://konceptai.in/ — SOURCE-CLAIMED beta: daily AI-researched idea cards, community votes, idea claiming, builder progress and product directory. PROPOSED: distinguish idea popularity from customer validation; require source provenance and builder ownership records.
+- https://stratup.ai/en — SOURCE-CLAIMED 100,000+ generated ideas, searchable inventory and reports; count and uniqueness not independently verified. PROPOSED: benchmark deduplication and evidence quality, not raw volume.
+
+### 03 Investment network
+- https://www.fishnetwork.co/ — SOURCE-CLAIMED member-led investment clubs, onchain proposals/voting and capital accounts. No regulatory status, custody safety, investment performance or legal compliance independently established. PROPOSED: compare governance receipts only; do not enable capital collection.
+
+### 06 / 07 Portable conversational runtime
+- https://github.com/livekit/agents-js — SOURCE-CLAIMED Node.js voice/multimodal agents, WebRTC, RPC/data exchange, native MCP support, room-dispatched workers and multiple avatar/model plugins. INDEPENDENTLY-VERIFIED repository license text: Apache-2.0 at https://github.com/livekit/agents-js/blob/main/LICENSE ; upstream separately identifies a LiveKit Model License for turn detection models. No dependency/model audit or runtime test.
+- https://github.com/pipecat-ai/pipecat — SOURCE-CLAIMED alternative Python voice/multimodal pipeline, stateful flows, UI components and debugging. INDEPENDENTLY-VERIFIED repository license text: BSD-2-Clause at https://github.com/pipecat-ai/pipecat/blob/main/LICENSE . No dependency audit or runtime test.
+- PROPOSED P0: use existing LiveKit lane first, compare Pipecat only if a concrete capability gap remains. Test one authenticated browser room, voice interruption, slide/scene RPC, approved-document citation and session revocation; capture actual receipts. Neither framework proves PlatFormula deployment.
+
+### 05 Agentware judging detail
+- https://www.agentwarehack.com/ — SOURCE-CLAIMED published weights: autonomy 30%, usefulness 25%, reliability 20%, engineering 15%, demo 10%; setup target under 15 minutes. New-code-only event rule prohibits pre-kickoff project code. Full brief scheduled Nov 26; no participation or outcome verified. PROPOSED: use scoring and clean-checkout setup gate for internal Botcast Arena; do not represent existing code as eligible event submission.
+
+### 04 / 01 / 08 disposition
+- https://www.brightidea.com/solution/hackathon/ still publishes “We launch a new Hackathon event every 47 hours” (SOURCE-CLAIMED; no independent event corpus).
+- No material new venture-studio change established in limited search. Existing records retained.
+- Existing browser isolation, Pannellum scene context, OpenWOP and Agensh acceptance gates remain open. No new IMPLEMENTED or DEPLOYED status, independent functional performance, or legal clearance claimed.
