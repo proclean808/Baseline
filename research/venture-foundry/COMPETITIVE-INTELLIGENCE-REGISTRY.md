@@ -489,3 +489,26 @@ Newly registered comparators, not necessarily newly launched. No general donor r
 - https://www.brightidea.com/solution/hackathon/ still publishes “We launch a new Hackathon event every 47 hours” (SOURCE-CLAIMED; no independent event corpus).
 - No material new venture-studio change established in limited search. Existing records retained.
 - Existing browser isolation, Pannellum scene context, OpenWOP and Agensh acceptance gates remain open. No new IMPLEMENTED or DEPLOYED status, independent functional performance, or legal clearance claimed.
+
+
+## 2026-11-26 UTC evidence delta — portable interactive widgets and dynamic investor presentations (2026-11-25 PST)
+Newly observed evidence, not necessarily new releases. General donor radar excluded.
+
+### 01 / 02 / 03 Venture infrastructure comparators
+- https://www.veridian-co.com/ — SOURCE-CLAIMED hybrid venture studio offering engineering, GPU infrastructure, pilots and capital. Page still references a 2025 cohort; current intake and actual capacity unverified. PROPOSED: compare founder equipment/compute entitlement and pilot access, not advertised traction.
+- https://www.clubventures.com/ — SOURCE-CLAIMED early-member venture intelligence, opportunity scoring, diligence and portfolio analytics within VentureOS. Network size and operational capabilities unverified; no investment or compliance inference. Cross-reference 02 opportunity inventory and 03 investment intelligence; no independently verified new idea corpus or crypto custody capability.
+
+### 06 / 07 Portable experience runtime
+- https://github.com/fractal-mcp/sdk — SOURCE-CLAIMED toolkit for interactive chat widgets using React, OpenAI Apps SDK, MCP-UI and custom iframe messaging. INDEPENDENTLY-VERIFIED repository LICENSE artifact: Apache-2.0 text, blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64, https://github.com/fractal-mcp/sdk/blob/main/LICENSE . No dependency audit or runtime test. PROPOSED P0: render the same experience tile in a standalone browser and an MCP host, test message origin, sandbox permissions, tool authorization and session isolation. Do not assume universal host compatibility.
+- https://github.com/HatemSal/presentation-agent — SOURCE-CLAIMED RAG-driven dynamic slides and narration from approved documents and brand guide. Root LICENSE retrieval returned 404; license unresolved, not cleared for reuse. PROPOSED: inspect architecture only until licensing is established; benchmark citation accuracy and slide/audio synchronization.
+- https://bankops.ai/ — SOURCE-CLAIMED deck generation via JSON schema, CLI, local/hosted MCP and PPTX rendering. Vendor explicitly describes PolyForm Noncommercial source availability and separate commercial licensing. Not classified as permissive open source; actual license file not inspected. PROPOSED: evaluate schema validation patterns without copying restricted code; obtain terms before commercial integration.
+
+### 04 / 05 Hackathon evidence
+- https://www.brightidea.com/solution/hackathon/ retains exact vendor claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independently timestamped corpus.
+- https://www.agentwarehack.com/ and https://www.raptors.dev/project/agentware-2026-build-an-agent-you-can-walk-away-from — SOURCE-CLAIMED additional scoring detail: up to four safety bonus points, one each for guardrails, live monitoring, kill switch and audit trail. Organizer describes hostile-input trap pack. Full brief scheduled Nov 26; not established as published in this check. PROPOSED: add explicit bonus gates and adversarial input tests to Botcast Arena without changing prior weighted rubric.
+
+### 08 Acceptance priorities
+- P0: one portable tile in two hosts, authenticated session, allowlisted iframe messaging, denied unauthorized tool call, revocation receipt.
+- P1: dynamic investor slide generated from approved evidence, source citation, unsupported-question refusal and human escalation; no confidential document exposure.
+- P1: preserve existing LiveKit/Pannellum, isolated browser, OpenWOP and Agensh gates; avoid redundant runtime adoption.
+- No new PlatFormula IMPLEMENTED or DEPLOYED status, independent performance or legal clearance. Search coverage limited; no exhaustive market claim.
