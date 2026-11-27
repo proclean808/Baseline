@@ -512,3 +512,22 @@ Newly observed evidence, not necessarily new releases. General donor radar exclu
 - P1: dynamic investor slide generated from approved evidence, source citation, unsupported-question refusal and human escalation; no confidential document exposure.
 - P1: preserve existing LiveKit/Pannellum, isolated browser, OpenWOP and Agensh gates; avoid redundant runtime adoption.
 - No new PlatFormula IMPLEMENTED or DEPLOYED status, independent performance or legal clearance. Search coverage limited; no exhaustive market claim.
+
+
+## 2026-11-27 UTC evidence delta (2026-11-26 PST) — official MCP Apps and continuous software-factory competitions
+Newly observed evidence, not necessarily new releases. General donor radar excluded.
+### 07 / 08 Official MCP Apps SDK — P0 comparator
+- https://github.com/modelcontextprotocol/ext-apps ; https://github.com/modelcontextprotocol/ext-apps/blob/main/docs/overview.md — SOURCE-CLAIMED official SDK supports sandboxed UI resources, bidirectional host messaging, React hooks, host bridge, and example video/Three.js applications. README describes four scaffolding/migration skills and a basic reference host, not a supported production host. Host support varies. README reports 1.x/2.x wire compatibility; not tested.
+- INDEPENDENTLY-VERIFIED repository LICENSE artifact https://github.com/modelcontextprotocol/ext-apps/blob/main/LICENSE (blob 4a93985763241755401a10678395303de4e720ba): explicit MIT-to-Apache-2.0 transition, unconsented legacy contributions remain MIT, documentation excluding specifications CC-BY-4.0. Do not label entire repository uniformly Apache-2.0; pin revision and audit component/dependency terms.
+- PROPOSED: evaluate official SDK before adding Fractal as an extra dependency. Use same Founder Football tile in reference host and supported ChatGPT host; test video and spatial view, origin restrictions, server-side authorization, revocation and fallback. No runtime compatibility established.
+### 04 / 05 Recurring competition comparators
+- https://luma.com/h9osu240 (Qodo Dev Community organizer listing) — SOURCE-CLAIMED Software Factory Hackathon Nov 2–Dec 2 2026, asynchronous weekday challenges with GitHub Discussion submissions. Nov 23–27 phase focuses on automated verification and approval/escalation; final phase Nov 30–Dec 2. Late entry advertised. PROPOSED: adapt progressive challenge structure and review receipts to Botcast Arena; no participation or results verified.
+- https://lablab.build/ — SOURCE-CLAIMED calendar lists AGENT STACK 48 Dec 11–13 (agents, APIs, MCP servers, SDKs and connectors) and AMD AI League Sep 1–Dec 1 with six matches and shared leaderboard. PROPOSED: compare season-based scoring and reusable tool tracks. No independently verified participation counts.
+- https://www.agentwarehack.com/ — organizer timeline still lists Nov 26 full brief and Nov 27 18:00 UTC kickoff. Separate newly published full brief not located; page status indicator says running despite future scheduled kickoff at review time. Do not infer actual kickoff or rubric publication from indicator.
+- https://www.brightidea.com/solution/hackathon/ — exact claim “We launch a new Hackathon event every 47 hours” remains SOURCE-CLAIMED; no independent event corpus.
+### 06 Investor interface comparator
+- https://openir.co/ — SOURCE-CLAIMED European IR workflow with approved-document citations, document permissions, human review and approval history. No independent isolation, accuracy or compliance test. PROPOSED: add draft-versus-approved disclosure boundary and reviewer receipt to investor Q&A acceptance tests.
+### 01 / 02 / 03 disposition
+- Limited search did not establish a material new venture-studio, idea-inventory or investment-network delta. Existing records retained; no exhaustive coverage claim.
+### 08 next actions
+- P0 official MCP Apps dual-host test and license pin; retain LiveKit and Pannellum acceptance gates. P1 Botcast Arena weekday challenge/verification receipts and season scoring. Recheck Agentware full brief and trap pack after scheduled kickoff. No new PlatFormula IMPLEMENTED or DEPLOYED status, legal clearance or independent commercial traction established.
