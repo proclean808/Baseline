@@ -531,3 +531,24 @@ Newly observed evidence, not necessarily new releases. General donor radar exclu
 - Limited search did not establish a material new venture-studio, idea-inventory or investment-network delta. Existing records retained; no exhaustive coverage claim.
 ### 08 next actions
 - P0 official MCP Apps dual-host test and license pin; retain LiveKit and Pannellum acceptance gates. P1 Botcast Arena weekday challenge/verification receipts and season scoring. Recheck Agentware full brief and trap pack after scheduled kickoff. No new PlatFormula IMPLEMENTED or DEPLOYED status, legal clearance or independent commercial traction established.
+
+
+## 2026-11-28 UTC evidence delta (2026-11-27 PST) — authorization gateways, idea matching and investor operations
+Newly observed comparators, not necessarily new releases. General donor radar excluded.
+### 02 Idea inventory
+- https://unbuilthub.com/ — SOURCE-CLAIMED community idea submissions, AI competitor research, builder matching, private sharing and timestamped fingerprints. Fingerprints do not establish legal IP ownership; inventory size and validation accuracy unverified. PROPOSED: compare provenance, duplicate detection and consent-based builder assignment.
+### 03 Investment networks
+- https://matchhub.ai/ — SOURCE-CLAIMED AI deal matching, readiness scoring, NDA-gated data rooms and shareable introductions. Advertises 50,000+ ventures and 15,000+ verified investors/buyers; counts and verification methodology not independently established. No accreditation, brokerage authorization or compliance inference. PROPOSED: compare qualification and access gates without collecting capital.
+### 06 Investor interface
+- https://www.orbiton.app/ — SOURCE-CLAIMED public-company IR agents for approved-source answers, website updates and reviewed follow-up drafts. Advertised accuracy and customer metrics unverified. PROPOSED: add approved-source versioning and explicit human approval before publication or sending follow-ups.
+### 07 / 08 Authorization architecture
+- https://github.com/agentgateway/agentgateway — SOURCE-CLAIMED unified LLM, MCP and A2A proxy, provider routing, OAuth, budgets and observability. INDEPENDENTLY-VERIFIED repository LICENSE artifact Apache-2.0, blob f7b5e615693b3618c2d10228851355921fc4656e, https://github.com/agentgateway/agentgateway/blob/main/LICENSE . No dependency audit or runtime test.
+- https://github.com/agentscm/apparitor — SOURCE-CLAIMED beta 0.1.1 authorization adapters for FastMCP/A2A and policy engines including OPA/Cedar/AuthZEN, with fail-closed checks and separate user/agent permission boundaries. Upstream explicitly notes independent external security review is outstanding. INDEPENDENTLY-VERIFIED repository LICENSE artifact Apache-2.0, blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64, https://github.com/agentscm/apparitor/blob/main/LICENSE . No dependency audit or runtime test.
+- PROPOSED P0: compare these against Central Sentry, not replace it blindly. One sandbox tool, separate user and agent grants, deny on policy outage, revoke mid-session, capture decision and execution receipts; test cross-tenant denial and replay resistance. Keep existing MCP Apps dual-host and LiveKit gates.
+### 04 / 05 Competition status
+- https://www.agentwarehack.com/ — SOURCE-CLAIMED organizer now displays running after scheduled Nov 27 18:00 UTC kickoff; scheduled freeze Nov 30 18:00 UTC. Actual trap-pack artifact and separate full brief not independently located. No participation or results verified. Recheck after freeze.
+- https://luma.com/h9osu240 — Qodo schedule unchanged; final phase Nov 30–Dec 2. SOURCE-CLAIMED.
+- https://www.brightidea.com/solution/hackathon/ — exact wording remains “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independent event corpus.
+### 01 disposition
+- Existing Seshadri Ventures official page https://www.seshadri.vc/ rechecked; no material change established in limited search. No exhaustive market coverage claim.
+No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified commercial traction, security certification or legal clearance established.
