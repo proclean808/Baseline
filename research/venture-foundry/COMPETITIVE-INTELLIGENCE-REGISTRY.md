@@ -552,3 +552,30 @@ Newly observed comparators, not necessarily new releases. General donor radar ex
 ### 01 disposition
 - Existing Seshadri Ventures official page https://www.seshadri.vc/ rechecked; no material change established in limited search. No exhaustive market coverage claim.
 No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified commercial traction, security certification or legal clearance established.
+
+
+## 2026-11-29 UTC evidence delta (2026-11-28 PST) — deterministic acceptance tests and recipient-scoped investor experiences
+Newly observed evidence, not necessarily new releases. General donor radar excluded.
+
+### 01 Venture studio
+- https://orbem.io/studio — SOURCE-CLAIMED AI venture co-building with rolling applications and invitation-based selection, evaluated on founder fit, market, profitability and execution. No capital amounts or operating outcomes independently verified.
+
+### 02 Idea discovery
+- https://ideatolaunch.co/ — SOURCE-CLAIMED trending-problem discovery, market/competitor research and launch planning. No validated inventory provenance or forecast accuracy independently established.
+
+### 06 Investor interface
+- https://novapitch.ai/ — SOURCE-CLAIMED alpha conversational deck with voice cloning, supporting-document knowledge base, recipient-specific expiring links, revocation and analytics. Illustrative investor names/metrics are not traction. PROPOSED: test recipient isolation and revocation against approved corpus.
+
+### 07 / 08 Architecture and acceptance tests
+- https://github.com/binaydhakal/agentbarrier — SOURCE-CLAIMED deterministic approval/rejection/cancellation/timeout/replay and side-effect tests without model API keys; SQLite approval state and integrity-linked receipts. INDEPENDENTLY-VERIFIED repository Apache-2.0 LICENSE artifact https://github.com/binaydhakal/agentbarrier/blob/main/LICENSE (blob 3acc58a90cdb05c6af72245126ca1fa5dcd40e1b). No tests executed or dependency audit.
+- https://github.com/authzed/openagentprimitives — SOURCE-CLAIMED scoped delegation, sandboxed tools, signed hash-chained audit entries and offline verification, budgets and revocation. INDEPENDENTLY-VERIFIED repository Apache-2.0 LICENSE artifact https://github.com/authzed/openagentprimitives/blob/main/LICENSE (blob d645695673349e3947e8e5ae42332d0ac3164cd7). No runtime or dependency audit.
+
+### 03 / 04 / 05 disposition
+- Investment-network search did not establish a material new primary-source delta; coverage limited.
+- https://www.brightidea.com/solution/hackathon/ retains exact wording “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independent event corpus.
+- https://agentwarehack.com/ organizer still reports running, freeze Nov 30 18:00 UTC; actual trap-pack artifact not located. SOURCE-CLAIMED; no results or participation verified.
+
+### 08 PROPOSED next actions
+- P0: evaluate AgentBarrier deterministic fixtures against Central Sentry; bind approval to exact tool arguments, reject replay, test timeout/cancellation and ambiguous downstream outcomes without duplicate side effects. Verify signed audit chain offline and test narrowed delegation against OpenAgentPrimitives patterns. Do not adopt a second gateway without demonstrated gap.
+- P1: test recipient-specific investor links, expiry/revocation, approved document scope and consent for voice cloning. Preserve existing dual-host MCP Apps and LiveKit acceptance gates.
+No new PlatFormula IMPLEMENTED or DEPLOYED status, independent runtime performance, commercial traction or legal clearance established.
