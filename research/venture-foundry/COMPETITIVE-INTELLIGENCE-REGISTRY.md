@@ -579,3 +579,28 @@ Newly observed evidence, not necessarily new releases. General donor radar exclu
 - P0: evaluate AgentBarrier deterministic fixtures against Central Sentry; bind approval to exact tool arguments, reject replay, test timeout/cancellation and ambiguous downstream outcomes without duplicate side effects. Verify signed audit chain offline and test narrowed delegation against OpenAgentPrimitives patterns. Do not adopt a second gateway without demonstrated gap.
 - P1: test recipient-specific investor links, expiry/revocation, approved document scope and consent for voice cloning. Preserve existing dual-host MCP Apps and LiveKit acceptance gates.
 No new PlatFormula IMPLEMENTED or DEPLOYED status, independent runtime performance, commercial traction or legal clearance established.
+
+
+## 2026-11-30 UTC evidence delta (2026-11-29 PST) — cross-host conformance and venture decision gates
+Newly observed primary evidence, not necessarily new releases. General donor radar excluded.
+
+### 01 / 02 Venture studio and idea validation
+- https://findfusionventurestudio.com/ — SOURCE-CLAIMED one human decision-maker and six permanent agents, covering discovery through operations. Monthly venture launch and revenue figures are targets, not verified traction. PROPOSED: compare explicit go/kill decision gates and venture-level budgets.
+- https://usetouchstone.ai/ — SOURCE-CLAIMED six-dimension idea assessment, go/conditional-go/no-go verdict and eight-document build specification; FAQ dated June 2026. No independently validated predictive accuracy or idea inventory count. PROPOSED: compare evidence-linked verdicts rather than raw idea volume.
+
+### 03 Crypto/investment infrastructure
+- https://juicebox.money/learn — SOURCE-CLAIMED programmable project funding rules, payouts, token issuance, cash-outs and delegated permissions. Existing protocol, not a new launch. No contract audit, custody safety or securities compliance verified. PROPOSED: compare ruleset lifecycle in a no-money simulation only; do not activate fundraising.
+
+### 04 / 05 Competition evidence
+- https://www.brightidea.com/solution/ retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independent event corpus.
+- https://github.com/qodo-hackathon/software-factory-hackathon — newly captured organizer repository provides participation guidance and daily submission templates; SOURCE-CLAIMED workflow, no entrant outcomes verified. https://hackathon.qodo.ai/ confirms final submission deadline Dec 2. PROPOSED: compare template fields for Botcast Arena evidence receipts; repository license not checked, no code reuse clearance.
+- https://www.agentwarehack.com/ still reports running, scheduled freeze Nov 30 18:00 UTC; separate trap pack not located. No result claimed.
+
+### 06 Investor rehearsal
+- https://github.com/binaryshrey/DemoDay-AI — SOURCE-CLAIMED voice-first mock investor meetings, follow-up questions and RAG-grounded feedback; not a live investor representative. INDEPENDENTLY-VERIFIED root Apache-2.0 LICENSE artifact (blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64). https://github.com/binaryshrey/DemoDay-AI/blob/main/LICENSE . Provider, corpus and dependency rights not audited. PROPOSED: evaluate founder rehearsal separately from actual investor disclosure.
+
+### 07 / 08 MCP testing
+- https://github.com/markndg/mcp-probe — SOURCE-CLAIMED declarative stdio MCP handshake and JSON-RPC contract tests, JUnit/SARIF output and CI integration. INDEPENDENTLY-VERIFIED root MIT LICENSE artifact (blob 4ce0b49351337b32ffef8a94eb97a9071d448f90), https://github.com/markndg/mcp-probe/blob/main/LICENSE . No runtime or dependency audit.
+- https://github.com/MCPJam/inspector — SOURCE-CLAIMED cross-client emulation, widget debugging, OAuth traces and CI evaluation. INDEPENDENTLY-VERIFIED root LICENSE artifact (blob ce3d956ec82da22e5c9562162043829764b89833) explicitly excludes specified server services/eval route from Apache-2.0 grant, referring to server/evals/LICENSE; retrieval of latter returned 404. https://github.com/MCPJam/inspector/blob/main/LICENSE . Treat excluded terms as unresolved; do not assume uniformly permissive licensing. Emulation is not actual ChatGPT host acceptance.
+- PROPOSED P0: pin mcp-probe revision and run handshake, capability negotiation, tool schema and error contract checks in CI; separately verify actual dual-host rendering, authorization denial and revocation. Evaluate MCPJam only within reviewed license scope. Preserve AgentBarrier deterministic side-effect tests and LiveKit voice gates.
+No new PlatFormula IMPLEMENTED or DEPLOYED status, independent functional performance, traction or legal clearance established.
