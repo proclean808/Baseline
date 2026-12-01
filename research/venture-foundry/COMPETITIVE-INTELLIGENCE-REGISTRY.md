@@ -604,3 +604,22 @@ Newly observed primary evidence, not necessarily new releases. General donor rad
 - https://github.com/MCPJam/inspector — SOURCE-CLAIMED cross-client emulation, widget debugging, OAuth traces and CI evaluation. INDEPENDENTLY-VERIFIED root LICENSE artifact (blob ce3d956ec82da22e5c9562162043829764b89833) explicitly excludes specified server services/eval route from Apache-2.0 grant, referring to server/evals/LICENSE; retrieval of latter returned 404. https://github.com/MCPJam/inspector/blob/main/LICENSE . Treat excluded terms as unresolved; do not assume uniformly permissive licensing. Emulation is not actual ChatGPT host acceptance.
 - PROPOSED P0: pin mcp-probe revision and run handshake, capability negotiation, tool schema and error contract checks in CI; separately verify actual dual-host rendering, authorization denial and revocation. Evaluate MCPJam only within reviewed license scope. Preserve AgentBarrier deterministic side-effect tests and LiveKit voice gates.
 No new PlatFormula IMPLEMENTED or DEPLOYED status, independent functional performance, traction or legal clearance established.
+
+
+## 2026-12-01 UTC evidence delta (2026-11-30 PST) — investor presentation commoditization and governance contracts
+Newly observed primary evidence, not necessarily new releases. General donor radar excluded.
+
+### 01 / 02 Venture studio and idea inventory
+- https://futuresight.ventures/ — SOURCE-CLAIMED vertical B2B AI venture builder combining pre-seed capital, central services and repeatable cofounding playbooks. Official page links October 8, 2026 founder fireside chat. No independently verified outcomes. PROPOSED: benchmark explicit idea termination and founder-domain fit.
+- https://idearadar.io/ — SOURCE-CLAIMED 500+ curated ideas, weekly additions, source attribution and opportunity/feasibility scoring. Counts, source rights and predictive accuracy unverified. PROPOSED: require original evidence URL, capture date and duplicate cluster before accepting any concept.
+### 03 Investment networks
+- Limited search did not establish a material new primary-source network delta; no exhaustive coverage claim.
+### 04 / 05 Competition status
+- https://www.brightidea.com/solution/ search-indexed official page retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independent event corpus; indexed copy is not a fresh live-page audit.
+- https://www.agentwarehack.com/ — scheduled freeze Nov 30 18:00 UTC has elapsed; organizer page crawled today still labels build window running. SOURCE-CLAIMED schedule: judging Nov 30–Dec 10, winners Dec 11. Actual closure, trap pack and submissions not independently established; do not infer results from schedule.
+- https://hackathon.qodo.ai/ — organizer still lists Dec 2 final submission deadline; SOURCE-CLAIMED, no results verified.
+### 06 Investor interface
+- https://www.jotform.com/ai/presentation-agent/templates/pitch-deck-presentation-template — SOURCE-CLAIMED narrated slides and live investor Q&A packaged as a reusable template. https://talkindeck.com/ — SOURCE-CLAIMED interruptible avatar presentations with document-grounded answers and investor-path branching; demo descriptions are not evidence of compliance or successful raises. PROPOSED: benchmark interruption, approved-corpus abstention, recipient-specific disclosure and human escalation. No live demo executed.
+### 07 / 08 Governance comparator
+- https://github.com/JohnSmithfan/ai-company-mcp — SOURCE-CLAIMED protocol-first department routing, approvals, audit and specification contracts; maintainer reports 13 acceptance tests passing Nov 17, not independently reproduced. INDEPENDENTLY-VERIFIED root LICENSE artifact is GNU GPL version 3, blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7, https://github.com/JohnSmithfan/ai-company-mcp/blob/main/LICENSE . Copyleft distribution obligations; exact per-file scope and dependencies not audited. PROPOSED: compare contracts and test design without importing code into proprietary distribution pending review.
+- P0 remains existing MCP Probe + AgentBarrier acceptance lane: actual host handshake, authorized and denied calls, replay/duplicate side-effect tests, revocation, and signed receipts. P1: investor Q&A benchmark against Jotform/TalkinDeck with synthetic approved documents. No new PlatFormula IMPLEMENTED or DEPLOYED status, independent functional performance, commercial traction or legal clearance established.
