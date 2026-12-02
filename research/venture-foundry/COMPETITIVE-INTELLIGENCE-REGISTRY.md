@@ -623,3 +623,29 @@ Newly observed primary evidence, not necessarily new releases. General donor rad
 ### 07 / 08 Governance comparator
 - https://github.com/JohnSmithfan/ai-company-mcp — SOURCE-CLAIMED protocol-first department routing, approvals, audit and specification contracts; maintainer reports 13 acceptance tests passing Nov 17, not independently reproduced. INDEPENDENTLY-VERIFIED root LICENSE artifact is GNU GPL version 3, blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7, https://github.com/JohnSmithfan/ai-company-mcp/blob/main/LICENSE . Copyleft distribution obligations; exact per-file scope and dependencies not audited. PROPOSED: compare contracts and test design without importing code into proprietary distribution pending review.
 - P0 remains existing MCP Probe + AgentBarrier acceptance lane: actual host handshake, authorized and denied calls, replay/duplicate side-effect tests, revocation, and signed receipts. P1: investor Q&A benchmark against Jotform/TalkinDeck with synthetic approved documents. No new PlatFormula IMPLEMENTED or DEPLOYED status, independent functional performance, commercial traction or legal clearance established.
+
+
+## 2026-12-02 UTC evidence delta (2026-12-01 PST) — official protocol conformance and venture distribution
+Newly observed evidence, not necessarily new releases. General donor radar excluded.
+
+### 01 Venture studios
+- https://ventures.danmartell.com/ — SOURCE-CLAIMED AI-first SMB venture cofounding, shared distribution and operating playbooks; advertises 15+ launches in 13 months, 350+ playbooks and 10M+ audience reach. Metrics not independently verified; $25B enterprise-value target is not valuation. PROPOSED: benchmark distribution entitlements and distinguish new cofounding from investment in existing businesses.
+
+### 02 Idea inventories
+- https://www.globenewswire.com/news-release/2026/10/19/3383464/0/en/bill-gross-the-entrepreneur-behind-175-companies-launches-idealab-ai-to-give-away-millions-of-business-ideas-and-help-people-everywhere-build-them.html — Idealab.ai issuer announcement dated Oct 19, 2026, SOURCE-CLAIMED searchable free inventory exceeding 1.2 million ideas at launch. No independent count, uniqueness, source rights or validation accuracy established. PROPOSED: benchmark duplicate clustering and evidence quality, not raw inventory size; review terms before ingestion.
+
+### 03 Investment networks
+- No material new primary-source network delta established in limited search. No legal or investment clearance inferred.
+
+### 04 / 05 Competitions
+- https://www.brightidea.com/solution/hackathon/ indexed official copy retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, no independent event corpus.
+- https://www.agentwarehack.com/ freshly indexed organizer page still labels build window running despite Nov 30 freeze; scheduled judging through Dec 10 and winners Dec 11. No verified submissions, trap pack or outcomes. Qodo final deadline Dec 2 remains previously recorded; no new result verified.
+
+### 06 Investor interface
+- https://press.notified.com/posts/pressreleases/notified-opens-model-context-protocol-mcp-bet — Oct 21, 2026 issuer announcement, SOURCE-CLAIMED beta MCP access to IR Hub and Content OS data, initially focused on press-release drafting/reporting; broader workflows planned. Not proof of live investor voice or general availability. PROPOSED: benchmark approved-source IR data access and separate drafting from publication.
+
+### 07 / 08 Official MCP conformance
+- https://github.com/modelcontextprotocol/conformance — SOURCE-CLAIMED official client/server conformance runner, wire-schema checks, OAuth scenarios, revision-frozen requirements and per-check expected-failure baselines. README distinguishes stateful older revisions from stateless 2026-07-28 wire behavior; verify actual supported revision and status before adoption. Optional MCP Apps/Tasks extensions do not count toward core tier requirements; passing core is not proof of UI or application authorization.
+- INDEPENDENTLY-VERIFIED root LICENSE artifact https://github.com/modelcontextprotocol/conformance/blob/main/LICENSE (blob 4a93985763241755401a10678395303de4e720ba): MIT-to-Apache-2.0 transition, legacy contributions without consent remain MIT, nonspecification documentation CC-BY-4.0. No dependency audit or tests executed.
+- PROPOSED P0: prioritize official conformance suite for standards checks, retain MCP Probe for project-specific contracts and AgentBarrier for authorization/side effects. Pin runner revision and protocol version, run client/server suites separately, archive checks.json and explicit failures, never count baselined failures as conformance. Independently test actual MCP Apps host rendering, tenant isolation, revocation and LiveKit interruption.
+No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified commercial traction, runtime performance or legal clearance established.
