@@ -682,3 +682,13 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independent runtime performan
 ### 08 PROPOSED next actions
 - P0: one synthetic investor session with interrupted speech, revoked dossier access, unsupported question, provider failure and duplicate-turn detection; capture time to first audio, exact transcript, authorization decision and execution receipt. Verify fail-closed cross-provider policy even when voice model requests an action. P1: compare transcription accuracy on financial vocabulary and evaluate tagged LiveKit upgrade in staging. Preserve existing MCP conformance and AgentBarrier gates.
 No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtime performance, commercial traction or legal clearance established.
+
+
+## 2026-12-07 UTC evidence delta (2026-12-06 PST) — proactive agent restraint
+### 05 / 08 Autonomous-agent competition and acceptance gaps
+- https://luma.com/qh5j0yhv — LangChain KR / AIFactory organizer listing, SOURCE-CLAIMED personal Deep Agents competition: registration by Dec 6 KST (elapsed at discovery), kickoff Dec 7, build Dec 8–20, submission Dec 21 20:00 KST, winners Dec 24. Demo must show both useful intervention and appropriate waiting, silence or approval request; live integrations or replayed events accepted. No participation or outcomes verified. PROPOSED: add paired positive-action and justified-no-action fixtures to local edge operator acceptance tests; replay identical events, verify no side effects on denied or deferred actions and record reason codes. No framework adoption or license clearance implied.
+- https://luma.com/lablab-ckep — organizer listing corroborates previously registered Agent Stack 48 Dec 11–13; no new outcome. https://www.agentwarehack.com/ retains Dec 7 18:00 UTC Near Miss deadline and Dec 11 results schedule. https://luma.com/h9osu240 confirms Qodo past event; no results established.
+### 04 Recurring hackathons
+- https://www.brightidea.com/solution/hackathon/ retrieved Dec 6 retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus.
+### 01 / 02 / 03 / 06 / 07 disposition
+- Limited search yielded no substantiated material new primary-source delta; no new license artifact inspected. General donor radar excluded. No new IMPLEMENTED or DEPLOYED status, runtime validation, traction or legal clearance established.
