@@ -49,19 +49,19 @@ Recovered dated excerpts, not complete conversation transcripts. No sources earl
 ### 3. December 2 — presentation and venture-factory convergence
 - 12:10 UTC: Zenpitch (exact vendor/domain unresolved), PitchShow (https://pitchshow.ai/), Pitch2Fund (https://pitch2.fund/pitch-deck). PitchShow advertises MCP deck generation and editable/exportable presentations; Pitch2Fund advertises investor-specific pitch preparation and deck links. Current primary pages checked Dec 7.
 - 12:12 UTC: Manus Studio, Native PowerPoint, Projects, Branch, Cascade, Cloud Computer, Flex, custom MCP connectors, HeyGen, Fireflies, Apollo and Zoom; historical capability references, not verified integrations.
-- 13:01 UTC: Meta3Ventures, FindFusion, Factory Zero (https://factory0.ventures/), HyperAIgent, Founders United and Forum Ventures. Factory Zero's official system and technology pages (https://factory0.ventures/system/ and https://factory0.ventures/technology/) describe shared venture infrastructure; runtime and licenses not audited.
+- 13:01 UTC: Meta3Ventures, FindFusion, Factory Zero (https://factory0.ventures/), Hyper[AI]gent Studio, Founders United and Forum Ventures. Factory Zero's official system and technology pages (https://factory0.ventures/system/ and https://factory0.ventures/technology/) describe shared venture infrastructure; runtime and licenses not audited.
 - 13:34 UTC: Alhena AI and ArchSharks-style product presentation. Historical references; exact relevant demo links not recovered.
 - Extraction: reusable venture cells, founder-specific interactive pitch, presenter-directed engagement, approved sharing and human escalation.
 
 ### 4. December 4–6 — live adaptive presentations
 - Dec 4 20:57 UTC: Synthesia interactive avatars with LiveKit. Primary integration documentation https://developers.synthesia.io/docs/interactive-avatars and https://docs.livekit.io/agents/models/avatar/plugins/synthesia/ checked Dec 7. Hosted avatar worker is not local-only. No visible avatars in the immediate investor presentation.
 - Dec 4 23:24 UTC: founder requested an interactive, on-the-fly customizable pitch deck transforming storefronts. Historical concept Cynthesia; current brand Avatar DeckTech.
-- Dec 5: Simsy, Meta3, StartOpX, FindFusion, Forum, VentureOS and HyperAIgent preserved in 2026-12-05-CONVERGENCE-AND-HYPERAGENT.md.
+- Dec 5: Simsy, Meta3, StartOpX, FindFusion, Forum, VentureOS and Hyper[AI]gent Studio preserved in 2026-12-05-CONVERGENCE-AND-HYPERAGENT.md.
 - Dec 6 04:09 UTC: Tavus, live conversational video and personalized experts. Historical reference; not independently tested.
 - Extraction: audience-adaptive narrative, live voice, dynamic evidence-grounded presentation, human-controlled access and pace, no unattended confidential deck.
 
 ## Visual-reference priority board
-Venture lifecycle: StartOpX / Forum / Dream x Destiny / LettsGroup / Factory Zero / HyperAIgent.
+Venture lifecycle: StartOpX / Forum / Dream x Destiny / LettsGroup / Factory Zero / Hyper[AI]gent Studio.
 Product engineering: MWM / Modaal / Atoms / Dreamflow / RelayAI (mobile oversight only).
 Presentation: Dream x Destiny / Synthesia / Leadde / TalkinDeck / PitchShow / Kario / Presenton.
 Confidential disclosure: Papermark / Vestoin / founder-approved session authorization; no guarantee against screen recording.
