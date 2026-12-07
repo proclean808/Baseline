@@ -8,7 +8,7 @@ Historical sources: [original 4-bucket commit](https://github.com/proclean808/Ba
 |---|---|---|---|---|
 | 1 | StartOpX | https://startopx.com/ | FounderOS intake and progression | historical Nov17/Dec5 |
 | 2 | Forum Ventures | https://www.forumvc.com/ai-studio | Day-zero co-creation | historical Dec5 |
-| 3 | HyperAIgent | https://alientelligence.com/venturestudio.html | Venture factory and specialists | historical Dec5; metrics unverified |
+| 3 | Hyper[AI]gent Studio | https://alientelligence.com/venturestudio.html | Venture factory and specialists | historical Dec5; metrics unverified |
 | 4 | Simsy AI | https://simsy.ai/ | Institutional founder lifecycle | historical Dec5 |
 | 5 | Foothold Foundry | https://footholdfoundry.com/ | Accumulating venture context; founder control | historical Nov17 |
 | 6 | Meta3Ventures | https://meta3ventures.com/ | Governed agents | historical registry |
@@ -82,7 +82,7 @@ Scope Nov 19–Dec 6 only. Dates from recovered conversation excerpts, not compl
 | Dec 2 12:10 UTC | PitchShow | Narrative generation, editable motion, MCP-based authoring and export | https://pitchshow.ai/ ; https://pitchshow.ai/get-started ; official vendor pages checked Dec 7 |
 | Dec 2 12:10 UTC | Pitch2Fund | Investor-thesis matching and customized pitches | https://pitch2.fund/ ; vendor page checked Dec 7 |
 | Dec 2 12:31 UTC | AngelList, PitchBook, Crunchbase, Affinity, Dealroom, VC Sift, Capital Atlas, OpenVC Flow, aVenture | Investor-side dealflow, thesis research and matching; NOT merely slide generation | Historical names; fresh functional checks outstanding |
-| Dec 5 13:53–14:02 UTC | HyperAIgent, Simsy, Meta3, StartOpX, FindFusion, Forum, VentureOS | AI venture studio / founder OS / venture factory convergence | Dec 5 repository capture; https://simsy.ai/ and https://startopx.com/ checked Dec 7 |
+| Dec 5 13:53–14:02 UTC | Hyper[AI]gent Studio, Simsy, Meta3, StartOpX, FindFusion, Forum, VentureOS | AI venture studio / founder OS / venture factory convergence | Dec 5 repository capture; https://simsy.ai/ and https://startopx.com/ checked Dec 7 |
 | Dec 5 14:02 UTC | reveal.js, Naimi Presentation Kit, DemoDay-AI, Jotform Presentation Agent, TalkinDeck, Notified MCP, LiveKit | Separate renderer, orchestration, rehearsal, live voice, disclosure and evidence grounding | Dec 5 repository capture; technical acceptance pending |
 | Dec 6 04:09 UTC | Tavus, Delphi | Real-time conversational video and slide-aware presentation; benchmark interruption/turn-taking, no visible avatars in current deck | https://www.tavus.io/ ; https://www.tavus.io/customers/delphi-spotlight ; primary pages checked Dec 7 |
 ## Presentation priority deltas
@@ -92,3 +92,8 @@ Scope Nov 19–Dec 6 only. Dates from recovered conversation excerpts, not compl
 4. Zenpitch: approved evidence and deal-specific questions; do not confuse investor-side screening with founder-side disclosure.
 Historical context also confirms Dec 6 invitation-only live human-led AI-augmented presentation with dynamic audience-adaptive content and opt-in application. No automatic confidential access.
 Additional source records: AVATAR-DECKTECH-HISTORICAL-RECOVERY.md (Nov 17–19), AVATAR-DECKTECH-COMMERCIAL-BUCKETS.md. This supplement includes adjacent infrastructure leads; no claims of integrated product or exhaustive thread recovery. Exact thread titles were not returned except Venture Scout artifact title.
+
+## Brand and source correction — 2026-12-07
+- Exact studio name: **Hyper[AI]gent Studio** — https://alientelligence.com/venturestudio.html
+- Separate workforce product: **Hyper[AI]gents** — https://alientelligence.com/hyperaigents.html
+- Capital arm: **Ide[AI]te Ventures**; site describes $40M Fund I, not a studio seed round. The site reports 14 ventures, $28M portfolio ARR, 1,024+ agents and five-week median idea-to-launch; these are vendor claims, not independently verified outcomes.
