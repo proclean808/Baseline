@@ -72,3 +72,23 @@ Historical sources: [original 4-bucket commit](https://github.com/proclean808/Ba
 
 ## Creative synthesis
 Idea → persistent founder-controlled venture record → authorized engineering workflow → commercial platform AND native installable app → verified product footage → Avatar DeckTech interactive commercial narrative → approved live meeting and selective disclosure. No visible avatars in current deck. Supademo excluded except capture utility. Human presenter owns pace, answer boundaries, audience path and disclosure. Deny access by default; verify identity, grant limited session, expire/revoke, keep sensitive data server-side, log disclosure, no unattended access to confidential deck by default. Watermarking and download controls deter extraction but cannot prevent external-camera capture or guarantee confidentiality. No claim of competitor misconduct or completed integrations.
+
+## Subsequent research hotbeds — recovered 2026-12-07
+Scope Nov 19–Dec 6 only. Dates from recovered conversation excerpts, not complete transcripts. Four identifiable clusters; not an assertion that every historical hotbed has been recovered.
+| Date | Recovered company or tool | Feature | Source and verification |
+|---|---|---|---|
+| Nov 20 | Interfaze, Superserve, Routant, FlashDrive, Decawork, Inkbox, Speko, Orchestra, Egoist Machines, Roma, Tasklet, Almanac, Omnara, Agent 37, Maritime, Tilion, Hopper, OneTriangle, GBrain | Venture Scout: adjacent agent infrastructure and workflow research; not all direct commercial competitors | Historical HTML index(20261120-051603).html; company capabilities not individually revalidated |
+| Dec 2 12:10 UTC | Zenpitch | Investor-weighted deal analysis, grounded answers and deck studio | https://zenpitch.ai/ ; https://agentready.co/connectors/zenpitch ; third-party listing, official runtime untested |
+| Dec 2 12:10 UTC | PitchShow | Narrative generation, editable motion, MCP-based authoring and export | https://pitchshow.ai/ ; https://pitchshow.ai/get-started ; official vendor pages checked Dec 7 |
+| Dec 2 12:10 UTC | Pitch2Fund | Investor-thesis matching and customized pitches | https://pitch2.fund/ ; vendor page checked Dec 7 |
+| Dec 2 12:31 UTC | AngelList, PitchBook, Crunchbase, Affinity, Dealroom, VC Sift, Capital Atlas, OpenVC Flow, aVenture | Investor-side dealflow, thesis research and matching; NOT merely slide generation | Historical names; fresh functional checks outstanding |
+| Dec 5 13:53–14:02 UTC | HyperAIgent, Simsy, Meta3, StartOpX, FindFusion, Forum, VentureOS | AI venture studio / founder OS / venture factory convergence | Dec 5 repository capture; https://simsy.ai/ and https://startopx.com/ checked Dec 7 |
+| Dec 5 14:02 UTC | reveal.js, Naimi Presentation Kit, DemoDay-AI, Jotform Presentation Agent, TalkinDeck, Notified MCP, LiveKit | Separate renderer, orchestration, rehearsal, live voice, disclosure and evidence grounding | Dec 5 repository capture; technical acceptance pending |
+| Dec 6 04:09 UTC | Tavus, Delphi | Real-time conversational video and slide-aware presentation; benchmark interruption/turn-taking, no visible avatars in current deck | https://www.tavus.io/ ; https://www.tavus.io/customers/delphi-spotlight ; primary pages checked Dec 7 |
+## Presentation priority deltas
+1. PitchShow: seed idea → restructure narrative → generate editable presentation. https://pitchshow.ai/blog/community.html
+2. Tavus: presentation mode, pause and respond; benchmark interaction pattern, not avatar aesthetic. https://www.tavus.io/
+3. Pitch2Fund: investor-specific narrative based on thesis, subject to founder authorization.
+4. Zenpitch: approved evidence and deal-specific questions; do not confuse investor-side screening with founder-side disclosure.
+Historical context also confirms Dec 6 invitation-only live human-led AI-augmented presentation with dynamic audience-adaptive content and opt-in application. No automatic confidential access.
+Additional source records: AVATAR-DECKTECH-HISTORICAL-RECOVERY.md (Nov 17–19), AVATAR-DECKTECH-COMMERCIAL-BUCKETS.md. This supplement includes adjacent infrastructure leads; no claims of integrated product or exhaustive thread recovery. Exact thread titles were not returned except Venture Scout artifact title.
