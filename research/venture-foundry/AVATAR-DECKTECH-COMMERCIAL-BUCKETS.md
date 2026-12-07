@@ -12,7 +12,7 @@ Date: 2026-12-07. Status: research / proposed creative treatment, not integrated
 |---|---|---|---|
 | Forum Ventures | https://www.forumvc.com/thought-pieces/introducing-our-venture-studio-a-new-way-to-build-ai-startups | Day-zero co-creation, validation, founder-market fit, commercial milestones | Dec 5 capture; primary page checked Dec 7 |
 | StartOpX | https://startopx.com/ | FounderOS intake, validation and venture progression | Nov 17 and Dec 5 records; fresh functionality not independently tested |
-| HyperAIgent | https://alientelligence.com/venturestudio.html | Signal, forge, autonomize, scale, spinout; shared specialists | Dec 5 capture; primary page checked Dec 7; metrics not independently verified |
+| Hyper[AI]gent Studio | https://alientelligence.com/venturestudio.html | Signal, forge, autonomize, scale, spinout; shared specialists | Dec 5 capture; primary page checked Dec 7; metrics not independently verified |
 | Awake / ForgeOS | https://awakeventurestudio.com/ | Shared venture infrastructure, operations and services | Canonical registry; source/code license unresolved |
 | AI Ventures | https://ai.ventures/ | Portfolio and venture-cell model | Canonical registry; runtime not verified |
 ## 02 Product engineering: platform AND native mobile
