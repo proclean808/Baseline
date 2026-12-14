@@ -735,3 +735,15 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtim
 - https://www.brightidea.com/solution/hackathon/ live page retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus. https://hackathon.qodo.ai/ still reports judging and Dec 10 results; https://www.agentwarehack.com/ lists Dec 11 results. No winners verified at this check.
 ### 01 / 02 disposition
 - Limited search did not establish a material new primary-source delta in venture studios or idea inventories. General donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, independent runtime performance, traction or legal clearance established.
+
+
+## 2026-12-14 UTC evidence delta (2026-12-13 PST) — voice reliability and security
+### 06 / 07 Live interface and architecture
+- https://github.com/livekit/agents/releases/tag/livekit-agents%401.9.2 — Dec 10 release (GitHub timestamp displayed), SOURCE-CLAIMED Gemini 4 Live and Live Translate via Inference, interrupted-reply tool/delegation result replay, non-retryable truncated Anthropic tool calls, sensitive logging/tracing redaction and replacement of vulnerable orjson in LangChain integration. INDEPENDENTLY-VERIFIED tagged Apache-2.0 root LICENSE https://github.com/livekit/agents/blob/livekit-agents%401.9.2/LICENSE (blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64, unchanged from 1.9.0). No dependency audit or runtime reproduction. Hosted inference is optional evaluation only, not proof of local execution.
+- https://github.com/livekit/agents — Dec 12 main-branch commit listing reports cancellation of preemptive replies on StopResponse (#9172); SOURCE-CLAIMED fix, separate from tagged 1.9.2; PR detail unavailable in this pass. Do not equate speech cancellation with external task cancellation.
+### 08 PROPOSED P0 acceptance tests
+- Compare pinned 1.9.2 against current installed version (not established): interrupt a synthetic investor reply after tool completion, confirm result replay does not repeat side effects; deny truncated tool arguments; verify synthetic sensitive markers absent from exported logs/traces; inspect dependency lockfile and advisory applicability. Test StopResponse separately on pinned post-release revision; require explicit execution cancellation receipt and no unauthorized dossier access. No production upgrade authorized by this research.
+### 04 / 05 Competition status
+- https://www.brightidea.com/solution/hackathon/ retrieved Dec 13 retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus. https://hackathon.qodo.ai/ and https://www.agentwarehack.com/ still show Dec 10 and Dec 11 scheduled results respectively; no identifiable winners established, no inference of delay.
+### 01 / 02 / 03 disposition
+- Limited combined search yielded no qualified new primary-source delta; coverage shallow, not exhaustive. General donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, independently verified runtime performance, traction or legal clearance established.
