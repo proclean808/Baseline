@@ -761,3 +761,14 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtim
 - https://www.brightidea.com/solution/hackathon/ indexed official copy checked Dec 14 retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus. Qodo outcomes not established in this pass.
 ### 01 / 02 / 03 / 06 disposition
 - Limited combined searches did not establish a qualified new primary-source delta; coverage not exhaustive. General donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, runtime performance, commercial traction or legal clearance established.
+
+
+## 2026-12-16 UTC evidence delta (2026-12-15 PST) — conversational decision guardrails
+### 06 / 07 Live investor interface and architecture
+- https://github.com/livekit/agents/releases/tag/livekit-agents%401.9.3 — Dec 14 release, SOURCE-CLAIMED beta DecisionGuardrail evaluates user turns, outgoing sentences and completed agent turns; can block replies, steer instructions or invoke tools and force subsequent tool selection. This is a material change from recorded 1.9.2. INDEPENDENTLY-VERIFIED tagged root Apache-2.0 LICENSE https://github.com/livekit/agents/blob/livekit-agents%401.9.3/LICENSE (blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64). No runtime or dependency audit.
+### 08 PROPOSED P0 acceptance gaps
+- Evaluate guardrails in isolated Joyce/AvaStar synthetic investor sessions: unauthorized dossier request, unsupported financial claim, mid-sentence interruption, model timeout and guardrail-triggered tool invocation. Keep deterministic authorization outside the decision model; deny unauthorized forced tools, verify no confidential audio emitted before authorization, record decision and execution receipts separately. Compare latency and false blocks against pinned 1.9.2. No production upgrade authorized.
+### 04 / 05 Competition status
+- https://www.brightidea.com/solution/hackathon/ indexed official copy checked Dec 15 retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus. Qodo winners not established in this search.
+### 01 / 02 / 03 disposition
+- Limited combined search yielded no qualified new primary-source delta; coverage shallow, not exhaustive. General donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, independently verified runtime performance, traction or legal clearance established.
