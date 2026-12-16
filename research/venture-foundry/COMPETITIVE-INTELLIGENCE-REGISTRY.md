@@ -772,3 +772,11 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtim
 - https://www.brightidea.com/solution/hackathon/ indexed official copy checked Dec 15 retains exact claim “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED, unchanged, no independent event corpus. Qodo winners not established in this search.
 ### 01 / 02 / 03 disposition
 - Limited combined search yielded no qualified new primary-source delta; coverage shallow, not exhaustive. General donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, independently verified runtime performance, traction or legal clearance established.
+
+
+## 2026-12-16 — Lean AI Native Leaderboard / commercial productivity intelligence
+- Sources: https://leanaileaderboard.com/ and https://github.com/henrythe9th/official-lean-ai-native-leaderboard
+- Cadence: weekly Wednesday local time within existing daily Venture Bucket Watchdogs; catch up if missed and deduplicate against prior dated reviews.
+- Track company revenue and ARR separately, headcount, funding, profitability, revenue per employee, reporting dates, and week-over-week changes. Mark unavailable values unknown; distinguish source-claimed and independently corroborated figures. Do not infer profitability from revenue or funding.
+- Classify partnership opportunities: affiliate, preferred vendor, integration, distribution; record rationale, public contact channel and next diligence step. No outreach authorized by this entry.
+- Purpose: benchmark Cockpit & Pilot operating leverage and identify commercial partners. Verify data reuse terms before redistribution. Monitoring configuration only; no company metrics, partnership agreements or runtime validation established by this entry.
