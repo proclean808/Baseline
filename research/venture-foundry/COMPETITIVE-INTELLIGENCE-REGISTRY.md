@@ -780,3 +780,20 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtim
 - Track company revenue and ARR separately, headcount, funding, profitability, revenue per employee, reporting dates, and week-over-week changes. Mark unavailable values unknown; distinguish source-claimed and independently corroborated figures. Do not infer profitability from revenue or funding.
 - Classify partnership opportunities: affiliate, preferred vendor, integration, distribution; record rationale, public contact channel and next diligence step. No outreach authorized by this entry.
 - Purpose: benchmark Cockpit & Pilot operating leverage and identify commercial partners. Verify data reuse terms before redistribution. Monitoring configuration only; no company metrics, partnership agreements or runtime validation established by this entry.
+
+
+## 2026-12-17 UTC evidence delta (2026-12-16 PST) — interruption discrimination and weekly commercial review
+### 01 Venture studios
+- https://ai.ventures/ checked Dec 16: SOURCE-CLAIMED dashboard and body report 31 startups, while introductory copy still says 30. Prior registry recorded 30. Treat as inconsistent published count, not verified portfolio growth; 326 domains, 17 marketplaces and four launch waves are vendor claims. No operating-company or revenue verification.
+### 02 / 03 Idea inventory and investment networks
+- https://www.venturevault.space/ retains 1,000+ idea claim; https://venturevault.vc/ advertises 500+ capital partners. SOURCE-CLAIMED, no dated change or independently verified capital established; distinct entities.
+### 04 / 05 Competitions
+- https://www.brightidea.com/solution/hackathon/ retains exact wording “We launch a new Hackathon event every 47 hours”; SOURCE-CLAIMED launch cadence, not duration. https://hackathon.qodo.ai/ still displays Dec 10 scheduled results; winners not established. No inference of delay.
+### 06 / 07 Live interface and architecture
+- https://github.com/LiveKit/agents/releases — Dec 16 Agents 1.9.4 (ff0d9a7), SOURCE-CLAIMED custom interruption detector hooks in AgentSession and Agent, distinguishing backchannels from genuine interruptions; Krisp VIVA uses hook with VAD fallback. INDEPENDENTLY-VERIFIED tagged Apache-2.0 root LICENSE https://github.com/livekit/agents/blob/livekit-agents%401.9.4/LICENSE (blob 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64). No dependency or runtime audit.
+### 08 PROPOSED acceptance gaps
+- Compare pinned 1.9.4 with 1.9.3 using synthetic Joyce/AvaStar sessions: acknowledgments versus explicit stop, overlapping speech, detector failure/VAD fallback, false interruption rate, latency and cancellation receipts. Keep action authorization independent. No production upgrade.
+### Weekly Lean AI Native Leaderboard review — 2026-12-16 (partial; catch up next run)
+- https://leanaileaderboard.com/ and https://github.com/henrythe9th/official-lean-ai-native-leaderboard checked Dec 16. Publisher SOURCE-CLAIMED criteria: ARR run rate above $5M, fewer than 50 employees, age under five years, exceptions above $1M ARR/employee; weekly updates and cross-checking claimed, not independently audited.
+- Embedded public spreadsheet https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1vMlwTJ8_Lty161T73uwnMzVxb48Xz9aPNla5OgCjd2yJ0HMfxEHGSv1OsyGOarWUYDcsJZfmk/pubhtml?headers=false&widget=true returned no company rows; CSV endpoint inaccessible in this pass. Repository README documents fields but no company-level table retrieved. Prior Dec 16 registry entry is monitoring configuration, not a dated metrics snapshot. Revenue, ARR, headcount, funding, profitability and revenue/employee unknown for individual companies; no week-over-week comparison or company-specific partnership qualification possible. No reuse license established. PROPOSED: recover published rows via rendered public sheet, preserve source dates, independently corroborate issuer metrics, then evaluate affiliate/preferred vendor/integration/distribution fit. No outreach.
+- Limited coverage; general donor radar excluded. No new PF1 IMPLEMENTED or DEPLOYED status, traction or legal clearance established.
