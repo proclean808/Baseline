@@ -822,3 +822,12 @@ No new PlatFormula IMPLEMENTED or DEPLOYED status, independently verified runtim
 - AI Ventures 30/31 discrepancy unchanged https://ai.ventures/; idea inventory page https://www.venturevault.space/ unreadable; https://venturevault.vc/ retains source-claimed 500+ capital partners. https://www.brightidea.com/solution/hackathon/ retains exact wording “We launch a new Hackathon event every 47 hours” (SOURCE-CLAIMED cadence, not duration). https://hackathon.qodo.ai/ retains Dec 10 scheduled winners, no outcomes established. Limited coverage, not exhaustive; general donor radar excluded.
 ### Weekly leaderboard catch-up — week of Dec 16
 - https://leanaileaderboard.com/ still displays loading state; embedded sheet and previously recorded CSV endpoint yielded no company rows on Dec 19. Prior partial review remains open; no new company metrics, partnership qualification, reuse rights or comparable snapshot established. No outreach. No PF1 IMPLEMENTED or DEPLOYED status established.
+
+
+## 2026-12-20 PST evidence delta — Agentware organizer count revision
+### 05 Autonomous-agent competitions
+- https://www.agentwarehack.com/winners/ — results page dated Dec 14, retrieved Dec 20, now reports 525 teams reviewed versus 519 recorded Dec 14 (+6); 86 finalists unchanged. SOURCE-CLAIMED revised organizer count, not independently verified participation growth; reason and revision date unknown. No change to previously verified donor licenses or PF1 implementation status.
+### 01–04 / 06–08 disposition
+- https://ai.ventures/ retains 30/31 discrepancy; https://www.venturevault.space/ unreadable; https://venturevault.vc/ retains 500+ capital partners claim. https://www.brightidea.com/solution/hackathon/ retains exact wording “We launch a new Hackathon event every 47 hours” (SOURCE-CLAIMED cadence). https://hackathon.qodo.ai/ still shows scheduled Dec 10 results without named winners. https://github.com/livekit/agents/releases retains 1.9.6 and 2.0.0b3 as latest identified stable and beta. No new qualified donor or implementation gap established; prior authorization tests remain PROPOSED. Limited coverage, general donor radar excluded.
+### Weekly leaderboard catch-up — week of Dec 16
+- https://leanaileaderboard.com/ and https://github.com/henrythe9th/official-lean-ai-native-leaderboard checked Dec 20; live site still loading, embedded sheet returned title only, published CSV inaccessible. Company metrics, comparative snapshot and partnership eligibility remain unknown; no reuse rights established. No outreach, implementation or deployment.
