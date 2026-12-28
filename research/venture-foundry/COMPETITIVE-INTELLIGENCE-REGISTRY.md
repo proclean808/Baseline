@@ -4,6 +4,9 @@ Status: RESEARCH INDEX; not an implemented venture foundry.
 Owner: PlatFormula.One
 Principle: source-backed claims; distinguish marketed capability from verified execution.
 
+## Founder services link index
+- [Founder Services Link Index](./FOUNDER-SERVICES-LINK-INDEX.md) — 62 service/resource records, 80 direct source hyperlinks, grouped by function and access status; includes the collection and retention protocol. Added 2026-12-28 PT. Public-source documentation, not runtime verification.
+
 ## 01 AI-native venture studios
 | Company | URL | Relevance | Validation |
 |---|---|---|---|
