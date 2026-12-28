@@ -7,6 +7,9 @@ Principle: source-backed claims; distinguish marketed capability from verified e
 ## Founder services link index
 - [Founder Services Link Index](./FOUNDER-SERVICES-LINK-INDEX.md) — 62 service/resource records, 80 direct source hyperlinks, grouped by function and access status; includes the collection and retention protocol. Added 2026-12-28 PT. Public-source documentation, not runtime verification.
 
+## LinkedIn operations and relationship intelligence
+- [LinkedIn Operations Link Index](./LINKEDIN-OPERATIONS-LINK-INDEX.md) — native access, relationship intelligence, own-post metrics, engagement, Live events, venture discovery and reusable graph algorithms. Added 2026-12-28 PT. Public-documentation discovery; no runtime verification.
+
 ## 01 AI-native venture studios
 | Company | URL | Relevance | Validation |
 |---|---|---|---|
