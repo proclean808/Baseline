@@ -30,3 +30,11 @@ Research date: 2026-12-28 PT. Scope: public external product documentation only.
 
 ## Benchmark extraction
 Compare integrated venture diagnosis, specialist workstreams, human approvals, milestone ledger, deal data rooms, investor handoff and co-invest workflow. Benchmark concepts only; no proprietary code reuse or runtime capability claims.
+
+## Second-pass identity and evidence update
+- Public company profile: https://www.linkedin.com/company/diamondaitech — self-listed 2025 founding, 11–50 employees. Partner announcement identifies Miraj Hossain (co-founder/CEO) and Abdulla Al Messabi (co-founder).
+- Founder launch announcement: https://www.linkedin.com/posts/mirajhossain4_2-people-one-decision-abu-dhabi-in-2025-activity-7486088826558242816-AEfP
+- CEO previous public entrepreneurial activity: https://www.ted.com/talks/miraj_hossain_resilience — 2021 TEDx bio lists BAE Innovations and DeliverBAE.
+- Counterparty evidence: https://ae.linkedin.com/company/exhubuae — EXHub reports strategic MoU signed at AI Everything Abu Dhabi 2026, not a verified capital transaction.
+- https://diamondai.ae/ventures/ and https://diamondai.ae/advisors/ directly fetched; returned overview only. https://www.diamondai.tech/portfolio and /about/team-mentors returned nearly empty content. No named portfolio exits or closed funding rounds established.
+- Revised classification: watchlist / early-stage studio with publicly documented MoU and product claims; not a demonstrated market leader. No outreach or private data disclosure.
