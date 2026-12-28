@@ -38,3 +38,12 @@ Compare integrated venture diagnosis, specialist workstreams, human approvals, m
 - Counterparty evidence: https://ae.linkedin.com/company/exhubuae — EXHub reports strategic MoU signed at AI Everything Abu Dhabi 2026, not a verified capital transaction.
 - https://diamondai.ae/ventures/ and https://diamondai.ae/advisors/ directly fetched; returned overview only. https://www.diamondai.tech/portfolio and /about/team-mentors returned nearly empty content. No named portfolio exits or closed funding rounds established.
 - Revised classification: watchlist / early-stage studio with publicly documented MoU and product claims; not a demonstrated market leader. No outreach or private data disclosure.
+
+## Third-pass founder statements and product overlap
+- Professional profile: https://www.linkedin.com/in/mirajhossain4 (regional indexed version: https://ae.linkedin.com/in/mirajhossain4). Public About excerpt is truncated; self-describes a decade and three companies, lists DiamondAI and University of Windsor (2015–2020). Full profile unavailable anonymously.
+- Founder architecture announcement: https://www.linkedin.com/posts/mirajhossain4_diamond-ai-worlds-first-ai-native-venture-activity-7495700996183117824-XCDu — Studio Lab, Emirati Track, DAOS, live Investor Portal with commits/milestones/decisions, Founder Portal. Claims are not independently tested.
+- Post-launch progress: https://www.linkedin.com/posts/mirajhossain4_diamondai-abudhabi-venturestudio-activity-7491653273460891650-mWkQ — founder describes conversations and continuing partner/founder/investor recruitment, not named completed financings.
+- DealBook public page explicitly advertises vetted startup/investor profiles, matching, introductions, data rooms, Q&A, due diligence and closing workflow. The actual private workflow was not verified. https://dev.dbook.diamondai.tech/
+- DAOS public page promises opportunity diagnosis, specialist workstream coordination and milestone tracking. https://diamondai.ae/daos/
+- No verified Y Combinator investment, batch membership, or Startup School participation found.
+- Classification: substantive positioning overlap, with execution and commercial traction still unverified. Do not infer copying or lack of working software from public evidence alone.
