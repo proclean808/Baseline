@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Modal Bot Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://kit.fontawesome.com/a076d05399.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        dark: '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .status-online { color: #10b981; }
+        .status-offline { color: #ef4444; }
+        .status-warning { color: #f59e0b; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-dark text-gray-900 dark:text-white transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">🤖</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Bot Command Center</h1>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Multi-Modal AI Bot Management Platform</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="refresh-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-80 transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh All
+                    </button>
+                    <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse" title="System Online"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button class="tab-btn py-4 px-2 border-b-2 border-primary text-primary font-medium whitespace-nowrap" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </button>
+                <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium whitespace-nowrap" data-tab="monitor">
+                    <i class="fas fa-heartbeat mr-2"></i>Health Monitor
+                </button>
+                <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium whitespace-nowrap" data-tab="config">
+                    <i class="fas fa-cogs mr-2"></i>Bot Generator
+                </button>
+                <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium whitespace-nowrap" data-tab="docker">
+                    <i class="fab fa-docker mr-2"></i>Docker Manager
+                </button>
+                <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium whitespace-nowrap" data-tab="metrics">
+                    <i class="fas fa-chart-line mr-2"></i>Metrics
+                </button>
+                <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium whitespace-nowrap" data-tab="replicate">
+                    <i class="fas fa-clone mr-2"></i>Self-Replicate
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Status Cards -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Bots</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white" id="active-bots">3</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-robot text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Requests/Min</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white" id="requests-per-min">142</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-blue-600 dark:text-blue-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">System Health</p>
+                            <p class="text-3xl font-bold text-green-600 dark:text-green-400">98.5%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-heartbeat text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Response</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">245ms</p>
+                        </div>
+                        <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-clock text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bot Instance Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Text Bot Instance</h3>
+                        <span class="status-online"><i class="fas fa-circle text-xs"></i></span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Status:</span>
+                            <span class="text-green-600 dark:text-green-400">Online</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
+                            <span>2h 34m</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Memory:</span>
+                            <span>128MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Image Bot Instance</h3>
+                        <span class="status-online"><i class="fas fa-circle text-xs"></i></span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Status:</span>
+                            <span class="text-green-600 dark:text-green-400">Online</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
+                            <span>1h 12m</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Memory:</span>
+                            <span>256MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Audio Bot Instance</h3>
+                        <span class="status-warning"><i class="fas fa-circle text-xs"></i></span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Status:</span>
+                            <span class="text-yellow-600 dark:text-yellow-400">High Load</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Uptime:</span>
+                            <span>45m</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600 dark:text-gray-400">Memory:</span>
+                            <span>512MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Monitor Tab -->
+        <div id="monitor" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Health Check Results -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Health Check Results</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-600 dark:text-green-400"></i>
+                                <span>Database Connection</span>
+                            </div>
+                            <span class="text-green-600 dark:text-green-400 text-sm">OK</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-600 dark:text-green-400"></i>
+                                <span>API Endpoints</span>
+                            </div>
+                            <span class="text-green-600 dark:text-green-400 text-sm">OK</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"></i>
+                                <span>Memory Usage</span>
+                            </div>
+                            <span class="text-yellow-600 dark:text-yellow-400 text-sm">High</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Logs -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Real-time Logs</h3>
+                    <div class="bg-black rounded-lg p-4 h-64 overflow-y-auto text-green-400 font-mono text-sm" id="log-container">
+                        <div>[2024-01-20 10:30:15] INFO: Text Bot - Request processed successfully</div>
+                        <div>[2024-01-20 10:30:12] INFO: Image Bot - Processing image upload</div>
+                        <div>[2024-01-20 10:30:08] WARN: Audio Bot - High memory usage detected</div>
+                        <div>[2024-01-20 10:30:05] INFO: Health Check - All systems operational</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bot Configuration Generator Tab -->
+        <div id="config" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Configuration Form -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Generate New Bot Configuration</h3>
+                    <form id="bot-config-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Bot Name</label>
+                            <input type="text" id="bot-name" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700" placeholder="my-awesome-bot">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Bot Type</label>
+                            <select id="bot-type" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700">
+                                <option value="text">Text Only</option>
+                                <option value="image">Image Processing</option>
+                                <option value="audio">Audio Processing</option>
+                                <option value="multimodal">Multi-Modal</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Features</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2 text-primary">
+                                    <span class="text-sm">Health Monitoring</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2 text-primary">
+                                    <span class="text-sm">Prometheus Metrics</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2 text-primary">
+                                    <span class="text-sm">Rate Limiting</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2 text-primary">
+                                    <span class="text-sm">Docker Ready</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Auth Tokens (comma-separated)</label>
+                            <input type="text" id="auth-tokens" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700" placeholder="token1,token2,token3">
+                        </div>
+
+                        <button type="button" id="generate-config" class="w-full bg-primary text-white py-3 px-4 rounded-lg hover:bg-opacity-80 transition-colors font-medium">
+                            <i class="fas fa-magic mr-2"></i>Generate Configuration
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Generated Code Preview -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Generated Configuration</h3>
+                        <button id="copy-config" class="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors">
+                            <i class="fas fa-copy mr-1"></i>Copy
+                        </button>
+                    </div>
+                    <pre id="generated-config" class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-auto text-sm h-96 font-mono">// Click "Generate Configuration" to see the code here...</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Docker Manager Tab -->
+        <div id="docker" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Docker Commands -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Docker Deployment Commands</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Build & Deploy</label>
+                            <div class="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-sm">
+                                docker compose up --build -d
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Scale Services</label>
+                            <div class="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-sm">
+                                docker compose up --scale app=3 -d
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">View Logs</label>
+                            <div class="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-sm">
+                                docker compose logs -f
+                            </div>
+                        </div>
+
+                        <button id="deploy-bot" class="w-full bg-primary text-white py-3 px-4 rounded-lg hover:bg-opacity-80 transition-colors font-medium">
+                            <i class="fab fa-docker mr-2"></i>Deploy New Bot Instance
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Container Status -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Container Status</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-docker text-blue-600 dark:text-blue-400"></i>
+                                <span>text-bot-1</span>
+                            </div>
+                            <span class="text-green-600 dark:text-green-400 text-sm">Running</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-docker text-blue-600 dark:text-blue-400"></i>
+                                <span>image-bot-1</span>
+                            </div>
+                            <span class="text-green-600 dark:text-green-400 text-sm">Running</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-docker text-blue-600 dark:text-blue-400"></i>
+                                <span>audio-bot-1</span>
+                            </div>
+                            <span class="text-yellow-600 dark:text-yellow-400 text-sm">Restarting</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Visualization Tab -->
+        <div id="metrics" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Request Volume</h3>
+                    <canvas id="requestChart" width="400" height="200"></canvas>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Response Times</h3>
+                    <canvas id="responseChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">System Resources</h3>
+                <canvas id="resourceChart" width="800" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Self-Replication Tab -->
+        <div id="replicate" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Replication Controls -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">🧬 Self-Replication Engine</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Replication Target</label>
+                            <select id="replication-target" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700">
+                                <option value="self">This Dashboard (Clone)</option>
+                                <option value="text-bot">Text Bot Only</option>
+                                <option value="image-bot">Image Bot Only</option>
+                                <option value="audio-bot">Audio Bot Only</option>
+                                <option value="full-stack">Complete Multi-Modal Stack</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Enhancement Instructions</label>
+                            <textarea id="enhancement-prompt" rows="4" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700" placeholder="Add new features, modify behavior, or enhance capabilities..."></textarea>
+                        </div>
+
+                        <div class="flex items-center space-x-4">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="include-improvements" class="mr-2 text-primary">
+                                <span class="text-sm">Auto-improve architecture</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="include-tests" class="mr-2 text-primary">
+                                <span class="text-sm">Generate tests</span>
+                            </label>
+                        </div>
+
+                        <button id="start-replication" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-4 rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all font-medium">
+                            <i class="fas fa-dna mr-2"></i>Start Self-Replication
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Replication Output -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Generated Replica</h3>
+                        <div id="replication-status" class="text-sm text-gray-500">Ready to replicate</div>
+                    </div>
+                    <div id="replication-output" class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-auto text-sm h-96 font-mono">
+                        // Replicated code will appear here...
+                        // This system can generate improved versions of itself
+                        // with enhanced capabilities and new features.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                
+                // Update tab buttons
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('border-primary', 'text-primary');
+                    b.classList.add('border-transparent', 'text-gray-500');
+                });
+                btn.classList.add('border-primary', 'text-primary');
+                btn.classList.remove('border-transparent', 'text-gray-500');
+                
+                // Update tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                
+                // Initialize charts when metrics tab is opened
+                if (tabId === 'metrics') {
+                    initializeCharts();
+                }
+            });
+        });
+
+        // Poe API integration for self-replication
+        if (window.Poe) {
+            window.Poe.registerHandler("replication-handler", (result, context) => {
+                const output = document.getElementById('replication-output');
+                const status = document.getElementById('replication-status');
+                
+                if (result.responses && result.responses.length > 0) {
+                    const response = result.responses[0];
+                    
+                    if (response.status === "incomplete") {
+                        status.textContent = "Generating replica...";
+                        output.textContent = response.content;
+                    } else if (response.status === "complete") {
+                        status.textContent = "Replication complete!";
+                        output.textContent = response.content;
+                        status.classList.add('text-green-600');
+                    } else if (response.status === "error") {
+                        status.textContent = "Replication failed: " + response.statusText;
+                        status.classList.add('text-red-600');
+                    }
+                }
+            });
+        }
+
+        // Self-replication functionality
+        document.getElementById('start-replication').addEventListener('click', async () => {
+            const target = document.getElementById('replication-target').value;
+            const enhancements = document.getElementById('enhancement-prompt').value;
+            const includeImprovements = document.getElementById('include-improvements').checked;
+            const includeTests = document.getElementById('include-tests').checked;
+            
+            const status = document.getElementById('replication-status');
+            const output = document.getElementById('replication-output');
+            
+            status.textContent = "Starting replication...";
+            status.className = "text-sm text-blue-600";
+            output.textContent = "Initializing self-replication process...";
+
+            let prompt = `@Claude-Sonnet-4 You are the Bot Command Center's self-replication engine. Generate a ${target} based on the original multi-modal bot architecture.
+
+Target: ${target}
+${enhancements ? `Enhancements: ${enhancements}` : ''}
+${includeImprovements ? 'Include architectural improvements and optimizations.' : ''}
+${includeTests ? 'Include comprehensive test suites.' : ''}
+
+Please provide a complete, production-ready implementation with:
+1. Full source code structure
+2. Docker configuration
+3. Health monitoring
+4. Error handling
+5. Security features
+6. Documentation
+
+Output the complete code in a structured format ready for deployment.`;
+
+            try {
+                if (window.Poe) {
+                    await window.Poe.sendUserMessage(prompt, {
+                        handler: "replication-handler",
+                        stream: true,
+                        openChat: false
+                    });
+                } else {
+                    output.textContent = "Poe API not available. Running in demo mode...";
+                }
+            } catch (error) {
+                status.textContent = "Error: " + error.message;
+                status.classList.add('text-red-600');
+            }
+        });
+
+        // Bot configuration generator
+        document.getElementById('generate-config').addEventListener('click', async () => {
+            const botName = document.getElementById('bot-name').value || 'my-bot';
+            const botType = document.getElementById('bot-type').value;
+            const authTokens = document.getElementById('auth-tokens').value || 'default-token';
+            
+            const output = document.getElementById('generated-config');
+            output.textContent = 'Generating configuration...';
+
+            const prompt = `@Claude-Sonnet-4 Generate a complete bot configuration for:
+- Bot Name: ${botName}
+- Bot Type: ${botType}
+- Auth Tokens: ${authTokens}
+
+Include complete Node.js server code, Dockerfile, docker-compose.yml, and all necessary middleware. Provide ONLY the code with no explanations.`;
+
+            try {
+                if (window.Poe) {
+                    window.Poe.registerHandler("config-handler", (result) => {
+                        if (result.responses && result.responses.length > 0) {
+                            const response = result.responses[0];
+                            if (response.status === "complete") {
+                                output.textContent = response.content;
+                            } else if (response.status === "incomplete") {
+                                output.textContent = response.content;
+                            }
+                        }
+                    });
+
+                    await window.Poe.sendUserMessage(prompt, {
+                        handler: "config-handler",
+                        stream: true,
+                        openChat: false
+                    });
+                } else {
+                    // Demo configuration
+                    output.textContent = `// Generated configuration for ${botName}
+const express = require('express');
+const app = express();
+
+// Bot type: ${botType}
+// Auth tokens: ${authTokens}
+
+app.use(express.json());
+
+app.post('/chat', (req, res) => {
+  res.json({ reply: 'Hello from ${botName}!' });
+});
+
+app.listen(8080, () => {
+  console.log('${botName} running on port 8080');
+});`;
+                }
+            } catch (error) {
+                output.textContent = 'Error generating configuration: ' + error.message;
+            }
+        });
+
+        // Copy configuration
+        document.getElementById('copy-config').addEventListener('click', () => {
+            const config = document.getElementById('generated-config').textContent;
+            navigator.clipboard.writeText(config).then(() => {
+                const btn = document.getElementById('copy-config');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-1"></i>Copied';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+
+        // Deploy bot functionality
+        document.getElementById('deploy-bot').addEventListener('click', () => {
+            showCustomAlert('Docker deployment initiated! Check the container status panel for updates.');
+        });
+
+        // Refresh functionality
+        document.getElementById('refresh-btn').addEventListener('click', () => {
+            // Simulate data refresh
+            document.getElementById('active-bots').textContent = Math.floor(Math.random() * 5) + 1;
+            document.getElementById('requests-per-min').textContent = Math.floor(Math.random() * 300) + 50;
+            
+            // Add new log entry
+            const logContainer = document.getElementById('log-container');
+            const newLog = document.createElement('div');
+            const timestamp = new Date().toLocaleString();
+            newLog.textContent = `[${timestamp}] INFO: Dashboard refreshed - All systems checked`;
+            logContainer.insertBefore(newLog, logContainer.firstChild);
+        });
+
+        // Charts initialization
+        function initializeCharts() {
+            // Request Volume Chart
+            const requestCtx = document.getElementById('requestChart');
+            if (requestCtx) {
+                new Chart(requestCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['1h ago', '45m', '30m', '15m', 'Now'],
+                        datasets: [{
+                            label: 'Requests/min',
+                            data: [65, 80, 120, 95, 142],
+                            borderColor: '#5D5CDE',
+                            backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            // Response Times Chart
+            const responseCtx = document.getElementById('responseChart');
+            if (responseCtx) {
+                new Chart(responseCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Text', 'Image', 'Audio', 'Multi'],
+                        datasets: [{
+                            label: 'Response Time (ms)',
+                            data: [150, 350, 280, 420],
+                            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            // Resource Usage Chart
+            const resourceCtx = document.getElementById('resourceChart');
+            if (resourceCtx) {
+                new Chart(resourceCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['CPU', 'Memory', 'Disk', 'Network'],
+                        datasets: [{
+                            data: [45, 65, 30, 25],
+                            backgroundColor: ['#5D5CDE', '#10b981', '#f59e0b', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Custom alert function (avoiding built-in alert)
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-opacity-80 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const logContainer = document.getElementById('log-container');
+            if (logContainer && Math.random() > 0.7) {
+                const messages = [
+                    'INFO: Processing image request',
+                    'INFO: Audio transcription completed',
+                    'INFO: Health check passed',
+                    'WARN: High memory usage detected',
+                    'INFO: Request completed successfully'
+                ];
+                
+                const newLog = document.createElement('div');
+                const timestamp = new Date().toLocaleString();
+                const message = messages[Math.floor(Math.random() * messages.length)];
+                newLog.textContent = `[${timestamp}] ${message}`;
+                logContainer.insertBefore(newLog, logContainer.firstChild);
+                
+                // Keep only last 10 logs
+                while (logContainer.children.length > 10) {
+                    logContainer.removeChild(logContainer.lastChild);
+                }
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusForge CI/CD - NexusYC Operating System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4C4BC9'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .step-indicator.active {
+            background-color: #5D5CDE;
+            color: white;
+        }
+        .step-indicator.completed {
+            background-color: #10B981;
+            color: white;
+        }
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 min-h-screen">
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- NexusYC OS Header -->
+    <div class="bg-gradient-to-r from-primary to-primary-dark text-white py-3 px-6">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                    <span class="text-primary font-bold text-sm">N</span>
+                </div>
+                <span class="font-semibold">NexusYC Operating System</span>
+                <span class="text-gray-200">•</span>
+                <span class="text-gray-200">powered by JoyceGPT</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="text-sm text-gray-200">Plugin:</span>
+                <span class="bg-white/20 px-2 py-1 rounded text-sm">NexusForge CI/CD</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">NexusForge CI/CD</h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">Stop wrestling with complex YAML files and disjointed DevOps tools. Start shipping code from commit to cloud in minutes.</p>
+            
+            <!-- Key Features -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 max-w-4xl mx-auto">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 p-4 rounded-lg">
+                    <div class="text-blue-600 dark:text-blue-400 font-semibold text-sm mb-1">Zero-Config Pipelines</div>
+                    <div class="text-gray-700 dark:text-gray-300 text-xs">Pre-built templates for React, Node.js, Python, RoR</div>
+                </div>
+                <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 p-4 rounded-lg">
+                    <div class="text-green-600 dark:text-green-400 font-semibold text-sm mb-1">Environment Management</div>
+                    <div class="text-gray-700 dark:text-gray-300 text-xs">One-click staging, dev, and production environments</div>
+                </div>
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 p-4 rounded-lg">
+                    <div class="text-purple-600 dark:text-purple-400 font-semibold text-sm mb-1">Real-Time Tracking</div>
+                    <div class="text-gray-700 dark:text-gray-300 text-xs">Monitor builds and deployments in your NexusYC dashboard</div>
+                </div>
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 p-4 rounded-lg">
+                    <div class="text-orange-600 dark:text-orange-400 font-semibold text-sm mb-1">Secure & Scalable</div>
+                    <div class="text-gray-700 dark:text-gray-300 text-xs">Enterprise-grade infrastructure, first user to millions</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="flex justify-center mb-8">
+            <div class="flex items-center space-x-4">
+                <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-gray-300 dark:border-gray-600">1</div>
+                <div class="w-12 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-gray-300 dark:border-gray-600 text-gray-500">2</div>
+                <div class="w-12 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-gray-300 dark:border-gray-600 text-gray-500">3</div>
+                <div class="w-12 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-gray-300 dark:border-gray-600 text-gray-500">4</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Configuration Panel -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Configuration</h2>
+                
+                <!-- Step 1: Authentication -->
+                <div id="step1" class="step-content">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">1. Authentication Setup</h3>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Authentication Method</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="radio" name="authMethod" value="github-app" class="mr-2" checked>
+                                <span class="text-sm text-gray-700 dark:text-gray-300">GitHub App (Recommended)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="authMethod" value="pat" class="mr-2">
+                                <span class="text-sm text-gray-700 dark:text-gray-300">Personal Access Token</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Required Permissions</label>
+                        <div class="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-md text-sm text-yellow-800 dark:text-yellow-200">
+                            <p><strong>GitHub App:</strong> Contents (R/W), Pull requests (R/W), Issues (R/W), Actions (R), Metadata (R), Workflows (R/W)</p>
+                            <p class="mt-1"><strong>Secrets needed:</strong> APP_ID, APP_PRIVATE_KEY</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Stack Selection -->
+                <div id="step2" class="step-content hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">2. Technology Stack</h3>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Project Type</label>
+                        <select id="stackType" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                            <option value="node">Node.js / JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="docker">Docker</option>
+                            <option value="static">Static Site</option>
+                        </select>
+                    </div>
+
+                    <div id="nodeConfig" class="stack-config">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Node Version</label>
+                            <select id="nodeVersion" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                <option value="20">Node 20 (LTS)</option>
+                                <option value="18">Node 18</option>
+                                <option value="22">Node 22</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Package Manager</label>
+                            <select id="packageManager" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                <option value="npm">npm</option>
+                                <option value="yarn">yarn</option>
+                                <option value="pnpm">pnpm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="pythonConfig" class="stack-config hidden">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Python Version</label>
+                            <select id="pythonVersion" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                <option value="3.11">Python 3.11</option>
+                                <option value="3.10">Python 3.10</option>
+                                <option value="3.12">Python 3.12</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Deployment Target -->
+                <div id="step3" class="step-content hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">3. Deployment Target</h3>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Platform</label>
+                        <select id="deployTarget" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                            <option value="vercel">Vercel</option>
+                            <option value="aws-ecs">AWS ECS Fargate</option>
+                            <option value="cloudflare">Cloudflare Pages/Workers</option>
+                            <option value="none">No Deployment (CI Only)</option>
+                        </select>
+                    </div>
+
+                    <div id="vercelConfig" class="deploy-config">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md text-sm text-blue-800 dark:text-blue-200">
+                            <p><strong>Required Secrets:</strong> VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID</p>
+                        </div>
+                    </div>
+
+                    <div id="awsConfig" class="deploy-config hidden">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ECS Service Name</label>
+                            <input type="text" id="ecsService" placeholder="your-ecs-service" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ECS Cluster</label>
+                            <input type="text" id="ecsCluster" placeholder="your-ecs-cluster" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                        </div>
+                        <div class="bg-orange-50 dark:bg-orange-900/20 p-3 rounded-md text-sm text-orange-800 dark:text-orange-200">
+                            <p><strong>Required:</strong> Set up AWS IAM role with OIDC trust</p>
+                            <p><strong>Secrets:</strong> AWS_ROLE_ARN, AWS_REGION</p>
+                        </div>
+                    </div>
+
+                    <div id="cloudflareConfig" class="deploy-config hidden">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Project Name</label>
+                            <input type="text" id="cfProject" placeholder="your-project" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                        </div>
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md text-sm text-blue-800 dark:text-blue-200">
+                            <p><strong>Required Secrets:</strong> CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Advanced Options -->
+                <div id="step4" class="step-content hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">4. Advanced Options</h3>
+                    
+                    <div class="space-y-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="enableReleases" class="mr-2" checked>
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Enable automated releases with semantic-release</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="enableDependabot" class="mr-2" checked>
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Include Dependabot configuration</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="enableEnvironments" class="mr-2" checked>
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Use environment protection for production</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="enablePRUpdates" class="mr-2">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Bot updates via Pull Requests</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between mt-8">
+                    <button id="prevBtn" class="px-6 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors disabled:opacity-50" disabled>Previous</button>
+                    <button id="nextBtn" class="px-6 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors">Next</button>
+                    <button id="generateBtn" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors hidden">Generate Files</button>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Generated Files</h2>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Ready to deploy to your NexusYC workspace</p>
+                    </div>
+                    <button id="downloadBtn" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors text-sm disabled:opacity-50" disabled>Download All</button>
+                </div>
+                
+                <div id="filesList" class="space-y-4">
+                    <div class="text-center py-8">
+                        <div class="text-gray-500 dark:text-gray-400 mb-4">Complete the configuration to see generated workflow files</div>
+                        <div class="text-xs text-gray-400 dark:text-gray-500">
+                            <div class="mb-2">🎯 <strong>We handle the DevOps, so you can focus on building your product</strong></div>
+                            <div>Ship faster • Iterate smarter • Scale bigger</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Preview Modal -->
+    <div id="fileModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200 dark:border-gray-700">
+                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900 dark:text-white"></h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-auto max-h-[60vh]">
+                <pre id="modalContent" class="bg-gray-100 dark:bg-gray-900 p-4 rounded-md text-sm overflow-auto text-gray-800 dark:text-gray-200"></pre>
+            </div>
+            <div class="flex justify-end p-6 border-t border-gray-200 dark:border-gray-700">
+                <button id="downloadSingle" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors text-sm">Download File</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let generatedFiles = {};
+
+        // Step navigation
+        const steps = document.querySelectorAll('.step-content');
+        const stepIndicators = document.querySelectorAll('.step-indicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const generateBtn = document.getElementById('generateBtn');
+
+        function showStep(step) {
+            steps.forEach((s, index) => {
+                s.classList.toggle('hidden', index + 1 !== step);
+            });
+            
+            stepIndicators.forEach((indicator, index) => {
+                indicator.classList.remove('active', 'completed');
+                if (index + 1 < step) {
+                    indicator.classList.add('completed');
+                } else if (index + 1 === step) {
+                    indicator.classList.add('active');
+                }
+            });
+
+            prevBtn.disabled = step === 1;
+            nextBtn.classList.toggle('hidden', step === totalSteps);
+            generateBtn.classList.toggle('hidden', step !== totalSteps);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        // Stack configuration switching
+        document.getElementById('stackType').addEventListener('change', (e) => {
+            document.querySelectorAll('.stack-config').forEach(config => {
+                config.classList.add('hidden');
+            });
+            
+            const selectedConfig = document.getElementById(e.target.value + 'Config');
+            if (selectedConfig) {
+                selectedConfig.classList.remove('hidden');
+            }
+        });
+
+        // Deployment configuration switching
+        document.getElementById('deployTarget').addEventListener('change', (e) => {
+            document.querySelectorAll('.deploy-config').forEach(config => {
+                config.classList.add('hidden');
+            });
+            
+            const selectedConfig = document.getElementById(e.target.value.replace('-', '') + 'Config');
+            if (selectedConfig) {
+                selectedConfig.classList.remove('hidden');
+            }
+        });
+
+        // Generate workflows
+        generateBtn.addEventListener('click', generateWorkflows);
+
+        function generateWorkflows() {
+            generatedFiles = {};
+            
+            const config = {
+                authMethod: document.querySelector('input[name="authMethod"]:checked').value,
+                stackType: document.getElementById('stackType').value,
+                deployTarget: document.getElementById('deployTarget').value,
+                nodeVersion: document.getElementById('nodeVersion').value,
+                packageManager: document.getElementById('packageManager').value,
+                pythonVersion: document.getElementById('pythonVersion').value,
+                enableReleases: document.getElementById('enableReleases').checked,
+                enableDependabot: document.getElementById('enableDependabot').checked,
+                enableEnvironments: document.getElementById('enableEnvironments').checked,
+                enablePRUpdates: document.getElementById('enablePRUpdates').checked,
+                ecsService: document.getElementById('ecsService').value || 'your-ecs-service',
+                ecsCluster: document.getElementById('ecsCluster').value || 'your-ecs-cluster',
+                cfProject: document.getElementById('cfProject').value || 'your-project'
+            };
+
+            // Generate CI workflow
+            generatedFiles['ci.yml'] = generateCIWorkflow(config);
+            
+            // Generate release workflow if enabled
+            if (config.enableReleases) {
+                generatedFiles['release.yml'] = generateReleaseWorkflow(config);
+            }
+
+            // Generate deployment workflow
+            if (config.deployTarget !== 'none') {
+                generatedFiles[`deploy-${config.deployTarget}.yml`] = generateDeployWorkflow(config);
+            }
+
+            // Generate PR update workflow if enabled
+            if (config.enablePRUpdates) {
+                generatedFiles['pr-updates.yml'] = generatePRUpdateWorkflow(config);
+            }
+
+            // Generate Dependabot config if enabled
+            if (config.enableDependabot) {
+                generatedFiles['dependabot.yml'] = generateDependabotConfig(config);
+            }
+
+            displayGeneratedFiles();
+            document.getElementById('downloadBtn').disabled = false;
+        }
+
+        function generateCIWorkflow(config) {
+            const isNode = config.stackType === 'node';
+            const isPython = config.stackType === 'python';
+            const isDocker = config.stackType === 'docker';
+            const isStatic = config.stackType === 'static';
+
+            const setupSteps = [];
+            const buildSteps = [];
+
+            if (isNode) {
+                setupSteps.push(`      - uses: actions/setup-node@v4
+        with: { node-version: '${config.nodeVersion}', cache: '${config.packageManager}' }`);
+                
+                const installCmd = config.packageManager === 'npm' ? 'npm ci' : 
+                                 config.packageManager === 'yarn' ? 'yarn install --frozen-lockfile' : 
+                                 'pnpm install --frozen-lockfile';
+                
+                buildSteps.push(`      - run: ${installCmd}`);
+                buildSteps.push(`      - run: ${config.packageManager} test`);
+                buildSteps.push(`      - run: ${config.packageManager} run build`);
+            } else if (isPython) {
+                setupSteps.push(`      - uses: actions/setup-python@v4
+        with: 
+          python-version: '${config.pythonVersion}'
+          cache: 'pip'`);
+                buildSteps.push(`      - run: pip install -r requirements.txt`);
+                buildSteps.push(`      - run: python -m pytest`);
+            } else if (isDocker) {
+                setupSteps.push(`      - uses: docker/setup-buildx-action@v3`);
+                buildSteps.push(`      - run: docker build -t test-image .`);
+            } else if (isStatic) {
+                buildSteps.push(`      - run: echo "Static site - no build needed"`);
+            }
+
+            return `name: CI
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+${setupSteps.join('\n')}
+${buildSteps.join('\n')}
+${isNode ? `      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            dist
+            package.json` : ''}`;
+        }
+
+        function generateReleaseWorkflow(config) {
+            const authSteps = config.authMethod === 'github-app' ? 
+`      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: \${{ secrets.APP_ID }}
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}` :
+`      - name: Setup token
+        run: echo "GITHUB_TOKEN=\${{ secrets.GH_PAT }}" >> $GITHUB_ENV`;
+
+            const tokenEnv = config.authMethod === 'github-app' ? 
+                'GITHUB_TOKEN: ${{ steps.app.outputs.token }}' : 
+                'GITHUB_TOKEN: ${{ secrets.GH_PAT }}';
+
+            return `name: Release
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+${authSteps}
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - run: npx semantic-release
+        env:
+          ${tokenEnv}`;
+        }
+
+        function generateDeployWorkflow(config) {
+            const environment = config.enableEnvironments ? 
+`environment:
+  name: production` : '';
+
+            if (config.deployTarget === 'vercel') {
+                return `name: Deploy Vercel
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+${environment}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${config.nodeVersion}' }
+      - run: ${config.packageManager === 'npm' ? 'npm ci' : config.packageManager + ' install'} && ${config.packageManager} run build
+      - uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: \${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: \${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: \${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: .
+          prod: true`;
+            } else if (config.deployTarget === 'aws-ecs') {
+                return `name: Deploy ECS
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
+
+${environment}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: \${{ secrets.AWS_ROLE_ARN }}
+          aws-region: \${{ secrets.AWS_REGION }}
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - run: |
+          IMAGE="\${{ steps.ecr.outputs.registry }}/your-repo:\${GITHUB_SHA}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> $GITHUB_OUTPUT
+        id: img
+
+      - name: Render task definition
+        run: |
+          jq '.containerDefinitions[0].image = "'\${{ steps.img.outputs.image }}'"' ecs-taskdef.json > taskdef.json
+
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: taskdef.json
+          service: ${config.ecsService}
+          cluster: ${config.ecsCluster}
+          wait-for-service-stability: true`;
+            } else if (config.deployTarget === 'cloudflare') {
+                return `name: Deploy Cloudflare
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+${environment}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${config.nodeVersion}' }
+      - run: ${config.packageManager === 'npm' ? 'npm ci' : config.packageManager + ' install'} && ${config.packageManager} run build
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name ${config.cfProject}`;
+            }
+        }
+
+        function generatePRUpdateWorkflow(config) {
+            const authSteps = config.authMethod === 'github-app' ? 
+`      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: \${{ secrets.APP_ID }}
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}` :
+`      - name: Setup token
+        run: echo "TOKEN=\${{ secrets.GH_PAT }}" >> $GITHUB_ENV`;
+
+            const tokenValue = config.authMethod === 'github-app' ? 
+                '${{ steps.app.outputs.token }}' : 
+                '${{ secrets.GH_PAT }}';
+
+            return `name: Update Dependencies
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # Weekly on Monday at 2 AM
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+${authSteps}
+      - uses: actions/setup-node@v4
+        with: { node-version: '${config.nodeVersion}' }
+      
+      - run: ${config.packageManager === 'npm' ? 'npx npm-check-updates -u' : 'yarn upgrade'}
+      
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${tokenValue}
+          commit-message: "chore: update dependencies"
+          branch: bot/dep-updates
+          title: "chore: update dependencies"
+          body: "Automated dependency update."
+          author: "bot <actions@users.noreply.github.com>"`;
+        }
+
+        function generateDependabotConfig(config) {
+            const ecosystem = config.stackType === 'node' ? 'npm' : 
+                            config.stackType === 'python' ? 'pip' : 
+                            config.stackType === 'docker' ? 'docker' : 'npm';
+
+            return `version: 2
+updates:
+  - package-ecosystem: "${ecosystem}"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "your-team"
+    assignees:
+      - "your-team"`;
+        }
+
+        function displayGeneratedFiles() {
+            const filesList = document.getElementById('filesList');
+            filesList.innerHTML = '';
+
+            Object.entries(generatedFiles).forEach(([filename, content]) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'bg-white dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600';
+                
+                const path = filename === 'dependabot.yml' ? '.github/dependabot.yml' : `.github/workflows/${filename}`;
+                
+                fileItem.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-semibold text-gray-900 dark:text-white">${path}</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">${content.split('\n').length} lines</p>
+                        </div>
+                        <div class="space-x-2">
+                            <button onclick="previewFile('${filename}', '${path}')" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors">Preview</button>
+                            <button onclick="downloadFile('${filename}', '${path}')" class="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 transition-colors">Download</button>
+                        </div>
+                    </div>
+                `;
+                
+                filesList.appendChild(fileItem);
+            });
+        }
+
+        function previewFile(filename, path) {
+            document.getElementById('modalTitle').textContent = path;
+            document.getElementById('modalContent').textContent = generatedFiles[filename];
+            document.getElementById('fileModal').classList.remove('hidden');
+            
+            document.getElementById('downloadSingle').onclick = () => downloadFile(filename, path);
+        }
+
+        function downloadFile(filename, path) {
+            const content = generatedFiles[filename];
+            const blob = new Blob([content], { type: 'text/yaml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadAll() {
+            Object.entries(generatedFiles).forEach(([filename, content]) => {
+                const path = filename === 'dependabot.yml' ? '.github/dependabot.yml' : `.github/workflows/${filename}`;
+                downloadFile(filename, path);
+            });
+        }
+
+        // Modal controls
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('fileModal').classList.add('hidden');
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', downloadAll);
+
+        // Initialize
+        showStep(1);
+    </script>
+</body>
+</html>
+

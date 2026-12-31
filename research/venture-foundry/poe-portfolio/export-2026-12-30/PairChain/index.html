@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Pair Chain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4A49B8',
+                        'gpt': '#10B981',
+                        'gemini': '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .workflow-step {
+            transition: all 0.3s ease;
+        }
+        .step-active {
+            border-color: #5D5CDE;
+            box-shadow: 0 0 0 3px rgba(93, 92, 222, 0.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white transition-colors duration-200">
+    <div class="container mx-auto px-4 py-6 max-w-5xl">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold mb-2">Simple Pair Chain</h1>
+            <p class="text-gray-600 dark:text-gray-400 text-sm">Two-model iterative workflow: GPT-4o generates → Gemini 2.0 refines → GPT-4o finalizes</p>
+            <div class="mt-2 text-xs text-gray-500 dark:text-gray-500">
+                Constraint: One full iteration (draft → refinement → final)
+            </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-6">
+            <label for="queryInput" class="block text-sm font-medium mb-2">Enter your query:</label>
+            <textarea 
+                id="queryInput" 
+                placeholder="Describe your problem, request code, ask for analysis, etc..."
+                class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                rows="3"
+            ></textarea>
+            <button 
+                id="startWorkflow" 
+                class="mt-3 px-4 py-2 bg-primary hover:bg-primary-dark text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                Start Simple Pair Chain
+            </button>
+        </div>
+
+        <!-- Workflow Progress -->
+        <div class="flex justify-center mb-6">
+            <div class="flex items-center space-x-3 text-sm">
+                <div id="progress1" class="flex items-center space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-gpt"></div>
+                    <span>GPT-4o Draft</span>
+                </div>
+                <div class="text-gray-400">→</div>
+                <div id="progress2" class="flex items-center space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-gemini"></div>
+                    <span>Gemini Refinement</span>
+                </div>
+                <div class="text-gray-400">→</div>
+                <div id="progress3" class="flex items-center space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-gpt"></div>
+                    <span>GPT-4o Final</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="space-y-4 hidden">
+            <!-- Step 1: GPT-4o Draft -->
+            <div id="step1Container" class="workflow-step border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hidden">
+                <div class="flex items-center mb-3">
+                    <div class="w-6 h-6 bg-gpt text-white rounded-full flex items-center justify-center text-xs font-bold mr-2">1</div>
+                    <h3 class="font-semibold text-gpt">GPT-4o Coder - First Pass</h3>
+                    <div id="step1Status" class="ml-auto">
+                        <div class="pulse-dot w-2 h-2 bg-gpt rounded-full"></div>
+                    </div>
+                </div>
+                <div id="step1Content" class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono text-sm bg-gray-50 dark:bg-gray-800 p-3 rounded border hidden"></div>
+                <div id="step1Loading" class="text-gpt text-sm">Generating first-pass solution...</div>
+            </div>
+
+            <!-- Step 2: Gemini Refinement -->
+            <div id="step2Container" class="workflow-step border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hidden">
+                <div class="flex items-center mb-3">
+                    <div class="w-6 h-6 bg-gemini text-white rounded-full flex items-center justify-center text-xs font-bold mr-2">2</div>
+                    <h3 class="font-semibold text-gemini">Gemini 2.0 - Refinement Analysis</h3>
+                    <div id="step2Status" class="ml-auto">
+                        <div class="pulse-dot w-2 h-2 bg-gemini rounded-full"></div>
+                    </div>
+                </div>
+                <div id="step2Content" class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap text-sm bg-amber-50 dark:bg-amber-900/20 p-3 rounded border hidden"></div>
+                <div id="step2Loading" class="text-gemini text-sm">Analyzing and suggesting refinements...</div>
+            </div>
+
+            <!-- Step 3: GPT-4o Final -->
+            <div id="step3Container" class="workflow-step border-2 border-gray-200 dark:border-gray-700 rounded-lg p-4 hidden">
+                <div class="flex items-center mb-3">
+                    <div class="w-6 h-6 bg-gpt text-white rounded-full flex items-center justify-center text-xs font-bold mr-2">3</div>
+                    <h3 class="font-semibold text-gpt">GPT-4o Coder - Final Production-Ready Output</h3>
+                    <div id="step3Status" class="ml-auto">
+                        <div class="pulse-dot w-2 h-2 bg-gpt rounded-full"></div>
+                    </div>
+                </div>
+                <div id="step3Content" class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono text-sm bg-green-50 dark:bg-green-900/20 p-3 rounded border hidden"></div>
+                <div id="step3Loading" class="text-gpt text-sm">Producing final polished response...</div>
+            </div>
+        </div>
+
+        <!-- Error Display -->
+        <div id="errorSection" class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 hidden">
+            <div class="flex items-center">
+                <div class="text-red-500 mr-2">⚠️</div>
+                <div id="errorMessage" class="text-red-700 dark:text-red-300 text-sm"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // State management
+        let currentStep = 0;
+        let gptDraftResponse = '';
+        let geminiRefinement = '';
+
+        // DOM elements
+        const queryInput = document.getElementById('queryInput');
+        const startButton = document.getElementById('startWorkflow');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const errorSection = document.getElementById('errorSection');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorSection.classList.remove('hidden');
+            resetWorkflow();
+        }
+
+        function hideError() {
+            errorSection.classList.add('hidden');
+        }
+
+        function resetWorkflow() {
+            startButton.disabled = false;
+            startButton.textContent = 'Start Simple Pair Chain';
+            currentStep = 0;
+        }
+
+        function showStep(step) {
+            const container = document.getElementById(`step${step}Container`);
+            container.classList.remove('hidden');
+            container.classList.add('fade-in', 'step-active');
+            resultsContainer.classList.remove('hidden');
+        }
+
+        function completeStep(step) {
+            const container = document.getElementById(`step${step}Container`);
+            const status = document.getElementById(`step${step}Status`);
+            const loading = document.getElementById(`step${step}Loading`);
+            
+            container.classList.remove('step-active');
+            status.innerHTML = '<div class="w-2 h-2 bg-green-500 rounded-full"></div>';
+            loading.classList.add('hidden');
+        }
+
+        function updateStepContent(step, content) {
+            const contentElement = document.getElementById(`step${step}Content`);
+            const loadingElement = document.getElementById(`step${step}Loading`);
+            
+            contentElement.textContent = content;
+            contentElement.classList.remove('hidden');
+            
+            if (step === 1 || step === 3) {
+                // For code/technical content, use monospace
+                contentElement.classList.add('font-mono');
+            }
+        }
+
+        // Handler for GPT-4o Draft (Step 1)
+        window.Poe.registerHandler('gpt-draft-handler', (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === 'error') {
+                showError('Error in GPT-4o draft: ' + msg.statusText);
+                return;
+            }
+            
+            if (msg.status === 'incomplete') {
+                updateStepContent(1, msg.content);
+            } else if (msg.status === 'complete') {
+                gptDraftResponse = msg.content;
+                updateStepContent(1, msg.content);
+                completeStep(1);
+                startGeminiRefinement();
+            }
+        });
+
+        // Handler for Gemini Refinement (Step 2)
+        window.Poe.registerHandler('gemini-refinement-handler', (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === 'error') {
+                showError('Error in Gemini refinement: ' + msg.statusText);
+                return;
+            }
+            
+            if (msg.status === 'incomplete') {
+                updateStepContent(2, msg.content);
+            } else if (msg.status === 'complete') {
+                geminiRefinement = msg.content;
+                updateStepContent(2, msg.content);
+                completeStep(2);
+                startGptFinal();
+            }
+        });
+
+        // Handler for GPT-4o Final (Step 3)
+        window.Poe.registerHandler('gpt-final-handler', (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === 'error') {
+                showError('Error in GPT-4o final: ' + msg.statusText);
+                return;
+            }
+            
+            if (msg.status === 'incomplete') {
+                updateStepContent(3, msg.content);
+            } else if (msg.status === 'complete') {
+                updateStepContent(3, msg.content);
+                completeStep(3);
+                resetWorkflow();
+            }
+        });
+
+        async function startGptDraft(query) {
+            currentStep = 1;
+            showStep(1);
+            
+            const prompt = `@GPT-4o As a coder, provide a first-pass solution for this query. Focus on functionality and structure. Be concise and technical:
+
+${query}`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'gpt-draft-handler',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (err) {
+                showError('Failed to start GPT-4o draft: ' + err.message);
+            }
+        }
+
+        async function startGeminiRefinement() {
+            currentStep = 2;
+            showStep(2);
+            
+            const prompt = `@Gemini-2.0-Flash ROLE: Refinement Analyst
+CONSTRAINT: Provide ONLY refinement suggestions. Do NOT output any final solution.
+
+Analyze this GPT-4o draft and provide specific, actionable refinement notes:
+
+${gptDraftResponse}
+
+Return structured feedback focusing on:
+1. Technical improvements
+2. Code optimization opportunities  
+3. Missing edge cases or error handling
+4. Production readiness gaps
+
+Be concise and specific. Focus only on refinement.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'gemini-refinement-handler',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (err) {
+                showError('Failed to start Gemini refinement: ' + err.message);
+            }
+        }
+
+        async function startGptFinal() {
+            currentStep = 3;
+            showStep(3);
+            
+            const prompt = `@GPT-4o ROLE: Final Authority - GPT-4o Coder
+CONSTRAINT: Produce the final, production-ready, executable output.
+
+ORIGINAL DRAFT:
+${gptDraftResponse}
+
+REFINEMENT NOTES FROM GEMINI:
+${geminiRefinement}
+
+Integrate these refinements and deliver the final, polished, production-ready solution. Be explicit, complete, and executable.`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'gpt-final-handler',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (err) {
+                showError('Failed to start GPT-4o final: ' + err.message);
+            }
+        }
+
+        startButton.addEventListener('click', async () => {
+            const query = queryInput.value.trim();
+            
+            if (!query) {
+                showError('Please enter a query to start the workflow.');
+                return;
+            }
+
+            // Reset state
+            hideError();
+            currentStep = 0;
+            gptDraftResponse = '';
+            geminiRefinement = '';
+            
+            // Hide previous results
+            ['step1Container', 'step2Container', 'step3Container'].forEach(id => {
+                const element = document.getElementById(id);
+                element.classList.add('hidden');
+                element.classList.remove('step-active', 'fade-in');
+            });
+            
+            // Reset content and loading states
+            [1, 2, 3].forEach(step => {
+                document.getElementById(`step${step}Content`).classList.add('hidden');
+                document.getElementById(`step${step}Loading`).classList.remove('hidden');
+                document.getElementById(`step${step}Status`).innerHTML = '<div class="pulse-dot w-2 h-2 bg-gpt rounded-full"></div>';
+            });
+
+            startButton.disabled = true;
+            startButton.textContent = 'Processing...';
+
+            await startGptDraft(query);
+        });
+    </script>
+</body>
+</html>

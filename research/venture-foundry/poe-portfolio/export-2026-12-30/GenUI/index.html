@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusYC Generative Interface Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nexus: {
+                            bg: '#0a0a0a',
+                            accent: '#ff6a00',
+                            secondary: '#1a1a1a',
+                            border: '#333333'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-nexus-bg text-white min-h-screen">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <div class="max-w-7xl mx-auto p-4">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-nexus-accent mb-4 md:mb-0">
+                NexusYC Generative Interface Simulator
+            </h1>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    <span class="text-sm text-gray-400">Live Simulator</span>
+                </div>
+                <button id="refreshBtn" class="px-3 py-1 bg-nexus-accent text-white rounded-lg hover:bg-orange-600 transition-colors text-sm">
+                    Refresh Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="flex flex-wrap gap-2 border-b border-nexus-border mb-6 pb-4">
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="prompts">
+                📝 Prompts
+            </button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="actions">
+                ⚡ Actions
+            </button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="windows">
+                🪟 Windows
+            </button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="components">
+                🧩 Components
+            </button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="guidelines">
+                📋 Guidelines
+            </button>
+            <button class="tab-btn px-4 py-2 rounded-lg bg-nexus-secondary hover:bg-gray-700 transition-colors text-sm md:text-base" 
+                    data-target="tools">
+                🛠️ Tools
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <div id="content" class="bg-nexus-secondary rounded-xl p-6 shadow-lg min-h-96">
+            <div class="text-center text-gray-400 py-12">
+                <div class="text-4xl mb-4">🚀</div>
+                <p class="text-lg mb-2">Welcome to NexusYC Interface Simulator</p>
+                <p class="text-sm">Select a tab above to explore the generative interface system</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State Management
+        let globalState = {
+            nextIds: {
+                prompt: 4,
+                action: 4,
+                window: 3,
+                component: 4,
+                guideline: 5,
+                tool: 5
+            },
+            automationRunning: false
+        };
+
+        // Mock Data
+        const mockData = {
+            prompts: [
+                {
+                    Prompt_ID: "P001",
+                    User_Input: "Create a new dashboard window with real-time analytics",
+                    Timestamp: "2024-01-15T10:30:00Z",
+                    User_ID: "U123",
+                    Session_ID: "S456",
+                    status: "processed"
+                },
+                {
+                    Prompt_ID: "P002", 
+                    User_Input: "Add a chart component showing user engagement metrics",
+                    Timestamp: "2024-01-15T10:32:15Z",
+                    User_ID: "U123",
+                    Session_ID: "S456",
+                    status: "processing"
+                },
+                {
+                    Prompt_ID: "P003",
+                    User_Input: "Resize the main window to fill the entire screen",
+                    Timestamp: "2024-01-15T10:35:45Z",
+                    User_ID: "U124",
+                    Session_ID: "S457",
+                    status: "queued"
+                }
+            ],
+            actions: [
+                {
+                    Action_ID: "A001",
+                    Prompt_ID: "P001",
+                    Action_Type: "WINDOW NEW",
+                    Target_Selector: "#main-desktop",
+                    Output_Content: "<div class='dashboard-window'><h2>Analytics Dashboard</h2></div>",
+                    Confidence_Score: 0.95,
+                    status: "executed"
+                },
+                {
+                    Action_ID: "A002",
+                    Prompt_ID: "P002", 
+                    Action_Type: "DOM INSERT COMPONENT",
+                    Target_Selector: ".dashboard-window",
+                    Output_Content: "<div class='chart-component' id='engagement-chart'></div>",
+                    Confidence_Score: 0.87,
+                    status: "pending"
+                },
+                {
+                    Action_ID: "A003",
+                    Prompt_ID: "P003",
+                    Action_Type: "WINDOW RESIZE",
+                    Target_Selector: "#window-main",
+                    Output_Content: "{ \"width\": \"100vw\", \"height\": \"100vh\" }",
+                    Confidence_Score: 0.92,
+                    status: "queued"
+                }
+            ],
+            windows: [
+                {
+                    Window_ID: "W001",
+                    Prompt_ID: "P001",
+                    Current_Size: "lg",
+                    Current_HTML_State: "<div class='dashboard-window active'><h2>Analytics Dashboard</h2><div class='metrics-grid'></div></div>",
+                    Last_Updated_Action_ID: "A001",
+                    Session_TTL: 3600,
+                    position: { x: 100, y: 50 }
+                },
+                {
+                    Window_ID: "W002",
+                    Prompt_ID: "P002",
+                    Current_Size: "md", 
+                    Current_HTML_State: "<div class='chart-window'><canvas id='user-chart'></canvas></div>",
+                    Last_Updated_Action_ID: "A002",
+                    Session_TTL: 2400,
+                    position: { x: 300, y: 200 }
+                }
+            ],
+            components: [
+                {
+                    Component_ID: "C001",
+                    Component_Type: "chart",
+                    Component_Name: "EngagementMetrics",
+                    HTML_Template: "<div class='chart-wrapper'><canvas class='metrics-chart'></canvas></div>",
+                    CSS_Classes: "bg-gray-800 rounded-lg p-4",
+                    JS_Behavior: "initializeChart({ type: 'line', data: engagementData })",
+                    reusable: true
+                },
+                {
+                    Component_ID: "C002",
+                    Component_Type: "button",
+                    Component_Name: "ActionButton",
+                    HTML_Template: "<button class='action-btn'>{{label}}</button>",
+                    CSS_Classes: "px-4 py-2 bg-nexus-accent text-white rounded-lg hover:bg-orange-600",
+                    JS_Behavior: "onClick({{action}})",
+                    reusable: true
+                },
+                {
+                    Component_ID: "C003",
+                    Component_Type: "window",
+                    Component_Name: "DashboardWindow",
+                    HTML_Template: "<div class='window-container'><header class='window-header'></header><main class='window-content'></main></div>",
+                    CSS_Classes: "bg-nexus-secondary border border-nexus-border rounded-xl shadow-lg",
+                    JS_Behavior: "makeDraggable(); makeResizable();",
+                    reusable: true
+                }
+            ],
+            guidelines: [
+                {
+                    Guideline_ID: "G001",
+                    Category: "Window Management",
+                    Rule_Text: "New windows should not overlap existing windows by more than 20% unless explicitly requested",
+                    Priority: "high",
+                    enforcement: "automatic"
+                },
+                {
+                    Guideline_ID: "G002", 
+                    Category: "Component Placement",
+                    Rule_Text: "Interactive components must maintain minimum 44px touch targets for mobile accessibility",
+                    Priority: "medium",
+                    enforcement: "validation"
+                },
+                {
+                    Guideline_ID: "G003",
+                    Category: "Content Safety",
+                    Rule_Text: "All user-generated content must be sanitized before DOM insertion to prevent XSS attacks",
+                    Priority: "critical",
+                    enforcement: "required"
+                },
+                {
+                    Guideline_ID: "G004",
+                    Category: "Performance",
+                    Rule_Text: "Maximum 50 active DOM elements per window to maintain 60fps performance",
+                    Priority: "medium",
+                    enforcement: "monitoring"
+                }
+            ],
+            tools: [
+                {
+                    Tool_ID: "T001",
+                    Tool_Name: "DOM Inspector",
+                    Tool_Type: "debugging",
+                    description: "Real-time inspection and manipulation of generated DOM elements",
+                    status: "active",
+                    usage_count: 247
+                },
+                {
+                    Tool_ID: "T002",
+                    Tool_Name: "Prompt Analyzer", 
+                    Tool_Type: "ai_processing",
+                    description: "Natural language processing for intent recognition and action planning",
+                    status: "active",
+                    usage_count: 1834
+                },
+                {
+                    Tool_ID: "T003",
+                    Tool_Name: "Component Library Manager",
+                    Tool_Type: "asset_management", 
+                    description: "Manages reusable UI components and their versioning",
+                    status: "active",
+                    usage_count: 456
+                },
+                {
+                    Tool_ID: "T004",
+                    Tool_Name: "Performance Monitor",
+                    Tool_Type: "monitoring",
+                    description: "Tracks rendering performance and resource usage across active windows",
+                    status: "monitoring",
+                    usage_count: 89
+                }
+            ]
+        };
+
+        // Utility function to format timestamps
+        function formatTimestamp(timestamp) {
+            return new Date(timestamp).toLocaleString();
+        }
+
+        // Utility function to get status badge
+        function getStatusBadge(status) {
+            const colors = {
+                'processed': 'bg-green-600',
+                'processing': 'bg-yellow-600', 
+                'queued': 'bg-blue-600',
+                'executed': 'bg-green-600',
+                'pending': 'bg-yellow-600',
+                'active': 'bg-green-600',
+                'monitoring': 'bg-blue-600'
+            };
+            return `<span class="px-2 py-1 text-xs rounded-full ${colors[status] || 'bg-gray-600'}">${status}</span>`;
+        }
+
+        // Utility functions for CRUD operations
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-600' : 
+                type === 'error' ? 'bg-red-600' : 
+                'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function showModal(title, content, onSave = null) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-nexus-secondary rounded-xl p-6 max-w-2xl w-full max-h-96 overflow-y-auto">
+                    <h3 class="text-xl font-bold text-nexus-accent mb-4">${title}</h3>
+                    ${content}
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button class="cancel-btn px-4 py-2 text-gray-400 hover:bg-gray-700 rounded transition-colors">Cancel</button>
+                        ${onSave ? '<button class="save-btn px-4 py-2 bg-nexus-accent text-white hover:bg-orange-600 rounded transition-colors">Save</button>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Event listeners
+            modal.querySelector('.cancel-btn').onclick = () => modal.remove();
+            if (onSave) {
+                modal.querySelector('.save-btn').onclick = () => {
+                    onSave(modal);
+                    modal.remove();
+                };
+            }
+            
+            return modal;
+        }
+
+        // Automation workflow functions
+        async function processPrompt(promptText) {
+            globalState.automationRunning = true;
+            
+            // Create new prompt
+            const promptId = `P${String(globalState.nextIds.prompt++).padStart(3, '0')}`;
+            const newPrompt = {
+                Prompt_ID: promptId,
+                User_Input: promptText,
+                Timestamp: new Date().toISOString(),
+                User_ID: "U123",
+                Session_ID: "S456",
+                status: "processing"
+            };
+            
+            mockData.prompts.push(newPrompt);
+            showNotification(`Prompt ${promptId} created and processing...`);
+            
+            // Simulate AI processing delay
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Generate action based on prompt
+            const actionId = `A${String(globalState.nextIds.action++).padStart(3, '0')}`;
+            const actionType = determineActionType(promptText);
+            const newAction = {
+                Action_ID: actionId,
+                Prompt_ID: promptId,
+                Action_Type: actionType,
+                Target_Selector: actionType.includes('WINDOW') ? '#main-desktop' : '.active-window',
+                Output_Content: generateActionContent(promptText, actionType),
+                Confidence_Score: Math.random() * 0.3 + 0.7,
+                status: "executed"
+            };
+            
+            mockData.actions.push(newAction);
+            newPrompt.status = "processed";
+            
+            // Execute action if it creates a window
+            if (actionType === "WINDOW NEW") {
+                const windowId = `W${String(globalState.nextIds.window++).padStart(3, '0')}`;
+                const newWindow = {
+                    Window_ID: windowId,
+                    Prompt_ID: promptId,
+                    Current_Size: "md",
+                    Current_HTML_State: newAction.Output_Content,
+                    Last_Updated_Action_ID: actionId,
+                    Session_TTL: 3600,
+                    position: { x: Math.random() * 300 + 50, y: Math.random() * 200 + 50 }
+                };
+                mockData.windows.push(newWindow);
+            }
+            
+            globalState.automationRunning = false;
+            showNotification(`Automation complete: ${actionType} executed`);
+            
+            // Refresh current view
+            const currentTab = document.querySelector('.tab-btn.bg-nexus-accent');
+            if (currentTab) switchTab(currentTab.dataset.target);
+        }
+
+        function determineActionType(promptText) {
+            const text = promptText.toLowerCase();
+            if (text.includes('create') || text.includes('new') || text.includes('add')) {
+                if (text.includes('window')) return 'WINDOW NEW';
+                if (text.includes('component')) return 'DOM INSERT COMPONENT';
+                return 'DOM INSERT HTML';
+            }
+            if (text.includes('resize') || text.includes('size')) return 'WINDOW RESIZE';
+            if (text.includes('move') || text.includes('position')) return 'WINDOW MOVE';
+            if (text.includes('close') || text.includes('remove')) return 'WINDOW CLOSE';
+            if (text.includes('update') || text.includes('change')) return 'DOM REPLACE HTML';
+            return 'DOM INSERT HTML';
+        }
+
+        function generateActionContent(promptText, actionType) {
+            switch (actionType) {
+                case 'WINDOW NEW':
+                    return `<div class='generated-window'><h2>Generated Window</h2><p>Created from: "${promptText}"</p></div>`;
+                case 'DOM INSERT COMPONENT':
+                    return `<div class='generated-component'><span>Component: ${promptText}</span></div>`;
+                case 'WINDOW RESIZE':
+                    return `{ "width": "${Math.random() > 0.5 ? '80%' : '100%'}", "height": "${Math.random() > 0.5 ? '70%' : '90%'}" }`;
+                default:
+                    return `<div class='generated-content'>${promptText}</div>`;
+            }
+        }
+
+        // Content renderers for each tab
+        const contentRenderers = {
+            prompts: () => {
+                return `
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-nexus-accent">User Prompts</h2>
+                        <button onclick="showCreatePromptModal()" class="px-4 py-2 bg-nexus-accent text-white rounded-lg hover:bg-orange-600 transition-colors">
+                            ➕ New Prompt
+                        </button>
+                    </div>
+                    
+                    ${globalState.automationRunning ? `
+                        <div class="mb-4 p-4 bg-blue-900 border border-blue-600 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="animate-spin w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full mr-3"></div>
+                                <span class="text-blue-200">Automation pipeline running...</span>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="grid gap-4">
+                        ${mockData.prompts.map(prompt => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <code class="text-nexus-accent text-sm">${prompt.Prompt_ID}</code>
+                                    <div class="flex items-center space-x-2">
+                                        ${getStatusBadge(prompt.status)}
+                                        <button onclick="deletePrompt('${prompt.Prompt_ID}')" class="text-red-400 hover:text-red-300 text-sm">🗑️</button>
+                                    </div>
+                                </div>
+                                <p class="text-gray-200 mb-2">"${prompt.User_Input}"</p>
+                                <div class="text-sm text-gray-400 mb-3">
+                                    <span>User: ${prompt.User_ID}</span> • 
+                                    <span>Session: ${prompt.Session_ID}</span> • 
+                                    <span>${formatTimestamp(prompt.Timestamp)}</span>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="reprocessPrompt('${prompt.Prompt_ID}')" class="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">
+                                        🔄 Reprocess
+                                    </button>
+                                    <button onclick="viewPromptActions('${prompt.Prompt_ID}')" class="px-3 py-1 bg-gray-600 text-white rounded text-xs hover:bg-gray-700">
+                                        👁️ View Actions
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-6 p-4 bg-gray-800 rounded-lg border border-nexus-border">
+                        <h3 class="text-lg font-semibold mb-2">Automation Flow</h3>
+                        <p class="text-sm text-gray-300">Prompts trigger automatic action generation through AI processing. Each prompt is analyzed for intent and converted into executable DOM operations.</p>
+                    </div>
+                `;
+            },
+
+            actions: () => {
+                return `
+                    <h2 class="text-xl font-bold text-nexus-accent mb-4">Generated Actions</h2>
+                    <div class="grid gap-4">
+                        ${mockData.actions.map(action => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <code class="text-nexus-accent text-sm">${action.Action_ID}</code>
+                                        <span class="text-gray-400 ml-2">→ ${action.Prompt_ID}</span>
+                                    </div>
+                                    ${getStatusBadge(action.status)}
+                                </div>
+                                <div class="mb-2">
+                                    <span class="inline-block bg-blue-600 text-white px-2 py-1 rounded text-xs font-mono">${action.Action_Type}</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-2">Target: <code class="bg-gray-700 px-2 py-1 rounded">${action.Target_Selector}</code></p>
+                                <div class="bg-gray-900 p-3 rounded text-xs font-mono text-green-400 mb-2">
+                                    ${action.Output_Content}
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="text-sm text-gray-400">
+                                        Confidence: <span class="text-green-400">${(action.Confidence_Score * 100).toFixed(1)}%</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        ${action.status === 'pending' ? 
+                                            `<button onclick="executeAction('${action.Action_ID}')" class="px-3 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">▶️ Execute</button>` : 
+                                            ''
+                                        }
+                                        <button onclick="retryAction('${action.Action_ID}')" class="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">🔄 Retry</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            windows: () => {
+                return `
+                    <h2 class="text-xl font-bold text-nexus-accent mb-4">Active Windows</h2>
+                    <div class="grid gap-4">
+                        ${mockData.windows.map(window => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <code class="text-nexus-accent text-sm">${window.Window_ID}</code>
+                                    <span class="px-2 py-1 text-xs rounded-full bg-green-600">Active</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mb-3">
+                                    <div>
+                                        <span class="text-gray-400 text-sm">Size:</span>
+                                        <span class="ml-2 text-white">${window.Current_Size}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400 text-sm">Position:</span>
+                                        <span class="ml-2 text-white">${window.position.x}, ${window.position.y}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400 text-sm">TTL:</span>
+                                        <span class="ml-2 text-white">${window.Session_TTL}s</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400 text-sm">Last Action:</span>
+                                        <span class="ml-2 text-white">${window.Last_Updated_Action_ID}</span>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-900 p-3 rounded text-xs font-mono text-green-400 mb-3">
+                                    ${window.Current_HTML_State}
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="resizeWindow('${window.Window_ID}', 'sm')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">📏 SM</button>
+                                    <button onclick="resizeWindow('${window.Window_ID}', 'md')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">📐 MD</button>
+                                    <button onclick="resizeWindow('${window.Window_ID}', 'lg')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">📊 LG</button>
+                                    <button onclick="moveWindow('${window.Window_ID}')" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">🔄 Move</button>
+                                    <button onclick="closeWindow('${window.Window_ID}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">❌ Close</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            components: () => {
+                return `
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-nexus-accent">Component Library</h2>
+                        <button onclick="createComponent()" class="px-4 py-2 bg-nexus-accent text-white rounded-lg hover:bg-orange-600 transition-colors">
+                            ➕ New Component
+                        </button>
+                    </div>
+                    <div class="grid gap-4">
+                        ${mockData.components.map(component => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <code class="text-nexus-accent text-sm">${component.Component_ID}</code>
+                                        <h3 class="text-white font-semibold">${component.Component_Name}</h3>
+                                    </div>
+                                    <span class="px-2 py-1 text-xs rounded-full bg-purple-600">${component.Component_Type}</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <span class="text-gray-400 text-sm">HTML Template:</span>
+                                        <div class="bg-gray-900 p-2 rounded text-xs font-mono text-blue-400 mt-1">
+                                            ${component.HTML_Template}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400 text-sm">CSS Classes:</span>
+                                        <div class="bg-gray-900 p-2 rounded text-xs font-mono text-yellow-400 mt-1">
+                                            ${component.CSS_Classes}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400 text-sm">JS Behavior:</span>
+                                        <div class="bg-gray-900 p-2 rounded text-xs font-mono text-green-400 mt-1">
+                                            ${component.JS_Behavior}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center mt-3">
+                                    <div class="text-sm">
+                                        ${component.reusable ? '<span class="text-green-400">✓ Reusable</span>' : '<span class="text-gray-400">✗ Single-use</span>'}
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button onclick="editComponent('${component.Component_ID}')" class="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">✏️ Edit</button>
+                                        <button onclick="deleteComponent('${component.Component_ID}')" class="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">🗑️ Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            guidelines: () => {
+                return `
+                    <h2 class="text-xl font-bold text-nexus-accent mb-4">System Guidelines</h2>
+                    <div class="grid gap-4">
+                        ${mockData.guidelines.map(guideline => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <code class="text-nexus-accent text-sm">${guideline.Guideline_ID}</code>
+                                        <span class="ml-2 px-2 py-1 text-xs rounded-full bg-blue-600">${guideline.Category}</span>
+                                    </div>
+                                    <span class="px-2 py-1 text-xs rounded-full ${
+                                        guideline.Priority === 'critical' ? 'bg-red-600' :
+                                        guideline.Priority === 'high' ? 'bg-orange-600' :
+                                        'bg-yellow-600'
+                                    }">${guideline.Priority}</span>
+                                </div>
+                                <p class="text-gray-200 mb-3">${guideline.Rule_Text}</p>
+                                <div class="text-sm text-gray-400">
+                                    Enforcement: <span class="text-white">${guideline.enforcement}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-6 p-4 bg-gray-800 rounded-lg border border-nexus-border">
+                        <h3 class="text-lg font-semibold mb-2">Guideline System</h3>
+                        <p class="text-sm text-gray-300">Guidelines are automatically enforced during action generation and execution. Critical guidelines block execution, while medium priority guidelines log warnings.</p>
+                    </div>
+                `;
+            },
+
+            tools: () => {
+                return `
+                    <h2 class="text-xl font-bold text-nexus-accent mb-4">Development Tools</h2>
+                    <div class="grid gap-4">
+                        ${mockData.tools.map(tool => `
+                            <div class="bg-gray-800 rounded-lg p-4 border border-nexus-border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <code class="text-nexus-accent text-sm">${tool.Tool_ID}</code>
+                                        <h3 class="text-white font-semibold">${tool.Tool_Name}</h3>
+                                    </div>
+                                    ${getStatusBadge(tool.status)}
+                                </div>
+                                <p class="text-gray-200 mb-3">${tool.description}</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="text-sm text-gray-400">
+                                        <span>Type: <span class="text-white">${tool.Tool_Type}</span></span> • 
+                                        <span>Usage: <span class="text-nexus-accent">${tool.usage_count}</span></span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button onclick="toggleTool('${tool.Tool_ID}')" class="px-3 py-1 ${tool.status === 'active' ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700'} text-white rounded text-xs">
+                                            ${tool.status === 'active' ? '⏸️ Stop' : '▶️ Start'}
+                                        </button>
+                                        <button onclick="viewToolDetails('${tool.Tool_ID}')" class="px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">👁️ Details</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-6 p-4 bg-gray-800 rounded-lg border border-nexus-border">
+                        <h3 class="text-lg font-semibold mb-2">Tool Integration</h3>
+                        <p class="text-sm text-gray-300">Development tools provide real-time debugging, monitoring, and management capabilities for the generative interface system.</p>
+                    </div>
+                `;
+            }
+        };
+
+        // Tab switching functionality
+        function switchTab(target) {
+            // Update active tab styling
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-nexus-accent', 'text-white');
+                btn.classList.add('bg-nexus-secondary');
+            });
+            
+            document.querySelector(`[data-target="${target}"]`).classList.remove('bg-nexus-secondary');
+            document.querySelector(`[data-target="${target}"]`).classList.add('bg-nexus-accent', 'text-white');
+
+            // Render content
+            const content = contentRenderers[target]();
+            document.getElementById('content').innerHTML = content;
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(btn.dataset.target);
+                });
+            });
+
+            // Refresh functionality
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                const currentTab = document.querySelector('.tab-btn.bg-nexus-accent');
+                if (currentTab) {
+                    // Add loading animation
+                    document.getElementById('content').innerHTML = `
+                        <div class="text-center py-12">
+                            <div class="animate-spin w-8 h-8 border-2 border-nexus-accent border-t-transparent rounded-full mx-auto mb-4"></div>
+                            <p class="text-gray-400">Refreshing data...</p>
+                        </div>
+                    `;
+                    
+                    // Simulate data refresh
+                    setTimeout(() => {
+                        switchTab(currentTab.dataset.target);
+                    }, 1000);
+                }
+            });
+
+            // Load default tab
+            switchTab('prompts');
+        });
+
+        // Global functions for interactive features
+        
+        // Prompt Management Functions
+        function showCreatePromptModal() {
+            const content = `
+                <form id="promptForm">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Prompt Text</label>
+                        <textarea id="promptInput" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                rows="4" placeholder="Enter your prompt (e.g., 'Create a new window with a chart component')"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">User ID</label>
+                            <input type="text" id="userIdInput" value="U123" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Session ID</label>
+                            <input type="text" id="sessionIdInput" value="S456" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-700 rounded-lg">
+                        <p class="text-sm text-gray-300">💡 Try prompts like:</p>
+                        <ul class="text-xs text-gray-400 mt-1 space-y-1">
+                            <li>• "Create a new dashboard window"</li>
+                            <li>• "Add a chart component to the current window"</li>
+                            <li>• "Resize the main window to fullscreen"</li>
+                            <li>• "Create a new button component"</li>
+                        </ul>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Create New Prompt', content, (modal) => {
+                const promptText = modal.querySelector('#promptInput').value.trim();
+                const userId = modal.querySelector('#userIdInput').value.trim();
+                const sessionId = modal.querySelector('#sessionIdInput').value.trim();
+                
+                if (!promptText) {
+                    showNotification('Please enter a prompt text', 'error');
+                    return;
+                }
+                
+                processPrompt(promptText);
+            });
+        }
+
+        function deletePrompt(promptId) {
+            const content = `
+                <p class="text-gray-300 mb-4">Are you sure you want to delete prompt ${promptId}?</p>
+                <p class="text-sm text-gray-400">This will also remove all associated actions and windows.</p>
+            `;
+            
+            showModal('Confirm Deletion', content, () => {
+                // Remove prompt and related data
+                const promptIndex = mockData.prompts.findIndex(p => p.Prompt_ID === promptId);
+                if (promptIndex !== -1) {
+                    mockData.prompts.splice(promptIndex, 1);
+                    
+                    // Remove related actions
+                    mockData.actions = mockData.actions.filter(a => a.Prompt_ID !== promptId);
+                    
+                    // Remove related windows
+                    mockData.windows = mockData.windows.filter(w => w.Prompt_ID !== promptId);
+                    
+                    showNotification(`Prompt ${promptId} deleted successfully`);
+                    switchTab('prompts');
+                }
+            });
+        }
+
+        async function reprocessPrompt(promptId) {
+            const prompt = mockData.prompts.find(p => p.Prompt_ID === promptId);
+            if (prompt) {
+                prompt.status = 'processing';
+                showNotification(`Reprocessing prompt ${promptId}...`, 'info');
+                switchTab('prompts');
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                prompt.status = 'processed';
+                showNotification(`Prompt ${promptId} reprocessed successfully`);
+                switchTab('prompts');
+            }
+        }
+
+        function viewPromptActions(promptId) {
+            const relatedActions = mockData.actions.filter(a => a.Prompt_ID === promptId);
+            const content = `
+                <div class="space-y-3">
+                    ${relatedActions.length === 0 ? 
+                        '<p class="text-gray-400">No actions found for this prompt.</p>' :
+                        relatedActions.map(action => `
+                            <div class="bg-gray-700 p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <code class="text-nexus-accent text-sm">${action.Action_ID}</code>
+                                    ${getStatusBadge(action.status)}
+                                </div>
+                                <div class="text-sm">
+                                    <span class="text-blue-400">${action.Action_Type}</span>
+                                    <span class="text-gray-400 ml-2">→ ${action.Target_Selector}</span>
+                                </div>
+                                <div class="mt-2 text-xs bg-gray-800 p-2 rounded font-mono text-green-400">
+                                    ${action.Output_Content}
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+            
+            showModal(`Actions for Prompt ${promptId}`, content);
+        }
+
+        // Action Management Functions
+        function executeAction(actionId) {
+            const action = mockData.actions.find(a => a.Action_ID === actionId);
+            if (action) {
+                action.status = 'executed';
+                showNotification(`Action ${actionId} executed successfully`);
+                
+                // If it's a window action, update windows
+                if (action.Action_Type === 'WINDOW NEW') {
+                    const windowId = `W${String(globalState.nextIds.window++).padStart(3, '0')}`;
+                    const newWindow = {
+                        Window_ID: windowId,
+                        Prompt_ID: action.Prompt_ID,
+                        Current_Size: "md",
+                        Current_HTML_State: action.Output_Content,
+                        Last_Updated_Action_ID: actionId,
+                        Session_TTL: 3600,
+                        position: { x: Math.random() * 300 + 50, y: Math.random() * 200 + 50 }
+                    };
+                    mockData.windows.push(newWindow);
+                }
+                
+                const currentTab = document.querySelector('.tab-btn.bg-nexus-accent');
+                if (currentTab) switchTab(currentTab.dataset.target);
+            }
+        }
+
+        // Window Management Functions
+        function resizeWindow(windowId, newSize) {
+            const window = mockData.windows.find(w => w.Window_ID === windowId);
+            if (window) {
+                window.Current_Size = newSize;
+                showNotification(`Window ${windowId} resized to ${newSize}`);
+                switchTab('windows');
+            }
+        }
+
+        function moveWindow(windowId) {
+            const window = mockData.windows.find(w => w.Window_ID === windowId);
+            if (window) {
+                window.position.x = Math.random() * 400 + 50;
+                window.position.y = Math.random() * 300 + 50;
+                showNotification(`Window ${windowId} moved to new position`);
+                switchTab('windows');
+            }
+        }
+
+        function closeWindow(windowId) {
+            const content = `
+                <p class="text-gray-300 mb-4">Are you sure you want to close window ${windowId}?</p>
+            `;
+            
+            showModal('Close Window', content, () => {
+                const windowIndex = mockData.windows.findIndex(w => w.Window_ID === windowId);
+                if (windowIndex !== -1) {
+                    mockData.windows.splice(windowIndex, 1);
+                    showNotification(`Window ${windowId} closed`);
+                    switchTab('windows');
+                }
+            });
+        }
+
+        // Component Management Functions
+        function createComponent() {
+            const content = `
+                <form id="componentForm">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Component Name</label>
+                            <input type="text" id="componentName" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                   placeholder="e.g., CustomButton">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Component Type</label>
+                            <select id="componentType" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                                <option value="button">Button</option>
+                                <option value="chart">Chart</option>
+                                <option value="window">Window</option>
+                                <option value="form">Form</option>
+                                <option value="table">Table</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">HTML Template</label>
+                        <textarea id="htmlTemplate" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                rows="3" placeholder="<div class='component'>...</div>"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">CSS Classes</label>
+                        <input type="text" id="cssClasses" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                               placeholder="bg-gray-800 rounded-lg p-4">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">JavaScript Behavior</label>
+                        <textarea id="jsBehavior" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                rows="2" placeholder="onClick(() => { ... })"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="reusable" class="mr-2">
+                            <span class="text-sm text-gray-300">Reusable Component</span>
+                        </label>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Create New Component', content, (modal) => {
+                const name = modal.querySelector('#componentName').value.trim();
+                const type = modal.querySelector('#componentType').value;
+                const htmlTemplate = modal.querySelector('#htmlTemplate').value.trim();
+                const cssClasses = modal.querySelector('#cssClasses').value.trim();
+                const jsBehavior = modal.querySelector('#jsBehavior').value.trim();
+                const reusable = modal.querySelector('#reusable').checked;
+                
+                if (!name || !htmlTemplate) {
+                    showNotification('Please fill in required fields', 'error');
+                    return;
+                }
+                
+                const componentId = `C${String(globalState.nextIds.component++).padStart(3, '0')}`;
+                const newComponent = {
+                    Component_ID: componentId,
+                    Component_Type: type,
+                    Component_Name: name,
+                    HTML_Template: htmlTemplate,
+                    CSS_Classes: cssClasses,
+                    JS_Behavior: jsBehavior,
+                    reusable: reusable
+                };
+                
+                mockData.components.push(newComponent);
+                showNotification(`Component ${componentId} created successfully`);
+                switchTab('components');
+            });
+        }
+
+        function editComponent(componentId) {
+            const component = mockData.components.find(c => c.Component_ID === componentId);
+            if (!component) return;
+            
+            const content = `
+                <form id="componentForm">
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Component Name</label>
+                            <input type="text" id="componentName" value="${component.Component_Name}" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Component Type</label>
+                            <select id="componentType" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                                <option value="button" ${component.Component_Type === 'button' ? 'selected' : ''}>Button</option>
+                                <option value="chart" ${component.Component_Type === 'chart' ? 'selected' : ''}>Chart</option>
+                                <option value="window" ${component.Component_Type === 'window' ? 'selected' : ''}>Window</option>
+                                <option value="form" ${component.Component_Type === 'form' ? 'selected' : ''}>Form</option>
+                                <option value="table" ${component.Component_Type === 'table' ? 'selected' : ''}>Table</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">HTML Template</label>
+                        <textarea id="htmlTemplate" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                rows="3">${component.HTML_Template}</textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">CSS Classes</label>
+                        <input type="text" id="cssClasses" value="${component.CSS_Classes}" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">JavaScript Behavior</label>
+                        <textarea id="jsBehavior" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base" 
+                                rows="2">${component.JS_Behavior}</textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="reusable" ${component.reusable ? 'checked' : ''} class="mr-2">
+                            <span class="text-sm text-gray-300">Reusable Component</span>
+                        </label>
+                    </div>
+                </form>
+            `;
+            
+            showModal(`Edit Component ${componentId}`, content, (modal) => {
+                component.Component_Name = modal.querySelector('#componentName').value.trim();
+                component.Component_Type = modal.querySelector('#componentType').value;
+                component.HTML_Template = modal.querySelector('#htmlTemplate').value.trim();
+                component.CSS_Classes = modal.querySelector('#cssClasses').value.trim();
+                component.JS_Behavior = modal.querySelector('#jsBehavior').value.trim();
+                component.reusable = modal.querySelector('#reusable').checked;
+                
+                showNotification(`Component ${componentId} updated successfully`);
+                switchTab('components');
+            });
+        }
+
+        function deleteComponent(componentId) {
+            const content = `
+                <p class="text-gray-300 mb-4">Are you sure you want to delete component ${componentId}?</p>
+            `;
+            
+            showModal('Delete Component', content, () => {
+                const componentIndex = mockData.components.findIndex(c => c.Component_ID === componentId);
+                if (componentIndex !== -1) {
+                    mockData.components.splice(componentIndex, 1);
+                    showNotification(`Component ${componentId} deleted successfully`);
+                    switchTab('components');
+                }
+            });
+        }
+
+        // Tool Management Functions
+        function toggleTool(toolId) {
+            const tool = mockData.tools.find(t => t.Tool_ID === toolId);
+            if (tool) {
+                tool.status = tool.status === 'active' ? 'inactive' : 'active';
+                tool.usage_count++;
+                showNotification(`Tool ${tool.Tool_Name} ${tool.status === 'active' ? 'activated' : 'deactivated'}`);
+                switchTab('tools');
+            }
+        }
+
+        function viewToolDetails(toolId) {
+            const tool = mockData.tools.find(t => t.Tool_ID === toolId);
+            if (!tool) return;
+            
+            const content = `
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-semibold text-nexus-accent">${tool.Tool_Name}</h4>
+                        <p class="text-sm text-gray-300 mt-1">${tool.description}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-gray-400 text-sm">Type:</span>
+                            <p class="text-white">${tool.Tool_Type}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 text-sm">Status:</span>
+                            <p class="text-white">${tool.status}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 text-sm">Usage Count:</span>
+                            <p class="text-white">${tool.usage_count}</p>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 text-sm">Last Used:</span>
+                            <p class="text-white">2 minutes ago</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-700 rounded-lg">
+                        <h5 class="font-medium text-white mb-2">Recent Activity</h5>
+                        <div class="text-sm text-gray-300 space-y-1">
+                            <div>• Processing prompt analysis</div>
+                            <div>• Generating DOM actions</div>
+                            <div>• Validating component templates</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            showModal(`Tool Details: ${tool.Tool_Name}`, content);
+        }
+
+        // Additional Action Functions
+        function retryAction(actionId) {
+            const action = mockData.actions.find(a => a.Action_ID === actionId);
+            if (action) {
+                action.status = 'pending';
+                showNotification(`Action ${actionId} queued for retry`, 'info');
+                
+                // Simulate retry processing
+                setTimeout(() => {
+                    action.status = 'executed';
+                    action.Confidence_Score = Math.min(0.99, action.Confidence_Score + 0.1);
+                    showNotification(`Action ${actionId} retry completed`);
+                    const currentTab = document.querySelector('.tab-btn.bg-nexus-accent');
+                    if (currentTab) switchTab(currentTab.dataset.target);
+                }, 2000);
+                
+                const currentTab = document.querySelector('.tab-btn.bg-nexus-accent');
+                if (currentTab) switchTab(currentTab.dataset.target);
+            }
+        }
+    </script>
+</body>
+</html>

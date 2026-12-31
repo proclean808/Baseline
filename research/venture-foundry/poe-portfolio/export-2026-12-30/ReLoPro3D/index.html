@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floor3D — AI Realtor</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;0,7..72,800;1,7..72,400&family=Karla:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090F;--bg2:#131320;--bg3:#1A1A2E;
+  --card:rgba(19,19,32,.75);--card-h:rgba(25,25,42,.9);
+  --t1:#ECECF0;--t2:#8888A0;--t3:#55556A;
+  --gold:#CDA952;--gold-d:rgba(205,169,82,.1);--gold-g:rgba(205,169,82,.25);--gold-b:rgba(205,169,82,.08);
+  --green:#22C55E;--red:#EF4444;--blue:#6366F1;
+  --bdr:rgba(205,169,82,.1);--radius:14px;
+  --fh:'Literata',Georgia,serif;
+  --fb:'Karla','Segoe UI',sans-serif;
+  --fm:'JetBrains Mono',monospace;
+}
+html:not(.dark){
+  --bg:#F5F3ED;--bg2:#FFFFFF;--bg3:#EDE9E0;
+  --card:rgba(255,255,255,.85);--card-h:rgba(255,255,255,1);
+  --t1:#1A1A2E;--t2:#5A5A70;--t3:#9A9AB0;
+  --bdr:rgba(205,169,82,.15);--gold-d:rgba(205,169,82,.08);--gold-b:rgba(205,169,82,.06);
+}
+html{font-size:16px}
+body{font-family:var(--fb);color:var(--t1);background:var(--bg);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--t3);border-radius:6px}
+a{color:var(--gold);text-decoration:none}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+@keyframes borderPulse{0%,100%{border-color:rgba(205,169,82,.15)}50%{border-color:rgba(205,169,82,.5)}}
+
+.ic{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;flex-shrink:0;vertical-align:middle}
+.ic svg{width:100%;height:100%;display:block}
+.ic-spin svg{animation:spin .7s linear infinite}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(9,9,15,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr)}
+html:not(.dark) .topbar{background:rgba(245,243,237,.9)}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-logo{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gold),#E0C068);font-family:var(--fm);font-size:11px;font-weight:700;color:#0A0A14;letter-spacing:-.5px}
+.topbar-name{font-family:var(--fh);font-size:17px;font-weight:700;letter-spacing:-.02em}
+.topbar-name b{color:var(--gold)}
+.topbar-tabs{display:flex;gap:2px}
+.topbar-tab{padding:7px 14px;border-radius:8px;border:none;background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .15s;white-space:nowrap}
+.topbar-tab:hover{color:var(--t1);background:var(--gold-d)}
+.topbar-tab.active{color:var(--gold);background:var(--gold-d)}
+.topbar-cta{padding:9px 18px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--gold),#DABA60);color:#0A0A14;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .2s}
+.topbar-cta:hover{transform:translateY(-1px);box-shadow:0 4px 16px var(--gold-g)}
+
+.mobnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(9,9,15,.92);backdrop-filter:blur(20px);border-top:1px solid var(--bdr);padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 6px)}
+html:not(.dark) .mobnav{background:rgba(245,243,237,.95)}
+.mobnav-inner{display:flex;justify-content:space-around}
+.mobnav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border:none;background:none;color:var(--t3);font-size:10px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:color .15s}
+.mobnav-btn .ic{font-size:19px}
+.mobnav-btn.active{color:var(--gold)}
+
+.main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
+.panel{display:none;animation:fadeUp .4s ease both}
+.panel.active{display:block}
+
+/* HERO */
+.hero{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 24px 72px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,var(--bg) 0%,var(--bg2) 35%,var(--bg) 65%,var(--bg3) 100%);background-size:300% 300%;animation:gradShift 20s ease infinite}
+.hero::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(205,169,82,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(205,169,82,.025) 1px,transparent 1px);background-size:56px 56px}
+.hero>*{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:24px;background:var(--gold-d);border:1px solid var(--bdr);font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:32px;animation:fadeUp .5s ease both}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite}
+.hero h1{font-family:var(--fh);font-size:clamp(30px,6.5vw,62px);font-weight:800;line-height:1.08;letter-spacing:-.035em;max-width:720px;margin-bottom:20px;animation:fadeUp .5s ease .08s both}
+.hero h1 .gl{color:var(--gold)}
+.hero-sub{font-size:clamp(15px,2.2vw,19px);color:var(--t2);max-width:580px;line-height:1.65;margin-bottom:36px;animation:fadeUp .5s ease .16s both}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeUp .5s ease .24s both;margin-bottom:56px}
+.btn-primary{padding:15px 32px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:var(--fb);transition:all .2s;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--gold),#DABA60);color:#0A0A14;box-shadow:0 4px 20px var(--gold-g)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px var(--gold-g)}
+.btn-outline{padding:15px 32px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .2s;display:inline-flex;align-items:center;gap:9px;background:transparent;color:var(--t1);border:2px solid var(--gold)}
+.btn-outline:hover{background:var(--gold-d);transform:translateY(-2px)}
+.hero-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:780px;width:100%;animation:fadeUp .5s ease .32s both}
+.hero-card{padding:24px 20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--bdr);text-align:left;transition:all .2s}
+.hero-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.hero-card .hc-num{font-family:var(--fm);font-size:11px;color:var(--gold);margin-bottom:8px;letter-spacing:.05em}
+.hero-card h4{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:5px}
+.hero-card p{font-size:12.5px;color:var(--t2);line-height:1.55}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 60px);max-width:860px;margin:0 auto;padding:0}
+.chat-header{padding:16px 24px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:14px;flex-shrink:0}
+.chat-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--gold),#E0C068);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:16px;font-weight:700;color:#0A0A14}
+.chat-header-info h3{font-family:var(--fh);font-size:16px;font-weight:700}
+.chat-header-info span{font-size:11px;color:var(--green);font-weight:600}
+.chat-messages{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.chat-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 8px;flex-shrink:0}
+.qa-btn{padding:9px 16px;border-radius:20px;border:1px solid var(--bdr);background:var(--card);color:var(--t2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.qa-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-d)}
+.chat-input-bar{display:flex;gap:10px;padding:14px 24px;border-top:1px solid var(--bdr);flex-shrink:0}
+.chat-input{flex:1;padding:12px 16px;border-radius:10px;border:1px solid var(--bdr);background:var(--bg);color:var(--t1);font-size:16px;font-family:var(--fb);outline:none;transition:border .15s}
+.chat-input:focus{border-color:var(--gold)}
+.chat-input:disabled{opacity:.5;cursor:not-allowed}
+.chat-send{padding:12px 22px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),#DABA60);color:#0A0A14;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s;font-size:14px;white-space:nowrap}
+.chat-send:hover{transform:translateY(-1px)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.msg{display:flex;gap:10px;animation:fadeUp .25s ease both}
+.msg-aria{align-self:flex-start;max-width:90%}
+.msg-user{align-self:flex-end;flex-direction:row-reverse;max-width:80%}
+.msg-ava{width:30px;height:30px;border-radius:50%;flex-shrink:0;margin-top:2px;background:linear-gradient(135deg,var(--gold),#E0C068);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:11px;font-weight:700;color:#0A0A14}
+.msg-user .msg-ava{background:var(--blue);color:#fff;font-family:var(--fb)}
+.msg-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.msg-sender{font-size:11px;font-weight:700;color:var(--gold)}
+.msg-user .msg-sender{color:var(--blue);text-align:right}
+.msg-content{padding:12px 16px;border-radius:4px 14px 14px 14px;background:var(--gold-b);border:1px solid var(--bdr);font-size:14px;line-height:1.65;word-break:break-word}
+.msg-user .msg-content{border-radius:14px 14px 4px 14px;background:rgba(99,102,241,.08);border-color:rgba(99,102,241,.12)}
+.msg-content p{margin-bottom:8px}.msg-content p:last-child{margin-bottom:0}
+.msg-content ul,.msg-content ol{margin:6px 0 8px 18px}
+.msg-content li{margin-bottom:3px}
+.msg-content strong{color:var(--gold)}
+.msg-content h1,.msg-content h2,.msg-content h3{font-family:var(--fh);margin:10px 0 6px;font-size:15px}
+.msg-content code{font-family:var(--fm);font-size:12px;background:var(--bg);padding:2px 5px;border-radius:4px}
+.msg-time{font-size:10px;color:var(--t3)}
+.msg-user .msg-time{text-align:right}
+.msg-error .msg-content{border-color:rgba(239,68,68,.2);background:rgba(239,68,68,.06);color:var(--red)}
+.typing-row{display:flex;gap:10px;align-self:flex-start}
+.typing-dots{display:flex;gap:4px;padding:14px 18px;border-radius:4px 14px 14px 14px;background:var(--gold-b);border:1px solid var(--bdr)}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--t3);animation:dotBounce 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:.16s}
+.typing-dots span:nth-child(3){animation-delay:.32s}
+
+/* AGENT */
+.agent-wrap{padding:32px 24px 80px;max-width:900px;margin:0 auto}
+.agent-profile{display:flex;gap:28px;align-items:center;margin-bottom:36px}
+.agent-ava-wrap{position:relative;flex-shrink:0}
+.agent-ava{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#E0C068);display:flex;align-items:center;justify-content:center;font-size:44px;color:#0A0A14;font-family:var(--fh);font-weight:700;box-shadow:0 0 40px var(--gold-g)}
+.agent-online{position:absolute;bottom:6px;right:6px;padding:3px 10px;border-radius:16px;font-size:10px;font-weight:700;background:var(--green);color:#fff}
+.agent-info h2{font-family:var(--fh);font-size:clamp(22px,4vw,32px);font-weight:700;margin-bottom:3px}
+.agent-info .agent-role{font-size:14px;color:var(--gold);font-weight:600;margin-bottom:8px}
+.agent-info .agent-desc{font-size:13.5px;color:var(--t2);line-height:1.65;max-width:480px}
+.section-label{font-family:var(--fh);font-size:17px;font-weight:700;margin-bottom:14px}
+.caps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:32px}
+.cap-card{padding:14px;border-radius:11px;background:var(--card);border:1px solid var(--bdr);display:flex;align-items:center;gap:11px;transition:all .15s}
+.cap-card:hover{border-color:var(--gold);background:var(--card-h)}
+.cap-ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.cap-card h5{font-size:12.5px;font-weight:700}
+.cap-card p{font-size:11px;color:var(--t3)}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:32px}
+.contact-card{padding:16px;border-radius:11px;background:var(--card);border:1px solid var(--bdr);display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s}
+.contact-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.contact-ic{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.contact-card h5{font-size:13px;font-weight:700}
+.contact-card p{font-size:11.5px;color:var(--t2)}
+.connect-box{padding:28px;border-radius:var(--radius);text-align:center;background:linear-gradient(135deg,var(--gold-b),rgba(34,197,94,.03));border:1px solid var(--bdr)}
+.connect-box h3{font-family:var(--fh);font-size:19px;margin-bottom:6px}
+.connect-box p{font-size:13.5px;color:var(--t2);margin-bottom:16px;line-height:1.6}
+.btn-connect{padding:13px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--green),#1AAE4E);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s;display:inline-flex;align-items:center;gap:8px}
+.btn-connect:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,.3)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;animation:fadeIn .15s ease}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:28px;max-width:400px;width:100%;text-align:center;animation:fadeUp .25s ease both}
+.modal-box h3{font-family:var(--fh);font-size:20px;margin-bottom:6px}
+.modal-box p{color:var(--t2);font-size:13.5px;line-height:1.6;margin-bottom:18px}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.mbtn{padding:11px 22px;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s;border:none}
+.mbtn-p{background:linear-gradient(135deg,var(--gold),#DABA60);color:#0A0A14}
+.mbtn-s{background:var(--card);color:var(--t1);border:1px solid var(--bdr)}
+
+/* TOUR IMPORT */
+.ti-wrap{padding:32px 24px 80px;max-width:960px;margin:0 auto;animation:fadeUp .4s ease both}
+.ti-header{margin-bottom:28px}
+.ti-header h2{font-family:var(--fh);font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.ti-header p{color:var(--t2);font-size:14px;line-height:1.6}
+.ti-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.ti-full{margin-bottom:16px}
+.ti-zone{border:2px dashed var(--bdr);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--card);position:relative;animation:borderPulse 3s ease infinite}
+.ti-zone:hover,.ti-zone.dragover{border-color:var(--gold);background:var(--gold-d);animation:none}
+.ti-zone.loaded{border-style:solid;border-color:var(--gold);animation:none}
+.ti-zone .tz-icon{font-size:32px;margin-bottom:10px;display:block}
+.ti-zone h4{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:5px}
+.ti-zone p{font-size:12.5px;color:var(--t2);line-height:1.5}
+.ti-zone .tz-hint{font-size:11px;color:var(--t3);margin-top:6px;font-family:var(--fm)}
+.ti-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.ti-zone-loaded{display:flex;align-items:center;gap:10px;background:var(--gold-d);border-radius:8px;padding:10px 12px;margin-top:10px;text-align:left;cursor:default}
+.ti-zone-loaded .tzl-name{font-size:12px;font-weight:700;color:var(--gold)}
+.ti-zone-loaded .tzl-sub{font-size:11px;color:var(--t3)}
+.ti-zone-loaded .tzl-clear{margin-left:auto;background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;transition:color .15s}
+.ti-zone-loaded .tzl-clear:hover{color:var(--red)}
+.idx-tabs{display:flex;gap:4px;margin-bottom:14px;justify-content:center}
+.idx-tab{padding:5px 14px;border-radius:16px;border:none;background:none;color:var(--t2);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.idx-tab.active{background:var(--gold-d);color:var(--gold)}
+.idx-textarea{width:100%;min-height:90px;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--t1);font-family:var(--fm);font-size:12px;outline:none;resize:vertical;transition:border .15s}
+.idx-textarea:focus{border-color:var(--gold)}
+.idx-url-row{display:flex;gap:8px}
+.idx-url-input{flex:1;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--t1);font-size:13px;font-family:var(--fb);outline:none;transition:border .15s}
+.idx-url-input:focus{border-color:var(--gold)}
+.idx-fetch-btn{padding:9px 16px;border-radius:8px;border:none;background:var(--gold-d);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s;white-space:nowrap}
+.idx-fetch-btn:hover{background:var(--gold);color:#0A0A14}
+.idx-manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.idx-field label{font-size:10px;font-weight:700;color:var(--t3);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.idx-field input{width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg);color:var(--t1);font-size:12.5px;font-family:var(--fb);outline:none;transition:border .15s}
+.idx-field input:focus{border-color:var(--gold)}
+.idx-field-full{grid-column:1/-1}
+.idx-preview{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--gold-d);border:1px solid var(--bdr);font-size:12px;color:var(--t1);text-align:left}
+.idx-preview strong{color:var(--gold);font-size:13px;display:block;margin-bottom:2px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
+.photo-thumb{position:relative;border-radius:7px;overflow:hidden;aspect-ratio:1;cursor:pointer;border:2px solid transparent;transition:border-color .15s}
+.photo-thumb:hover,.photo-thumb.selected{border-color:var(--gold)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .pt-room{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.7);font-size:8px;font-weight:700;color:var(--gold);padding:2px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo-assign-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pa-btn{padding:5px 10px;border-radius:12px;border:1px solid var(--bdr);background:var(--card);color:var(--t2);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.pa-btn:hover{border-color:var(--gold);color:var(--gold)}
+.pa-btn.active{background:var(--gold);color:#0A0A14;border-color:var(--gold)}
+.ti-footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ti-demo-btn{padding:10px 20px;border-radius:10px;border:1px solid var(--bdr);background:var(--card);color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .15s;display:flex;align-items:center;gap:6px}
+.ti-demo-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-d)}
+.ti-gen-btn{padding:12px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),#DABA60);color:#0A0A14;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .2s;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px var(--gold-g)}
+.ti-gen-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px var(--gold-g)}
+.ti-gen-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ti-note{font-size:11.5px;color:var(--t3)}
+
+/* ANALYZING */
+.ta-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 120px);padding:40px 24px;animation:fadeIn .3s ease both}
+.ta-spinner{width:72px;height:72px;border-radius:50%;margin-bottom:24px;border:3px solid var(--bdr);border-top-color:var(--gold);animation:spin 1s linear infinite}
+.ta-wrap h3{font-family:var(--fh);font-size:22px;font-weight:700;margin-bottom:8px}
+.ta-wrap p{color:var(--t2);font-size:14px;text-align:center;max-width:400px;line-height:1.6}
+.ta-status{margin-top:20px;font-family:var(--fm);font-size:11px;color:var(--gold);background:var(--gold-d);border:1px solid var(--bdr);padding:6px 14px;border-radius:16px;animation:pulse 2s ease infinite}
+
+/* TOUR MAIN */
+.tm-wrap{display:flex;flex-direction:column;height:calc(100vh - 60px);position:relative;animation:fadeIn .3s ease both}
+.tm-viewer{position:relative;flex:1;min-height:0;background:#060610;overflow:hidden}
+#tourCanvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+#tourCanvas.grabbing{cursor:grabbing}
+.tm-hud{position:absolute;top:14px;left:14px;z-index:10;font-family:var(--fm);font-size:10px;color:var(--gold);background:rgba(0,0,0,.65);backdrop-filter:blur(12px);padding:10px 14px;border-radius:10px;line-height:1.85;border:1px solid rgba(205,169,82,.15);max-width:220px}
+.hud-price{font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em;line-height:1.2;margin-bottom:4px}
+.hud-badge{display:inline-block;background:var(--gold);color:#0A0A14;font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.hud-room{color:var(--gold);font-size:11px;font-weight:700;margin-top:4px;padding-top:4px;border-top:1px solid rgba(205,169,82,.2)}
+.tm-modebar{position:absolute;top:14px;right:14px;z-index:10;display:flex;gap:4px;background:rgba(0,0,0,.65);backdrop-filter:blur(12px);padding:5px;border-radius:10px;border:1px solid rgba(205,169,82,.15)}
+.tm-mode-btn{padding:6px 12px;border-radius:7px;border:none;background:none;color:rgba(255,255,255,.5);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s;display:flex;align-items:center;gap:5px}
+.tm-mode-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tm-mode-btn.active{background:var(--gold);color:#0A0A14}
+.tm-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:10;font-size:10px;color:rgba(255,255,255,.35);background:rgba(0,0,0,.4);padding:5px 12px;border-radius:12px;white-space:nowrap;pointer-events:none;font-family:var(--fm)}
+.tm-reimport{position:absolute;bottom:14px;right:14px;z-index:10;padding:8px 14px;border-radius:20px;border:1px solid var(--bdr);background:rgba(0,0,0,.65);backdrop-filter:blur(8px);color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.tm-reimport:hover{background:var(--gold-d);border-color:var(--gold)}
+.tm-fp-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;display:none}
+.tm-fp-overlay.show{display:block}
+.tm-fp-crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;pointer-events:none}
+.tm-fp-crosshair::before,.tm-fp-crosshair::after{content:'';position:absolute;background:rgba(255,255,255,.5)}
+.tm-fp-crosshair::before{width:1px;height:12px;top:4px;left:9.5px}
+.tm-fp-crosshair::after{width:12px;height:1px;top:9.5px;left:4px}
+.tm-fp-exit{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);font-size:11px;font-weight:700;cursor:pointer;pointer-events:auto;font-family:var(--fb);transition:all .15s}
+.tm-fp-exit:hover{background:rgba(0,0,0,.9);color:#fff}
+.tm-bottom{flex-shrink:0;background:var(--bg);max-height:50vh;overflow-y:auto}
+.tm-photo-strip{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid var(--bdr);scroll-snap-type:x mandatory;scrollbar-width:none}
+.tm-photo-strip::-webkit-scrollbar{display:none}
+.tm-photo-item{flex-shrink:0;width:120px;height:80px;border-radius:8px;overflow:hidden;border:2px solid transparent;transition:all .15s;scroll-snap-align:start;background:var(--bg3);cursor:pointer;position:relative}
+.tm-photo-item.active-photo{border-color:var(--gold)}
+.tm-photo-item img{width:100%;height:100%;object-fit:cover}
+.tm-photo-empty{display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:11px;font-family:var(--fm)}
+.tm-photo-placeholder{width:120px;height:80px;border-radius:8px;background:var(--bg3);border:1px dashed var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;flex-shrink:0;transition:all .15s;font-size:10px;color:var(--t3);font-family:var(--fb)}
+.tm-photo-placeholder:hover{border-color:var(--gold);color:var(--gold)}
+.tm-narration{padding:14px 16px;border-bottom:1px solid var(--bdr)}
+.tm-nar-label{font-size:10px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.tm-nar-text{font-size:13.5px;line-height:1.65;color:var(--t1)}
+.tm-nar-text p{margin-bottom:4px}.tm-nar-text p:last-child{margin-bottom:0}
+.tm-nar-text strong{color:var(--gold)}
+.tm-nar-placeholder{color:var(--t3);font-size:12px;font-style:italic}
+.tm-rooms{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.tm-rooms::-webkit-scrollbar{display:none}
+.tm-room-btn{padding:8px 14px;border-radius:20px;border:1px solid var(--bdr);background:var(--card);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--fb);transition:all .15s;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px}
+.tm-room-btn:hover,.tm-room-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-d)}
+.room-label-container{position:absolute;pointer-events:none;z-index:8;transform:translate(-50%,-50%)}
+.room-label{font-family:var(--fm);font-size:9px;font-weight:700;color:rgba(205,169,82,.8);background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px;white-space:nowrap;border:1px solid rgba(205,169,82,.2)}
+.room-label.active-label{color:var(--gold);border-color:rgba(205,169,82,.5)}
+.photo-lightbox{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+.photo-lightbox.show{display:flex}
+.plb-inner{position:relative;max-width:90vw;max-height:90vh}
+.plb-inner img{max-width:100%;max-height:90vh;border-radius:8px;display:block}
+.plb-close{position:absolute;top:-36px;right:0;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:4px}
+.plb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.6);border:none;color:#fff;font-size:20px;cursor:pointer;padding:10px 14px;border-radius:6px;z-index:1}
+.plb-prev{left:-48px}.plb-next{right:-48px}
+
+@media(max-width:768px){
+  .topbar-tabs,.topbar-cta{display:none}
+  .mobnav{display:block}
+  .main{padding-bottom:72px}
+  .hero h1{font-size:clamp(26px,8vw,42px)}
+  .hero-cards{grid-template-columns:1fr;max-width:360px}
+  .agent-profile{flex-direction:column;text-align:center}
+  .agent-info .agent-desc{max-width:100%}
+  .caps-grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .chat-messages{padding:16px}.chat-input-bar{padding:10px 16px}.chat-actions{padding:0 16px 6px}
+  .msg-aria{max-width:95%}.msg-user{max-width:88%}
+  .ti-grid{grid-template-columns:1fr}
+  .idx-manual-grid{grid-template-columns:1fr}
+  .plb-prev{left:-36px}.plb-next{right:-36px}
+  .tm-modebar{top:auto;bottom:56px;right:8px}
+}
+@media(max-width:420px){
+  .hero-ctas{flex-direction:column;width:100%;max-width:300px}
+  .btn-primary,.btn-outline{justify-content:center;width:100%}
+  .ti-footer{flex-direction:column;align-items:stretch}
+  .ti-gen-btn,.ti-demo-btn{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">F3D</div>
+    <div class="topbar-name">Floor<b>3D</b></div>
+  </div>
+  <div class="topbar-tabs" id="topTabs">
+    <button class="topbar-tab active" data-tab="home">Home</button>
+    <button class="topbar-tab" data-tab="chat">Talk to ARIA</button>
+    <button class="topbar-tab" data-tab="tour">3D Tour</button>
+    <button class="topbar-tab" data-tab="agent">Your Agent</button>
+  </div>
+  <button class="topbar-cta" id="topCta">Talk to a Human</button>
+</nav>
+
+<div class="mobnav">
+  <div class="mobnav-inner" id="mobNav">
+    <button class="mobnav-btn active" data-tab="home"><span class="ic" data-i="home"></span>Home</button>
+    <button class="mobnav-btn" data-tab="chat"><span class="ic" data-i="chat"></span>ARIA</button>
+    <button class="mobnav-btn" data-tab="tour"><span class="ic" data-i="cube"></span>Tour</button>
+    <button class="mobnav-btn" data-tab="agent"><span class="ic" data-i="user"></span>Agent</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <section class="panel active" id="panel-home">
+    <div class="hero">
+      <div class="hero-badge"><span class="dot"></span> AI-Powered Real Estate</div>
+      <h1>An AI Realtor<br>That <span class="gl">Actually Works.</span></h1>
+      <p class="hero-sub">Meet ARIA — a digital twin of a licensed realtor. She shows homes 24/7 to anyone, anywhere, and guides you end-to-end from first search to closing day.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" id="heroBuy"><span class="ic" data-i="search"></span> I Want to Buy</button>
+        <button class="btn-outline" id="heroSell"><span class="ic" data-i="tag"></span> I Want to Sell</button>
+      </div>
+      <div class="hero-cards">
+        <div class="hero-card"><div class="hc-num">01</div><h4>Upload Any Floor Plan</h4><p>Drop any 2D blueprint or listing image. ARIA's vision model extracts every room and builds a live 3D walkthrough.</p></div>
+        <div class="hero-card"><div class="hc-num">02</div><h4>IDX + MLS Data Live</h4><p>Paste a listing URL or MLS JSON — ARIA fetches, parses, and populates the full tour with real property data in seconds.</p></div>
+        <div class="hero-card"><div class="hc-num">03</div><h4>First-Person Walkthrough</h4><p>Switch to walk mode. Navigate room-by-room with ARIA narrating every feature like a personal showing agent.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-chat">
+    <div class="chat-wrap">
+      <div class="chat-header"><div class="chat-avatar">A</div><div class="chat-header-info"><h3>ARIA</h3><span>● Online — AI Realtor</span></div></div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-actions" id="chatActions"></div>
+      <div class="chat-input-bar">
+        <input class="chat-input" type="text" placeholder="Ask ARIA anything about buying or selling a home..." id="chatInput">
+        <button class="chat-send" id="chatSend">Send</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-tour">
+    <div class="ti-wrap" id="tourImport">
+      <div class="ti-header">
+        <h2>Generate Your <span style="color:var(--gold)">Immersive 3D Tour</span></h2>
+        <p>Upload a floor plan blueprint, add listing photos, and paste IDX/MLS data. ARIA reads every room and builds a navigable 3D walkthrough in seconds.</p>
+      </div>
+      <div class="ti-grid">
+        <div class="ti-zone" id="fpZone">
+          <input type="file" accept="image/*" id="fpInput" title="">
+          <span class="tz-icon">&#x1F5FA;</span>
+          <h4>Floor Plan / Blueprint</h4>
+          <p>Drop a 2D floor plan, blueprint, or architectural drawing here</p>
+          <div class="tz-hint">JPG · PNG — ARIA's vision model does the rest</div>
+          <div id="fpLoaded" style="display:none"></div>
+        </div>
+        <div class="ti-zone" id="photosZone">
+          <input type="file" accept="image/*" multiple id="photosInput" title="">
+          <span class="tz-icon">&#x1F4F8;</span>
+          <h4>Listing Photos</h4>
+          <p>Drop listing photos from any platform. ARIA auto-assigns them to the correct room.</p>
+          <div class="tz-hint">Multiple images supported — drag &amp; drop</div>
+          <div id="photosLoaded" style="display:none"></div>
+        </div>
+      </div>
+      <div class="ti-full">
+        <div class="ti-zone" id="idxZone" style="cursor:default;animation:none;border-style:solid;padding:20px">
+          <h4 style="margin-bottom:12px">IDX / MLS Listing Data</h4>
+          <div class="idx-tabs" id="idxTabs">
+            <button class="idx-tab active" data-idx="url">Listing URL</button>
+            <button class="idx-tab" data-idx="json">Paste JSON</button>
+            <button class="idx-tab" data-idx="manual">Manual</button>
+          </div>
+          <div id="idxUrl" class="idx-pane">
+            <div class="idx-url-row">
+              <input class="idx-url-input" type="url" placeholder="https://zillow.com/homedetails/... or any MLS listing URL" id="idxUrlInput">
+              <button class="idx-fetch-btn" id="idxFetchBtn">Fetch with AI</button>
+            </div>
+            <div id="idxUrlStatus" style="font-size:11px;color:var(--t3);margin-top:6px"></div>
+          </div>
+          <div id="idxJson" class="idx-pane" style="display:none">
+            <textarea class="idx-textarea" id="idxJsonInput" placeholder='{"address":"123 Main St","price":1500000,"beds":4,"baths":3,"sqft":2800,...}'></textarea>
+            <div id="idxJsonStatus" style="font-size:11px;color:var(--t3);margin-top:4px"></div>
+          </div>
+          <div id="idxManual" class="idx-pane" style="display:none">
+            <div class="idx-manual-grid">
+              <div class="idx-field"><label>Address</label><input type="text" id="mAddress" placeholder="123 Oak Street"></div>
+              <div class="idx-field"><label>Price ($)</label><input type="number" id="mPrice" placeholder="2500000"></div>
+              <div class="idx-field"><label>Beds</label><input type="number" id="mBeds" placeholder="4"></div>
+              <div class="idx-field"><label>Baths</label><input type="number" id="mBaths" placeholder="3.5"></div>
+              <div class="idx-field"><label>Sq Ft</label><input type="number" id="mSqft" placeholder="3200"></div>
+              <div class="idx-field"><label>MLS #</label><input type="text" id="mMls" placeholder="MLS-12345"></div>
+              <div class="idx-field idx-field-full"><label>Description</label><input type="text" id="mDesc" placeholder="Luxury property with panoramic views..."></div>
+            </div>
+          </div>
+          <div id="idxPreview" style="display:none" class="idx-preview"></div>
+        </div>
+      </div>
+      <div id="photoAssignSection" style="display:none;margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;display:flex;align-items:center;gap:8px">
+          <span>Photo Assignment</span>
+          <button class="idx-fetch-btn" id="autoAssignBtn" style="font-size:10px;padding:4px 10px">Auto-Assign with AI</button>
+        </div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div id="photoAssignBar" style="display:none">
+          <div style="font-size:11px;color:var(--t3);margin-bottom:6px">Assign selected photo to room:</div>
+          <div class="photo-assign-bar" id="paRoomBtns"></div>
+        </div>
+      </div>
+      <div class="ti-footer">
+        <button class="ti-gen-btn" id="tiGenBtn" disabled><span class="ic" data-i="cube"></span> Generate 3D Tour</button>
+        <button class="ti-demo-btn" id="tiDemoBtn"><span class="ic" data-i="eye"></span> Load Demo Listing</button>
+        <span class="ti-note">Or load the demo to explore a sample luxury home</span>
+      </div>
+    </div>
+
+    <div class="ta-wrap" id="tourAnalyzing" style="display:none">
+      <div class="ta-spinner"></div>
+      <h3>ARIA is Reading the Floor Plan</h3>
+      <p>Vision model analyzing blueprint, extracting rooms, mapping dimensions and connections.</p>
+      <div class="ta-status" id="taStatus">Initializing…</div>
+    </div>
+
+    <div class="tm-wrap" id="tourMain" style="display:none">
+      <div class="tm-viewer" id="tmViewer">
+        <canvas id="tourCanvas"></canvas>
+        <div id="roomLabels" style="position:absolute;inset:0;pointer-events:none;z-index:8"></div>
+        <div class="tm-hud" id="tmHud">
+          <div class="hud-badge">FOR SALE</div>
+          <div class="hud-price" id="hudPrice">$—</div>
+          <div id="hudAddress">–</div>
+          <div id="hudStats">– BD · – BA · – sqft</div>
+          <div class="hud-room" id="hudRoom" style="display:none"></div>
+        </div>
+        <div class="tm-modebar">
+          <button class="tm-mode-btn active" data-vmode="overview"><span class="ic" data-i="cube"></span> Overview</button>
+          <button class="tm-mode-btn" data-vmode="firstperson"><span class="ic" data-i="eye"></span> Walk</button>
+        </div>
+        <div class="tm-hint" id="tmHint">Drag to orbit · Scroll to zoom · Click a room to explore</div>
+        <div class="tm-fp-overlay" id="fpOverlay">
+          <div class="tm-fp-crosshair"></div>
+          <button class="tm-fp-exit" id="fpExitBtn">&#x21A9; Back to Overview</button>
+        </div>
+        <button class="tm-reimport" id="tmReimport">+ Import New</button>
+      </div>
+      <div class="tm-bottom">
+        <div class="tm-photo-strip" id="tmPhotoStrip"></div>
+        <div class="tm-narration">
+          <div class="tm-nar-label"><span class="ic" data-i="chat"></span> ARIA's Walkthrough</div>
+          <div class="tm-nar-text" id="tmNarText"><span class="tm-nar-placeholder">Select a room below to start the walkthrough.</span></div>
+        </div>
+        <div class="tm-rooms" id="tmRoomBtns"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-agent">
+    <div class="agent-wrap">
+      <div class="agent-profile">
+        <div class="agent-ava-wrap"><div class="agent-ava">A</div><div class="agent-online">● 24/7</div></div>
+        <div class="agent-info">
+          <h2>Meet ARIA</h2>
+          <div class="agent-role">AI Real Estate Intelligence Agent</div>
+          <div class="agent-desc">A digital twin of a licensed realtor. I show homes to multiple clients across the globe simultaneously, 24 hours a day. I handle every step — from search to close. When you want the human touch, your real agent is one tap away.</div>
+        </div>
+      </div>
+      <div class="section-label">What I Can Do</div>
+      <div class="caps-grid" id="capsGrid"></div>
+      <div class="section-label">Reach Me Anytime</div>
+      <div class="contact-grid" id="contactGrid"></div>
+      <div class="connect-box">
+        <h3>Want a Human?</h3>
+        <p>Your real, licensed realtor is one tap away. If available, they'll be right with you. ARIA keeps working in the meantime.</p>
+        <button class="btn-connect" id="connectBtn"><span class="ic" data-i="phone"></span> Connect with Your Realtor</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-box"><h3 id="modalTitle"></h3><p id="modalMsg"></p><div class="modal-btns" id="modalBtns"></div></div>
+</div>
+<div class="photo-lightbox" id="photoLightbox">
+  <div class="plb-inner">
+    <button class="plb-close" id="plbClose">&#x2715;</button>
+    <button class="plb-nav plb-prev" id="plbPrev">&#x2039;</button>
+    <img id="plbImg" src="" alt="Property photo">
+    <button class="plb-nav plb-next" id="plbNext">&#x203A;</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== SVG ICONS ===== */
+var S='http://www.w3.org/2000/svg';
+var IC={
+  home:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  search:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  cube:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  user:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  chat:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
+  phone:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>',
+  mail:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13 2 7"/></svg>',
+  dollar:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>',
+  tag:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+  globe:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>',
+  eye:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  shield:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  handshake:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 11l-4 4 4 4"/><path d="M17 11l4 4-4 4"/><path d="M3 15h8l2-2 2 2h6"/></svg>',
+  chart:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  send:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  wallet:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+  loader:'<svg xmlns="'+S+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>'
+};
+function ic(n,c){return '<span class="ic'+(c?' '+c:'')+'">'+(IC[n]||'')+'</span>';}
+document.querySelectorAll('[data-i]').forEach(function(el){el.classList.add('ic');el.innerHTML=IC[el.dataset.i]||'';});
+
+/* ===== DARK MODE ===== */
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark');
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){document.documentElement.classList.toggle('dark',e.matches);});
+
+/* ===== MARKDOWN ===== */
+function renderMd(text){
+  try{if(typeof marked!=='undefined'&&marked.parse)return marked.parse(text||'',{breaks:true,gfm:true});}catch(e){/* skip */}
+  return(text||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+/* ===== POE EMBED API ===== */
+var poe=window.Poe;
+var poeOK=!!(poe&&poe.sendUserMessage&&poe.registerHandler);
+
+/* Convert data URL / base64 to File for Poe attachments */
+function base64ToFile(dataUrl,filename,mime){
+  var raw=dataUrl.indexOf(',')>=0?dataUrl.split(',')[1]:dataUrl;
+  var bytes=atob(raw);
+  var arr=new Uint8Array(bytes.length);
+  for(var i=0;i<bytes.length;i++)arr[i]=bytes.charCodeAt(i);
+  return new File([arr],filename,{type:mime||'image/jpeg'});
+}
+
+/* Non-streaming request that returns a promise resolving to the text content */
+var _awaitCb=null;
+if(poeOK){
+  poe.registerHandler('poe-await',function(result){
+    var msg=result.responses[0];
+    if(!_awaitCb)return;
+    if(msg.status==='complete'){_awaitCb(null,msg.content);_awaitCb=null;}
+    else if(msg.status==='error'){_awaitCb(new Error(msg.statusText||'Error'));_awaitCb=null;}
+  });
+}
+function sendAndWait(prompt,opts){
+  if(!poeOK)return Promise.reject(new Error('Poe API not available'));
+  return new Promise(function(resolve,reject){
+    _awaitCb=function(err,content){if(err)reject(err);else resolve(content);};
+    var sendOpts={handler:'poe-await',stream:false,openChat:false,parameters:{}};
+    if(opts&&opts.attachments)sendOpts.attachments=opts.attachments;
+    if(opts&&opts.parameters)sendOpts.parameters=opts.parameters;
+    poe.sendUserMessage(prompt,sendOpts).catch(function(err){_awaitCb=null;reject(err);});
+  });
+}
+
+/* Parse JSON from bot responses that may contain Thinking blocks, code fences, or footers */
+function parseBotResponseJson(text){
+  text=(text||'');
+  text=text.replace(/\*Thinking\.\.\.\*\n\n(?:> [^\n]*\n?)*/g,'');
+  text=text.replace(/\n*---\n+(?:Learn more|Related searches):\n[\s\S]*$/,'');
+  var codeblock=text.match(/```json\s*([$${][\s\S]*?[$$}])\s*```/);
+  if(codeblock)return JSON.parse(codeblock[1]);
+  var raw=text.match(/[\[{][\s\S]*[\]}]/);
+  if(raw)return JSON.parse(raw[0]);
+  throw new Error('Could not find JSON in response');
+}
+
+/* ===== TAB SWITCHING ===== */
+function switchTab(t){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.topbar-tab,.mobnav-btn').forEach(function(b){b.classList.remove('active');});
+  var p=document.getElementById('panel-'+t);
+  if(p)p.classList.add('active');
+  document.querySelectorAll('[data-tab="'+t+'"]').forEach(function(b){b.classList.add('active');});
+  if(t!=='chat')window.scrollTo({top:0,behavior:'smooth'});
+  if(t==='tour'&&TE.state==='tour')setTimeout(function(){TE.resizeRenderer();},100);
+}
+document.getElementById('topTabs').addEventListener('click',function(e){var b=e.target.closest('.topbar-tab');if(b)switchTab(b.dataset.tab);});
+document.getElementById('mobNav').addEventListener('click',function(e){var b=e.target.closest('.mobnav-btn');if(b)switchTab(b.dataset.tab);});
+
+/* ===== MODAL ===== */
+function showModal(title,msg,btns){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalMsg').textContent=msg;
+  var bc=document.getElementById('modalBtns');bc.innerHTML='';
+  btns.forEach(function(b){
+    var btn=document.createElement('button');
+    btn.className='mbtn '+(b.primary?'mbtn-p':'mbtn-s');
+    btn.textContent=b.label;
+    btn.addEventListener('click',function(){document.getElementById('modal').classList.remove('show');if(b.fn)b.fn();});
+    bc.appendChild(btn);
+  });
+  document.getElementById('modal').classList.add('show');
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+document.getElementById('topCta').addEventListener('click',function(){showModal('Connect with Your Realtor','Your licensed realtor will be notified. If available, they\'ll connect immediately. ARIA continues helping in the meantime.',[{label:'Got It',primary:true}]);});
+document.getElementById('connectBtn').addEventListener('click',function(){showModal('Connecting You Now...','Pinging your realtor. If available, they\'ll be with you momentarily. ARIA remains at your service.',[{label:'OK',primary:true}]);});
+
+/* ===== CHAT (Poe Embed API — streaming) ===== */
+var chatMsgs=document.getElementById('chatMessages');
+var chatInput=document.getElementById('chatInput');
+var chatSend=document.getElementById('chatSend');
+var chatActions=document.getElementById('chatActions');
+var chatHistory=[];
+var chatBusy=false;
+var streamBubble=null;
+var streamMsgId=null;
+
+var ARIA_SYS='You are ARIA (AI Real Estate Intelligence Agent), a digital twin of a licensed realtor for Floor3D. You help clients buy and sell homes.\n\nCapabilities: property search & matching, market analysis & comps, neighborhood insights, offer strategy & negotiation, full closing process, mortgage & financing.\n\nStyle: warm, confident, professional. Specific, actionable advice. Use markdown: **bold** for emphasis, bullet points for lists. 2-3 concise paragraphs. Always end with a clear next step or question. Never break character.';
+
+function scrollChat(){chatMsgs.scrollTop=chatMsgs.scrollHeight;}
+function addUserBubble(text){
+  var d=document.createElement('div');d.className='msg msg-user';
+  d.innerHTML='<div class="msg-ava">You</div><div class="msg-body"><div class="msg-sender">You</div><div class="msg-content">'+text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')+'</div><div class="msg-time">Just now</div></div>';
+  chatMsgs.appendChild(d);scrollChat();
+}
+function createAriaBubble(){
+  var d=document.createElement('div');d.className='msg msg-aria';
+  d.innerHTML='<div class="msg-ava">A</div><div class="msg-body"><div class="msg-sender">ARIA</div><div class="msg-content"></div><div class="msg-time">Just now</div></div>';
+  chatMsgs.appendChild(d);scrollChat();return d;
+}
+function showTyping(){
+  if(document.getElementById('typingRow'))return;
+  var d=document.createElement('div');d.className='typing-row';d.id='typingRow';
+  d.innerHTML='<div class="msg-ava">A</div><div class="typing-dots"><span></span><span></span><span></span></div>';
+  chatMsgs.appendChild(d);scrollChat();
+}
+function hideTyping(){var el=document.getElementById('typingRow');if(el)el.remove();}
+function setChatBusy(b){chatInput.disabled=b;chatSend.disabled=b;chatBusy=b;}
+
+/* Register streaming handler for chat */
+if(poeOK){
+  poe.registerHandler('aria-chat',function(result){
+    var msg=result.responses[0];
+    hideTyping();
+    if(msg.status==='error'){
+      if(!streamBubble){streamBubble=createAriaBubble();}
+      streamBubble.classList.add('msg-error');
+      streamBubble.querySelector('.msg-content').innerHTML=renderMd('Sorry, I ran into an issue'+(msg.statusText?': '+msg.statusText:'')+'. Please try again.');
+      setChatBusy(false);streamBubble=null;scrollChat();
+    }else if(msg.status==='incomplete'){
+      if(!streamBubble||streamMsgId!==msg.messageId){streamBubble=createAriaBubble();streamMsgId=msg.messageId;}
+      streamBubble.querySelector('.msg-content').innerHTML=renderMd(msg.content);
+      scrollChat();
+    }else if(msg.status==='complete'){
+      if(!streamBubble||streamMsgId!==msg.messageId){streamBubble=createAriaBubble();}
+      streamBubble.querySelector('.msg-content').innerHTML=renderMd(msg.content);
+      chatHistory.push({role:'assistant',content:msg.content});
+      setChatBusy(false);streamBubble=null;streamMsgId=null;scrollChat();
+    }
+  });
+}
+
+function sendToARIA(userText){
+  if(chatBusy||!userText||!userText.trim())return;
+  userText=userText.trim();
+  addUserBubble(userText);
+  chatHistory.push({role:'user',content:userText});
+  chatActions.style.display='none';
+
+  if(!poeOK){
+    var b=createAriaBubble();
+    b.querySelector('.msg-content').innerHTML=renderMd('**I\'m ready to help!** Open this app on [Poe](https://poe.com) to chat with me live.\n\nOnce connected, I can search homes, analyze markets, negotiate offers, and guide the entire buying or selling process.');
+    return;
+  }
+
+  setChatBusy(true);showTyping();
+  streamBubble=null;streamMsgId=null;
+
+  var recent=chatHistory.slice(-10).map(function(m){return(m.role==='user'?'User':'ARIA')+': '+m.content;}).join('\n\n');
+  var prompt='@Claude-Sonnet-4.6 '+ARIA_SYS+'\n\nConversation:\n'+recent+'\n\nRespond as ARIA to the user\'s latest message.';
+
+  poe.sendUserMessage(prompt,{handler:'aria-chat',stream:true,openChat:false,parameters:{}}).catch(function(err){
+    hideTyping();setChatBusy(false);
+    var eb=createAriaBubble();eb.classList.add('msg-error');
+    var errMsg='Something went wrong. Please try again.';
+    if(err&&err.errorType==='USER_REJECTED_CONFIRMATION')errMsg='Message cancelled.';
+    eb.querySelector('.msg-content').textContent=errMsg;scrollChat();
+  });
+}
+
+chatSend.addEventListener('click',function(){sendToARIA(chatInput.value);chatInput.value='';});
+chatInput.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendToARIA(chatInput.value);chatInput.value='';}});
+
+/* Welcome message + quick actions */
+var wb=createAriaBubble();
+wb.querySelector('.msg-content').innerHTML=renderMd("**Welcome to Floor3D!** I'm ARIA, your AI Real Estate Intelligence Agent.\n\nI can help you:\n- **Search for homes** — tell me your criteria and I'll find matches\n- **Tour properties** — walk through homes in 3D with my narration\n- **Make offers & negotiate** — strategy, comps, and paperwork\n- **Navigate the full process** — from first search to closing day\n\nWhat are you looking for today?");
+
+[{label:'Find me a home',msg:"I'm looking to buy a home. Can you help me get started?"},
+ {label:'Help me sell',msg:"I want to sell my property. What's the best strategy?"},
+ {label:'Market insights',msg:"Give me a current real estate market overview — trends and what to expect."},
+ {label:'How does this work?',msg:"Explain how Floor3D works. What can you do for me as an AI realtor?"}
+].forEach(function(qa){
+  var b=document.createElement('button');b.className='qa-btn';b.textContent=qa.label;
+  b.addEventListener('click',function(){sendToARIA(qa.msg);});
+  chatActions.appendChild(b);
+});
+
+/* Hero buttons → chat */
+document.getElementById('heroBuy').addEventListener('click',function(){switchTab('chat');setTimeout(function(){sendToARIA("I'm looking to buy a home. Help me find the right property.");},300);});
+document.getElementById('heroSell').addEventListener('click',function(){switchTab('chat');setTimeout(function(){sendToARIA("I want to sell my property. What's the process?");},300);});
+
+/* ===== AGENT PAGE ===== */
+var caps=[
+  {icon:'eye',bg:'var(--gold-d)',color:'var(--gold)',title:'Show Homes 24/7',desc:'Virtual tours anytime'},
+  {icon:'search',bg:'rgba(99,102,241,.1)',color:'var(--blue)',title:'Floor Plan AI',desc:'2D to 3D in seconds'},
+  {icon:'dollar',bg:'rgba(34,197,94,.08)',color:'var(--green)',title:'Negotiate Offers',desc:'Smart strategy'},
+  {icon:'chart',bg:'var(--gold-d)',color:'var(--gold)',title:'Market Analysis',desc:'Comps & valuations'},
+  {icon:'handshake',bg:'rgba(99,102,241,.1)',color:'var(--blue)',title:'Close Deals',desc:'End-to-end'},
+  {icon:'globe',bg:'rgba(34,197,94,.08)',color:'var(--green)',title:'First-Person Tours',desc:'Walk any room live'}
+];
+var cg=document.getElementById('capsGrid');
+caps.forEach(function(c){var d=document.createElement('div');d.className='cap-card';d.innerHTML='<div class="cap-ic" style="background:'+c.bg+';color:'+c.color+'">'+ic(c.icon)+'</div><div><h5>'+c.title+'</h5><p>'+c.desc+'</p></div>';cg.appendChild(d);});
+
+var contacts=[
+  {icon:'phone',bg:'var(--gold-d)',color:'var(--gold)',title:'(415) 555-ARIA',desc:'Call or text anytime'},
+  {icon:'mail',bg:'rgba(99,102,241,.1)',color:'var(--blue)',title:'aria@floor3d.ai',desc:'Email — replies in minutes'},
+  {icon:'chat',bg:'rgba(34,197,94,.08)',color:'var(--green)',title:'Live Chat',desc:'Instant — tap to start',action:'chat'},
+  {icon:'wallet',bg:'var(--gold-d)',color:'var(--gold)',title:'PayPal Ready',desc:'Secure payments'}
+];
+var ctg=document.getElementById('contactGrid');
+contacts.forEach(function(c){var d=document.createElement('div');d.className='contact-card';d.innerHTML='<div class="contact-ic" style="background:'+c.bg+';color:'+c.color+'">'+ic(c.icon)+'</div><div><h5>'+c.title+'</h5><p>'+c.desc+'</p></div>';d.addEventListener('click',function(){if(c.action==='chat'){switchTab('chat');return;}showModal(c.title,c.desc+' — This channel is operational. ARIA is ready.',[{label:'OK',primary:true}]);});ctg.appendChild(d);});
+
+
+/* ====================================================
+   TOUR ENGINE (TE) — Three.js + Poe Embed API
+   ==================================================== */
+
+var TE={
+  state:'import',rooms:[],photos:{},idxData:null,activeRoomIdx:-1,viewMode:'overview',narrating:false,
+  three:{scene:null,camera:null,renderer:null,animFrame:null,roomGroups:[],centerX:6,centerZ:6,glowLight:null},
+  orbit:{theta:-0.5,phi:1.05,radius:15,targetTheta:-0.5,targetPhi:1.05,targetRadius:15,dragging:false,lastX:0,lastY:0},
+  fp:{active:false,posX:0,posY:0.9,posZ:0,yaw:0,pitch:0,dragging:false,lastX:0,lastY:0},
+  allPhotos:[],selectedPhotoIdx:-1,idxMode:'url',lbPhotos:[],lbIdx:0
+};
+
+var DEMO_ROOMS=[
+  {name:'Living Room',type:'living',x:2,y:5,w:38,h:30,sqft:420,desc:'Open-concept living with 12-foot ceilings, hardwood floors, and panoramic bay views.'},
+  {name:'Kitchen',type:'kitchen',x:42,y:5,w:30,h:30,sqft:280,desc:'Chef\'s kitchen with Sub-Zero fridge, Wolf range, marble countertops, and butler\'s pantry.'},
+  {name:'Dining Room',type:'dining',x:74,y:5,w:24,h:30,sqft:220,desc:'Formal dining room with statement chandelier and seating for ten.'},
+  {name:'Office',type:'office',x:2,y:37,w:22,h:22,sqft:180,desc:'Private home office with built-in shelving, fiber connectivity, and garden views.'},
+  {name:'Primary Suite',type:'bedroom',x:26,y:37,w:30,h:22,sqft:380,desc:'Primary suite with walk-in closet, fireplace, and spa ensuite with soaking tub.'},
+  {name:'Guest Bedroom',type:'bedroom',x:58,y:37,w:20,h:22,sqft:240,desc:'Guest bedroom with bay window, en-suite bath, and custom built-ins.'},
+  {name:'Media Room',type:'living',x:80,y:37,w:18,h:22,sqft:200,desc:'Dedicated media room with 4K projection, acoustic panels, and blackout shades.'},
+  {name:'Garage',type:'garage',x:2,y:61,w:32,h:25,sqft:640,desc:'Two-car garage with EV charging, epoxy floors, and direct mudroom entry.'},
+  {name:'Rooftop Deck',type:'other',x:36,y:61,w:62,h:25,sqft:500,desc:'Entertainer\'s rooftop with outdoor kitchen, fire pit, and 360° city views.'}
+];
+var DEMO_IDX={address:'2847 Pacific Heights Blvd',city:'San Francisco',state:'CA',price:3250000,beds:5,baths:4.5,sqft:4280,mlsNumber:'SF-2847-PH',description:'Exceptional Pacific Heights trophy property with bespoke finishes throughout.'};
+
+var ROOM_COLORS={living:0x1A2340,kitchen:0x1A1530,bedroom:0x0E1A20,bathroom:0x0D1530,office:0x1A1508,garage:0x111111,dining:0x1E1020,other:0x141428};
+var ROOM_ACCENTS={living:0xCDA952,kitchen:0x6366F1,bedroom:0x22C55E,bathroom:0x38BDF8,office:0xF59E0B,garage:0x9CA3AF,dining:0xEC4899,other:0x8888A0};
+
+/* --- Import zone setup --- */
+var fpZone=document.getElementById('fpZone');
+var fpInput=document.getElementById('fpInput');
+var fpLoaded=document.getElementById('fpLoaded');
+TE.fpDataUrl=null;TE.fpMime=null;
+
+function setupDropZone(zone,input,onFiles){
+  zone.addEventListener('dragover',function(e){e.preventDefault();zone.classList.add('dragover');});
+  zone.addEventListener('dragleave',function(){zone.classList.remove('dragover');});
+  zone.addEventListener('drop',function(e){e.preventDefault();zone.classList.remove('dragover');if(e.dataTransfer.files.length)onFiles(e.dataTransfer.files);});
+  input.addEventListener('change',function(){if(input.files.length)onFiles(input.files);});
+}
+
+setupDropZone(fpZone,fpInput,function(files){
+  var file=files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    TE.fpDataUrl=e.target.result;
+    TE.fpMime=file.type||'image/jpeg';
+    fpLoaded.style.display='flex';
+    fpLoaded.innerHTML='<div class="ti-zone-loaded"><div><div class="tzl-name">'+file.name+'</div><div class="tzl-sub">Ready for analysis</div></div><button class="tzl-clear" id="fpClear">&#x2715;</button></div>';
+    document.getElementById('fpClear').addEventListener('click',function(ev){ev.stopPropagation();TE.fpDataUrl=null;TE.fpMime=null;fpLoaded.style.display='none';fpZone.classList.remove('loaded');checkGenReady();});
+    fpZone.classList.add('loaded');checkGenReady();
+  };
+  reader.readAsDataURL(file);
+});
+
+var photosZone=document.getElementById('photosZone');
+var photosInput=document.getElementById('photosInput');
+setupDropZone(photosZone,photosInput,function(files){
+  Array.from(files).forEach(function(file){
+    var reader=new FileReader();
+    reader.onload=function(e){TE.allPhotos.push({base64:e.target.result,name:file.name,assignedRoom:''});renderPhotoGrid();};
+    reader.readAsDataURL(file);
+  });
+  photosZone.classList.add('loaded');
+  document.getElementById('photoAssignSection').style.display='block';
+});
+
+function renderPhotoGrid(){
+  var grid=document.getElementById('photoGrid');grid.innerHTML='';
+  TE.allPhotos.forEach(function(ph,i){
+    var d=document.createElement('div');d.className='photo-thumb'+(TE.selectedPhotoIdx===i?' selected':'');
+    d.innerHTML='<img src="'+ph.base64+'" alt="Photo '+i+'"><div class="pt-room">'+(ph.assignedRoom||'Unassigned')+'</div>';
+    d.addEventListener('click',function(){TE.selectedPhotoIdx=i;renderPhotoGrid();document.getElementById('photoAssignBar').style.display='block';buildAssignRoomBtns();});
+    grid.appendChild(d);
+  });
+}
+function buildAssignRoomBtns(){
+  var bar=document.getElementById('paRoomBtns');bar.innerHTML='';
+  var rooms=TE.rooms.length?TE.rooms:DEMO_ROOMS;
+  rooms.forEach(function(r){
+    var b=document.createElement('button');
+    b.className='pa-btn'+(TE.selectedPhotoIdx>=0&&TE.allPhotos[TE.selectedPhotoIdx]&&TE.allPhotos[TE.selectedPhotoIdx].assignedRoom===r.name?' active':'');
+    b.textContent=r.name;
+    b.addEventListener('click',function(){
+      if(TE.selectedPhotoIdx<0)return;
+      TE.allPhotos[TE.selectedPhotoIdx].assignedRoom=r.name;
+      if(!TE.photos[r.name])TE.photos[r.name]=[];
+      TE.photos[r.name].push(TE.allPhotos[TE.selectedPhotoIdx].base64);
+      renderPhotoGrid();buildAssignRoomBtns();
+    });
+    bar.appendChild(b);
+  });
+}
+
+/* Auto-assign photos with AI */
+document.getElementById('autoAssignBtn').addEventListener('click',async function(){
+  if(!TE.allPhotos.length)return;
+  var btn=this;btn.textContent='Assigning...';btn.disabled=true;
+  var rooms=TE.rooms.length?TE.rooms:DEMO_ROOMS;
+  for(var i=0;i<TE.allPhotos.length;i++){
+    var ph=TE.allPhotos[i];
+    if(ph.assignedRoom)continue;
+    if(!poeOK){ph.assignedRoom=rooms[i%rooms.length].name;continue;}
+    try{
+      var file=base64ToFile(ph.base64,'photo.jpg','image/jpeg');
+      var resp=await sendAndWait('@Claude-Sonnet-4.6 What room does this real estate photo show? Reply with exactly ONE word: living, kitchen, bedroom, bathroom, office, garage, dining, deck, or other. Nothing else.',{attachments:[file]});
+      var roomType=(resp||'other').trim().toLowerCase().replace(/[^a-z]/g,'');
+      var matched=rooms.find(function(r){return r.type===roomType;})||rooms[0];
+      ph.assignedRoom=matched.name;
+      if(!TE.photos[matched.name])TE.photos[matched.name]=[];
+      TE.photos[matched.name].push(ph.base64);
+    }catch(e){ph.assignedRoom=rooms[i%rooms.length].name;}
+  }
+  renderPhotoGrid();btn.textContent='Auto-Assign with AI';btn.disabled=false;
+});
+
+/* IDX tabs */
+document.getElementById('idxTabs').addEventListener('click',function(e){
+  var b=e.target.closest('.idx-tab');if(!b)return;
+  TE.idxMode=b.dataset.idx;
+  document.querySelectorAll('.idx-tab').forEach(function(t){t.classList.remove('active');});b.classList.add('active');
+  document.querySelectorAll('.idx-pane').forEach(function(p){p.style.display='none';});
+  var pane=document.getElementById(TE.idxMode==='json'?'idxJson':TE.idxMode==='manual'?'idxManual':'idxUrl');
+  if(pane)pane.style.display='block';
+});
+
+/* IDX JSON paste */
+document.getElementById('idxJsonInput').addEventListener('input',function(){
+  var val=this.value.trim();var status=document.getElementById('idxJsonStatus');
+  if(!val){TE.idxData=null;hideIdxPreview();return;}
+  try{TE.idxData=JSON.parse(val);status.textContent='✓ Valid JSON — '+Object.keys(TE.idxData).length+' fields';status.style.color='var(--green)';showIdxPreview(TE.idxData);checkGenReady();}
+  catch(e){status.textContent='✗ Invalid JSON';status.style.color='var(--red)';TE.idxData=null;hideIdxPreview();}
+});
+
+/* IDX URL fetch via Poe */
+document.getElementById('idxFetchBtn').addEventListener('click',async function(){
+  var url=document.getElementById('idxUrlInput').value.trim();if(!url)return;
+  var status=document.getElementById('idxUrlStatus');
+  var btn=this;btn.textContent='Fetching...';btn.disabled=true;
+  status.textContent='ARIA is reading the listing...';status.style.color='var(--gold)';
+  try{
+    var prompt='@Claude-Sonnet-4.6 Look up this real estate listing: '+url+'\n\nReturn ONLY valid JSON (no markdown, no explanation) with these fields: address, city, state, price (number), beds (number), baths (number), sqft (number), description (string), mlsNumber (string). If you cannot find it, provide your best estimate from the URL.';
+    var resp=await sendAndWait(prompt,{parameters:{web_search:true}});
+    TE.idxData=parseBotResponseJson(resp);
+    status.textContent='✓ Listing data fetched';status.style.color='var(--green)';
+    showIdxPreview(TE.idxData);checkGenReady();
+  }catch(e){
+    status.textContent='Could not parse listing. Try Paste JSON or Manual.';status.style.color='var(--red)';
+  }finally{btn.textContent='Fetch with AI';btn.disabled=false;}
+});
+
+/* Manual IDX */
+['mAddress','mPrice','mBeds','mBaths','mSqft','mMls','mDesc'].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.addEventListener('input',readManualIDX);
+});
+function readManualIDX(){
+  var addr=document.getElementById('mAddress').value.trim();
+  if(!addr){TE.idxData=null;hideIdxPreview();return;}
+  TE.idxData={address:addr,price:parseFloat(document.getElementById('mPrice').value)||0,beds:parseFloat(document.getElementById('mBeds').value)||0,baths:parseFloat(document.getElementById('mBaths').value)||0,sqft:parseFloat(document.getElementById('mSqft').value)||0,mlsNumber:document.getElementById('mMls').value.trim(),description:document.getElementById('mDesc').value.trim()};
+  showIdxPreview(TE.idxData);checkGenReady();
+}
+
+function showIdxPreview(d){var el=document.getElementById('idxPreview');el.style.display='block';var price=d.price?'$'+Number(d.price).toLocaleString():'—';el.innerHTML='<strong>'+(d.address||'—')+(d.city?', '+d.city:'')+'</strong>'+price+' · '+(d.beds||'—')+' bd · '+(d.baths||'—')+' ba · '+(d.sqft?Number(d.sqft).toLocaleString()+' sqft':'—');}
+function hideIdxPreview(){document.getElementById('idxPreview').style.display='none';}
+function checkGenReady(){document.getElementById('tiGenBtn').disabled=!(TE.fpDataUrl||TE.idxData||TE.allPhotos.length);}
+
+/* Generate / Demo buttons */
+document.getElementById('tiGenBtn').addEventListener('click',function(){if(TE.fpDataUrl){TE.generateFromFloorPlan();}else{TE.buildTour(DEMO_ROOMS,TE.idxData||DEMO_IDX);}});
+document.getElementById('tiDemoBtn').addEventListener('click',function(){TE.buildTour(DEMO_ROOMS,DEMO_IDX);});
+document.getElementById('tmReimport').addEventListener('click',function(){TE.setState('import');});
+
+/* --- Floor plan analysis via Poe Vision --- */
+TE.generateFromFloorPlan=async function(){
+  TE.setState('analyzing');
+  var status=document.getElementById('taStatus');
+  try{
+    status.textContent='Sending blueprint to vision model…';
+    if(!poeOK)throw new Error('No Poe API');
+    var file=base64ToFile(TE.fpDataUrl,'floorplan.'+(TE.fpMime.split('/')[1]||'jpg'),TE.fpMime);
+    status.textContent='Identifying room boundaries and types…';
+    var resp=await sendAndWait('@Claude-Sonnet-4.6 You are analyzing a 2D floor plan. Extract all visible rooms. Return ONLY a valid JSON array of room objects. Each: name (string), type (one of: living, kitchen, bedroom, bathroom, office, garage, dining, other), x (left 0-100), y (top 0-100), w (width 0-100), h (height 0-100), sqft (estimated number), desc (one-sentence description). Return 5-12 rooms.',{attachments:[file]});
+    status.textContent='Parsing room data…';
+    var rooms=parseBotResponseJson(resp);
+    if(!Array.isArray(rooms))rooms=[rooms];
+    if(!Array.isArray(rooms)||!rooms.length)throw new Error('Empty');
+    status.textContent='Building 3D scene…';
+    TE.buildTour(rooms,TE.idxData||DEMO_IDX);
+  }catch(e){
+    status.textContent='Using smart defaults…';
+    await new Promise(function(r){setTimeout(r,500);});
+    TE.buildTour(DEMO_ROOMS,TE.idxData||DEMO_IDX);
+  }
+};
+
+/* --- Build Tour --- */
+TE.buildTour=function(rooms,idx){
+  TE.rooms=rooms;TE.idxData=idx;
+  buildAssignRoomBtns();TE.buildHUD(idx);TE.buildRoomButtons(rooms);
+  TE.setState('tour');
+  setTimeout(function(){TE.initThree();TE.buildScene(rooms);},100);
+};
+TE.buildHUD=function(idx){
+  if(!idx)return;
+  document.getElementById('hudPrice').textContent=idx.price?'$'+Number(idx.price).toLocaleString():'$—';
+  document.getElementById('hudAddress').textContent=(idx.address||'—')+(idx.city?', '+idx.city:'');
+  document.getElementById('hudStats').textContent=(idx.beds||'—')+' BD · '+(idx.baths||'—')+' BA · '+(idx.sqft?Number(idx.sqft).toLocaleString()+' sqft':'—');
+};
+TE.buildRoomButtons=function(rooms){
+  var c=document.getElementById('tmRoomBtns');c.innerHTML='';
+  rooms.forEach(function(r,i){var b=document.createElement('button');b.className='tm-room-btn';b.textContent=r.name;b.addEventListener('click',function(){TE.selectRoom(i);});c.appendChild(b);});
+};
+TE.setState=function(s){
+  TE.state=s;
+  document.getElementById('tourImport').style.display=s==='import'?'block':'none';
+  document.getElementById('tourAnalyzing').style.display=s==='analyzing'?'flex':'none';
+  document.getElementById('tourMain').style.display=s==='tour'?'flex':'none';
+  if(s!=='tour'&&TE.three.animFrame){cancelAnimationFrame(TE.three.animFrame);TE.three.animFrame=null;}
+  if(s==='tour')setTimeout(function(){TE.resizeRenderer();},200);
+};
+
+/* --- Three.js Init --- */
+TE.initThree=function(){
+  if(!window.THREE)return;
+  var canvas=document.getElementById('tourCanvas');
+  var viewer=document.getElementById('tmViewer');
+  if(TE.three.renderer){try{TE.three.renderer.dispose();}catch(e){}TE.three.renderer=null;}
+  if(TE.three.animFrame){cancelAnimationFrame(TE.three.animFrame);TE.three.animFrame=null;}
+  var W=viewer.clientWidth||800,H=viewer.clientHeight||420;
+  var scene=new THREE.Scene();scene.background=new THREE.Color(0x06060E);scene.fog=new THREE.FogExp2(0x06060E,0.04);
+  var camera=new THREE.PerspectiveCamera(55,W/H,0.1,200);
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(W,H);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene.add(new THREE.AmbientLight(0xffffff,0.35));
+  var dir=new THREE.DirectionalLight(0xfff5e0,1.0);dir.position.set(8,12,8);dir.castShadow=true;dir.shadow.mapSize.width=1024;dir.shadow.mapSize.height=1024;scene.add(dir);
+  var fill=new THREE.DirectionalLight(0x6060aa,0.3);fill.position.set(-8,4,-8);scene.add(fill);
+  var glowLight=new THREE.PointLight(0xCDA952,0,8);glowLight.position.set(6,2,6);scene.add(glowLight);
+  var grid=new THREE.GridHelper(20,20,0x1a1a3a,0x111126);grid.position.y=-0.01;scene.add(grid);
+  var gGeo=new THREE.PlaneGeometry(24,24);var gMat=new THREE.MeshLambertMaterial({color:0x060610,side:THREE.DoubleSide});
+  var ground=new THREE.Mesh(gGeo,gMat);ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+  TE.three.scene=scene;TE.three.camera=camera;TE.three.renderer=renderer;TE.three.glowLight=glowLight;
+  TE.updateOrbitCamera();TE.startRenderLoop();TE.setupOrbitControls(canvas,viewer);
+};
+
+/* --- Build Scene --- */
+TE.buildScene=function(rooms){
+  var T=window.THREE;if(!T||!TE.three.scene)return;
+  var scene=TE.three.scene;
+  TE.three.roomGroups.forEach(function(g){scene.remove(g.group);});TE.three.roomGroups=[];
+  document.getElementById('roomLabels').innerHTML='';
+  var SCALE=0.12,WALL_H=1.15,WALL_T=0.055;
+  var sumX=0,sumZ=0;
+  rooms.forEach(function(r){sumX+=(r.x+r.w/2)*SCALE;sumZ+=(r.y+r.h/2)*SCALE;});
+  TE.three.centerX=sumX/rooms.length;TE.three.centerZ=sumZ/rooms.length;
+  rooms.forEach(function(r,idx){
+    var cx=(r.x+r.w/2)*SCALE,cz=(r.y+r.h/2)*SCALE,rw=r.w*SCALE,rd=r.h*SCALE;
+    var type=r.type||'other';var floorColor=ROOM_COLORS[type]||ROOM_COLORS.other;var accentColor=ROOM_ACCENTS[type]||ROOM_ACCENTS.other;
+    var group=new THREE.Group();
+    var floorGeo=new THREE.PlaneGeometry(rw-WALL_T*2,rd-WALL_T*2);var floorMat=new THREE.MeshLambertMaterial({color:floorColor,side:THREE.DoubleSide});
+    var floor=new THREE.Mesh(floorGeo,floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(cx,0.001,cz);floor.receiveShadow=true;group.add(floor);
+    var wallMat=new THREE.MeshLambertMaterial({color:floorColor,side:THREE.DoubleSide,transparent:true,opacity:0.28});
+    [{x:cx,y:WALL_H/2,z:cz-rd/2,sx:rw,sy:WALL_H,sz:WALL_T},{x:cx,y:WALL_H/2,z:cz+rd/2,sx:rw,sy:WALL_H,sz:WALL_T},{x:cx-rw/2,y:WALL_H/2,z:cz,sx:WALL_T,sy:WALL_H,sz:rd},{x:cx+rw/2,y:WALL_H/2,z:cz,sx:WALL_T,sy:WALL_H,sz:rd}].forEach(function(w){
+      var geo=new THREE.BoxGeometry(w.sx,w.sy,w.sz);var mesh=new THREE.Mesh(geo,wallMat.clone());mesh.position.set(w.x,w.y,w.z);mesh.castShadow=true;group.add(mesh);
+    });
+    var edgeGeo=new THREE.BoxGeometry(rw,WALL_H,rd);var edgesMesh=new THREE.EdgesGeometry(edgeGeo);
+    var edgeMat=new THREE.LineBasicMaterial({color:accentColor,opacity:0.35,transparent:true});
+    var edges=new THREE.LineSegments(edgesMesh,edgeMat);edges.position.set(cx,WALL_H/2,cz);group.add(edges);
+    var topGeo=new THREE.PlaneGeometry(rw,rd);var topMat=new THREE.MeshBasicMaterial({color:accentColor,transparent:true,opacity:0.04,side:THREE.DoubleSide});
+    var top=new THREE.Mesh(topGeo,topMat);top.rotation.x=-Math.PI/2;top.position.set(cx,WALL_H,cz);group.add(top);
+    scene.add(group);
+    var labelEl=document.createElement('div');labelEl.className='room-label-container';
+    var lbl=document.createElement('div');lbl.className='room-label';lbl.textContent=r.name;labelEl.appendChild(lbl);
+    document.getElementById('roomLabels').appendChild(labelEl);
+    TE.three.roomGroups.push({group:group,floor:floor,edges:edges,edgeMat:edgeMat,accentColor:accentColor,cx:cx,cz:cz,room:r,idx:idx,labelEl:labelEl,labelInner:lbl,roomRef:r});
+    floor.userData={roomIdx:idx};
+  });
+  TE.setupRaycasting();TE.updateOrbitCamera();
+};
+
+/* --- Raycasting --- */
+TE.setupRaycasting=function(){
+  var canvas=document.getElementById('tourCanvas');var raycaster=new THREE.Raycaster();var mouse=new THREE.Vector2();
+  canvas.addEventListener('click',function(e){
+    if(TE.orbit.dragging||TE.fp.active)return;
+    var rect=canvas.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(mouse,TE.three.camera);
+    var floors=TE.three.roomGroups.map(function(g){return g.floor;});var hits=raycaster.intersectObjects(floors);
+    if(hits.length)TE.selectRoom(hits[0].object.userData.roomIdx);
+  });
+};
+
+/* --- Room Selection --- */
+TE.selectRoom=function(idx){
+  TE.activeRoomIdx=idx;var room=TE.rooms[idx];
+  document.getElementById('hudRoom').style.display='block';
+  document.getElementById('hudRoom').textContent=room.name+' · '+(room.sqft?room.sqft+' sqft':'');
+  TE.three.roomGroups.forEach(function(g,i){
+    var isA=i===idx;g.edgeMat.opacity=isA?0.95:0.35;g.edgeMat.color.setHex(isA?0xCDA952:g.accentColor);
+    g.labelInner.classList.toggle('active-label',isA);
+    g.floor.material.color.setHex(isA?0x2a2a50:ROOM_COLORS[g.roomRef.type||'other']);
+  });
+  if(TE.three.glowLight){var g=TE.three.roomGroups[idx];TE.three.glowLight.position.set(g.cx,1.5,g.cz);TE.three.glowLight.intensity=1.5;TE.three.glowLight.color.setHex(g.accentColor);}
+  if(!TE.fp.active){var g2=TE.three.roomGroups[idx];TE.three.centerX=g2.cx;TE.three.centerZ=g2.cz;TE.orbit.targetRadius=11;}
+  document.querySelectorAll('.tm-room-btn').forEach(function(b,i){b.classList.toggle('active',i===idx);});
+  TE.updatePhotoStrip(room);TE.narrateRoom(room);
+};
+
+/* --- Photo Strip --- */
+TE.updatePhotoStrip=function(room){
+  var strip=document.getElementById('tmPhotoStrip');strip.innerHTML='';
+  var photos=TE.photos[room.name]||[];
+  if(!photos.length){
+    var ph=document.createElement('div');ph.className='tm-photo-placeholder';ph.innerHTML='<span style="font-size:18px">&#x1F4F7;</span><span>Add photos</span>';
+    ph.addEventListener('click',function(){document.getElementById('photosInput').click();});strip.appendChild(ph);
+    for(var i=0;i<4;i++){var emp=document.createElement('div');emp.className='tm-photo-item tm-photo-empty';emp.textContent='—';strip.appendChild(emp);}
+  }else{
+    photos.forEach(function(src,pi){
+      var d=document.createElement('div');d.className='tm-photo-item'+(pi===0?' active-photo':'');
+      var img=document.createElement('img');img.src=src;img.alt='Room photo';d.appendChild(img);
+      d.addEventListener('click',function(){TE.openLightbox(photos,pi);});strip.appendChild(d);
+    });
+  }
+};
+
+/* --- Narration via Poe streaming --- */
+if(poeOK){
+  poe.registerHandler('tour-narrate',function(result){
+    var msg=result.responses[0];var narEl=document.getElementById('tmNarText');
+    if(msg.status==='error'){narEl.innerHTML='<em>Unable to narrate — try again.</em>';TE.narrating=false;}
+    else if(msg.status==='incomplete'){narEl.innerHTML=renderMd(msg.content);}
+    else if(msg.status==='complete'){narEl.innerHTML=renderMd(msg.content);TE.narrating=false;}
+  });
+}
+
+TE.narrateRoom=function(room){
+  if(TE.narrating)return;TE.narrating=true;
+  var narEl=document.getElementById('tmNarText');
+  narEl.innerHTML=ic('loader','ic-spin')+' <em>ARIA is describing the '+room.name+'…</em>';
+  var idx=TE.idxData;
+  var context=idx?'Property: '+idx.address+' — $'+Number(idx.price||0).toLocaleString()+', '+idx.beds+' bd/'+idx.baths+' ba, '+idx.sqft+' sqft':'Luxury property';
+  if(!poeOK){
+    setTimeout(function(){narEl.innerHTML=renderMd('**'+room.name+'** ('+(room.sqft||'')+' sqft)\n\n'+(room.desc||'A beautifully appointed space.'));TE.narrating=false;},300);
+    return;
+  }
+  var prompt='@Claude-Sonnet-4.6 You are ARIA, an AI realtor giving a live 3D virtual tour. '+context+'. Client entered the '+room.name+' (~'+room.sqft+' sqft). Describe it vividly in 2-3 sentences. Be warm, professional. Highlight one standout feature. Context: '+(room.desc||'')+'. Use **bold** for emphasis.';
+  poe.sendUserMessage(prompt,{handler:'tour-narrate',stream:true,openChat:false,parameters:{}}).catch(function(){
+    narEl.innerHTML=renderMd('**'+room.name+'** ('+(room.sqft||'')+' sqft)\n\n'+(room.desc||'A beautifully appointed space.'));TE.narrating=false;
+  });
+};
+
+/* --- View Modes --- */
+document.querySelectorAll('.tm-mode-btn').forEach(function(btn){btn.addEventListener('click',function(){TE.setViewMode(btn.dataset.vmode);});});
+TE.setViewMode=function(mode){
+  if(TE.fp.active)TE.exitFirstPerson();
+  TE.viewMode=mode;
+  document.querySelectorAll('.tm-mode-btn').forEach(function(b){b.classList.toggle('active',b.dataset.vmode===mode);});
+  var hint=document.getElementById('tmHint');
+  if(mode==='overview'){hint.textContent='Drag to orbit · Scroll to zoom · Click a room';hint.style.display='block';TE.updateOrbitCamera();}
+  else if(mode==='firstperson'){TE.enterFirstPerson(TE.activeRoomIdx>=0?TE.activeRoomIdx:0);hint.textContent='Drag to look around · ESC to exit';}
+};
+
+/* --- First-Person --- */
+TE.enterFirstPerson=function(roomIdx){
+  if(!TE.three.camera)return;TE.fp.active=true;
+  var g=TE.three.roomGroups[roomIdx]||TE.three.roomGroups[0];if(!g)return;
+  TE.fp.posX=g.cx;TE.fp.posY=0.9;TE.fp.posZ=g.cz;TE.fp.yaw=0;TE.fp.pitch=0;
+  document.getElementById('fpOverlay').classList.add('show');document.getElementById('tmHint').style.display='none';
+  document.getElementById('tourCanvas').style.cursor='crosshair';TE.updateFPCamera();
+};
+TE.updateFPCamera=function(){
+  if(!TE.three.camera||!TE.fp.active)return;var cam=TE.three.camera;
+  cam.position.set(TE.fp.posX,TE.fp.posY,TE.fp.posZ);
+  cam.lookAt(TE.fp.posX+Math.sin(TE.fp.yaw)*Math.cos(TE.fp.pitch),TE.fp.posY+Math.sin(TE.fp.pitch),TE.fp.posZ+Math.cos(TE.fp.yaw)*Math.cos(TE.fp.pitch));
+};
+TE.exitFirstPerson=function(){
+  TE.fp.active=false;document.getElementById('fpOverlay').classList.remove('show');
+  document.getElementById('tourCanvas').style.cursor='grab';document.getElementById('tmHint').style.display='block';TE.updateOrbitCamera();
+};
+document.getElementById('fpExitBtn').addEventListener('click',function(){TE.setViewMode('overview');});
+
+/* --- Orbit Camera --- */
+TE.updateOrbitCamera=function(){
+  if(!TE.three.camera)return;var cam=TE.three.camera;var o=TE.orbit;
+  cam.position.x=TE.three.centerX+o.radius*Math.sin(o.phi)*Math.sin(o.theta);
+  cam.position.y=o.radius*Math.cos(o.phi);
+  cam.position.z=TE.three.centerZ+o.radius*Math.sin(o.phi)*Math.cos(o.theta);
+  cam.lookAt(TE.three.centerX,0,TE.three.centerZ);
+};
+TE.setupOrbitControls=function(canvas){
+  var o=TE.orbit;
+  function onStart(x,y){if(TE.fp.active){TE.fp.dragging=true;TE.fp.lastX=x;TE.fp.lastY=y;return;}o.dragging=true;o.lastX=x;o.lastY=y;canvas.classList.add('grabbing');}
+  function onMove(x,y){
+    if(TE.fp.dragging){TE.fp.yaw+=(x-TE.fp.lastX)*0.005;TE.fp.pitch=Math.max(-0.8,Math.min(0.8,TE.fp.pitch-(y-TE.fp.lastY)*0.005));TE.fp.lastX=x;TE.fp.lastY=y;TE.updateFPCamera();return;}
+    if(!o.dragging)return;o.targetTheta+=(x-o.lastX)*0.006;o.targetPhi=Math.max(0.18,Math.min(1.45,o.targetPhi-(y-o.lastY)*0.006));o.lastX=x;o.lastY=y;
+  }
+  function onEnd(){o.dragging=false;TE.fp.dragging=false;canvas.classList.remove('grabbing');}
+  canvas.addEventListener('mousedown',function(e){onStart(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',function(e){onMove(e.clientX,e.clientY);});
+  window.addEventListener('mouseup',onEnd);
+  canvas.addEventListener('touchstart',function(e){if(e.touches.length===1)onStart(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  canvas.addEventListener('touchmove',function(e){if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+  canvas.addEventListener('touchend',onEnd,{passive:true});
+  canvas.addEventListener('wheel',function(e){e.preventDefault();o.targetRadius=Math.max(5,Math.min(22,o.targetRadius+e.deltaY*0.025));},{passive:false});
+};
+
+/* --- Render Loop --- */
+TE.startRenderLoop=function(){
+  var o=TE.orbit,LERP=0.08;
+  function loop(){
+    if(!TE.three.renderer)return;TE.three.animFrame=requestAnimationFrame(loop);
+    if(!TE.fp.active){o.theta+=(o.targetTheta-o.theta)*LERP;o.phi+=(o.targetPhi-o.phi)*LERP;o.radius+=(o.targetRadius-o.radius)*LERP;TE.updateOrbitCamera();}
+    TE.updateRoomLabels();
+    if(TE.three.glowLight&&TE.activeRoomIdx>=0)TE.three.glowLight.intensity=1.3+Math.sin(Date.now()*0.003)*0.2;
+    TE.three.renderer.render(TE.three.scene,TE.three.camera);
+  }
+  loop();
+};
+TE.updateRoomLabels=function(){
+  if(!TE.three.camera||!TE.three.renderer)return;
+  var canvas=document.getElementById('tourCanvas');var rect=canvas.getBoundingClientRect();
+  TE.three.roomGroups.forEach(function(g){
+    var pos=new THREE.Vector3(g.cx,1.35,g.cz);pos.project(TE.three.camera);
+    var x=(pos.x*0.5+0.5)*rect.width,y=(-pos.y*0.5+0.5)*rect.height;
+    if(pos.z>1||x<0||x>rect.width||y<0||y>rect.height){g.labelEl.style.display='none';return;}
+    g.labelEl.style.display='block';g.labelEl.style.left=x+'px';g.labelEl.style.top=y+'px';
+  });
+};
+TE.resizeRenderer=function(){
+  if(!TE.three.renderer||!TE.three.camera)return;
+  var v=document.getElementById('tmViewer');var W=v.clientWidth,H=v.clientHeight;if(!W||!H)return;
+  TE.three.renderer.setSize(W,H);TE.three.camera.aspect=W/H;TE.three.camera.updateProjectionMatrix();
+};
+window.addEventListener('resize',function(){if(TE.state==='tour')TE.resizeRenderer();});
+
+/* --- Lightbox --- */
+TE.openLightbox=function(photos,startIdx){TE.lbPhotos=photos;TE.lbIdx=startIdx;document.getElementById('plbImg').src=photos[startIdx];document.getElementById('photoLightbox').classList.add('show');};
+document.getElementById('plbClose').addEventListener('click',function(){document.getElementById('photoLightbox').classList.remove('show');});
+document.getElementById('photoLightbox').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+document.getElementById('plbPrev').addEventListener('click',function(){TE.lbIdx=(TE.lbIdx-1+TE.lbPhotos.length)%TE.lbPhotos.length;document.getElementById('plbImg').src=TE.lbPhotos[TE.lbIdx];});
+document.getElementById('plbNext').addEventListener('click',function(){TE.lbIdx=(TE.lbIdx+1)%TE.lbPhotos.length;document.getElementById('plbImg').src=TE.lbPhotos[TE.lbIdx];});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){document.getElementById('photoLightbox').classList.remove('show');if(TE.fp.active)TE.setViewMode('overview');}
+  if(e.key==='ArrowLeft'&&document.getElementById('photoLightbox').classList.contains('show'))document.getElementById('plbPrev').click();
+  if(e.key==='ArrowRight'&&document.getElementById('photoLightbox').classList.contains('show'))document.getElementById('plbNext').click();
+});
+
+})();
+</script>
+</body>
+</html>
+

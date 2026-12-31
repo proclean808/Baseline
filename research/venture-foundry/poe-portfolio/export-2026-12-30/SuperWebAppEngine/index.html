@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YC SuperWebAppEngine | AI Startup Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #5D5CDE;
+            --yc-orange: #FF6154;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tab-active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-inactive {
+            background: transparent;
+            color: #6B7280;
+        }
+
+        .tab-inactive:hover {
+            background: #F3F4F6;
+            color: #374151;
+        }
+
+        .dark .tab-inactive:hover {
+            background: #374151;
+            color: #D1D5DB;
+        }
+
+        .yc-gradient {
+            background: linear-gradient(135deg, #FF6B00 0%, #0080FF 100%);
+        }
+
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(93, 92, 222, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(93, 92, 222, 0.6); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .metric-card {
+            transition: all 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        .toast {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-online { background-color: var(--success); }
+        .status-warning { background-color: var(--warning); }
+        .status-error { background-color: var(--error); }
+        .status-offline { background-color: #6B7280; }
+
+        .feature-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: scale(1.02);
+        }
+
+        .feature-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <!-- Error System Overlay -->
+    <div id="errorOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="flex items-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6 text-red-500 mr-3"></i>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white" id="errorTitle">System Error</h3>
+            </div>
+            <p class="text-gray-600 dark:text-gray-400 mb-4" id="errorMessage">An unexpected error occurred.</p>
+            <div class="flex items-center mb-4" id="errorDetails" style="display: none;">
+                <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded text-sm font-mono text-gray-700 dark:text-gray-300 w-full">
+                    <span id="errorCode"></span>
+                </div>
+            </div>
+            <div class="flex space-x-3">
+                <button id="errorRetry" class="flex-1 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition-colors">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 inline mr-2"></i>Retry
+                </button>
+                <button id="errorDismiss" class="flex-1 bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-600 transition-colors">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-40 space-y-2"></div>
+
+    <!-- System Status Bar -->
+    <div id="systemStatus" class="bg-green-500 text-white text-center py-1 text-sm">
+        <span class="status-indicator status-online"></span>
+        <span id="statusText">All systems operational</span>
+        <span id="connectionStatus" class="ml-4">Connected</span>
+    </div>
+
+    <!-- Header -->
+    <header class="yc-gradient text-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                    <i data-lucide="rocket" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-lg font-bold">YC SuperWebAppEngine</h1>
+                    <p class="text-xs opacity-90 mb-2">AI Startup Platform</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="fullProfileBtn" class="text-xs text-white bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded transition-colors">
+                            View Full Profile
+                        </button>
+                        <a href="https://poe.com/AcceleratorYC" target="_blank" class="text-xs text-white bg-purple-600 hover:bg-purple-700 px-2 py-1 rounded transition-colors">
+                            View NexusYC Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2 ml-4">
+                    <button id="refreshAppsBtn" class="text-xs text-white bg-green-600 hover:bg-green-700 px-3 py-2 rounded transition-colors flex items-center">
+                        <i data-lucide="refresh-cw" class="w-3 h-3 mr-1"></i>
+                        Refresh Apps
+                    </button>
+                    <button id="statusReportBtn" class="text-xs text-white bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded transition-colors flex items-center opacity-50 cursor-not-allowed" disabled>
+                        <i data-lucide="activity" class="w-3 h-3 mr-1"></i>
+                        Status Report
+                    </button>
+                    <button id="errorLogBtn" class="text-xs text-white bg-red-600 hover:bg-red-700 px-3 py-2 rounded transition-colors flex items-center">
+                        <i data-lucide="bug" class="w-3 h-3 mr-1"></i>
+                        <span id="errorCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex space-x-1" id="tabContainer">
+                <button class="tab-button tab-active px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 inline mr-2"></i>Dashboard
+                </button>
+                <button class="tab-button tab-inactive px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="splycr">
+                    <i data-lucide="dna" class="w-4 h-4 inline mr-2"></i>SPLYCR
+                </button>
+                <button class="tab-button tab-inactive px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="validator">
+                    <i data-lucide="check-circle" class="w-4 h-4 inline mr-2"></i>Validator
+                </button>
+                <button class="tab-button tab-inactive px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="builder">
+                    <i data-lucide="hammer" class="w-4 h-4 inline mr-2"></i>Builder
+                </button>
+                <button class="tab-button tab-inactive px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="analytics">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 inline mr-2"></i>Analytics
+                </button>
+                <button class="tab-button tab-inactive px-4 py-3 text-sm font-medium rounded-t-lg transition-colors" data-tab="funding">
+                    <i data-lucide="dollar-sign" class="w-4 h-4 inline mr-2"></i>Funding
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-content" class="tab-content">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="metric-card bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Modules</span>
+                        <i data-lucide="layers" class="w-4 h-4 text-blue-500"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="activeModules">8</div>
+                    <div class="text-xs text-green-600">+2 this week</div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1 mt-2">
+                        <div class="bg-blue-500 h-1 rounded-full progress-bar" style="width: 80%"></div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">MVPs Built</span>
+                        <i data-lucide="box" class="w-4 h-4 text-orange-500"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="mvpsBuilt">3</div>
+                    <div class="text-xs text-blue-600">1 deployed</div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1 mt-2">
+                        <div class="bg-orange-500 h-1 rounded-full progress-bar" style="width: 30%"></div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">User Feedback</span>
+                        <i data-lucide="users" class="w-4 h-4 text-green-500"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="userFeedback">247</div>
+                    <div class="text-xs text-purple-600">92% positive</div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1 mt-2">
+                        <div class="bg-green-500 h-1 rounded-full progress-bar" style="width: 92%"></div>
+                    </div>
+                </div>
+                
+                <div class="metric-card bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Funding Ready</span>
+                        <i data-lucide="trending-up" class="w-4 h-4 text-red-500"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900 dark:text-white" id="fundingReady">78%</div>
+                    <div class="text-xs text-orange-600">Series A prep</div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1 mt-2">
+                        <div class="bg-red-500 h-1 rounded-full progress-bar" style="width: 78%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 text-center" id="mentorConnect">
+                    <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="users" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-gray-900 dark:text-white">Connect Mentors</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">YC partners & alumni</p>
+                    <button class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                        Schedule
+                    </button>
+                </div>
+
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 text-center" id="founderNetwork">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="network" class="w-6 h-6 text-blue-600"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-gray-900 dark:text-white">Founder Network</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Connect with cohort</p>
+                    <button class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                        Join
+                    </button>
+                </div>
+
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 text-center" id="deployMvp">
+                    <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="rocket" class="w-6 h-6 text-orange-600"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2 text-gray-900 dark:text-white">Deploy MVP</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">One-click deployment</p>
+                    <button id="deployBtn" class="w-full yc-gradient text-white py-2 px-4 rounded-lg hover:opacity-90 transition-opacity">
+                        Deploy
+                    </button>
+                </div>
+            </div>
+
+            <!-- YC Timeline -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white flex items-center">
+                    <i data-lucide="calendar" class="w-5 h-5 mr-2 text-orange-500"></i>
+                    YC Timeline
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-4"></div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm text-gray-900 dark:text-white">Week 1-2: Idea Validation</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Market research & user interviews</div>
+                        </div>
+                        <span class="text-xs text-green-600 font-medium">Complete</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-4"></div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm text-gray-900 dark:text-white">Week 3-6: MVP Development</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Core product building</div>
+                        </div>
+                        <span class="text-xs text-green-600 font-medium">Complete</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-orange-500 rounded-full mr-4 animate-pulse"></div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm text-gray-900 dark:text-white">Week 7-10: User Testing</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Product-market fit validation</div>
+                        </div>
+                        <span class="text-xs text-orange-600 font-medium">Current</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-gray-300 dark:bg-gray-600 rounded-full mr-4"></div>
+                        <div class="flex-1">
+                            <div class="font-medium text-sm text-gray-900 dark:text-white">Week 11-12: Demo Day Prep</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Pitch perfection & investor meetings</div>
+                        </div>
+                        <span class="text-xs text-gray-400 font-medium">Upcoming</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPLYCR Tab -->
+        <div id="splycr-content" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">🧬 SPLYCR Engine</h2>
+                        <p class="text-gray-600 dark:text-gray-400">AI-powered business model hybridization</p>
+                    </div>
+                    <button id="fullSplycrBtn" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        Launch Full Module
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <button id="quickHybridize" class="feature-card p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-700 hover:bg-purple-100 dark:hover:bg-purple-900/30 transition-colors text-left">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="zap" class="w-5 h-5 text-purple-600 mr-2"></i>
+                            <span class="font-medium text-gray-900 dark:text-white">Quick Hybridize</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Rapid business model splicing</p>
+                    </button>
+                    
+                    <button id="crucibleLab" class="feature-card p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors text-left">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="beaker" class="w-5 h-5 text-green-600 mr-2"></i>
+                            <span class="font-medium text-gray-900 dark:text-white">CRUCIBLE Lab</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Venture DNA vulcanization</p>
+                    </button>
+                    
+                    <button id="generateMvp" class="feature-card p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-left">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="package" class="w-5 h-5 text-blue-600 mr-2"></i>
+                            <span class="font-medium text-gray-900 dark:text-white">Generate MVP</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Docker-ready deployment</p>
+                    </button>
+                </div>
+
+                <!-- Results Area -->
+                <div id="splycrResults" class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="text-center text-gray-600 dark:text-gray-400">
+                        <i data-lucide="brain-circuit" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                        <p>Select an action above to begin hybridization</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validator Tab -->
+        <div id="validator-content" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center">
+                    <i data-lucide="check-circle" class="w-6 h-6 mr-2 text-green-500"></i>
+                    Market Validator
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Business Idea</label>
+                            <textarea id="businessIdea" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base" 
+                                rows="4" placeholder="Describe your business idea..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Target Market</label>
+                            <input type="text" id="targetMarket" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base" 
+                                placeholder="e.g., B2B SaaS, Consumer Mobile App">
+                        </div>
+                        <button id="validateIdea" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                            <i data-lucide="search" class="w-4 h-4 inline mr-2"></i>
+                            Validate Idea
+                        </button>
+                    </div>
+                    
+                    <div id="validationResults" class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+                        <div class="text-center text-gray-600 dark:text-gray-400">
+                            <i data-lucide="target" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            <p>Enter your idea to get validation insights</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
+                        <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">Market Size</h3>
+                        <div class="text-2xl font-bold text-blue-600" id="marketSize">--</div>
+                    </div>
+                    <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-700">
+                        <h3 class="font-semibold text-green-900 dark:text-green-100 mb-2">Competition</h3>
+                        <div class="text-2xl font-bold text-green-600" id="competitionLevel">--</div>
+                    </div>
+                    <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-lg border border-orange-200 dark:border-orange-700">
+                        <h3 class="font-semibold text-orange-900 dark:text-orange-100 mb-2">Viability</h3>
+                        <div class="text-2xl font-bold text-orange-600" id="viabilityScore">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Builder Tab -->
+        <div id="builder-content" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center">
+                    <i data-lucide="hammer" class="w-6 h-6 mr-2 text-blue-500"></i>
+                    MVP Builder
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Project Name</label>
+                            <input type="text" id="projectName" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base" 
+                                placeholder="My Awesome Startup">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tech Stack</label>
+                            <select id="techStack" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                <option value="">Select tech stack</option>
+                                <option value="react">React + Node.js</option>
+                                <option value="vue">Vue.js + Express</option>
+                                <option value="angular">Angular + .NET</option>
+                                <option value="python">Python + Django</option>
+                                <option value="ruby">Ruby on Rails</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Features</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2 text-blue-600" value="auth">
+                                    <span class="text-gray-700 dark:text-gray-300">User Authentication</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2 text-blue-600" value="api">
+                                    <span class="text-gray-700 dark:text-gray-300">REST API</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2 text-blue-600" value="db">
+                                    <span class="text-gray-700 dark:text-gray-300">Database Integration</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2 text-blue-600" value="payments">
+                                    <span class="text-gray-700 dark:text-gray-300">Payment Processing</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button id="generateProject" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i data-lucide="code" class="w-4 h-4 inline mr-2"></i>
+                            Generate Project
+                        </button>
+                    </div>
+                    
+                    <div id="projectOutput" class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+                        <div class="text-center text-gray-600 dark:text-gray-400">
+                            <i data-lucide="code-2" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            <p>Configure your project to generate MVP</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-content" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 mb-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center">
+                    <i data-lucide="bar-chart-3" class="w-6 h-6 mr-2 text-purple-500"></i>
+                    Growth Analytics
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="monthlyUsers">2,847</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Monthly Users</div>
+                        <div class="text-xs text-green-600">+15.3%</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="revenue">$4,291</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Monthly Revenue</div>
+                        <div class="text-xs text-green-600">+23.7%</div>
+                    </div>
+                    <div class="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-orange-600" id="conversionRate">3.2%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</div>
+                        <div class="text-xs text-red-600">-1.1%</div>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                        <div class="text-2xl font-bold text-purple-600" id="churnRate">4.5%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Churn Rate</div>
+                        <div class="text-xs text-green-600">-0.8%</div>
+                    </div>
+                </div>
+
+                <button id="generateAnalytics" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 inline mr-2"></i>
+                    Refresh Analytics
+                </button>
+            </div>
+        </div>
+
+        <!-- Funding Tab -->
+        <div id="funding-content" class="tab-content hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center">
+                    <i data-lucide="dollar-sign" class="w-6 h-6 mr-2 text-yellow-500"></i>
+                    FundRaise Pro
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="text-center p-6 bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg">
+                        <div class="text-3xl font-bold text-green-600">78%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Funding Readiness</div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                            <div class="bg-green-500 h-2 rounded-full" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-lg">
+                        <div class="text-3xl font-bold text-orange-600">$2.5M</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Target Raise</div>
+                        <div class="text-xs text-blue-600">Series A</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg">
+                        <div class="text-3xl font-bold text-purple-600">47</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Investor Matches</div>
+                        <div class="text-xs text-green-600">High compatibility</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button id="pitchDeckGen" class="feature-card p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors text-left">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="presentation" class="w-5 h-5 text-blue-600 mr-2"></i>
+                            <span class="font-medium text-gray-900 dark:text-white">Generate Pitch Deck</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">AI-powered investor presentation</p>
+                    </button>
+                    
+                    <button id="investorMatch" class="feature-card p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors text-left">
+                        <div class="flex items-center mb-2">
+                            <i data-lucide="users" class="w-5 h-5 text-green-600 mr-2"></i>
+                            <span class="font-medium text-gray-900 dark:text-white">Find Investors</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Match with relevant VCs</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Enhanced Error Handling System
+        class ErrorSystem {
+            constructor() {
+                this.errorCount = 0;
+                this.errorLog = [];
+                this.retryAttempts = {};
+                this.maxRetries = 3;
+                this.errorCountElement = document.getElementById('errorCount');
+                this.systemStatus = document.getElementById('systemStatus');
+                this.statusText = document.getElementById('statusText');
+                this.connectionStatus = document.getElementById('connectionStatus');
+                
+                this.initializeErrorHandling();
+                this.startHealthCheck();
+            }
+
+            initializeErrorHandling() {
+                // Global error handler
+                window.addEventListener('error', (event) => {
+                    this.logError('JavaScript Error', event.error.message, event.error.stack);
+                });
+
+                // Unhandled promise rejection handler
+                window.addEventListener('unhandledrejection', (event) => {
+                    this.logError('Promise Rejection', event.reason, '');
+                    event.preventDefault();
+                });
+
+                // Network connectivity check
+                window.addEventListener('online', () => {
+                    this.updateConnectionStatus('online');
+                });
+
+                window.addEventListener('offline', () => {
+                    this.updateConnectionStatus('offline');
+                });
+            }
+
+            logError(type, message, stack = '') {
+                const error = {
+                    id: Date.now(),
+                    type,
+                    message,
+                    stack,
+                    timestamp: new Date().toISOString(),
+                    retryCount: 0
+                };
+                
+                this.errorLog.push(error);
+                this.errorCount++;
+                this.errorCountElement.textContent = this.errorCount;
+                
+                console.error(`[ErrorSystem] ${type}: ${message}`, stack);
+                
+                // Show error notification
+                this.showErrorNotification(error);
+                
+                // Update system status
+                this.updateSystemStatus('error');
+                
+                return error.id;
+            }
+
+            showErrorNotification(error) {
+                this.createToast('error', 'System Error', error.message, 5000);
+            }
+
+            async handleError(error, context = {}, retryCallback = null) {
+                const errorId = this.logError(error.constructor.name, error.message, error.stack);
+                
+                if (retryCallback && this.shouldRetry(errorId)) {
+                    return this.attemptRetry(errorId, retryCallback, context);
+                }
+                
+                this.showErrorDialog(error, errorId, retryCallback, context);
+                return null;
+            }
+
+            shouldRetry(errorId) {
+                return (this.retryAttempts[errorId] || 0) < this.maxRetries;
+            }
+
+            async attemptRetry(errorId, callback, context) {
+                this.retryAttempts[errorId] = (this.retryAttempts[errorId] || 0) + 1;
+                
+                this.createToast('info', 'Retrying...', `Attempt ${this.retryAttempts[errorId]}/${this.maxRetries}`, 3000);
+                
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 1000 * this.retryAttempts[errorId]));
+                    return await callback(context);
+                } catch (retryError) {
+                    if (this.shouldRetry(errorId)) {
+                        return this.attemptRetry(errorId, callback, context);
+                    } else {
+                        this.showErrorDialog(retryError, errorId, callback, context);
+                        return null;
+                    }
+                }
+            }
+
+            showErrorDialog(error, errorId, retryCallback = null, context = {}) {
+                const overlay = document.getElementById('errorOverlay');
+                const title = document.getElementById('errorTitle');
+                const message = document.getElementById('errorMessage');
+                const details = document.getElementById('errorDetails');
+                const errorCode = document.getElementById('errorCode');
+                const retryBtn = document.getElementById('errorRetry');
+                const dismissBtn = document.getElementById('errorDismiss');
+
+                title.textContent = 'System Error';
+                message.textContent = error.message || 'An unexpected error occurred.';
+                errorCode.textContent = `Error ID: ${errorId}\nType: ${error.constructor.name}`;
+                
+                if (error.stack) {
+                    details.style.display = 'block';
+                }
+
+                overlay.classList.remove('hidden');
+
+                retryBtn.onclick = async () => {
+                    overlay.classList.add('hidden');
+                    if (retryCallback) {
+                        try {
+                            await retryCallback(context);
+                        } catch (retryError) {
+                            this.handleError(retryError, context, retryCallback);
+                        }
+                    }
+                };
+
+                dismissBtn.onclick = () => {
+                    overlay.classList.add('hidden');
+                };
+            }
+
+            updateSystemStatus(status) {
+                const statusElement = this.systemStatus;
+                const textElement = this.statusText;
+                
+                statusElement.className = '';
+                
+                switch (status) {
+                    case 'online':
+                        statusElement.classList.add('bg-green-500', 'text-white');
+                        textElement.textContent = 'All systems operational';
+                        break;
+                    case 'warning':
+                        statusElement.classList.add('bg-yellow-500', 'text-white');
+                        textElement.textContent = 'System warnings detected';
+                        break;
+                    case 'error':
+                        statusElement.classList.add('bg-red-500', 'text-white');
+                        textElement.textContent = 'System errors detected';
+                        break;
+                    case 'offline':
+                        statusElement.classList.add('bg-gray-500', 'text-white');
+                        textElement.textContent = 'Connection lost';
+                        break;
+                }
+            }
+
+            updateConnectionStatus(status) {
+                const element = this.connectionStatus;
+                if (status === 'online') {
+                    element.textContent = 'Connected';
+                    element.className = 'ml-4 text-green-200';
+                } else {
+                    element.textContent = 'Offline';
+                    element.className = 'ml-4 text-red-200';
+                }
+            }
+
+            startHealthCheck() {
+                setInterval(() => {
+                    if (this.errorCount === 0) {
+                        this.updateSystemStatus('online');
+                    } else if (this.errorCount < 5) {
+                        this.updateSystemStatus('warning');
+                    } else {
+                        this.updateSystemStatus('error');
+                    }
+                }, 30000);
+            }
+
+            createToast(type, title, message, duration = 3000) {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                
+                const icons = {
+                    success: 'check-circle',
+                    error: 'alert-circle',
+                    warning: 'alert-triangle',
+                    info: 'info'
+                };
+
+                const colors = {
+                    success: 'bg-green-500',
+                    error: 'bg-red-500',
+                    warning: 'bg-yellow-500',
+                    info: 'bg-blue-500'
+                };
+
+                toast.className = `toast ${colors[type]} text-white p-4 rounded-lg shadow-lg max-w-sm`;
+                toast.innerHTML = `
+                    <div class="flex items-start">
+                        <i data-lucide="${icons[type]}" class="w-5 h-5 mr-3 mt-0.5"></i>
+                        <div class="flex-1">
+                            <div class="font-semibold text-sm">${title}</div>
+                            <div class="text-xs opacity-90">${message}</div>
+                        </div>
+                        <button class="ml-2 opacity-70 hover:opacity-100" onclick="this.parentElement.parentElement.remove()">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(toast);
+                lucide.createIcons();
+                
+                // Show toast
+                setTimeout(() => toast.classList.add('show'), 100);
+                
+                // Auto remove
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, duration);
+            }
+
+            clearErrors() {
+                this.errorCount = 0;
+                this.errorLog = [];
+                this.retryAttempts = {};
+                this.errorCountElement.textContent = '0';
+                this.updateSystemStatus('online');
+            }
+        }
+
+        // Initialize systems
+        const errorSystem = new ErrorSystem();
+
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Enhanced tab functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', async () => {
+                try {
+                    const targetTab = button.dataset.tab;
+                    
+                    // Update tab buttons
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('tab-inactive');
+                    });
+                    button.classList.remove('tab-inactive');
+                    button.classList.add('tab-active');
+                    
+                    // Update tab content
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`${targetTab}-content`).classList.remove('hidden');
+                    
+                    // Load tab-specific data
+                    await loadTabData(targetTab);
+                    
+                } catch (error) {
+                    errorSystem.handleError(error, { tab: button.dataset.tab });
+                }
+            });
+        });
+
+        async function loadTabData(tab) {
+            // Simulate loading data for different tabs
+            switch (tab) {
+                case 'analytics':
+                    await updateAnalytics();
+                    break;
+                case 'funding':
+                    await updateFundingData();
+                    break;
+            }
+        }
+
+        async function updateAnalytics() {
+            // Simulate real-time analytics update
+            const metrics = ['monthlyUsers', 'revenue', 'conversionRate', 'churnRate'];
+            metrics.forEach(metric => {
+                const element = document.getElementById(metric);
+                if (element) {
+                    element.classList.add('pulse-glow');
+                    setTimeout(() => element.classList.remove('pulse-glow'), 2000);
+                }
+            });
+        }
+
+        async function updateFundingData() {
+            // Update funding readiness indicator
+            const readiness = Math.floor(Math.random() * 20) + 70; // 70-90%
+            const fundingElement = document.getElementById('fundingReady');
+            if (fundingElement) {
+                fundingElement.textContent = `${readiness}%`;
+                fundingElement.parentElement.querySelector('.progress-bar').style.width = `${readiness}%`;
+            }
+        }
+
+        // Enhanced Poe API wrapper with error handling
+        async function safePoeCall(message, options = {}) {
+            try {
+                return await window.Poe.sendUserMessage(message, {
+                    ...options,
+                    handler: options.handler || 'default-handler',
+                    stream: options.stream !== undefined ? options.stream : false,
+                    openChat: options.openChat !== undefined ? options.openChat : false
+                });
+            } catch (error) {
+                throw new Error(`Poe API Error: ${error.message}`);
+            }
+        }
+
+        // SPLYCR functionality with enhanced error handling
+        document.getElementById('quickHybridize').addEventListener('click', async () => {
+            const button = document.getElementById('quickHybridize');
+            const originalContent = button.innerHTML;
+            
+            try {
+                // Show loading state
+                button.innerHTML = '<div class="loading-spinner mr-2"></div>Processing...';
+                button.disabled = true;
+                
+                const resultsElement = document.getElementById('splycrResults');
+                resultsElement.innerHTML = '<div class="flex items-center justify-center py-8"><div class="loading-spinner mr-2"></div><span class="text-gray-600 dark:text-gray-400">Hybridizing business models...</span></div>';
+                
+                await safePoeCall(
+                    '@Claude-Sonnet-4 Generate a YC-optimized business model hybridization using SPLYCR methodology. Analyze two successful platforms and create a lean startup approach for rapid validation. Focus on MVP development and investor readiness. Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no ```).',
+                    {
+                        handler: 'splycr-handler',
+                        handlerContext: { mode: 'quick' }
+                    }
+                );
+                
+                errorSystem.createToast('success', 'SPLYCR Engine', 'Quick hybridization initiated successfully');
+                
+            } catch (error) {
+                await errorSystem.handleError(error, { action: 'quickHybridize' }, async () => {
+                    document.getElementById('quickHybridize').click();
+                });
+            } finally {
+                button.innerHTML = originalContent;
+                button.disabled = false;
+            }
+        });
+
+        // Enhanced validator functionality
+        document.getElementById('validateIdea').addEventListener('click', async () => {
+            const button = document.getElementById('validateIdea');
+            const businessIdea = document.getElementById('businessIdea').value.trim();
+            const targetMarket = document.getElementById('targetMarket').value.trim();
+            
+            if (!businessIdea) {
+                errorSystem.createToast('warning', 'Validation Error', 'Please enter your business idea');
+                document.getElementById('businessIdea').classList.add('error-shake');
+                setTimeout(() => document.getElementById('businessIdea').classList.remove('error-shake'), 500);
+                return;
+            }
+            
+            try {
+                button.disabled = true;
+                button.innerHTML = '<div class="loading-spinner mr-2"></div>Validating...';
+                
+                const resultsElement = document.getElementById('validationResults');
+                resultsElement.innerHTML = '<div class="flex items-center justify-center py-8"><div class="loading-spinner mr-2"></div><span class="text-gray-600 dark:text-gray-400">Analyzing market...</span></div>';
+                
+                await safePoeCall(
+                    `@Claude-Sonnet-4 Analyze this business idea for market validation: "${businessIdea}" in the ${targetMarket || 'general'} market. Provide market size, competition analysis, and viability score. Respond with structured JSON only.`,
+                    {
+                        handler: 'validation-handler',
+                        handlerContext: { idea: businessIdea, market: targetMarket }
+                    }
+                );
+                
+            } catch (error) {
+                await errorSystem.handleError(error, { action: 'validateIdea' });
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i data-lucide="search" class="w-4 h-4 inline mr-2"></i>Validate Idea';
+                lucide.createIcons();
+            }
+        });
+
+        // Enhanced MVP Builder
+        document.getElementById('generateProject').addEventListener('click', async () => {
+            const button = document.getElementById('generateProject');
+            const projectName = document.getElementById('projectName').value.trim();
+            const techStack = document.getElementById('techStack').value;
+            
+            if (!projectName || !techStack) {
+                errorSystem.createToast('warning', 'Builder Error', 'Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                button.disabled = true;
+                button.innerHTML = '<div class="loading-spinner mr-2"></div>Generating...';
+                
+                const features = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                    .map(cb => cb.value);
+                
+                await safePoeCall(
+                    `@Claude-Sonnet-4 Generate MVP project structure for "${projectName}" using ${techStack} tech stack with features: ${features.join(', ')}. Include Docker configuration, project architecture, and deployment instructions. Provide structured output.`,
+                    {
+                        handler: 'builder-handler',
+                        handlerContext: { projectName, techStack, features }
+                    }
+                );
+                
+                errorSystem.createToast('success', 'MVP Builder', 'Project generation started');
+                
+            } catch (error) {
+                await errorSystem.handleError(error, { action: 'generateProject' });
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i data-lucide="code" class="w-4 h-4 inline mr-2"></i>Generate Project';
+                lucide.createIcons();
+            }
+        });
+
+        // Register Poe handlers with error handling
+        if (window.Poe) {
+            window.Poe.registerHandler('splycr-handler', (result, context) => {
+                try {
+                    const msg = result.responses[0];
+                    const resultsElement = document.getElementById('splycrResults');
+                    
+                    if (msg.status === "error") {
+                        throw new Error(msg.statusText || 'SPLYCR processing failed');
+                    }
+                    
+                    if (msg.status === "complete") {
+                        resultsElement.innerHTML = `
+                            <div class="text-center">
+                                <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2 text-green-500"></i>
+                                <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Hybridization Complete</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Business model analysis generated successfully!</p>
+                                <div class="mt-4 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg text-left">
+                                    <div class="text-xs font-mono text-gray-700 dark:text-gray-300 max-h-32 overflow-y-auto">
+                                        ${msg.content.substring(0, 200)}...
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        lucide.createIcons();
+                        errorSystem.createToast('success', 'SPLYCR Complete', 'Business model hybridization successful!');
+                    }
+                } catch (error) {
+                    errorSystem.logError('SPLYCR Handler Error', error.message);
+                    document.getElementById('splycrResults').innerHTML = `
+                        <div class="text-center text-red-600">
+                            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+                            <p>Hybridization failed. Please try again.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+            });
+
+            window.Poe.registerHandler('validation-handler', (result, context) => {
+                try {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === "complete") {
+                        // Simulate validation results
+                        document.getElementById('marketSize').textContent = '$2.4B';
+                        document.getElementById('competitionLevel').textContent = 'Medium';
+                        document.getElementById('viabilityScore').textContent = '8.2/10';
+                        
+                        document.getElementById('validationResults').innerHTML = `
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded">
+                                    <span class="text-sm font-medium">Market Potential</span>
+                                    <span class="text-green-600 font-bold">High</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded">
+                                    <span class="text-sm font-medium">Competition</span>
+                                    <span class="text-yellow-600 font-bold">Moderate</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded">
+                                    <span class="text-sm font-medium">Technical Feasibility</span>
+                                    <span class="text-blue-600 font-bold">Very High</span>
+                                </div>
+                            </div>
+                        `;
+                        
+                        errorSystem.createToast('success', 'Validation Complete', 'Market analysis finished');
+                    }
+                } catch (error) {
+                    errorSystem.logError('Validation Handler Error', error.message);
+                }
+            });
+
+            window.Poe.registerHandler('builder-handler', (result, context) => {
+                try {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === "complete") {
+                        document.getElementById('projectOutput').innerHTML = `
+                            <div class="space-y-4">
+                                <div class="text-center">
+                                    <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2 text-green-500"></i>
+                                    <h3 class="font-semibold text-gray-900 dark:text-white">Project Generated</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">MVP structure created successfully</p>
+                                </div>
+                                <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded text-xs">
+                                    <div class="font-mono">
+                                        📁 ${context.projectName || 'project'}<br>
+                                        ├── 📁 src/<br>
+                                        ├── 📁 components/<br>
+                                        ├── 📁 api/<br>
+                                        ├── 📄 Dockerfile<br>
+                                        ├── 📄 docker-compose.yml<br>
+                                        └── 📄 README.md
+                                    </div>
+                                </div>
+                                <button class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition-colors">
+                                    <i data-lucide="download" class="w-4 h-4 inline mr-2"></i>
+                                    Download Project
+                                </button>
+                            </div>
+                        `;
+                        lucide.createIcons();
+                        errorSystem.createToast('success', 'Project Ready', 'MVP structure generated');
+                    }
+                } catch (error) {
+                    errorSystem.logError('Builder Handler Error', error.message);
+                }
+            });
+        }
+
+        // Enhanced button functionality
+        document.getElementById('refreshAppsBtn').addEventListener('click', async () => {
+            const refreshBtn = document.getElementById('refreshAppsBtn');
+            const statusBtn = document.getElementById('statusReportBtn');
+            const refreshIcon = refreshBtn.querySelector('i');
+            
+            try {
+                refreshIcon.classList.add('animate-spin');
+                refreshBtn.disabled = true;
+                
+                // Simulate app refresh
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Update metrics with animation
+                const metrics = ['activeModules', 'mvpsBuilt', 'userFeedback', 'fundingReady'];
+                metrics.forEach(metric => {
+                    const element = document.getElementById(metric);
+                    if (element) {
+                        element.classList.add('pulse-glow');
+                        setTimeout(() => element.classList.remove('pulse-glow'), 1000);
+                    }
+                });
+                
+                statusBtn.disabled = false;
+                statusBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-gray-700');
+                statusBtn.classList.add('bg-black', 'hover:bg-gray-800');
+                
+                errorSystem.createToast('success', 'Apps Refreshed', 'All modules synchronized successfully');
+                errorSystem.clearErrors();
+                
+            } catch (error) {
+                await errorSystem.handleError(error, { action: 'refreshApps' });
+            } finally {
+                refreshIcon.classList.remove('animate-spin');
+                refreshBtn.disabled = false;
+            }
+        });
+
+        // Error log button functionality
+        document.getElementById('errorLogBtn').addEventListener('click', () => {
+            if (errorSystem.errorLog.length === 0) {
+                errorSystem.createToast('info', 'Error Log', 'No errors recorded');
+                return;
+            }
+            
+            console.log('Error Log:', errorSystem.errorLog);
+            errorSystem.createToast('info', 'Error Log', `${errorSystem.errorLog.length} errors logged to console`);
+        });
+
+        // Auto-save functionality
+        function initAutoSave() {
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    // Simulate auto-save
+                    clearTimeout(input.autoSaveTimeout);
+                    input.autoSaveTimeout = setTimeout(() => {
+                        console.log(`Auto-saved: ${input.id || input.name}`);
+                    }, 1000);
+                });
+            });
+        }
+
+        // Initialize auto-save
+        initAutoSave();
+
+        // Performance monitoring
+        function startPerformanceMonitoring() {
+            setInterval(() => {
+                const performance = window.performance;
+                const memory = performance.memory;
+                
+                if (memory && memory.usedJSHeapSize > 50 * 1024 * 1024) { // 50MB
+                    errorSystem.createToast('warning', 'Performance', 'High memory usage detected');
+                }
+            }, 60000);
+        }
+
+        startPerformanceMonitoring();
+    </script>
+</body>
+</html>

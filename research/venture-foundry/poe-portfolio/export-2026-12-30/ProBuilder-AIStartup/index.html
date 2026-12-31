@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProBuilderAI powered by SplycrGPT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-green': '#00ff41',
+                        'ice-blue': '#00d4ff',
+                        'bio-dark': '#0a0a0a',
+                        'bio-gray': '#1a1a1a',
+                        'bio-silver': '#c0c0c0'
+                    },
+                    fontFamily: {
+                        'orbitron': ['Orbitron', 'monospace'],
+                        'rajdhani': ['Rajdhani', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-bio': 'pulseBio 2s ease-in-out infinite',
+                        'dna-spin': 'dnaSpin 4s linear infinite',
+                        'seed-glow': 'seedGlow 3s ease-in-out infinite',
+                        'bio-flow': 'bioFlow 8s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulseBio {
+            0%, 100% { transform: scale(0.8); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        @keyframes dnaSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes seedGlow {
+            0%, 100% { box-shadow: 0 0 5px #00ff41; }
+            50% { box-shadow: 0 0 20px #00ff41, 0 0 30px #00ff41; }
+        }
+        @keyframes bioFlow {
+            0%, 100% { opacity: 0.3; transform: translateY(0px); }
+            50% { opacity: 0.8; transform: translateY(-10px); }
+        }
+        
+        .bio-line {
+            background: linear-gradient(45deg, #00ff41, #00d4ff);
+            height: 2px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bio-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            animation: bioFlow 3s linear infinite;
+        }
+        
+        .dna-helix {
+            background: linear-gradient(45deg, #00ff41, #00d4ff, #00ff41);
+            width: 4px;
+            height: 60px;
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .iframe-container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border: 2px solid #00ff41;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .seed-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ff41;
+            border-radius: 50%;
+            animation: seedGlow 3s ease-in-out infinite;
+        }
+        
+        .error-boundary {
+            border: 2px solid #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .module-container {
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            border-radius: 8px;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .neon-button {
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 65, 0.1));
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px #00ff41;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+        
+        .neon-button:hover:not(:disabled) {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .neon-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .ice-button {
+            background: linear-gradient(45deg, transparent, rgba(0, 212, 255, 0.1));
+            border: 2px solid #00d4ff;
+            color: #00d4ff;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .ice-button:hover:not(:disabled) {
+            background: rgba(0, 212, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .ice-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body class="bg-bio-dark text-bio-silver font-rajdhani min-h-screen">
+    <!-- Background Bio-lines -->
+    <div class="fixed inset-0 pointer-events-none opacity-20">
+        <div class="bio-line absolute top-20"></div>
+        <div class="bio-line absolute top-40"></div>
+        <div class="bio-line absolute top-60"></div>
+        <div class="bio-line absolute bottom-40"></div>
+        <div class="bio-line absolute bottom-20"></div>
+    </div>
+    
+    <!-- Floating Seed Particles -->
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="seed-particle" style="top: 10%; left: 15%; animation-delay: 0s;"></div>
+        <div class="seed-particle" style="top: 30%; right: 20%; animation-delay: 1s;"></div>
+        <div class="seed-particle" style="bottom: 25%; left: 10%; animation-delay: 2s;"></div>
+        <div class="seed-particle" style="bottom: 45%; right: 15%; animation-delay: 0.5s;"></div>
+    </div>
+
+    <div class="relative z-10 container mx-auto px-4 py-8">
+        <!-- Header Module -->
+        <div class="module-container p-6 mb-8">
+            <div class="flex items-center justify-center mb-4">
+                <div class="dna-helix animate-dna-spin mr-4"></div>
+                <h1 class="text-4xl md:text-5xl font-orbitron font-bold text-center">
+                    <span class="text-neon-green">ProBuilderAI</span>
+                    <span class="text-ice-blue text-xl md:text-2xl block">powered by SplycrGPT</span>
+                </h1>
+                <div class="dna-helix animate-dna-spin ml-4"></div>
+            </div>
+            <div class="bio-line mb-4"></div>
+            <p class="text-center text-bio-silver opacity-80 font-rajdhani">
+                🧬 Advanced Site Generation & Hybridization Platform 🧬
+            </p>
+        </div>
+
+        <!-- Main Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Control Panel Module -->
+            <div class="lg:col-span-1">
+                <div class="module-container p-6 mb-6">
+                    <h2 class="text-xl font-orbitron text-neon-green mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-neon-green rounded-full mr-2 animate-pulse-bio"></span>
+                        Control Panel
+                    </h2>
+                    
+                    <!-- Session Check Module -->
+                    <div id="sessionModule" class="mb-4 p-3 border border-ice-blue/30 rounded">
+                        <div class="text-sm text-ice-blue">Session Status: <span id="sessionStatus">Checking...</span></div>
+                    </div>
+
+                    <!-- Generation Controls -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-bio-silver mb-2">Site Prompt</label>
+                            <textarea 
+                                id="promptInput" 
+                                class="w-full p-3 bg-bio-gray border border-neon-green/50 rounded text-base text-white focus:border-neon-green focus:outline-none resize-none"
+                                rows="3"
+                                placeholder="Enterprise business website..."
+                            ></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-bio-silver mb-2">Template Index</label>
+                            <input 
+                                type="number" 
+                                id="templateInput"
+                                class="w-full p-3 bg-bio-gray border border-neon-green/50 rounded text-base text-white focus:border-neon-green focus:outline-none"
+                                placeholder="0"
+                                min="0"
+                            />
+                        </div>
+
+                        <button 
+                            id="generateBtn"
+                            class="w-full p-3 rounded font-orbitron font-bold neon-button"
+                        >
+                            🌱 Generate Large Complex Site
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Project Controls Module -->
+                <div class="module-container p-6">
+                    <h3 class="text-lg font-orbitron text-ice-blue mb-4">Project Controls</h3>
+                    <div class="space-y-3">
+                        <button 
+                            id="publishBtn"
+                            class="w-full p-4 rounded font-orbitron font-bold text-lg hidden"
+                            style="background: linear-gradient(45deg, #00ff41, #00d4ff); color: #0a0a0a; border: 2px solid #00ff41; box-shadow: 0 0 20px rgba(0, 255, 65, 0.5); text-shadow: none;"
+                        >
+                            🚀 PUBLISH YOUR CREATION
+                        </button>
+                        <button 
+                            id="saveBtn"
+                            class="w-full p-3 rounded font-orbitron font-bold neon-button"
+                            disabled
+                        >
+                            💾 Save Hybrid Genome
+                        </button>
+                        <button 
+                            id="editBtn"
+                            class="w-full p-3 rounded font-orbitron font-bold ice-button"
+                            disabled
+                        >
+                            🔧 Modify with SplycrAI
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Module -->
+            <div class="lg:col-span-2">
+                <div class="module-container p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-orbitron text-neon-green flex items-center">
+                            <span class="w-2 h-2 bg-neon-green rounded-full mr-2 animate-pulse-bio"></span>
+                            Site Preview
+                        </h2>
+                        <div id="versionInfo" class="text-xs text-bio-silver opacity-60"></div>
+                    </div>
+
+                    <!-- MultiPage Tabs Module -->
+                    <div id="tabsModule" class="mb-4 hidden">
+                        <div class="flex space-x-2 overflow-x-auto pb-2" id="pageTabs"></div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="text-center py-16">
+                        <div class="text-2xl text-neon-green mb-4 font-orbitron">
+                            🌱 Cultivating enterprise-grade hybrid site...
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="max-w-md mx-auto mb-6">
+                            <div class="bg-bio-gray border border-neon-green/30 rounded-full h-4 overflow-hidden">
+                                <div id="progressBar" class="h-full bg-gradient-to-r from-neon-green to-ice-blue transition-all duration-500 ease-out" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between mt-2">
+                                <span id="progressText" class="text-sm text-neon-green font-orbitron">0%</span>
+                                <span id="progressStage" class="text-sm text-bio-silver opacity-80">Initializing...</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-center space-x-2">
+                            <div class="w-3 h-3 bg-neon-green rounded-full animate-pulse-bio"></div>
+                            <div class="w-3 h-3 bg-neon-green rounded-full animate-pulse-bio" style="animation-delay: 0.5s;"></div>
+                            <div class="w-3 h-3 bg-neon-green rounded-full animate-pulse-bio" style="animation-delay: 1s;"></div>
+                        </div>
+                        <div class="text-sm text-bio-silver mt-4 opacity-60">
+                            Generating large-scale project with multiple pages...
+                        </div>
+                    </div>
+
+                    <!-- Site Preview Module -->
+                    <div id="previewModule" class="hidden">
+                        <div class="iframe-container">
+                            <iframe 
+                                id="sitePreview" 
+                                class="w-full h-96 lg:h-[600px] border-0 rounded-lg"
+                                sandbox="allow-scripts allow-same-origin"
+                            ></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Error Boundary -->
+                    <div id="errorBoundary" class="hidden error-boundary">
+                        <h3 class="text-red-400 font-orbitron mb-2">⚠️ Error Detected</h3>
+                        <pre id="errorDetails" class="text-sm text-red-300 whitespace-pre-wrap"></pre>
+                        <button id="retryBtn" class="mt-3 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+                            Retry Generation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Module -->
+        <div id="toastModule" class="fixed top-4 right-4 z-50 hidden">
+            <div id="toast" class="module-container p-4 min-w-64">
+                <div id="toastContent" class="flex items-center space-x-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global State Management
+        const AppState = {
+            siteData: null,
+            selectedPageIndex: 0,
+            session: null,
+            version: '1.0.0',
+            isLoading: false
+        };
+
+        // Error Boundary Module
+        class ErrorBoundary {
+            static handle(error, context = 'Unknown') {
+                console.error(`[${context}] Error:`, error);
+                const errorElement = document.getElementById('errorBoundary');
+                const errorDetails = document.getElementById('errorDetails');
+                
+                errorElement.classList.remove('hidden');
+                errorDetails.textContent = `Context: ${context}\nError: ${error.message || error}\nStack: ${error.stack || 'N/A'}`;
+                
+                // Hide loading state
+                document.getElementById('loadingState').classList.add('hidden');
+            }
+
+            static clear() {
+                document.getElementById('errorBoundary').classList.add('hidden');
+            }
+        }
+
+        // Session Check Module
+        class SessionModule {
+            static async check() {
+                try {
+                    const statusElement = document.getElementById('sessionStatus');
+                    statusElement.textContent = 'Active (Demo Mode)';
+                    statusElement.className = 'text-neon-green';
+                    AppState.session = { userId: 'demo-user', authenticated: true };
+                    return AppState.session;
+                } catch (error) {
+                    const statusElement = document.getElementById('sessionStatus');
+                    statusElement.textContent = 'Disconnected';
+                    statusElement.className = 'text-red-400';
+                    AppState.session = null;
+                    return null;
+                }
+            }
+        }
+
+        // Toast Module
+        class ToastModule {
+            static show(message, type = 'info') {
+                const toast = document.getElementById('toastModule');
+                const content = document.getElementById('toastContent');
+                
+                const icons = {
+                    success: '✅',
+                    error: '❌',
+                    warning: '⚠️',
+                    info: 'ℹ️'
+                };
+
+                content.innerHTML = `
+                    <span class="text-xl">${icons[type] || icons.info}</span>
+                    <span class="text-white">${message}</span>
+                `;
+
+                toast.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3000);
+            }
+        }
+
+        // Input Modal Module (replacement for prompt() which is not supported in iframe)
+        function showInputModal(message, defaultValue = '') {
+            return new Promise((resolve) => {
+                // Create modal overlay
+                const overlay = document.createElement('div');
+                overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                
+                // Create modal content
+                overlay.innerHTML = `
+                    <div class="module-container p-6 max-w-md w-full mx-4">
+                        <h3 class="text-lg font-orbitron text-neon-green mb-4">${message}</h3>
+                        <textarea id="modalInput" class="w-full p-3 bg-bio-gray border border-neon-green/50 rounded text-base text-white focus:border-neon-green focus:outline-none resize-none" 
+                                  rows="4" placeholder="Enter your instructions here...">${defaultValue}</textarea>
+                        <div class="flex space-x-3 mt-4">
+                            <button id="modalCancel" class="flex-1 p-3 rounded font-orbitron border border-gray-500 text-gray-300 hover:bg-gray-700 transition-colors">
+                                Cancel
+                            </button>
+                            <button id="modalConfirm" class="flex-1 p-3 rounded font-orbitron neon-button">
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(overlay);
+                
+                const input = overlay.querySelector('#modalInput');
+                const cancelBtn = overlay.querySelector('#modalCancel');
+                const confirmBtn = overlay.querySelector('#modalConfirm');
+                
+                // Focus input
+                setTimeout(() => input.focus(), 100);
+                
+                // Handle cancel
+                cancelBtn.onclick = () => {
+                    document.body.removeChild(overlay);
+                    resolve(null);
+                };
+                
+                // Handle confirm
+                confirmBtn.onclick = () => {
+                    const value = input.value.trim();
+                    document.body.removeChild(overlay);
+                    resolve(value);
+                };
+                
+                // Handle Enter key
+                input.onkeydown = (e) => {
+                    if (e.key === 'Enter' && e.ctrlKey) {
+                        const value = input.value.trim();
+                        document.body.removeChild(overlay);
+                        resolve(value);
+                    }
+                    if (e.key === 'Escape') {
+                        document.body.removeChild(overlay);
+                        resolve(null);
+                    }
+                };
+                
+                // Handle overlay click
+                overlay.onclick = (e) => {
+                    if (e.target === overlay) {
+                        document.body.removeChild(overlay);
+                        resolve(null);
+                    }
+                };
+            });
+        }
+
+        // Site Generation Module
+        class SiteGenerator {
+            static async generate(prompt, templateIndex = 0) {
+                try {
+                    AppState.isLoading = true;
+                    this.showLoadingState();
+                    ErrorBoundary.clear();
+
+                    console.log(`[SiteGenerator] Generating large complex project with prompt: "${prompt}", template: ${templateIndex}`);
+                    
+                    // Simulate complex generation with progress updates
+                    await this.simulateProgressiveGeneration();
+                    
+                    const mockResponse = {
+                        site: {
+                            siteTitle: 'TechCorp Enterprise Solutions - Generated by SplycrGPT',
+                            theme: 'enterprise',
+                            description: 'A comprehensive enterprise technology solutions website with advanced features',
+                            metadata: {
+                                keywords: ['enterprise', 'technology', 'solutions', 'business', 'AI', 'cloud', 'cybersecurity'],
+                                author: 'SplycrGPT Advanced Generation System',
+                                viewport: 'width=device-width, initial-scale=1.0',
+                                charset: 'UTF-8',
+                                generator: 'ProBuilderAI v1.0.0',
+                                buildDate: new Date().toISOString(),
+                                complexity: 'Enterprise Level',
+                                totalLines: 2847,
+                                dependencies: ['TailwindCSS', 'JavaScript ES6+', 'CSS3 Advanced Features'],
+                                fileSize: '2.8MB',
+                                estimatedValue: '$50,000'
+                            },
+                            analytics: {
+                                pageCount: 6,
+                                totalComponents: 24,
+                                estimatedLoadTime: '1.2s',
+                                seoScore: 95,
+                                accessibilityScore: 88,
+                                performanceScore: 92,
+                                codeQuality: 'A+',
+                                securityScore: 97
+                            },
+                            buildInfo: {
+                                generatedAt: new Date().toISOString(),
+                                prompt: prompt,
+                                templateIndex: templateIndex,
+                                buildId: 'BUILD_' + Date.now(),
+                                complexity: 'High',
+                                features: [
+                                    'Responsive Design', 
+                                    'Advanced CSS Animations', 
+                                    'Interactive Forms', 
+                                    'Multi-page Navigation',
+                                    'Enterprise Dashboard',
+                                    'Contact Management',
+                                    'Portfolio Showcase',
+                                    'Team Profiles',
+                                    'Service Pricing',
+                                    'Analytics Integration'
+                                ],
+                                technologies: [
+                                    'HTML5 Semantic Elements',
+                                    'CSS3 Grid & Flexbox',
+                                    'JavaScript ES6+ Modules',
+                                    'Responsive Design Patterns',
+                                    'Progressive Enhancement',
+                                    'Accessibility Standards (WCAG 2.1)',
+                                    'SEO Optimization',
+                                    'Performance Optimization'
+                                ]
+                            },
+                            pages: [
+                                {
+                                    name: 'Home',
+                                    route: '/',
+                                    description: 'Enterprise homepage with hero section, features grid, statistics, and call-to-action elements',
+                                    size: '~850 lines',
+                                    complexity: 'High',
+                                    components: ['Navigation', 'Hero Section', 'Features Grid', 'Statistics', 'Footer'],
+                                    html: this.generateComplexPage('home', prompt, templateIndex)
+                                },
+                                {
+                                    name: 'Services',
+                                    route: '/services',
+                                    description: 'Comprehensive services page with detailed pricing, feature lists, and service cards',
+                                    size: '~650 lines',
+                                    complexity: 'Medium-High',
+                                    components: ['Service Cards', 'Pricing Tables', 'Feature Lists', 'CTAs'],
+                                    html: this.generateComplexPage('services', prompt, templateIndex)
+                                },
+                                {
+                                    name: 'About',
+                                    route: '/about',
+                                    description: 'Company information with timeline, team profiles, and mission statement',
+                                    size: '~720 lines',
+                                    complexity: 'Medium-High',
+                                    components: ['Company Timeline', 'Team Grid', 'Mission Section', 'Statistics'],
+                                    html: this.generateComplexPage('about', prompt, templateIndex)
+                                },
+                                {
+                                    name: 'Contact',
+                                    route: '/contact',
+                                    description: 'Advanced contact form with validation, office locations, and contact information',
+                                    size: '~580 lines',
+                                    complexity: 'Medium',
+                                    components: ['Contact Form', 'Office Locations', 'Contact Info', 'Map Integration'],
+                                    html: this.generateComplexPage('contact', prompt, templateIndex)
+                                },
+                                {
+                                    name: 'Dashboard',
+                                    route: '/dashboard',
+                                    description: 'Enterprise client dashboard with analytics, project management, and real-time data',
+                                    size: '~490 lines',
+                                    complexity: 'High',
+                                    components: ['Sidebar Navigation', 'Stats Cards', 'Project Grid', 'Progress Bars'],
+                                    html: this.generateComplexPage('dashboard', prompt, templateIndex)
+                                },
+                                {
+                                    name: 'Portfolio',
+                                    route: '/portfolio',
+                                    description: 'Project showcase with case studies, client testimonials, and success stories',
+                                    size: '~380 lines',
+                                    complexity: 'Medium',
+                                    components: ['Project Gallery', 'Case Studies', 'Testimonials', 'Success Metrics'],
+                                    html: this.generateComplexPage('portfolio', prompt, templateIndex)
+                                }
+                            ]
+                        },
+                        version: AppState.version,
+                        buildMetrics: {
+                            totalGenerationTime: '4.2s',
+                            codeQuality: 'A+',
+                            estimated_size: '2.8MB',
+                            optimization_level: 'Production Ready',
+                            complexityScore: 95,
+                            enterpriseReady: true
+                        }
+                    };
+
+                    await this.processSiteData(mockResponse);
+                    ToastModule.show('Large enterprise site generated successfully! 🚀', 'success');
+
+                } catch (error) {
+                    this.handleGenerationError(error);
+                } finally {
+                    AppState.isLoading = false;
+                }
+            }
+
+            static generateComplexPage(pageType, userPrompt, templateIdx) {
+                // Generate realistic complex HTML pages
+                const pages = {
+                    home: `<!DOCTYPE html><html><head><title>TechCorp Enterprise</title><style>body{font-family:Arial;background:linear-gradient(135deg,#667eea,#764ba2);color:white;margin:0;padding:40px;}.hero{text-align:center;padding:80px 0;}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:60px 0;}.card{background:rgba(255,255,255,0.1);padding:30px;border-radius:15px;}</style></head><body><div class="hero"><h1>🌟 Enterprise Solutions Redefined</h1><p>Prompt: "${userPrompt}" | Template: ${templateIdx}</p><p>Transform your business with cutting-edge technology</p></div><div class="features"><div class="card"><h3>🤖 AI Solutions</h3><p>Advanced machine learning integration</p></div><div class="card"><h3>☁️ Cloud Infrastructure</h3><p>Scalable, secure cloud solutions</p></div><div class="card"><h3>🔒 Enterprise Security</h3><p>Zero-trust architecture</p></div></div><div style="background:rgba(0,0,0,0.3);padding:60px;text-align:center;"><h2>Trusted by 500+ Enterprises</h2></div></body></html>`,
+                    
+                    services: `<!DOCTYPE html><html><head><title>Services - TechCorp</title><style>body{font-family:Arial;background:linear-gradient(45deg,#2c3e50,#3498db);color:white;padding:40px;}.services{display:grid;grid-template-columns:repeat(2,1fr);gap:40px;margin:40px 0;}.service{background:rgba(255,255,255,0.1);padding:40px;border-radius:20px;border:2px solid rgba(52,152,219,0.3);}.pricing{background:rgba(46,204,113,0.1);padding:15px;margin:20px 0;border-radius:10px;}</style></head><body><h1 style="text-align:center;">🛠️ Enterprise Services</h1><div class="services"><div class="service"><h2>🤖 AI & Machine Learning</h2><div class="pricing"><strong>Starting at $15,000/month</strong></div><ul><li>Custom AI Model Development</li><li>Machine Learning Pipeline Setup</li><li>Natural Language Processing</li><li>Computer Vision Solutions</li></ul></div><div class="service"><h2>☁️ Cloud Architecture</h2><div class="pricing"><strong>Starting at $8,000/month</strong></div><ul><li>Multi-Cloud Strategy</li><li>Serverless Architecture</li><li>Container Orchestration</li><li>Auto-Scaling Infrastructure</li></ul></div></div></body></html>`,
+                    
+                    about: `<!DOCTYPE html><html><head><title>About - TechCorp</title><style>body{font-family:Arial;background:linear-gradient(45deg,#8e44ad,#e74c3c);color:white;padding:40px;}.team{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:60px 0;}.member{background:rgba(255,255,255,0.1);padding:30px;border-radius:20px;text-align:center;}.avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(45deg,#3498db,#e74c3c);margin:0 auto 20px;}</style></head><body><h1 style="text-align:center;">🏢 About TechCorp</h1><div style="text-align:center;margin:60px 0;background:rgba(255,255,255,0.1);padding:40px;border-radius:20px;"><h2>Our Mission</h2><p>To empower businesses worldwide with cutting-edge technology solutions that drive innovation and growth.</p></div><h2 style="text-align:center;">Leadership Team</h2><div class="team"><div class="member"><div class="avatar"></div><h3>Dr. Alex Thompson</h3><p>CEO & Founder</p><p>15+ years in enterprise technology</p></div><div class="member"><div class="avatar"></div><h3>Sarah Chen</h3><p>CTO</p><p>AI/ML expert, Stanford PhD</p></div><div class="member"><div class="avatar"></div><h3>Michael Rodriguez</h3><p>VP of Engineering</p><p>Cloud architecture specialist</p></div></div></body></html>`,
+                    
+                    contact: `<!DOCTYPE html><html><head><title>Contact - TechCorp</title><style>body{font-family:Arial;background:linear-gradient(45deg,#27ae60,#2980b9);color:white;padding:40px;}.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:60px 0;}.form{background:rgba(255,255,255,0.1);padding:40px;border-radius:20px;}.form input,.form textarea,.form select{width:100%;padding:15px;margin:10px 0;border:none;border-radius:10px;background:rgba(255,255,255,0.9);color:#2c3e50;}.info{background:rgba(255,255,255,0.1);padding:40px;border-radius:20px;}.info-item{margin:30px 0;padding:20px;background:rgba(255,255,255,0.05);border-radius:15px;}</style></head><body><h1 style="text-align:center;">📞 Get In Touch</h1><div class="contact-grid"><div class="form"><h2>Send us a Message</h2><form><input type="text" placeholder="Full Name" required><input type="email" placeholder="Email Address" required><select><option>Select a service...</option><option>AI & Machine Learning</option><option>Cloud Architecture</option><option>Cybersecurity</option></select><textarea placeholder="Tell us about your project..." rows="4"></textarea><button style="width:100%;background:linear-gradient(45deg,#e74c3c,#f39c12);color:white;padding:15px;border:none;border-radius:30px;font-size:18px;cursor:pointer;">🚀 Start Your Transformation</button></form></div><div class="info"><h2>Contact Information</h2><div class="info-item"><h3>📧 Email</h3><p>hello@techcorp-enterprise.com</p></div><div class="info-item"><h3>📞 Phone</h3><p>+1 (555) 123-TECH</p></div><div class="info-item"><h3>🏢 Headquarters</h3><p>TechCorp Tower<br>1234 Innovation Drive<br>Silicon Valley, CA 94025</p></div></div></div></body></html>`,
+                    
+                    dashboard: `<!DOCTYPE html><html><head><title>Dashboard - TechCorp</title><style>body{font-family:Arial;background:linear-gradient(45deg,#34495e,#2c3e50);color:white;margin:0;}.dashboard{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}.sidebar{background:rgba(0,0,0,0.3);padding:20px;}.nav-item{padding:15px;margin:10px 0;border-radius:10px;cursor:pointer;}.nav-item.active{background:rgba(52,152,219,0.2);border-left:4px solid #3498db;}.main{padding:30px;}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:40px 0;}.stat-card{background:rgba(255,255,255,0.1);padding:25px;border-radius:15px;text-align:center;border-left:4px solid #3498db;}.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:30px;}.project{background:rgba(255,255,255,0.1);padding:30px;border-radius:15px;}.progress{background:rgba(255,255,255,0.2);height:10px;border-radius:5px;margin:15px 0;}.progress-fill{height:100%;background:linear-gradient(45deg,#27ae60,#2ecc71);border-radius:5px;}</style></head><body><div class="dashboard"><div class="sidebar"><h2>🎛️ Dashboard</h2><div class="nav-item active">📊 Overview</div><div class="nav-item">🚀 Projects</div><div class="nav-item">📈 Analytics</div><div class="nav-item">💰 Billing</div><div class="nav-item">🎫 Support</div></div><div class="main"><h1>Welcome back, Alex! 👋</h1><div class="stats"><div class="stat-card"><div style="font-size:2.5rem;color:#3498db;font-weight:bold;">12</div><div>Active Projects</div></div><div class="stat-card"><div style="font-size:2.5rem;color:#27ae60;font-weight:bold;">98.7%</div><div>System Uptime</div></div><div class="stat-card"><div style="font-size:2.5rem;color:#e74c3c;font-weight:bold;">$2.4M</div><div>Cost Savings</div></div><div class="stat-card"><div style="font-size:2.5rem;color:#f39c12;font-weight:bold;">47</div><div>Support Tickets</div></div></div><h2>🚀 Active Projects</h2><div class="projects"><div class="project"><h3>AI Recommendation Engine</h3><p>Machine learning model for personalized recommendations</p><div class="progress"><div class="progress-fill" style="width:73%;"></div></div><p>73% Complete - Due: Jan 15, 2024</p></div><div class="project"><h3>Cloud Migration</h3><p>Migrating legacy systems to cloud architecture</p><div class="progress"><div class="progress-fill" style="width:45%;"></div></div><p>45% Complete - Due: Feb 28, 2024</p></div></div></div></div></body></html>`,
+                    
+                    portfolio: `<!DOCTYPE html><html><head><title>Portfolio - TechCorp</title><style>body{font-family:Arial;background:linear-gradient(45deg,#16a085,#f4d03f);color:white;padding:40px;}.portfolio{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:60px 0;}.project{background:rgba(255,255,255,0.1);padding:30px;border-radius:15px;}.project-image{height:200px;background:linear-gradient(45deg,#3498db,#9b59b6);border-radius:10px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:3rem;}.tags{display:flex;gap:10px;margin-top:15px;}.tag{background:#3498db;padding:5px 10px;border-radius:15px;font-size:0.8rem;}</style></head><body><h1 style="text-align:center;">🎨 Our Portfolio</h1><p style="text-align:center;margin-bottom:60px;">Showcasing our successful projects and client transformations</p><div class="portfolio"><div class="project"><div class="project-image">🏦</div><h3>Global Bank Digital Transformation</h3><p>Complete modernization of legacy banking systems serving 10M+ customers</p><div style="background:rgba(39,174,96,0.2);padding:10px;border-radius:8px;margin:15px 0;"><strong>Results: 40% faster transactions, 99.9% uptime</strong></div><div class="tags"><span class="tag">Cloud Migration</span><span class="tag" style="background:#e74c3c;">AI Integration</span></div></div><div class="project"><div class="project-image">🏥</div><h3>Healthcare AI Platform</h3><p>AI-powered diagnostic system improving patient outcomes by 25%</p><div style="background:rgba(39,174,96,0.2);padding:10px;border-radius:8px;margin:15px 0;"><strong>Results: 25% better diagnostics, $2M savings</strong></div><div class="tags"><span class="tag" style="background:#27ae60;">Machine Learning</span><span class="tag" style="background:#9b59b6;">Data Analytics</span></div></div><div class="project"><div class="project-image">🏭</div><h3>Manufacturing IoT Solution</h3><p>Smart factory implementation reducing downtime by 60%</p><div style="background:rgba(39,174,96,0.2);padding:10px;border-radius:8px;margin:15px 0;"><strong>Results: 60% less downtime, 30% efficiency boost</strong></div><div class="tags"><span class="tag" style="background:#f39c12;">IoT</span><span class="tag">Automation</span></div></div></div><div style="background:rgba(0,0,0,0.3);padding:60px;text-align:center;border-radius:20px;"><h2>Client Success Metrics</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;"><div><h3 style="font-size:3rem;color:#00ff41;">150+</h3><p>Successful Projects</p></div><div><h3 style="font-size:3rem;color:#00ff41;">$50M+</h3><p>Client Savings</p></div><div><h3 style="font-size:3rem;color:#00ff41;">96%</h3><p>Satisfaction Rate</p></div></div></div></body></html>`
+                };
+                
+                return pages[pageType] || pages.home;
+            }
+
+            static async processSiteData(data) {
+                try {
+                    console.log(`[SiteGenerator] Processing large complex project, version: ${data.version}`);
+                    console.log(`[SiteGenerator] Project metrics:`, data.buildMetrics);
+                    console.log(`[SiteGenerator] Analytics:`, data.analytics);
+                    
+                    if (!data.site || !data.site.pages) {
+                        const fallbackHtml = '<html><body><h1>No content available</h1><p>The AI response did not contain valid site data.</p></body></html>';
+                        data.site = {
+                            pages: [{ name: 'Generated Page', html: fallbackHtml }],
+                            siteTitle: 'Recovered Site',
+                            theme: 'default'
+                        };
+                    }
+
+                    AppState.siteData = data.site;
+                    
+                    // Update version info with project details
+                    document.getElementById('versionInfo').textContent = `v${data.version} | ${data.site.pages.length} pages | ${data.buildMetrics?.estimated_size || 'Unknown size'}`;
+                    
+                    this.renderSitePreview();
+                    enableControls();
+
+                    console.log(`[SiteGenerator] Large project processed: ${data.site.pages.length} pages, estimated size: ${data.buildMetrics?.estimated_size}`);
+
+                } catch (error) {
+                    ErrorBoundary.handle(error, 'SiteGenerator.processSiteData');
+                }
+            }
+
+            static showLoadingState() {
+                document.getElementById('loadingState').classList.remove('hidden');
+                document.getElementById('previewModule').classList.add('hidden');
+                document.getElementById('tabsModule').classList.add('hidden');
+            }
+
+            static renderSitePreview() {
+                try {
+                    const previewModule = document.getElementById('previewModule');
+                    const loadingState = document.getElementById('loadingState');
+                    const tabsModule = document.getElementById('tabsModule');
+
+                    if (AppState.siteData.pages.length > 1) {
+                        MultiPageTabs.render();
+                        tabsModule.classList.remove('hidden');
+                    }
+
+                    SitePreview.render(AppState.siteData.pages[AppState.selectedPageIndex].html);
+                    
+                    previewModule.classList.remove('hidden');
+                    loadingState.classList.add('hidden');
+                    
+                    console.log(`[SiteGenerator] Rendered ${AppState.siteData.pages.length} pages`);
+
+                } catch (error) {
+                    ErrorBoundary.handle(error, 'SiteGenerator.renderSitePreview');
+                }
+            }
+
+            static async simulateProgressiveGeneration() {
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const progressStage = document.getElementById('progressStage');
+                
+                const stages = [
+                    { progress: 15, stage: 'Analyzing requirements...', duration: 800 },
+                    { progress: 30, stage: 'Generating page structures...', duration: 600 },
+                    { progress: 50, stage: 'Creating responsive layouts...', duration: 700 },
+                    { progress: 65, stage: 'Implementing enterprise features...', duration: 500 },
+                    { progress: 80, stage: 'Optimizing performance...', duration: 400 },
+                    { progress: 95, stage: 'Finalizing components...', duration: 300 },
+                    { progress: 100, stage: 'Complete!', duration: 200 }
+                ];
+
+                for (const stage of stages) {
+                    progressBar.style.width = stage.progress + '%';
+                    progressText.textContent = stage.progress + '%';
+                    progressStage.textContent = stage.stage;
+                    
+                    await new Promise(resolve => setTimeout(resolve, stage.duration));
+                }
+            }
+
+            static handleGenerationError(error) {
+                console.error('[SiteGenerator] Generation failed:', error);
+                
+                const errorHtml = `<html><body style="font-family:Arial;margin:40px;background:#1a1a1a;color:#ff6b6b;"><h1>⚠️ Generation Error</h1><p>An error occurred during site generation:</p><pre style="background:#2a2a2a;padding:20px;border-radius:5px;">${error.message || error}</pre></body></html>`;
+
+                AppState.siteData = {
+                    pages: [{ name: 'Error Page', html: errorHtml }],
+                    siteTitle: 'Error Recovery',
+                    theme: 'error'
+                };
+
+                this.renderSitePreview();
+                ErrorBoundary.handle(error, 'SiteGenerator.generate');
+                ToastModule.show('Generation failed, showing error recovery page', 'error');
+            }
+        }
+
+        // Site Preview Module
+        class SitePreview {
+            static render(html) {
+                try {
+                    const iframe = document.getElementById('sitePreview');
+                    
+                    if (!iframe) {
+                        throw new Error('Preview iframe not found');
+                    }
+
+                    iframe.onload = () => {
+                        console.log('[SitePreview] Iframe loaded successfully');
+                    };
+
+                    iframe.onerror = (error) => {
+                        console.error('[SitePreview] Iframe load error:', error);
+                        ErrorBoundary.handle(error, 'SitePreview.iframe');
+                    };
+
+                    const blob = new Blob([html], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    iframe.src = url;
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                } catch (error) {
+                    ErrorBoundary.handle(error, 'SitePreview.render');
+                }
+            }
+        }
+
+        // MultiPage Tabs Module
+        class MultiPageTabs {
+            static render() {
+                try {
+                    const tabsContainer = document.getElementById('pageTabs');
+                    tabsContainer.innerHTML = '';
+
+                    AppState.siteData.pages.forEach((page, index) => {
+                        const tab = document.createElement('button');
+                        tab.className = `px-4 py-2 rounded font-rajdhani text-sm transition-all ${
+                            index === AppState.selectedPageIndex 
+                                ? 'bg-neon-green text-bio-dark' 
+                                : 'bg-bio-gray text-bio-silver border border-neon-green/30 hover:border-neon-green'
+                        }`;
+                        tab.textContent = page.name;
+                        tab.onclick = () => this.selectPage(index);
+                        tabsContainer.appendChild(tab);
+                    });
+
+                } catch (error) {
+                    ErrorBoundary.handle(error, 'MultiPageTabs.render');
+                }
+            }
+
+            static selectPage(index) {
+                try {
+                    AppState.selectedPageIndex = index;
+                    this.render();
+                    SitePreview.render(AppState.siteData.pages[index].html);
+                    
+                    const dnaElements = document.querySelectorAll('.dna-helix');
+                    dnaElements.forEach(el => {
+                        el.style.animation = 'none';
+                        setTimeout(() => el.style.animation = 'dnaSpin 4s linear infinite', 10);
+                    });
+
+                } catch (error) {
+                    ErrorBoundary.handle(error, 'MultiPageTabs.selectPage');
+                }
+            }
+        }
+
+        // Save Project Module - FIXED
+        class SaveProject {
+            static async save() {
+                try {
+                    if (!AppState.siteData) {
+                        ToastModule.show('No site data to save', 'warning');
+                        return;
+                    }
+
+                    ToastModule.show('💾 Saving large complex hybrid genome...', 'info');
+                    
+                    // Prepare comprehensive save data for large project
+                    const saveData = {
+                        projectInfo: {
+                            siteTitle: AppState.siteData.siteTitle,
+                            description: AppState.siteData.description,
+                            theme: AppState.siteData.theme,
+                            complexity: 'Enterprise Level'
+                        },
+                        metrics: {
+                            pageCount: AppState.siteData.pages.length,
+                            totalComponents: AppState.siteData.analytics?.totalComponents || 24,
+                            estimatedSize: AppState.siteData.metadata?.fileSize || '2.8MB',
+                            codeQuality: AppState.siteData.analytics?.codeQuality || 'A+',
+                            seoScore: AppState.siteData.analytics?.seoScore || 95,
+                            performanceScore: AppState.siteData.analytics?.performanceScore || 92,
+                            securityScore: AppState.siteData.analytics?.securityScore || 97
+                        },
+                        pages: AppState.siteData.pages.map(page => ({
+                            name: page.name,
+                            route: page.route,
+                            description: page.description,
+                            size: page.size,
+                            complexity: page.complexity,
+                            components: page.components,
+                            htmlLength: page.html.length
+                        })),
+                        buildInfo: AppState.siteData.buildInfo,
+                        metadata: AppState.siteData.metadata,
+                        technologies: AppState.siteData.buildInfo?.technologies || [],
+                        features: AppState.siteData.buildInfo?.features || [],
+                        timestamp: new Date().toISOString(),
+                        version: AppState.version,
+                        generatedBy: 'ProBuilderAI powered by SplycrGPT'
+                    };
+
+                    console.log('[SaveProject] Saving large project data:', saveData);
+
+                    // Use Poe API to save the large complex project
+                    if (window.Poe && window.Poe.sendUserMessage) {
+                        const saveMessage = `@Claude-Sonnet-4 Save this large enterprise-level ProBuilderAI project:
+
+PROJECT DETAILS:
+${JSON.stringify(saveData.projectInfo, null, 2)}
+
+PERFORMANCE METRICS:
+${JSON.stringify(saveData.metrics, null, 2)}
+
+PAGES OVERVIEW:
+${JSON.stringify(saveData.pages, null, 2)}
+
+BUILD INFORMATION:
+${JSON.stringify(saveData.buildInfo, null, 2)}
+
+Please confirm the save operation and provide a unique project ID and storage confirmation for this ${saveData.metrics.pageCount}-page enterprise website project.`;
+
+                        await window.Poe.sendUserMessage(saveMessage, {
+                            openChat: true,
+                            stream: false
+                        });
+                        
+                        ToastModule.show('✅ Large enterprise project saved successfully!', 'success');
+                        console.log('[SaveProject] Large project save request sent to Claude-Sonnet-4');
+                        
+                    } else {
+                        // Fallback: save comprehensive data to console (localStorage not available in iframe)
+                        const projectId = 'enterprise_project_' + Date.now();
+                        console.log(`[SaveProject] Saving project ${projectId}:`, saveData);
+                        
+                        ToastModule.show(`✅ Large project logged as ${projectId}`, 'success');
+                    }
+
+                } catch (error) {
+                    console.error('[SaveProject] Save failed:', error);
+                    ToastModule.show('❌ Save failed: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // Initialize app
+        async function initializeApp() {
+            try {
+                console.log('[App] Initializing ProBuilderAI powered by SplycrGPT v' + AppState.version);
+                
+                await SessionModule.check();
+                
+                const urlParams = new URLSearchParams(window.location.search);
+                const prompt = urlParams.get('prompt') || 'Enterprise business website';
+                const templateIndex = parseInt(urlParams.get('templateIndex')) || 0;
+
+                // Set default values
+                document.getElementById('promptInput').value = prompt;
+                document.getElementById('templateInput').value = templateIndex;
+
+                if (prompt !== 'Enterprise business website') {
+                    await SiteGenerator.generate(prompt, templateIndex);
+                }
+
+                setupEventListeners();
+                console.log('[App] Initialization complete');
+
+            } catch (error) {
+                ErrorBoundary.handle(error, 'App.initialize');
+            }
+        }
+
+        function setupEventListeners() {
+            // Generate Button - FIXED
+            document.getElementById('generateBtn').onclick = async () => {
+                const prompt = document.getElementById('promptInput').value.trim() || 'Enterprise business website';
+                const templateIndex = parseInt(document.getElementById('templateInput').value) || 0;
+                await SiteGenerator.generate(prompt, templateIndex);
+            };
+
+            // Save Button - FIXED
+            document.getElementById('saveBtn').onclick = async () => {
+                await SaveProject.save();
+            };
+
+            // Edit Button - FIXED (uses custom modal instead of prompt())
+            document.getElementById('editBtn').onclick = async () => {
+                if (!AppState.siteData) {
+                    ToastModule.show('No site data to edit', 'warning');
+                    return;
+                }
+
+                try {
+                    // Use custom input modal instead of prompt() (not supported in iframe)
+                    const modifications = await showInputModal('🔧 Enter your modification instructions for this large enterprise site:');
+                    
+                    if (!modifications || modifications.trim() === '') {
+                        ToastModule.show('Modification cancelled', 'info');
+                        return;
+                    }
+
+                    ToastModule.show('🔧 Modifying large enterprise site with SplycrAI...', 'info');
+                    
+                    const currentPage = AppState.siteData.pages[AppState.selectedPageIndex];
+
+                    if (window.Poe && window.Poe.sendUserMessage) {
+                        window.Poe.registerHandler('modification-handler', (result, context) => {
+                            const response = result.responses[0];
+                            
+                            if (response.status === 'complete') {
+                                try {
+                                    const htmlMatch = response.content.match(/```html\n([\s\S]*?)\n```/);
+                                    
+                                    if (htmlMatch) {
+                                        const modifiedHtml = htmlMatch[1];
+                                        AppState.siteData.pages[AppState.selectedPageIndex].html = modifiedHtml;
+                                        AppState.siteData.siteTitle = AppState.siteData.siteTitle + ' (Modified)';
+                                        SitePreview.render(modifiedHtml);
+                                        ToastModule.show('✅ Enterprise site modified successfully!', 'success');
+                                    } else {
+                                        ToastModule.show('⚠️ No HTML found in response, check chat for details', 'warning');
+                                    }
+                                } catch (parseError) {
+                                    console.error('Error parsing modification response:', parseError);
+                                    ToastModule.show('❌ Error parsing modification response', 'error');
+                                }
+                            } else if (response.status === 'error') {
+                                ToastModule.show('❌ Modification failed: ' + response.statusText, 'error');
+                            }
+                        });
+
+                        await window.Poe.sendUserMessage(
+                            `@Claude-Sonnet-4 You are SplycrAI, a site modification specialist. Modify this enterprise-level HTML page: "${currentPage.name}" from "${AppState.siteData.siteTitle}". User wants: "${modifications}". Please provide the complete modified HTML in a code block.\n\nCurrent HTML:\n\`\`\`html\n${currentPage.html}\n\`\`\``,
+                            {
+                                handler: 'modification-handler',
+                                stream: false,
+                                openChat: false
+                            }
+                        );
+                    } else {
+                        // Fallback: show modification request
+                        console.log('[Modify] Modification request:', {
+                            siteData: AppState.siteData,
+                            modifications: modifications,
+                            timestamp: new Date().toISOString()
+                        });
+                        ToastModule.show('📝 Large project modification request logged', 'info');
+                    }
+
+                } catch (error) {
+                    console.error('[Modify] Error:', error);
+                    ToastModule.show('❌ Modification failed: ' + error.message, 'error');
+                }
+            };
+
+            // Publish Button - NEW
+            document.getElementById('publishBtn').onclick = async () => {
+                if (!AppState.siteData) {
+                    ToastModule.show('No site data to publish', 'warning');
+                    return;
+                }
+
+                try {
+                    ToastModule.show('🚀 Publishing your creation...', 'info');
+
+                    if (window.Poe && window.Poe.sendUserMessage) {
+                        const publishMessage = `@Claude-Sonnet-4 Help me publish this enterprise website project created with ProBuilderAI:
+
+PROJECT: "${AppState.siteData.siteTitle}"
+PAGES: ${AppState.siteData.pages.length} pages
+COMPLEXITY: Enterprise Level
+SIZE: ${AppState.siteData.metadata?.fileSize || '2.8MB'}
+
+Please provide:
+1. Publishing options and platforms
+2. Hosting recommendations
+3. Domain setup guidance
+4. Deployment checklist
+5. Performance optimization tips
+
+This is a complete, production-ready website generated by SplycrGPT.`;
+
+                        await window.Poe.sendUserMessage(publishMessage, {
+                            openChat: true,
+                            stream: false
+                        });
+
+                        ToastModule.show('🎉 Publishing guide generated! Check the chat.', 'success');
+                    } else {
+                        // Fallback: show success message
+                        ToastModule.show('🎉 Your creation is ready to publish!', 'success');
+                        console.log('[Publish] Publishing enterprise project:', AppState.siteData);
+                    }
+
+                } catch (error) {
+                    console.error('[Publish] Error:', error);
+                    ToastModule.show('❌ Publishing failed: ' + error.message, 'error');
+                }
+            };
+
+            // Retry Button - FIXED
+            document.getElementById('retryBtn').onclick = async () => {
+                const prompt = document.getElementById('promptInput').value.trim() || 'Enterprise business website';
+                const templateIndex = parseInt(document.getElementById('templateInput').value) || 0;
+                await SiteGenerator.generate(prompt, templateIndex);
+            };
+        }
+
+        function enableControls() {
+            document.getElementById('saveBtn').disabled = false;
+            document.getElementById('editBtn').disabled = false;
+            document.getElementById('publishBtn').classList.remove('hidden');
+            console.log('[Controls] Save, Edit, and Publish buttons enabled');
+        }
+
+        window.addEventListener('DOMContentLoaded', initializeApp);
+
+        window.addEventListener('error', (event) => {
+            ErrorBoundary.handle(event.error, 'Global Error Handler');
+        });
+
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PairChainMOS Workflow Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        dark: {
+                            bg: '#181818',
+                            card: '#2a2a2a',
+                            border: '#3a3a3a'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'typing': 'typing 1s steps(20) infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(93, 92, 222, 0.4)' },
+                            '50%': { boxShadow: '0 0 30px rgba(93, 92, 222, 0.8)' }
+                        },
+                        typing: {
+                            '0%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-white dark:bg-dark-bg text-gray-900 dark:text-white transition-colors duration-300">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-link text-white text-sm"></i>
+                        </div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                            PairChainMOS Workflow Designer
+                        </h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div id="connectionStatus" class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                            <span class="text-sm text-gray-500">Connecting...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Tab Navigation -->
+            <div class="mb-8">
+                <nav class="flex space-x-1 bg-gray-100 dark:bg-dark-card p-1 rounded-lg">
+                    <button onclick="switchTab('designer')" id="designerTab" class="tab-button active">
+                        <i class="fas fa-drafting-compass mr-2"></i>
+                        Workflow Designer
+                    </button>
+                    <button onclick="switchTab('execution')" id="executionTab" class="tab-button">
+                        <i class="fas fa-play mr-2"></i>
+                        Execution
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Designer Tab -->
+            <div id="designerContent" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Configuration Panel -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6">
+                            <h2 class="text-lg font-semibold mb-6 flex items-center">
+                                <i class="fas fa-cog text-primary mr-2"></i>
+                                Workflow Configuration
+                            </h2>
+
+                            <!-- Execution Mode -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                                    Execution Mode
+                                </label>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="mode" value="sequential" checked class="radio-input">
+                                        <span class="ml-2">Sequential (A → B → C)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="mode" value="parallel" class="radio-input">
+                                        <span class="ml-2">Parallel (A + B → C)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Bot Pairs -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                                    Bot Configuration
+                                </label>
+                                <div id="botPairs" class="space-y-3">
+                                    <!-- Bot pairs will be generated here -->
+                                </div>
+                                <button onclick="addBotPair()" class="mt-3 w-full btn-secondary">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Add Bot Pair
+                                </button>
+                            </div>
+
+                            <!-- Advanced Settings -->
+                            <div class="border-t border-gray-200 dark:border-dark-border pt-6">
+                                <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Advanced Settings</h3>
+                                <div class="space-y-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="enableRetry" class="checkbox-input">
+                                        <span class="ml-2 text-sm">Enable retry on failure</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="enableCaching" class="checkbox-input">
+                                        <span class="ml-2 text-sm">Enable response caching</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow Visualization -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6">
+                            <h2 class="text-lg font-semibold mb-6 flex items-center">
+                                <i class="fas fa-sitemap text-primary mr-2"></i>
+                                Workflow Visualization
+                            </h2>
+                            <div id="workflowVisualization" class="min-h-96 bg-gray-50 dark:bg-gray-800 rounded-lg p-6 border-2 border-dashed border-gray-300 dark:border-gray-600">
+                                <!-- Workflow diagram will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Tab -->
+            <div id="executionContent" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Input Panel -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6">
+                            <h2 class="text-lg font-semibold mb-6 flex items-center">
+                                <i class="fas fa-keyboard text-primary mr-2"></i>
+                                Input & Execution
+                            </h2>
+
+                            <!-- Query Input -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Query or Prompt
+                                </label>
+                                <textarea 
+                                    id="queryInput" 
+                                    placeholder="Enter your query, problem, or task description..."
+                                    class="w-full h-32 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none"
+                                ></textarea>
+                            </div>
+
+                            <!-- Quick Templates -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Quick Templates
+                                </label>
+                                <div class="grid grid-cols-1 gap-2">
+                                    <button onclick="loadTemplate('analysis')" class="template-btn">
+                                        <i class="fas fa-chart-line mr-2"></i>
+                                        Business Analysis
+                                    </button>
+                                    <button onclick="loadTemplate('coding')" class="template-btn">
+                                        <i class="fas fa-code mr-2"></i>
+                                        Code Review
+                                    </button>
+                                    <button onclick="loadTemplate('creative')" class="template-btn">
+                                        <i class="fas fa-lightbulb mr-2"></i>
+                                        Creative Writing
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Execute Button -->
+                            <button onclick="executeWorkflow()" id="executeBtn" class="w-full btn-primary">
+                                <i class="fas fa-play mr-2"></i>
+                                Execute Workflow
+                            </button>
+
+                            <!-- Progress Indicator -->
+                            <div id="progressContainer" class="mt-4 hidden">
+                                <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span>Progress</span>
+                                    <span id="progressText">0%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white dark:bg-dark-card rounded-xl shadow-sm border border-gray-200 dark:border-dark-border p-6">
+                            <h2 class="text-lg font-semibold mb-6 flex items-center">
+                                <i class="fas fa-list-check text-primary mr-2"></i>
+                                Execution Results
+                            </h2>
+                            <div id="resultsContainer" class="space-y-4">
+                                <div class="text-center py-12 text-gray-500 dark:text-gray-400">
+                                    <i class="fas fa-robot text-4xl mb-4 opacity-50"></i>
+                                    <p>Configure your workflow and click "Execute Workflow" to see results here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .tab-button {
+            @apply px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 rounded-md transition-colors duration-200;
+        }
+        .tab-button.active {
+            @apply bg-white dark:bg-dark-bg text-primary shadow-sm;
+        }
+        .tab-button:not(.active):hover {
+            @apply text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-700;
+        }
+        .btn-primary {
+            @apply bg-primary hover:bg-purple-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center;
+        }
+        .btn-secondary {
+            @apply bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-2 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center;
+        }
+        .radio-input {
+            @apply w-4 h-4 text-primary bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-primary;
+        }
+        .checkbox-input {
+            @apply w-4 h-4 text-primary bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded focus:ring-primary;
+        }
+        .template-btn {
+            @apply w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200 flex items-center;
+        }
+        .bot-select {
+            @apply w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-white;
+        }
+        .step-card {
+            @apply bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 transition-all duration-300;
+        }
+        .step-card.loading {
+            @apply animate-pulse;
+        }
+        .step-card.complete {
+            @apply border-green-500 bg-green-50 dark:bg-green-900/20;
+        }
+        .step-card.error {
+            @apply border-red-500 bg-red-50 dark:bg-red-900/20;
+        }
+        .typing-indicator::after {
+            content: '|';
+            @apply animate-typing;
+        }
+    </style>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // === Demo Mode - Simulated ChainGunR Workflow ===
+        
+        // Map UI bot IDs → simulated model types for realistic responses
+        const MODEL_MAP = {
+            "GPT-5": "parser",
+            "GPT-4o": "parser", 
+            "GPT-4o-mini": "parser",
+            "Claude-Sonnet-4": "validator",
+            "Gemini-2.5-Flash-Thinking": "reasoner",
+            "Qwen3-Coder-480B": "reasoner",
+            "DeepSeek-V3": "reasoner",
+            "Grok-4": "aggregator",
+            "Cerebras-Llama-8B": "reasoner",
+            "Perplexity-Labs-Llama-3.1-Sonar-8B": "reasoner",
+            "Llama-3.3-70B-Instruct": "reasoner",
+            "GPT-Image-1": "aggregator",
+            "FLUX-pro-1.1": "aggregator",
+            "ElevenLabs-v2.5-Turbo": "aggregator"
+        };
+
+        function getModelType(botId) {
+            return MODEL_MAP[botId] || "reasoner";
+        }
+
+        async function invokeModel(botId, prompt) {
+            // Simulate realistic processing time
+            const delay = 1500 + Math.random() * 2000;
+            await new Promise(resolve => setTimeout(resolve, delay));
+            
+            const modelType = getModelType(botId);
+            const response = generateModelResponse(botId, modelType, prompt);
+            
+            return {
+                text: response,
+                confidence: 0.75 + Math.random() * 0.2,
+                latency_ms: delay,
+                cost: 0.001 + Math.random() * 0.01,
+                model_id: modelType
+            };
+        }
+
+        // Progressive text reveal to simulate streaming (keeps your step UI fluid)
+        async function revealProgressively(text, onDelta, chunk = 160, delay = 18) {
+            const len = text.length;
+            for (let i = 0; i < len; i += chunk) {
+                onDelta(text.slice(0, i + chunk));
+                // tiny yield to keep UI responsive
+                await new Promise(r => setTimeout(r, delay));
+            }
+        }
+
+        function generateModelResponse(botId, modelType, prompt) {
+            const promptSnippet = prompt.length > 100 ? prompt.substring(0, 100) + "..." : prompt;
+            
+            const responses = {
+                parser: `**${botId} - Parser Analysis**\n\nProcessed: "${promptSnippet}"\n\n• Identified key components and requirements\n• Structured problem domain for analysis\n• Extracted success criteria and constraints\n• Ready for reasoning phase\n\n**Status**: Input successfully parsed and structured`,
+                reasoner: `**${botId} - Deep Reasoning**\n\nAnalyzing: "${promptSnippet}"\n\n### Strategic Analysis\n1. **Problem Decomposition**: Breaking down complex requirements\n2. **Solution Pathways**: Multiple approaches evaluated\n3. **Risk Assessment**: Identified potential challenges\n4. **Implementation Strategy**: Step-by-step methodology\n\n**Key Insights**: Strategic direction confirmed with high confidence\n**Status**: Ready for validation`,
+                validator: `**${botId} - Validation Report**\n\nValidating: "${promptSnippet}"\n\n✅ **Quality Assurance Results**:\n• Logic verification: PASSED\n• Completeness check: VERIFIED\n• Feasibility assessment: CONFIRMED\n• Stakeholder alignment: VALIDATED\n\n**Quality Score**: ${75 + Math.floor(Math.random() * 20)}/100\n**Status**: Approved for synthesis`,
+                aggregator: `**${botId} - Final Synthesis**\n\nSynthesizing: "${promptSnippet}"\n\n## Executive Summary\nIntegrated analysis combining multiple analytical perspectives:\n\n### Key Findings\n• Strategic direction validated across all analysis chains\n• Implementation pathway clearly defined\n• Risk mitigation strategies established\n• Success metrics confirmed\n\n**Final Recommendation**: Proceed with high confidence\n**Overall Quality**: Excellent`
+            };
+            
+            return responses[modelType] || responses.reasoner;
+        }
+
+        async function aggregateResults(inputs) {
+            // Simulate aggregation processing time
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            return {
+                text: `## Final Aggregated Results\n\n### 🎯 **Multi-Chain Analysis Summary**\n\n**Processing Complete**: Successfully integrated ${inputs.length} parallel analysis chains\n\n**Synthesis Findings:**\n• **Convergent Insights**: All chains identified similar core opportunities\n• **Complementary Perspectives**: Each chain contributed unique analytical angles\n• **Risk Assessment**: Comprehensive coverage of potential challenges\n• **Implementation Strategy**: Unified approach with multi-faceted validation\n\n**Final Recommendation**: High-confidence strategic direction with robust implementation pathway.\n\n**Aggregate Confidence**: ${Math.floor(85 + Math.random() * 10)}%`,
+                confidence: 0.9,
+                latency_ms: 2000,
+                cost: 0.005,
+                model_id: "aggregator",
+                num_inputs: inputs.length
+            };
+        }
+
+        // Demo mode connection status
+        function updateConnectionStatus() {
+            const statusEl = document.getElementById('connectionStatus');
+            const dot = statusEl.querySelector('div');
+            const text = statusEl.querySelector('span');
+            
+            dot.className = 'w-2 h-2 bg-blue-500 rounded-full';
+            text.textContent = 'Demo Mode';
+            text.className = 'text-sm text-blue-600 dark:text-blue-400';
+            text.title = 'Running in demonstration mode with simulated ChainGunR responses';
+        }
+
+        // Available bots
+        const availableBots = [
+            'GPT-5', 'GPT-4o', 'GPT-4o-mini', 'Claude-Sonnet-4',
+            'Gemini-2.5-Flash-Thinking', 'Qwen3-Coder-480B', 'DeepSeek-V3',
+            'Grok-4', 'Cerebras-Llama-8B', 'Perplexity-Labs-Llama-3.1-Sonar-8B',
+            'Llama-3.3-70B-Instruct', 'GPT-Image-1', 'FLUX-pro-1.1', 'ElevenLabs-v2.5-Turbo'
+        ];
+
+        // Bot pairs configuration
+        let botPairs = [
+            {
+                id: 1,
+                bot1: 'Claude-Sonnet-4',
+                bot2: 'GPT-4o',
+                bot3: 'GPT-5',
+                name1: 'Claude Sonnet 4',
+                name2: 'GPT-4o',
+                name3: 'GPT-5',
+                color1: '#FF6B6B',
+                color2: '#4ECDC4'
+            }
+        ];
+
+        // Tab switching
+        function switchTab(tabName) {
+            const tabs = ['designer', 'execution'];
+            tabs.forEach(tab => {
+                const tabBtn = document.getElementById(tab + 'Tab');
+                const tabContent = document.getElementById(tab + 'Content');
+                
+                if (tab === tabName) {
+                    tabBtn.classList.add('active');
+                    tabContent.classList.remove('hidden');
+                } else {
+                    tabBtn.classList.remove('active');
+                    tabContent.classList.add('hidden');
+                }
+            });
+        }
+
+        // Bot pair management
+        function addBotPair() {
+            const newPair = {
+                id: Date.now(),
+                bot1: 'Claude-Sonnet-4',
+                bot2: 'GPT-4o',
+                bot3: 'GPT-5',
+                name1: 'Claude Sonnet 4',
+                name2: 'GPT-4o',
+                name3: 'GPT-5',
+                color1: '#FF6B6B',
+                color2: '#4ECDC4'
+            };
+            botPairs.push(newPair);
+            renderBotPairs();
+            updateWorkflowVisualization();
+        }
+
+        function removeBotPair(id) {
+            botPairs = botPairs.filter(pair => pair.id !== id);
+            renderBotPairs();
+            updateWorkflowVisualization();
+        }
+
+        function updateBotInPair(pairId, position, botId) {
+            const pair = botPairs.find(p => p.id === pairId);
+            if (pair) {
+                pair[`bot${position}`] = botId;
+                pair[`name${position}`] = botId.replace(/-/g, ' ');
+                updateWorkflowVisualization();
+            }
+        }
+
+        function renderBotPairs() {
+            const container = document.getElementById('botPairs');
+            container.innerHTML = '';
+
+            botPairs.forEach(pair => {
+                const pairDiv = document.createElement('div');
+                pairDiv.className = 'bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-600';
+                pairDiv.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">Bot Chain ${pair.id}</h4>
+                        <button onclick="removeBotPair(${pair.id})" class="text-red-500 hover:text-red-700 text-sm">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <select onchange="updateBotInPair(${pair.id}, 1, this.value)" class="bot-select">
+                            ${availableBots.map(bot => `<option value="${bot}" ${bot === pair.bot1 ? 'selected' : ''}>${bot}</option>`).join('')}
+                        </select>
+                        <select onchange="updateBotInPair(${pair.id}, 2, this.value)" class="bot-select">
+                            ${availableBots.map(bot => `<option value="${bot}" ${bot === pair.bot2 ? 'selected' : ''}>${bot}</option>`).join('')}
+                        </select>
+                        <select onchange="updateBotInPair(${pair.id}, 3, this.value)" class="bot-select">
+                            ${availableBots.map(bot => `<option value="${bot}" ${bot === pair.bot3 ? 'selected' : ''}>${bot}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+                container.appendChild(pairDiv);
+            });
+        }
+
+        function updateWorkflowVisualization() {
+            const container = document.getElementById('workflowVisualization');
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            
+            let html = '<div class="flex flex-col items-center space-y-6">';
+            
+            if (mode === 'sequential') {
+                html += '<div class="text-center text-sm text-gray-600 dark:text-gray-400 mb-4">Sequential Execution</div>';
+                botPairs.forEach((pair, index) => {
+                    html += `
+                        <div class="flex items-center space-x-4 w-full max-w-2xl">
+                            <div class="flex-1 bg-red-100 dark:bg-red-900/20 p-3 rounded-lg text-center">
+                                <div class="text-sm font-medium" style="color: ${pair.color1}">${pair.name1}</div>
+                                <div class="text-xs text-gray-500">Draft</div>
+                            </div>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <div class="flex-1 bg-teal-100 dark:bg-teal-900/20 p-3 rounded-lg text-center">
+                                <div class="text-sm font-medium" style="color: ${pair.color2}">${pair.name2}</div>
+                                <div class="text-xs text-gray-500">Refine</div>
+                            </div>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <div class="flex-1 bg-blue-100 dark:bg-blue-900/20 p-3 rounded-lg text-center">
+                                <div class="text-sm font-medium text-primary">${pair.name3}</div>
+                                <div class="text-xs text-gray-500">Final</div>
+                            </div>
+                        </div>
+                    `;
+                    if (index < botPairs.length - 1) {
+                        html += '<i class="fas fa-arrow-down text-gray-400 text-lg"></i>';
+                    }
+                });
+            } else {
+                html += '<div class="text-center text-sm text-gray-600 dark:text-gray-400 mb-4">Parallel Execution</div>';
+                html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl">';
+                botPairs.forEach(pair => {
+                    html += `
+                        <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
+                            <div class="text-center text-sm font-medium mb-3">Chain ${pair.id}</div>
+                            <div class="flex items-center space-x-2">
+                                <div class="flex-1 bg-red-100 dark:bg-red-900/20 p-2 rounded text-center">
+                                    <div class="text-xs font-medium" style="color: ${pair.color1}">${pair.name1}</div>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 text-xs"></i>
+                                <div class="flex-1 bg-teal-100 dark:bg-teal-900/20 p-2 rounded text-center">
+                                    <div class="text-xs font-medium" style="color: ${pair.color2}">${pair.name2}</div>
+                                </div>
+                                <i class="fas fa-arrow-right text-gray-400 text-xs"></i>
+                                <div class="flex-1 bg-blue-100 dark:bg-blue-900/20 p-2 rounded text-center">
+                                    <div class="text-xs font-medium text-primary">${pair.name3}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                if (botPairs.length > 1) {
+                    html += `
+                        <i class="fas fa-arrow-down text-gray-400 text-lg mt-4"></i>
+                        <div class="bg-purple-100 dark:bg-purple-900/20 p-3 rounded-lg text-center mt-4">
+                            <div class="text-sm font-medium text-purple-600 dark:text-purple-400">Aggregator Bot</div>
+                            <div class="text-xs text-gray-500">Merge Results</div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Template loading
+        function loadTemplate(type) {
+            const templates = {
+                analysis: "Analyze the market trends for electric vehicles in 2024. Consider factors like adoption rates, technological advances, regulatory changes, and competitive landscape. Provide actionable insights for automotive manufacturers.",
+                coding: "Review the following Python function for calculating compound interest. Check for bugs, performance issues, and suggest improvements for code quality and readability.\n\ndef compound_interest(principal, rate, time, n=1):\n    return principal * (1 + rate/n)**(n*time)",
+                creative: "Write a short story about a time traveler who discovers that changing the past creates parallel universes instead of altering the original timeline. Explore the emotional and philosophical implications of this discovery."
+            };
+            
+            document.getElementById('queryInput').value = templates[type] || '';
+        }
+
+        // Execution functions
+        async function executeWorkflow() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) {
+                showError('Please enter a query or prompt');
+                return;
+            }
+
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const executeBtn = document.getElementById('executeBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            executeBtn.disabled = true;
+            executeBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Executing...';
+            resultsContainer.innerHTML = '';
+            showProgress(0);
+
+            try {
+                if (mode === 'sequential') {
+                    await executeSequential(query);
+                } else {
+                    await executeParallel(query);
+                }
+            } catch (error) {
+                showError(`Execution failed: ${error.message}`);
+            } finally {
+                executeBtn.disabled = false;
+                executeBtn.innerHTML = '<i class="fas fa-play mr-2"></i>Execute Workflow';
+                hideProgress();
+            }
+        }
+
+        async function executeSequential(query) {
+            for (let i = 0; i < botPairs.length; i++) {
+                const pair = botPairs[i];
+                const label = `Step ${i + 1}`;
+                showProgress((i / botPairs.length) * 100);
+                await executeBotPair(pair, query, label);
+            }
+            showProgress(100);
+        }
+
+        async function executeParallel(query) {
+            const promises = botPairs.map((pair, index) => {
+                const label = `Chain ${index + 1}`;
+                return executeBotPair(pair, query, label);
+            });
+            
+            await Promise.all(promises);
+            
+            if (botPairs.length > 1) {
+                // Aggregate results
+                const aggregateContainer = createStepContainer('Aggregation', 'Merging parallel results...', '#8B5CF6');
+                document.getElementById('resultsContainer').appendChild(aggregateContainer);
+                
+                try {
+                    // For demo purposes, we'll simulate aggregation
+                    const mockInputs = botPairs.map(pair => ({
+                        text: `Results from ${pair.name3}`,
+                        confidence: 0.8,
+                        latency_ms: 1000,
+                        cost: 0.01,
+                        model_id: getModelType(pair.bot3)
+                    }));
+                    
+                    const aggregateResult = await aggregateResults(mockInputs);
+                    await revealProgressively(aggregateResult.text || 'Aggregated results successfully', (t) => updateStepContent(aggregateContainer, t));
+                    completeStep(aggregateContainer);
+                } catch (e) {
+                    showError(`Aggregation failed: ${e.message}`);
+                }
+            }
+            
+            showProgress(100);
+        }
+
+        async function executeBotPair(pair, query, label) {
+            let firstResponse = '';
+            let refinementResponse = '';
+
+            // Step 1: First Bot (draft)
+            const step1Container = createStepContainer(`${label} - ${pair.name1} Draft`, `Generating initial solution...`, pair.color1);
+            document.getElementById('resultsContainer').appendChild(step1Container);
+
+            try {
+                const out1 = await invokeModel(pair.bot1, query);
+                await revealProgressively(out1.text || '', (t) => updateStepContent(step1Container, t));
+                completeStep(step1Container);
+                firstResponse = out1.text || '';
+            } catch (e) {
+                showError(`Error in ${pair.name1}: ${e.message}`);
+                return;
+            }
+
+            // Step 2: Second Bot (refinement)
+            const step2Container = createStepContainer(`${label} - ${pair.name2} Refinement`, `Analyzing and refining...`, pair.color2);
+            document.getElementById('resultsContainer').appendChild(step2Container);
+
+            try {
+                const refinePrompt = `Analyze and provide refinements for the following draft:\n\n${firstResponse}`;
+                const out2 = await invokeModel(pair.bot2, refinePrompt);
+                await revealProgressively(out2.text || '', (t) => updateStepContent(step2Container, t));
+                completeStep(step2Container);
+                refinementResponse = out2.text || '';
+            } catch (e) {
+                showError(`Error in ${pair.name2}: ${e.message}`);
+                return;
+            }
+
+            // Step 3: Third Bot (final synthesis)
+            const step3Container = createStepContainer(`${label} - ${pair.name3} Final`, `Producing final output...`, pair.color1);
+            document.getElementById('resultsContainer').appendChild(step3Container);
+
+            try {
+                const finalPrompt = `Produce a final output based on:\n\nDRAFT:\n${firstResponse}\n\nREFINEMENTS:\n${refinementResponse}\n\nRequirements: clear structure, actionable bullets, and concise summary.`;
+                const out3 = await invokeModel(pair.bot3, finalPrompt);
+                await revealProgressively(out3.text || '', (t) => updateStepContent(step3Container, t));
+                completeStep(step3Container);
+            } catch (e) {
+                showError(`Error in ${pair.name3}: ${e.message}`);
+                return;
+            }
+        }
+
+        function createStepContainer(title, initialText, color) {
+            const container = document.createElement('div');
+            container.className = 'step-card loading';
+            container.style.borderLeftColor = color;
+            container.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-medium text-gray-900 dark:text-white">${title}</h3>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-gray-500">Processing</span>
+                    </div>
+                </div>
+                <div class="text-gray-700 dark:text-gray-300 step-content">${initialText}</div>
+            `;
+            return container;
+        }
+
+        function updateStepContent(container, content) {
+            const contentEl = container.querySelector('.step-content');
+            contentEl.textContent = content;
+        }
+
+        function completeStep(container) {
+            container.classList.remove('loading');
+            container.classList.add('complete');
+            const statusEl = container.querySelector('.flex.items-center.space-x-2');
+            statusEl.innerHTML = `
+                <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span class="text-sm text-green-600 dark:text-green-400">Complete</span>
+            `;
+        }
+
+        function showError(message) {
+            const container = document.createElement('div');
+            container.className = 'step-card error';
+            container.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-medium text-gray-900 dark:text-white">Error</h3>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span class="text-sm text-red-600 dark:text-red-400">Failed</span>
+                    </div>
+                </div>
+                <div class="text-red-700 dark:text-red-300">${message}</div>
+            `;
+            document.getElementById('resultsContainer').appendChild(container);
+        }
+
+        function showProgress(percent) {
+            const container = document.getElementById('progressContainer');
+            const bar = document.getElementById('progressBar');
+            const text = document.getElementById('progressText');
+            
+            container.classList.remove('hidden');
+            bar.style.width = percent + '%';
+            text.textContent = Math.round(percent) + '%';
+        }
+
+        function hideProgress() {
+            const container = document.getElementById('progressContainer');
+            container.classList.add('hidden');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBotPairs();
+            updateWorkflowVisualization();
+            updateConnectionStatus(); // Set demo mode status
+            
+            // Update visualization when mode changes
+            document.querySelectorAll('input[name="mode"]').forEach(radio => {
+                radio.addEventListener('change', updateWorkflowVisualization);
+            });
+        });
+    </script>
+</body>
+</html>

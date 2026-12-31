@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Navigator — Lead Harvester v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --bg-root: #0a0c10;
+    --bg-surface: #12151c;
+    --bg-elevated: #1a1e28;
+    --bg-hover: rgba(255,255,255,0.04);
+    --border-primary: rgba(255,255,255,0.08);
+    --border-subtle: rgba(255,255,255,0.04);
+    --text-primary: #e8eaf0;
+    --text-secondary: #8b90a0;
+    --text-muted: #555a6e;
+    --accent-emerald: #34d399;
+    --accent-emerald-bg: rgba(52,211,153,0.1);
+    --accent-emerald-border: rgba(52,211,153,0.25);
+    --accent-violet: #a78bfa;
+    --accent-violet-bg: rgba(167,139,250,0.1);
+    --accent-violet-border: rgba(167,139,250,0.25);
+    --accent-amber: #fbbf24;
+    --accent-amber-bg: rgba(251,191,36,0.1);
+    --accent-amber-border: rgba(251,191,36,0.25);
+    --accent-blue: #60a5fa;
+    --accent-blue-bg: rgba(96,165,250,0.1);
+    --accent-blue-border: rgba(96,165,250,0.25);
+    --accent-red: #f87171;
+    --accent-red-bg: rgba(248,113,113,0.1);
+    --accent-red-border: rgba(248,113,113,0.25);
+    --gradient-hero: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+    --font-sans: 'DM Sans', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  html.light {
+    --bg-root: #f4f5f7;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f0f1f4;
+    --bg-hover: rgba(0,0,0,0.03);
+    --border-primary: rgba(0,0,0,0.1);
+    --border-subtle: rgba(0,0,0,0.05);
+    --text-primary: #1a1d26;
+    --text-secondary: #5a5f72;
+    --text-muted: #9499ab;
+    --accent-emerald-bg: rgba(52,211,153,0.12);
+    --accent-emerald-border: rgba(16,185,129,0.3);
+    --accent-violet-bg: rgba(139,92,246,0.1);
+    --accent-violet-border: rgba(139,92,246,0.3);
+    --accent-amber-bg: rgba(245,158,11,0.12);
+    --accent-amber-border: rgba(245,158,11,0.3);
+    --accent-blue-bg: rgba(59,130,246,0.1);
+    --accent-blue-border: rgba(59,130,246,0.3);
+    --accent-red-bg: rgba(239,68,68,0.1);
+    --accent-red-border: rgba(239,68,68,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-root);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    animation: fadeSlideIn 0.5s ease-out;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-icon {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--gradient-hero);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+  }
+  .header-icon i { color: #fff; font-size: 18px; }
+  .header h1 {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.3px;
+    color: var(--text-primary);
+  }
+  .header-sub {
+    font-size: 12px; color: var(--text-muted);
+    font-family: var(--font-mono); letter-spacing: 0.2px;
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 100px;
+    background: var(--accent-amber-bg);
+    border: 1px solid var(--accent-amber-border);
+    font-size: 11px; font-weight: 600; color: var(--accent-amber);
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+  .status-pill i { font-size: 8px; }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: flex; gap: 2px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    margin-bottom: 20px;
+    animation: fadeSlideIn 0.5s ease-out 0.05s both;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border: none; border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .tab-btn.active {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  /* ── Panel ── */
+  .tab-panel { display: none; animation: fadeIn 0.3s ease-out; }
+  .tab-panel.visible { display: block; }
+
+  /* ── Flow strip ── */
+  .flow-strip {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 0 16px; margin-bottom: 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .flow-strip::-webkit-scrollbar { display: none; }
+  .flow-chip {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 11px; font-weight: 600;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    border: 1px solid;
+    transition: transform 0.15s;
+  }
+  .flow-chip:hover { transform: translateY(-1px); }
+  .flow-arrow { flex-shrink: 0; color: var(--text-muted); font-size: 10px; }
+
+  /* ── Node cards ── */
+  .node-stack { display: flex; flex-direction: column; gap: 8px; }
+  .node-card {
+    border-radius: var(--radius-md);
+    border: 1px solid;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .node-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+    cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+    font-family: var(--font-sans);
+    transition: background 0.15s;
+  }
+  .node-header:hover { background: var(--bg-hover); }
+  .node-header-left { display: flex; align-items: center; gap: 12px; }
+  .node-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .node-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .node-type { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+  .node-header-right { display: flex; align-items: center; gap: 8px; }
+  .node-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .node-chevron { color: var(--text-muted); font-size: 11px; transition: transform 0.25s; }
+  .node-card.expanded .node-chevron { transform: rotate(180deg); }
+  .node-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), padding 0.35s;
+    padding: 0 14px;
+  }
+  .node-card.expanded .node-body {
+    max-height: 500px;
+    padding: 0 14px 14px;
+  }
+  .node-desc {
+    font-size: 12px; color: var(--text-secondary);
+    margin-bottom: 10px; line-height: 1.6;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+  }
+  .config-row {
+    display: flex; gap: 8px; font-size: 11px;
+    padding: 3px 0;
+  }
+  .config-key {
+    color: var(--text-muted); flex-shrink: 0;
+    min-width: 0;
+  }
+  .config-val {
+    font-family: var(--font-mono);
+    word-break: break-all;
+  }
+
+  /* ── Connection map ── */
+  .conn-map {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+  }
+  .conn-map-title {
+    font-size: 10px; font-weight: 700; color: var(--text-muted);
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .conn-line {
+    font-size: 12px; font-family: var(--font-mono);
+    color: var(--text-muted); line-height: 1.8;
+  }
+  .conn-line .c-violet { color: var(--accent-violet); }
+  .conn-line .c-amber  { color: var(--accent-amber); }
+  .conn-line .c-blue   { color: var(--accent-blue); }
+  .conn-line .c-emerald{ color: var(--accent-emerald); }
+  .conn-line .c-red    { color: var(--accent-red); }
+
+  /* ── Sheet schema ── */
+  .sheet-group { display: flex; flex-direction: column; gap: 16px; }
+  .sheet-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .sheet-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sheet-dot { width: 10px; height: 10px; border-radius: 3px; }
+  .sheet-name { font-size: 14px; font-weight: 700; }
+  .sheet-cols { font-size: 11px; color: var(--text-muted); }
+  .sheet-table-wrap { overflow-x: auto; }
+  .sheet-table { width: 100%; border-collapse: collapse; }
+  .sheet-table th {
+    padding: 8px 14px;
+    font-size: 11px; font-family: var(--font-mono); font-weight: 600;
+    text-align: left; white-space: nowrap;
+    background: var(--bg-elevated);
+  }
+  .sheet-table td {
+    padding: 8px 14px;
+    font-size: 12px; color: var(--text-secondary);
+    white-space: nowrap; max-width: 200px;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Lead preview ── */
+  .preview-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .preview-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .preview-title { font-size: 14px; font-weight: 700; }
+  .preview-count { font-size: 11px; color: var(--text-muted); }
+  .lead-table { width: 100%; border-collapse: collapse; }
+  .lead-table th {
+    padding: 8px 14px;
+    font-size: 11px; color: var(--text-muted);
+    text-align: left; white-space: nowrap;
+    background: var(--bg-elevated);
+    font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .lead-table td {
+    padding: 10px 14px;
+    font-size: 12px;
+    border-top: 1px solid var(--border-subtle);
+    white-space: nowrap;
+  }
+  .lead-table tr:hover td { background: var(--bg-hover); }
+  .lead-name { font-weight: 600; color: var(--text-primary); }
+  .lead-detail { color: var(--text-secondary); }
+  .lead-pain { color: var(--text-secondary); max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+  .score-cell { display: flex; align-items: center; gap: 8px; }
+  .score-bar {
+    width: 56px; height: 5px; border-radius: 100px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+  .score-fill { height: 100%; border-radius: 100px; transition: width 0.6s ease-out; }
+  .score-num { font-family: var(--font-mono); font-weight: 700; font-size: 12px; }
+  .status-tag {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 100px;
+    font-size: 10px; font-weight: 700;
+    background: var(--accent-emerald-bg);
+    color: var(--accent-emerald);
+    letter-spacing: 0.3px;
+  }
+  .legend {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* ── JSON export ── */
+  .json-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .json-label { font-size: 12px; color: var(--text-muted); }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-primary);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--bg-elevated); }
+  .copy-btn.copied { border-color: var(--accent-emerald-border); color: var(--accent-emerald); }
+  .json-block {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    overflow: auto; max-height: 380px;
+  }
+  .json-block pre {
+    font-family: var(--font-mono);
+    font-size: 11px; line-height: 1.7;
+    color: var(--text-secondary);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .json-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--accent-blue-bg);
+    border: 1px solid var(--accent-blue-border);
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--accent-blue); line-height: 1.6;
+  }
+  .json-note i { margin-top: 2px; flex-shrink: 0; }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 32px; padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* ── Color helpers ── */
+  .clr-emerald { color: var(--accent-emerald); }
+  .clr-violet  { color: var(--accent-violet); }
+  .clr-amber   { color: var(--accent-amber); }
+  .clr-blue    { color: var(--accent-blue); }
+  .clr-red     { color: var(--accent-red); }
+  .bg-emerald  { background: var(--accent-emerald); }
+  .bg-violet   { background: var(--accent-violet); }
+  .bg-amber    { background: var(--accent-amber); }
+  .bg-blue     { background: var(--accent-blue); }
+  .bg-red      { background: var(--accent-red); }
+
+  /* ── Animations ── */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 16px; }
+    .tab-btn { font-size: 11px; padding: 8px 6px; }
+    .lead-table th:nth-child(2),
+    .lead-table td:nth-child(2) { display: none; }
+    .footer { flex-direction: column; gap: 4px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-icon">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div>
+        <h1>Sales Navigator</h1>
+        <div class="header-sub">Lead Harvester v2 &mdash; Workflow Inspector</div>
+      </div>
+    </div>
+    <div class="status-pill">
+      <i class="fa-solid fa-circle"></i>
+      Inactive
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="pipeline" role="tab" aria-selected="true">Pipeline Nodes</button>
+    <button class="tab-btn" data-tab="sheets" role="tab" aria-selected="false">Sheet Schema</button>
+    <button class="tab-btn" data-tab="preview" role="tab" aria-selected="false">Lead Preview</button>
+    <button class="tab-btn" data-tab="json" role="tab" aria-selected="false">Export JSON</button>
+  </nav>
+
+  <!-- ═══════════ PIPELINE TAB ═══════════ -->
+  <section class="tab-panel visible" id="panel-pipeline"></section>
+
+  <!-- ═══════════ SHEETS TAB ═══════════ -->
+  <section class="tab-panel" id="panel-sheets"></section>
+
+  <!-- ═══════════ PREVIEW TAB ═══════════ -->
+  <section class="tab-panel" id="panel-preview"></section>
+
+  <!-- ═══════════ JSON TAB ═══════════ -->
+  <section class="tab-panel" id="panel-json"></section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>Sales Navigator &bull; Lead Harvester v2</span>
+    <span>6 nodes &bull; 5 connections &bull; 3 sheet tabs</span>
+  </footer>
+</div>
+
+<script>
+/* ── Dark / Light Mode ── */
+(function initTheme() {
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.remove('light');
+  } else {
+    document.documentElement.classList.add('light');
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+    if (e.matches) {
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.add('light');
+    }
+  });
+})();
+
+/* ── Data ── */
+var workflowNodes = [
+  {
+    id:"trigger-intake", name:"Batch Lead Intake (Sheet)", type:"googleSheetsTrigger",
+    icon:"fa-table", color:"emerald",
+    description:"Polls Intake tab every minute for new rows",
+    config:{"Poll Frequency":"Every minute","Sheet Tab":"Intake","Event":"rowAdded","Required Columns":"name, role, company, profile_text"}
+  },
+  {
+    id:"llm-extract", name:"JoyceGPT Extraction & Scoring", type:"anthropic",
+    icon:"fa-brain", color:"violet",
+    description:"Claude 3.7 Sonnet extracts pain points, scores lead, drafts InMail & email",
+    config:{"Model":"claude-3-7-sonnet-20260217","Output Format":"Raw JSON (no fences)","Fields Extracted":"pain_point, lead_score, inmail_draft, email_framework"}
+  },
+  {
+    id:"code-parse", name:"Parse & Validate Response", type:"code",
+    icon:"fa-gear", color:"amber",
+    description:"Parses LLM string \u2192 JSON, validates schema, strips code fences, clamps score",
+    config:{"Auto-detect Output Path":"message.content | text | content[0].text","Strip Code Fences":"Yes","Validate Fields":"pain_point, lead_score, inmail_draft, email_framework.*","Score Clamping":"0\u2013100 integer"}
+  },
+  {
+    id:"if-valid", name:"Is Valid?", type:"if",
+    icon:"fa-code-branch", color:"blue",
+    description:"Routes valid extractions to Command Center, failures to Error log",
+    config:{"Condition":"_valid === true","True \u2192":"Append to Command Center","False \u2192":"Log Parse Error"}
+  },
+  {
+    id:"append-command-center", name:"Append to Command Center", type:"googleSheets",
+    icon:"fa-database", color:"emerald",
+    description:"Writes enriched lead + score + drafts to Command Center tab",
+    config:{"Operation":"append","Sheet Tab":"Command Center","Columns":"Name, Role, Company, Lead Score, Pain Point, InMail Draft, Email Hook/Insight/Credibility/CTA, Status, Processed At"}
+  },
+  {
+    id:"log-error", name:"Log Parse Error", type:"googleSheets",
+    icon:"fa-triangle-exclamation", color:"red",
+    description:"Logs failed parses with raw LLM response for debugging",
+    config:{"Operation":"append","Sheet Tab":"Errors","Columns":"Lead Name, Company, Error, Raw Response, Timestamp"}
+  }
+];
+
+var sheetTabs = [
+  {
+    name:"Intake", color:"emerald",
+    headers:["name","role","company","profile_text"],
+    sample:["Jane Doe","VP Operations","Acme Corp","15+ years scaling ops teams..."]
+  },
+  {
+    name:"Command Center", color:"blue",
+    headers:["Name","Role","Company","Lead Score","Pain Point","InMail Draft","Email Hook","Email Insight","Email Credibility","Email CTA","Status","Processed At"],
+    sample:["Jane Doe","VP Operations","Acme Corp","82","Manual reporting bottleneck","Hi Jane, noticed your ops scaling work at Acme...","Are your reports still manual?","Teams like yours save 12hrs/wk","Used by 3 Fortune 500 ops teams","15-min walkthrough this week?","Ready","2026-03-10T14:30:00Z"]
+  },
+  {
+    name:"Errors", color:"red",
+    headers:["Lead Name","Company","Error","Raw Response","Timestamp"],
+    sample:["John Smith","Beta Inc","Missing fields: email_framework","{\"pain_point\":\"...\",\"lead_score\":71}","2026-03-10T14:31:00Z"]
+  }
+];
+
+var mockLeads = [
+  {name:"Jane Doe",role:"VP Operations",company:"Acme Corp",score:82,pain:"Manual reporting bottleneck",status:"Ready"},
+  {name:"Marcus Chen",role:"Dir. Revenue Ops",company:"ScaleUp Inc",score:91,pain:"CRM data fragmentation",status:"Ready"},
+  {name:"Sarah Kim",role:"Head of Growth",company:"NovaTech",score:67,pain:"Lead qualification inconsistency",status:"Ready"},
+  {name:"David Okafor",role:"COO",company:"BridgePoint",score:94,pain:"Cross-team visibility gaps",status:"Ready"},
+  {name:"Emily Tran",role:"Sales Manager",company:"Vertex AI",score:45,pain:"Pipeline forecasting accuracy",status:"Ready"}
+].sort(function(a,b){ return b.score - a.score; });
+
+var exportJSON = '{\n  "name": "Sales Navigator - Lead Harvester v2",\n  "nodes": [\n    { "id": "trigger-intake", "name": "Batch Lead Intake (Sheet)", "type": "googleSheetsTrigger" },\n    { "id": "llm-extract", "name": "JoyceGPT Extraction & Scoring", "type": "anthropic" },\n    { "id": "code-parse", "name": "Parse & Validate Response", "type": "code" },\n    { "id": "if-valid", "name": "Is Valid?", "type": "if" },\n    { "id": "append-cmd", "name": "Append to Command Center", "type": "googleSheets" },\n    { "id": "log-error", "name": "Log Parse Error", "type": "googleSheets" }\n  ],\n  "connections": {\n    "Batch Lead Intake (Sheet)": [["JoyceGPT Extraction & Scoring"]],\n    "JoyceGPT Extraction & Scoring": [["Parse & Validate Response"]],\n    "Parse & Validate Response": [["Is Valid?"]],\n    "Is Valid?": {\n      "true": ["Append to Command Center"],\n      "false": ["Log Parse Error"]\n    }\n  },\n  "active": false\n}';
+
+/* ── Helpers ── */
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function scoreColor(s) {
+  return s >= 80 ? 'emerald' : s >= 60 ? 'amber' : 'red';
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.substring(0, n) + '\u2026' : s;
+}
+
+/* ── Render: Pipeline ── */
+function renderPipeline() {
+  var panel = document.getElementById('panel-pipeline');
+  var flowHTML = '<div class="flow-strip">';
+  workflowNodes.forEach(function(node, i) {
+    flowHTML += '<div class="flow-chip" style="background:var(--accent-' + node.color + '-bg);border-color:var(--accent-' + node.color + '-border);color:var(--accent-' + node.color + ');">' + esc(truncate(node.name, 18)) + '</div>';
+    if (i < workflowNodes.length - 1) {
+      flowHTML += '<span class="flow-arrow"><i class="fa-solid fa-arrow-right"></i></span>';
+    }
+  });
+  flowHTML += '</div>';
+
+  var cardsHTML = '<div class="node-stack">';
+  workflowNodes.forEach(function(node) {
+    var configHTML = '';
+    Object.keys(node.config).forEach(function(k) {
+      configHTML += '<div class="config-row"><span class="config-key">' + esc(k) + ':</span><span class="config-val clr-' + node.color + '">' + esc(node.config[k]) + '</span></div>';
+    });
+    cardsHTML += '<div class="node-card" data-node="' + node.id + '" style="background:var(--accent-' + node.color + '-bg);border-color:var(--accent-' + node.color + '-border);">' +
+      '<button class="node-header" aria-expanded="false">' +
+        '<div class="node-header-left">' +
+          '<div class="node-icon" style="background:var(--accent-' + node.color + '-bg);"><i class="fa-solid ' + node.icon + ' clr-' + node.color + '"></i></div>' +
+          '<div><div class="node-name">' + esc(node.name) + '</div><div class="node-type">' + esc(node.type) + '</div></div>' +
+        '</div>' +
+        '<div class="node-header-right">' +
+          '<div class="node-dot bg-' + node.color + '"></div>' +
+          '<span class="node-chevron"><i class="fa-solid fa-chevron-down"></i></span>' +
+        '</div>' +
+      '</button>' +
+      '<div class="node-body">' +
+        '<div class="node-desc">' + esc(node.description) + '</div>' +
+        configHTML +
+      '</div>' +
+    '</div>';
+  });
+  cardsHTML += '</div>';
+
+  var connHTML = '<div class="conn-map">' +
+    '<div class="conn-map-title">Connection Map</div>' +
+    '<div class="conn-line">Intake \u2192 <span class="c-violet">JoyceGPT</span> \u2192 <span class="c-amber">Parse</span> \u2192 <span class="c-blue">Valid?</span></div>' +
+    '<div class="conn-line" style="padding-left:16px;">\u251C\u2500 true \u2192 <span class="c-emerald">Command Center</span></div>' +
+    '<div class="conn-line" style="padding-left:16px;">\u2514\u2500 false \u2192 <span class="c-red">Error Log</span></div>' +
+  '</div>';
+
+  panel.innerHTML = flowHTML + cardsHTML + connHTML;
+
+  panel.querySelectorAll('.node-header').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var card = btn.closest('.node-card');
+      var wasExpanded = card.classList.contains('expanded');
+      panel.querySelectorAll('.node-card.expanded').forEach(function(c) { c.classList.remove('expanded'); c.querySelector('.node-header').setAttribute('aria-expanded','false'); });
+      if (!wasExpanded) {
+        card.classList.add('expanded');
+        btn.setAttribute('aria-expanded','true');
+      }
+    });
+  });
+}
+
+/* ── Render: Sheets ── */
+function renderSheets() {
+  var panel = document.getElementById('panel-sheets');
+  var html = '<div class="sheet-group">';
+  sheetTabs.forEach(function(tab) {
+    html += '<div class="sheet-card">' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-dot bg-' + tab.color + '"></div>' +
+        '<span class="sheet-name">' + esc(tab.name) + '</span>' +
+        '<span class="sheet-cols">(' + tab.headers.length + ' columns)</span>' +
+      '</div>' +
+      '<div class="sheet-table-wrap"><table class="sheet-table"><thead><tr>';
+    tab.headers.forEach(function(h) {
+      html += '<th class="clr-' + tab.color + '">' + esc(h) + '</th>';
+    });
+    html += '</tr></thead><tbody><tr>';
+    tab.sample.forEach(function(v) {
+      html += '<td>' + esc(v) + '</td>';
+    });
+    html += '</tr></tbody></table></div></div>';
+  });
+  html += '</div>';
+  panel.innerHTML = html;
+}
+
+/* ── Render: Preview ── */
+function renderPreview() {
+  var panel = document.getElementById('panel-preview');
+  var rows = '';
+  mockLeads.forEach(function(lead) {
+    var sc = scoreColor(lead.score);
+    rows += '<tr>' +
+      '<td class="lead-name">' + esc(lead.name) + '</td>' +
+      '<td class="lead-detail">' + esc(lead.role) + '</td>' +
+      '<td class="lead-detail">' + esc(lead.company) + '</td>' +
+      '<td><div class="score-cell"><div class="score-bar"><div class="score-fill bg-' + sc + '" style="width:' + lead.score + '%;"></div></div><span class="score-num clr-' + sc + '">' + lead.score + '</span></div></td>' +
+      '<td class="lead-pain">' + esc(lead.pain) + '</td>' +
+      '<td><span class="status-tag">' + esc(lead.status) + '</span></td>' +
+    '</tr>';
+  });
+
+  panel.innerHTML = '<div class="preview-card">' +
+    '<div class="preview-head"><span class="preview-title">Command Center Preview</span><span class="preview-count">' + mockLeads.length + ' leads processed</span></div>' +
+    '<div class="sheet-table-wrap"><table class="lead-table"><thead><tr>' +
+      '<th>Name</th><th>Role</th><th>Company</th><th>Score</th><th>Pain Point</th><th>Status</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="legend">' +
+      '<div class="legend-item"><div class="legend-dot bg-emerald"></div><span>\u226580 Hot</span></div>' +
+      '<div class="legend-item"><div class="legend-dot bg-amber"></div><span>60\u201379 Warm</span></div>' +
+      '<div class="legend-item"><div class="legend-dot bg-red"></div><span>&lt;60 Cold</span></div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ── Render: JSON ── */
+function renderJSON() {
+  var panel = document.getElementById('panel-json');
+  panel.innerHTML = '<div class="json-toolbar">' +
+    '<span class="json-label">n8n Workflow JSON \u2014 Copy and import directly</span>' +
+    '<button class="copy-btn" id="copyBtn"><i class="fa-regular fa-copy"></i> Copy JSON</button>' +
+  '</div>' +
+  '<div class="json-block"><pre>' + esc(exportJSON) + '</pre></div>' +
+  '<div class="json-note"><i class="fa-solid fa-circle-info"></i><span>This is a simplified preview. The full deployable JSON with all node parameters was provided in the previous message. Use that version for import into n8n.</span></div>';
+
+  document.getElementById('copyBtn').addEventListener('click', function() {
+    var btn = this;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(exportJSON).then(function() {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(function() {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy JSON';
+        }, 2000);
+      });
+    }
+  });
+}
+
+/* ── Tab switching ── */
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected','true');
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('visible'); });
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('visible');
+  });
+});
+
+/* ── Init ── */
+renderPipeline();
+renderSheets();
+renderPreview();
+renderJSON();
+</script>
+</body>
+</html>

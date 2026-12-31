@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaCart AR Assistant - Smart Glasses HUD</title>
+    <style>
+        /* AR HUD Optimized Styles for Smart Glasses */
+        :root {
+            --primary-color: #00D66F; /* Instacart Green */
+            --secondary-color: #FF6B35;
+            --background-color: rgba(0, 0, 0, 0.85);
+            --surface-color: rgba(20, 20, 20, 0.9);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --border-color: rgba(255, 255, 255, 0.2);
+            --danger-color: #FF3B30;
+            --success-color: #00D66F;
+            --warning-color: #FFB800;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: 14px;
+            line-height: 1.4;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* AR Camera Feed Background */
+        .ar-camera-feed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(30, 30, 50, 0.3) 0%, rgba(10, 10, 20, 0.7) 100%);
+            z-index: 0;
+            animation: cameraFeed 3s infinite alternate;
+        }
+
+        @keyframes cameraFeed {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* Main HUD Container */
+        .hud-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        /* Top Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--background-color);
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .status-icon {
+            font-size: 16px;
+        }
+
+        .battery-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .battery-bar {
+            width: 30px;
+            height: 12px;
+            border: 2px solid var(--text-primary);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .battery-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: var(--success-color);
+            width: 85%;
+            transition: width 0.3s;
+        }
+
+        .gps-status {
+            color: var(--success-color);
+            animation: gpsPulse 2s infinite;
+        }
+
+        @keyframes gpsPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        /* Left Panel - Item Locator */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Current Item Card */
+        .current-item-card {
+            background: var(--surface-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 15px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 20px rgba(0, 214, 111, 0.3);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(0, 214, 111, 0.5);
+        }
+
+        .item-quantity {
+            background: var(--primary-color);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* AR Navigation Arrow */
+        .ar-navigation {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .direction-arrow {
+            font-size: 80px;
+            color: var(--primary-color);
+            animation: arrowPulse 1.5s infinite;
+            text-shadow: 0 0 20px rgba(0, 214, 111, 0.8);
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        .distance-info {
+            margin-top: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .location-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Mini Map */
+        .mini-map {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px;
+            height: 150px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .map-grid {
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 214, 111, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 214, 111, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+        }
+
+        .shopper-position {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #00D1FF;
+            border-radius: 50%;
+            border: 2px solid #FFF;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px #00D1FF;
+            animation: positionPulse 2s infinite;
+        }
+
+        @keyframes positionPulse {
+            0%, 100% { box-shadow: 0 0 15px #00D1FF; }
+            50% { box-shadow: 0 0 25px #00D1FF; }
+        }
+
+        .item-marker {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Right Panel - Shopping List */
+        .right-panel {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .shopping-list-header {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .list-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .list-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 45%;
+            transition: width 0.3s;
+        }
+
+        .shopping-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .shopping-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .shopping-list::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        .list-item {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+
+        .list-item:hover {
+            border-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .list-item.active {
+            background: rgba(0, 214, 111, 0.15);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 214, 111, 0.3);
+        }
+
+        .list-item.completed {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .item-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .item-checkbox.checked {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .item-checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-list-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .item-list-location {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* Bottom Control Bar */
+        .control-bar {
+            display: flex;
+            gap: 10px;
+            padding-top: 10px;
+        }
+
+        .control-btn {
+            flex: 1;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 214, 111, 0.5);
+        }
+
+        .control-btn.primary {
+            background: var(--primary-color);
+            color: #000;
+            border-color: var(--primary-color);
+        }
+
+        .control-btn.danger {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        /* AI Assistant Overlay */
+        .ai-assistant {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--surface-color);
+            border: 1px solid var(--primary-color);
+            border-radius: 15px;
+            padding: 12px 15px;
+            max-width: 300px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 20px rgba(0, 214, 111, 0.3);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .ai-icon {
+            font-size: 20px;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .ai-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .ai-message {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        /* Voice Command Indicator */
+        .voice-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--primary-color);
+            border-radius: 20px;
+            padding: 30px 40px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 30px rgba(0, 214, 111, 0.5);
+            display: none;
+        }
+
+        .voice-indicator.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .voice-animation {
+            font-size: 60px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            animation: voicePulse 1s infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .voice-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--surface-color);
+            border-left: 4px solid var(--success-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            max-width: 300px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s;
+        }
+
+        .notification-toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-text {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        /* Substitute Alert */
+        .substitute-alert {
+            background: rgba(255, 184, 0, 0.15);
+            border: 1px solid var(--warning-color);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+            color: var(--warning-color);
+        }
+
+        .alert-text {
+            flex: 1;
+            font-size: 12px;
+        }
+
+        .alert-btn {
+            background: var(--warning-color);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Scanning Overlay */
+        .scanning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .scanning-overlay.active {
+            display: flex;
+        }
+
+        .scan-frame {
+            width: 250px;
+            height: 250px;
+            border: 3px solid var(--primary-color);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 214, 111, 0.5);
+        }
+
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+            box-shadow: 0 0 10px var(--primary-color);
+            animation: scanMove 2s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0; }
+            50% { top: calc(100% - 3px); }
+            100% { top: 0; }
+        }
+
+        .scan-corners {
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+        }
+
+        .corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--primary-color);
+        }
+
+        .corner.tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+        .corner.tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+        .corner.bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+        .corner.br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+        .scan-text {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .right-panel {
+                width: 100%;
+                max-height: 250px;
+            }
+
+            .ai-assistant {
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AR Camera Feed Background -->
+    <div class="ar-camera-feed"></div>
+
+    <!-- Main HUD Container -->
+    <div class="hud-container">
+        <!-- Top Status Bar -->
+        <div class="status-bar">
+            <div class="status-left">
+                <div class="status-item gps-status">
+                    <span class="status-icon">📍</span>
+                    <span>GPS Active</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-icon">🛒</span>
+                    <span id="order-id">Order #2847</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-icon">⏱️</span>
+                    <span id="timer">28:45</span>
+                </div>
+            </div>
+            <div class="battery-indicator">
+                <span style="font-size: 12px;">87%</span>
+                <div class="battery-bar">
+                    <div class="battery-fill"></div>
+                </div>
+                <span style="font-size: 16px;">🔋</span>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Panel - Item Locator -->
+            <div class="left-panel">
+                <!-- Current Item Card -->
+                <div class="current-item-card">
+                    <div class="item-header">
+                        <div class="item-name" id="current-item-name">Organic Bananas</div>
+                        <div class="item-quantity" id="current-item-qty">x2</div>
+                    </div>
+                    <div class="item-details">
+                        <div class="detail-row">
+                            <span>📦</span>
+                            <span id="item-size">1 bunch (~3 lbs)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>🏪</span>
+                            <span id="item-aisle">Aisle 1 - Produce Section</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>💰</span>
+                            <span id="item-price">$2.99</span>
+                        </div>
+                    </div>
+
+                    <!-- Substitute Alert (shown when needed) -->
+                    <div class="substitute-alert" style="display: none;" id="substitute-alert">
+                        <span class="alert-icon">⚠️</span>
+                        <div class="alert-text">
+                            <strong>Item out of stock</strong><br>
+                            Suggest substitute to customer?
+                        </div>
+                        <button class="alert-btn" onclick="handleSubstitute()">Suggest</button>
+                    </div>
+                </div>
+
+                <!-- AR Navigation -->
+                <div class="ar-navigation">
+                    <div class="direction-arrow" id="direction-arrow">↑</div>
+                    <div class="distance-info" id="distance-info">8.5 ft</div>
+                    <div class="location-text" id="location-text">Straight ahead, right side</div>
+                </div>
+
+                <!-- Mini Map -->
+                <div class="mini-map">
+                    <div class="map-grid">
+                        <div class="shopper-position"></div>
+                        <div class="item-marker" style="top: 30%; left: 70%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Shopping List -->
+            <div class="right-panel">
+                <div class="shopping-list-header">
+                    <div class="list-title">Shopping List</div>
+                    <div class="list-progress">
+                        <span id="progress-text">9/20 items</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shopping-list" id="shopping-list">
+                    <!-- Items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Control Bar -->
+        <div class="control-bar">
+            <button class="control-btn" onclick="toggleVoice()">
+                <span>🎤</span>
+                <span>Voice</span>
+            </button>
+            <button class="control-btn" onclick="scanItem()">
+                <span>📷</span>
+                <span>Scan</span>
+            </button>
+            <button class="control-btn primary" onclick="completeItem()">
+                <span>✓</span>
+                <span>Found It</span>
+            </button>
+            <button class="control-btn" onclick="skipItem()">
+                <span>→</span>
+                <span>Skip</span>
+            </button>
+            <button class="control-btn danger" onclick="reportIssue()">
+                <span>⚠️</span>
+                <span>Issue</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Assistant Overlay -->
+    <div class="ai-assistant" id="ai-assistant">
+        <div class="ai-header">
+            <span class="ai-icon">🤖</span>
+            <span class="ai-title">AI Assistant</span>
+        </div>
+        <div class="ai-message" id="ai-message">
+            Tip: Organic bananas are usually near the entrance of the produce section, on the right wall.
+        </div>
+    </div>
+
+    <!-- Voice Command Indicator -->
+    <div class="voice-indicator" id="voice-indicator">
+        <div class="voice-animation">🎤</div>
+        <div class="voice-text">Listening...</div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notification-toast">
+        <div class="toast-content">
+            <span class="toast-icon">✓</span>
+            <div class="toast-text" id="toast-text">Item added to cart</div>
+        </div>
+    </div>
+
+    <!-- Scanning Overlay -->
+    <div class="scanning-overlay" id="scanning-overlay">
+        <div class="scan-frame">
+            <div class="scan-line"></div>
+            <div class="scan-corners">
+                <div class="corner tl"></div>
+                <div class="corner tr"></div>
+                <div class="corner bl"></div>
+                <div class="corner br"></div>
+            </div>
+            <div class="scan-text">Scanning barcode...</div>
+        </div>
+    </div>
+
+    <script>
+        // Shopping List Data
+        const shoppingItems = [
+            { id: 1, name: 'Organic Bananas', qty: 2, aisle: 'Aisle 1 - Produce', price: 2.99, completed: false },
+            { id: 2, name: 'Whole Milk', qty: 1, aisle: 'Aisle 8 - Dairy', price: 4.49, completed: false },
+            { id: 3, name: 'Sourdough Bread', qty: 1, aisle: 'Aisle 3 - Bakery', price: 5.99, completed: false },
+            { id: 4, name: 'Cherry Tomatoes', qty: 1, aisle: 'Aisle 1 - Produce', price: 3.99, completed: false },
+            { id: 5, name: 'Greek Yogurt', qty: 2, aisle: 'Aisle 8 - Dairy', price: 6.99, completed: false },
+            { id: 6, name: 'Chicken Breast', qty: 2, aisle: 'Aisle 10 - Meat', price: 12.99, completed: false },
+            { id: 7, name: 'Olive Oil', qty: 1, aisle: 'Aisle 5 - Oils', price: 8.99, completed: false },
+            { id: 8, name: 'Pasta', qty: 2, aisle: 'Aisle 4 - Pasta', price: 2.49, completed: false },
+            { id: 9, name: 'Tomato Sauce', qty: 3, aisle: 'Aisle 4 - Sauces', price: 3.99, completed: false },
+            { id: 10, name: 'Fresh Spinach', qty: 1, aisle: 'Aisle 1 - Produce', price: 4.49, completed: false },
+            { id: 11, name: 'Eggs (Dozen)', qty: 1, aisle: 'Aisle 8 - Dairy', price: 5.99, completed: false },
+            { id: 12, name: 'Cheddar Cheese', qty: 1, aisle: 'Aisle 8 - Dairy', price: 7.49, completed: false },
+            { id: 13, name: 'Ground Coffee', qty: 1, aisle: 'Aisle 6 - Coffee', price: 12.99, completed: false },
+            { id: 14, name: 'Orange Juice', qty: 1, aisle: 'Aisle 8 - Beverages', price: 6.49, completed: false },
+            { id: 15, name: 'Tortilla Chips', qty: 2, aisle: 'Aisle 7 - Snacks', price: 4.99, completed: false },
+            { id: 16, name: 'Salsa', qty: 1, aisle: 'Aisle 7 - Condiments', price: 4.49, completed: false },
+            { id: 17, name: 'Avocados', qty: 4, aisle: 'Aisle 1 - Produce', price: 1.99, completed: false },
+            { id: 18, name: 'Strawberries', qty: 2, aisle: 'Aisle 1 - Produce', price: 5.99, completed: false },
+            { id: 19, name: 'Almond Milk', qty: 1, aisle: 'Aisle 8 - Dairy Alt', price: 4.99, completed: false },
+            { id: 20, name: 'Dark Chocolate', qty: 2, aisle: 'Aisle 9 - Candy', price: 3.99, completed: false }
+        ];
+
+        let currentItemIndex = 0;
+        let completedCount = 0;
+
+        // Initialize the app
+        function init() {
+            renderShoppingList();
+            updateCurrentItem();
+            startTimer();
+            simulateGPSUpdates();
+        }
+
+        // Render shopping list
+        function renderShoppingList() {
+            const listContainer = document.getElementById('shopping-list');
+            listContainer.innerHTML = '';
+
+            shoppingItems.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `list-item ${index === currentItemIndex ? 'active' : ''} ${item.completed ? 'completed' : ''}`;
+                itemDiv.onclick = () => selectItem(index);
+
+                itemDiv.innerHTML = `
+                    <div class="item-checkbox ${item.completed ? 'checked' : ''}"></div>
+                    <div class="item-info">
+                        <div class="item-list-name">${item.name} (x${item.qty})</div>
+                        <div class="item-list-location">${item.aisle}</div>
+                    </div>
+                `;
+
+                listContainer.appendChild(itemDiv);
+            });
+
+            updateProgress();
+        }
+
+        // Update current item display
+        function updateCurrentItem() {
+            const item = shoppingItems[currentItemIndex];
+            if (!item) return;
+
+            document.getElementById('current-item-name').textContent = item.name;
+            document.getElementById('current-item-qty').textContent = `x${item.qty}`;
+            document.getElementById('item-aisle').textContent = item.aisle;
+            document.getElementById('item-price').textContent = `$${item.price.toFixed(2)}`;
+
+            // Simulate item size
+            const sizes = ['Small', 'Medium', 'Large', '1 lb', '2 lbs', '1 bunch'];
+            document.getElementById('item-size').textContent = sizes[Math.floor(Math.random() * sizes.length)];
+
+            updateAITips();
+        }
+
+        // Select item from list
+        function selectItem(index) {
+            if (shoppingItems[index].completed) return;
+            currentItemIndex = index;
+            renderShoppingList();
+            updateCurrentItem();
+        }
+
+        // Complete current item
+        function completeItem() {
+            shoppingItems[currentItemIndex].completed = true;
+            completedCount++;
+
+            showNotification('✓ Item added to cart!');
+            
+            // Move to next uncompleted item
+            let nextIndex = currentItemIndex + 1;
+            while (nextIndex < shoppingItems.length && shoppingItems[nextIndex].completed) {
+                nextIndex++;
+            }
+
+            if (nextIndex < shoppingItems.length) {
+                currentItemIndex = nextIndex;
+            }
+
+            renderShoppingList();
+            updateCurrentItem();
+        }
+
+        // Skip current item
+        function skipItem() {
+            let nextIndex = currentItemIndex + 1;
+            while (nextIndex < shoppingItems.length && shoppingItems[nextIndex].completed) {
+                nextIndex++;
+            }
+
+            if (nextIndex < shoppingItems.length) {
+                currentItemIndex = nextIndex;
+                renderShoppingList();
+                updateCurrentItem();
+                showNotification('⏭️ Skipped to next item');
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = (completedCount / shoppingItems.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${completedCount}/${shoppingItems.length} items`;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const toast = document.getElementById('notification-toast');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Toggle voice commands
+        function toggleVoice() {
+            const voiceIndicator = document.getElementById('voice-indicator');
+            voiceIndicator.classList.add('active');
+
+            setTimeout(() => {
+                voiceIndicator.classList.remove('active');
+                const commands = [
+                    'Navigating to Organic Bananas',
+                    'Showing substitute options',
+                    'Item added to cart',
+                    'Calling customer...'
+                ];
+                showNotification('🎤 ' + commands[Math.floor(Math.random() * commands.length)]);
+            }, 2000);
+        }
+
+        // Scan item barcode
+        function scanItem() {
+            const scanOverlay = document.getElementById('scanning-overlay');
+            scanOverlay.classList.add('active');
+
+            setTimeout(() => {
+                scanOverlay.classList.remove('active');
+                showNotification('📷 Item verified - Organic Bananas');
+            }, 2000);
+        }
+
+        // Report issue
+        function reportIssue() {
+            const issues = [
+                'Item out of stock',
+                'Wrong price',
+                'Damaged item',
+                'Can\'t find item'
+            ];
+            const issue = issues[Math.floor(Math.random() * issues.length)];
+            showNotification(`⚠️ Issue reported: ${issue}`);
+        }
+
+        // Handle substitute
+        function handleSubstitute() {
+            showNotification('💬 Substitute options sent to customer');
+        }
+
+        // Update AI tips
+        function updateAITips() {
+            const tips = [
+                'Tip: This item is usually stocked on the lower shelf.',
+                'Note: Customer prefers organic options when available.',
+                'Reminder: Check expiration dates on dairy products.',
+                'Tip: Use the in-app scale for accurate weights.',
+                'Note: Customer has allergies - check labels carefully.'
+            ];
+            const aiMessage = document.getElementById('ai-message');
+            aiMessage.textContent = tips[Math.floor(Math.random() * tips.length)];
+        }
+
+        // Simulate GPS updates
+        function simulateGPSUpdates() {
+            const arrows = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+            const distances = ['3.2 ft', '5.7 ft', '8.5 ft', '12.3 ft', '15.8 ft'];
+            const directions = [
+                'Straight ahead',
+                'Turn right',
+                'Turn left',
+                'Behind you',
+                'On your right',
+                'On your left'
+            ];
+
+            setInterval(() => {
+                if (shoppingItems[currentItemIndex] && !shoppingItems[currentItemIndex].completed) {
+                    const randomArrow = arrows[Math.floor(Math.random() * arrows.length)];
+                    const randomDistance = distances[Math.floor(Math.random() * distances.length)];
+                    const randomDirection = directions[Math.floor(Math.random() * directions.length)];
+
+                    document.getElementById('direction-arrow').textContent = randomArrow;
+                    document.getElementById('distance-info').textContent = randomDistance;
+                    document.getElementById('location-text').textContent = randomDirection + ', middle shelf';
+                }
+            }, 3000);
+        }
+
+        // Timer functionality
+        function startTimer() {
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                document.getElementById('timer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Initialize on load
+        init();
+
+        // Voice command simulation
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                toggleVoice();
+            } else if (e.code === 'Enter') {
+                e.preventDefault();
+                completeItem();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                skipItem();
+            }
+        });
+    </script>
+</body>
+</html>

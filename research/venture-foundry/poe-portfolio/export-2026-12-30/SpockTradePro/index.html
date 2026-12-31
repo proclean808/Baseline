@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpockTrade 🖖 - Logic-Driven Trading Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC8',
+                        'bg-light': '#FFFFFF',
+                        'bg-dark': '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glow {
+            box-shadow: 0 0 20px rgba(93, 92, 222, 0.3);
+        }
+        .pulse-green {
+            animation: pulse-green 2s infinite;
+        }
+        .pulse-red {
+            animation: pulse-red 2s infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .tab-active {
+            border-bottom: 2px solid #5D5CDE;
+            color: #5D5CDE;
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .signal-card {
+            transition: all 0.3s ease;
+        }
+        .signal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body class="bg-bg-light dark:bg-bg-dark text-gray-900 dark:text-white min-h-screen">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🖖</span>
+                    <h1 class="text-xl font-bold text-primary">SpockTrade</h1>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">Logic-Driven Trading</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 text-sm">
+                        <div class="w-2 h-2 bg-green-500 rounded-full pulse-green"></div>
+                        <span class="text-green-600 dark:text-green-400">Live Market Data</span>
+                    </div>
+                    <div class="text-sm text-gray-600 dark:text-gray-300">
+                        Portfolio: <span class="text-green-600 font-semibold">+$12,847.32</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap tab-active" data-tab="dashboard">
+                    Dashboard
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="portfolio">
+                    Smart Portfolio
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="risk">
+                    Risk Management
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="signals">
+                    🚨 Live Signals
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="scanners">
+                    📡 Scanners
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="social">
+                    Linked Traders 🧠
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="research">
+                    📰 Daily Intel
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="backtesting">
+                    📊 Backtest
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="spockgpt">
+                    🧠 SpockGPT Assistant
+                </button>
+                <button class="tab-button py-4 px-2 text-sm font-medium whitespace-nowrap" data-tab="settings">
+                    Settings
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <!-- Real-Time Alerts Bar -->
+            <div class="bg-gradient-to-r from-primary to-primary-dark text-white p-4 rounded-lg mb-6 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-3 h-3 bg-red-400 rounded-full animate-pulse"></div>
+                        <span class="font-semibold">🚨 LIVE SIGNAL FEED</span>
+                    </div>
+                    <div class="text-sm opacity-90">Last Update: <span id="last-update">Just now</span></div>
+                </div>
+                <div id="signal-ticker" class="mt-2 text-sm opacity-90 whitespace-nowrap overflow-hidden">
+                    <div class="animate-marquee">
+                        NVDA: Unusual Volume +340% • TSLA: Breakout Alert $261.50 • AAPL: Earnings Beat Expected • AMD: Insider Buying Detected • SPY: Gap Fill Signal Active
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Key Metrics -->
+                <div class="lg:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div class="text-2xl font-bold text-green-600">+18.7%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">30-Day Return</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div class="text-2xl font-bold text-primary">1.34</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Sharpe Ratio</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div class="text-2xl font-bold text-blue-600">87%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Win Rate</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md">
+                        <div class="text-2xl font-bold text-orange-600">2.3%</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Max Drawdown</div>
+                    </div>
+                </div>
+
+                <!-- Logic Engine Status -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        🤖 Logic Engine Status
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Market Analysis</span>
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Risk Monitoring</span>
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Auto-Rebalancing</span>
+                            <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm">Social Copying</span>
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Trades -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">🎯 Active Logical Trades</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Symbol</th>
+                                <th class="text-left py-2">Entry Logic</th>
+                                <th class="text-left py-2">P&L</th>
+                                <th class="text-left py-2">Risk Score</th>
+                                <th class="text-left py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="active-trades">
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">NVDA</td>
+                                <td class="py-3 text-xs">Momentum + Volume Spike</td>
+                                <td class="py-3 text-green-600">+$2,847</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">Low</span></td>
+                                <td class="py-3"><span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs">Trailing</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">TSLA</td>
+                                <td class="py-3 text-xs">Catalyst + Technical Break</td>
+                                <td class="py-3 text-green-600">+$1,234</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded text-xs">Med</span></td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">Profit Zone</span></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 font-medium">AMD</td>
+                                <td class="py-3 text-xs">Social Copy + Logic Verify</td>
+                                <td class="py-3 text-red-600">-$456</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-xs">High</span></td>
+                                <td class="py-3"><span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded text-xs">Stop Watch</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button class="bg-primary hover:bg-primary-dark text-white p-4 rounded-lg shadow-md transition-all duration-200 glow">
+                    <div class="text-lg font-semibold">🔄 Force Rebalance</div>
+                    <div class="text-sm opacity-80">Trigger logic scan</div>
+                </button>
+                <button class="bg-green-600 hover:bg-green-700 text-white p-4 rounded-lg shadow-md transition-all duration-200">
+                    <div class="text-lg font-semibold">📈 Market Scan</div>
+                    <div class="text-sm opacity-80">Find opportunities</div>
+                </button>
+                <button class="bg-orange-600 hover:bg-orange-700 text-white p-4 rounded-lg shadow-md transition-all duration-200">
+                    <div class="text-lg font-semibold">🛡️ Risk Check</div>
+                    <div class="text-sm opacity-80">Analyze exposure</div>
+                </button>
+                <button class="bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-lg shadow-md transition-all duration-200">
+                    <div class="text-lg font-semibold">🧠 Link Trader</div>
+                    <div class="text-sm opacity-80">Browse signals</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Smart Portfolio Tab -->
+        <div id="portfolio" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Portfolio Allocation -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🎯 Smart Allocation</h3>
+                    <canvas id="portfolioChart" class="w-full h-64"></canvas>
+                </div>
+
+                <!-- Rebalancing Engine -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">⚡ Auto-Rebalancing Engine</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-sm">Last Rebalance</span>
+                            <span class="text-sm font-medium">2 hours ago</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-sm">Capital Shifted</span>
+                            <span class="text-sm font-medium text-primary">$15,420</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-sm">Logic Score</span>
+                            <span class="text-sm font-medium text-green-600">9.2/10</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-sm">Next Scan</span>
+                            <span class="text-sm font-medium">In 18 mins</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Momentum Runners -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">🚀 High-Momentum Runners</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-green-200 dark:border-green-700 rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">NVIDIA</span>
+                            <span class="text-green-600 font-bold">+12.4%</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Volume: 340% above avg</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Logic Score: 9.8/10</div>
+                    </div>
+                    <div class="border border-blue-200 dark:border-blue-700 rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">Tesla</span>
+                            <span class="text-blue-600 font-bold">+8.7%</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Catalyst: Earnings beat</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Logic Score: 8.9/10</div>
+                    </div>
+                    <div class="border border-purple-200 dark:border-purple-700 rounded-lg p-4 bg-purple-50 dark:bg-purple-900/20">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium">Microsoft</span>
+                            <span class="text-purple-600 font-bold">+5.2%</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Technical breakout</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Logic Score: 8.1/10</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Management Tab -->
+        <div id="risk" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Stop Loss Engine -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🛡️ Adaptive Stop Loss Engine</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20">
+                            <div class="font-medium text-green-800 dark:text-green-200">Profit Protection Active</div>
+                            <div class="text-sm text-green-600 dark:text-green-400">3 positions in profit lock mode</div>
+                        </div>
+                        <div class="p-4 border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20">
+                            <div class="font-medium text-blue-800 dark:text-blue-200">Trailing Stops Active</div>
+                            <div class="text-sm text-blue-600 dark:text-blue-400">Average trail distance: 2.1%</div>
+                        </div>
+                        <div class="p-4 border-l-4 border-orange-500 bg-orange-50 dark:bg-orange-900/20">
+                            <div class="font-medium text-orange-800 dark:text-orange-200">Risk Monitoring</div>
+                            <div class="text-sm text-orange-600 dark:text-orange-400">Portfolio risk: 18% (Target: 20%)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Limits -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">⚠️ Risk Limits</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Daily Drawdown Limit</span>
+                                <span class="text-sm">1.2% / 5%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 24%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Per-Trade Risk</span>
+                                <span class="text-sm">0.8% / 2%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm">Portfolio Volatility</span>
+                                <span class="text-sm">12% / 25%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 48%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trailing Profit System -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">📈 Trailing Profit Trap System</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Position</th>
+                                <th class="text-left py-2">Entry</th>
+                                <th class="text-left py-2">Current</th>
+                                <th class="text-left py-2">Trail Stop</th>
+                                <th class="text-left py-2">Locked Profit</th>
+                                <th class="text-left py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">NVDA</td>
+                                <td class="py-3">$485.20</td>
+                                <td class="py-3 text-green-600">$547.80</td>
+                                <td class="py-3">$536.42</td>
+                                <td class="py-3 text-green-600">$2,847</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">Trailing Up</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">TSLA</td>
+                                <td class="py-3">$242.10</td>
+                                <td class="py-3 text-green-600">$261.45</td>
+                                <td class="py-3">$255.22</td>
+                                <td class="py-3 text-green-600">$1,234</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs">Profit Lock</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Copy Trading Tab -->
+        <div id="social" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">🧠 Logically Linked Traders</h2>
+                <p class="text-gray-600 dark:text-gray-400">"Trade with those who think. Not those who guess."</p>
+            </div>
+
+            <!-- Top Linked Traders -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border-l-4 border-primary">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold">S</div>
+                            <div>
+                                <div class="font-semibold">Spock_Prime</div>
+                                <div class="text-sm text-gray-500">Logic Score: 9.8/10</div>
+                            </div>
+                        </div>
+                        <div class="text-green-600 font-bold">+127% YTD</div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Sharpe Ratio:</span>
+                            <span class="font-medium">2.84</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Max Drawdown:</span>
+                            <span class="font-medium">1.2%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Win Rate:</span>
+                            <span class="font-medium">94%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Followers:</span>
+                            <span class="font-medium">2,847</span>
+                        </div>
+                    </div>
+                    <button class="w-full mt-4 bg-primary text-white py-2 px-4 rounded hover:bg-primary-dark transition-colors">
+                        Link & Copy
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">V</div>
+                            <div>
+                                <div class="font-semibold">VulcanLogic</div>
+                                <div class="text-sm text-gray-500">Logic Score: 9.6/10</div>
+                            </div>
+                        </div>
+                        <div class="text-green-600 font-bold">+89% YTD</div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Sharpe Ratio:</span>
+                            <span class="font-medium">2.12</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Max Drawdown:</span>
+                            <span class="font-medium">2.8%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Win Rate:</span>
+                            <span class="font-medium">87%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Followers:</span>
+                            <span class="font-medium">1,923</span>
+                        </div>
+                    </div>
+                    <button class="w-full mt-4 bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600 transition-colors">
+                        Link & Copy
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">L</div>
+                            <div>
+                                <div class="font-semibold">LogicMaster</div>
+                                <div class="text-sm text-gray-500">Logic Score: 9.4/10</div>
+                            </div>
+                        </div>
+                        <div class="text-green-600 font-bold">+76% YTD</div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Sharpe Ratio:</span>
+                            <span class="font-medium">1.98</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Max Drawdown:</span>
+                            <span class="font-medium">3.1%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Win Rate:</span>
+                            <span class="font-medium">84%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Followers:</span>
+                            <span class="font-medium">1,456</span>
+                        </div>
+                    </div>
+                    <button class="w-full mt-4 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600 transition-colors">
+                        Link & Copy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Copy Trade Settings -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🤖 Copy-Trade AutoSync™</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Copy Allocation (%)</label>
+                            <input type="range" min="5" max="50" value="15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>5%</span>
+                                <span class="font-medium">15%</span>
+                                <span>50%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Risk Adjustment</label>
+                            <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Conservative (0.5x)</option>
+                                <option selected>Moderate (1x)</option>
+                                <option>Aggressive (1.5x)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" id="anonymity" class="w-4 h-4 text-primary">
+                            <label for="anonymity" class="text-sm">🕵️ Anonymity Shield Mode</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">📊 Strategy DNA Profiles</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div class="font-medium text-sm">Momentum Focus</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">High-velocity trend following</div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1 mt-1">
+                                <div class="bg-primary h-1 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div class="font-medium text-sm">Risk Management</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Strict loss limitation</div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1 mt-1">
+                                <div class="bg-green-500 h-1 rounded-full" style="width: 96%"></div>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div class="font-medium text-sm">Technical Analysis</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400">Chart pattern recognition</div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1 mt-1">
+                                <div class="bg-blue-500 h-1 rounded-full" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Copy Trades -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">🔄 Active Copy Trades</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Trader</th>
+                                <th class="text-left py-2">Symbol</th>
+                                <th class="text-left py-2">Entry Logic</th>
+                                <th class="text-left py-2">Your P&L</th>
+                                <th class="text-left py-2">Copy %</th>
+                                <th class="text-left py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">Spock_Prime</td>
+                                <td class="py-3 font-medium">NVDA</td>
+                                <td class="py-3 text-xs">Earnings + Momentum</td>
+                                <td class="py-3 text-green-600">+$427</td>
+                                <td class="py-3">15%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">Synced</span></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">VulcanLogic</td>
+                                <td class="py-3 font-medium">MSFT</td>
+                                <td class="py-3 text-xs">Technical Breakout</td>
+                                <td class="py-3 text-green-600">+$234</td>
+                                <td class="py-3">12%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs">Trailing</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Signals Tab -->
+        <div id="signals" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">🚨 Live Signal Feed - Spock AI</h2>
+                <p class="text-gray-600 dark:text-gray-400">Real-time logic-based alerts powered by advanced market analysis</p>
+            </div>
+
+            <!-- Signal Controls -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                    <label class="block text-sm font-medium mb-2">Signal Type</label>
+                    <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <option>All Signals</option>
+                        <option>Breakout Alerts</option>
+                        <option>Volume Spikes</option>
+                        <option>Earnings Plays</option>
+                        <option>Unusual Options</option>
+                        <option>Insider Activity</option>
+                    </select>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                    <label class="block text-sm font-medium mb-2">Logic Score</label>
+                    <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <option>All Scores</option>
+                        <option>9.0+ Only</option>
+                        <option>8.0+ Only</option>
+                        <option>7.0+ Only</option>
+                    </select>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                    <label class="block text-sm font-medium mb-2">Time Frame</label>
+                    <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <option>Last Hour</option>
+                        <option>Last 4 Hours</option>
+                        <option>Today</option>
+                        <option>Last 3 Days</option>
+                    </select>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 flex items-end">
+                    <button class="w-full bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded transition-colors">
+                        🔄 Refresh Feed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Signal Feed -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">⚡ Real-Time Signals</h3>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-green-600 dark:text-green-400">Live</span>
+                    </div>
+                </div>
+                
+                <div id="signal-feed" class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- Signal Items -->
+                    <div class="border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg">NVDA</span>
+                                <span class="px-2 py-1 bg-red-500 text-white rounded text-xs">BREAKOUT</span>
+                                <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">9.8</span>
+                            </div>
+                            <span class="text-sm text-gray-500">2 min ago</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            Technical breakout above $545 resistance with 340% volume spike. Earnings momentum + catalyst convergence.
+                        </p>
+                        <div class="flex items-center justify-between text-xs">
+                            <span>Entry: $547.20 | Target: $580+ | Stop: $535</span>
+                            <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark">Trade</button>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20 p-4 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg">TSLA</span>
+                                <span class="px-2 py-1 bg-blue-500 text-white rounded text-xs">UNUSUAL VOLUME</span>
+                                <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">8.9</span>
+                            </div>
+                            <span class="text-sm text-gray-500">5 min ago</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            Volume 285% above 20-day average. Call options activity suggests upward movement expected.
+                        </p>
+                        <div class="flex items-center justify-between text-xs">
+                            <span>Entry: $261.45 | Target: $275+ | Stop: $255</span>
+                            <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark">Trade</button>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20 p-4 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg">AAPL</span>
+                                <span class="px-2 py-1 bg-green-500 text-white rounded text-xs">EARNINGS BEAT</span>
+                                <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">9.1</span>
+                            </div>
+                            <span class="text-sm text-gray-500">8 min ago</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            Q4 earnings beat by 12%. Revenue guidance raised. Technical setup confirms bullish continuation.
+                        </p>
+                        <div class="flex items-center justify-between text-xs">
+                            <span>Entry: $185.30 | Target: $195+ | Stop: $182</span>
+                            <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark">Trade</button>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-purple-500 bg-purple-50 dark:bg-purple-900/20 p-4 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg">AMD</span>
+                                <span class="px-2 py-1 bg-purple-500 text-white rounded text-xs">INSIDER BUY</span>
+                                <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">8.3</span>
+                            </div>
+                            <span class="text-sm text-gray-500">12 min ago</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            CEO purchased 50,000 shares at $142.15. Form 4 filing + technical support confluence.
+                        </p>
+                        <div class="flex items-center justify-between text-xs">
+                            <span>Entry: $143.80 | Target: $155+ | Stop: $140</span>
+                            <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark">Trade</button>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-orange-500 bg-orange-50 dark:bg-orange-900/20 p-4 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg">MSFT</span>
+                                <span class="px-2 py-1 bg-orange-500 text-white rounded text-xs">GAP FILL</span>
+                                <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">7.8</span>
+                            </div>
+                            <span class="text-sm text-gray-500">15 min ago</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                            Gap down at open creating logical entry point. Strong support at $405, momentum building.
+                        </p>
+                        <div class="flex items-center justify-between text-xs">
+                            <span>Entry: $407.25 | Target: $415+ | Stop: $403</span>
+                            <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark">Trade</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Signal Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md text-center">
+                    <div class="text-2xl font-bold text-green-600">147</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Signals Today</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md text-center">
+                    <div class="text-2xl font-bold text-blue-600">89%</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Win Rate (7D)</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md text-center">
+                    <div class="text-2xl font-bold text-purple-600">8.7</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Avg Logic Score</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-md text-center">
+                    <div class="text-2xl font-bold text-orange-600">+12.4%</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Avg Return</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scanners Tab -->
+        <div id="scanners" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">📡 Advanced Market Scanners</h2>
+                <p class="text-gray-600 dark:text-gray-400">Logic-driven stock discovery and analysis tools</p>
+            </div>
+
+            <!-- Scanner Categories -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-primary">
+                    <h3 class="text-lg font-semibold mb-2 flex items-center">
+                        🚀 Momentum Scanners
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">High-velocity price movement detection</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>• Gap Up 5%+</span>
+                            <span class="text-green-600">12 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• Volume Spike 200%+</span>
+                            <span class="text-blue-600">8 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• Breakout Alerts</span>
+                            <span class="text-purple-600">15 stocks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-green-500">
+                    <h3 class="text-lg font-semibold mb-2 flex items-center">
+                        📊 Technical Scanners
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Pattern and technical indicator based</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>• Cup & Handle</span>
+                            <span class="text-green-600">6 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• Double Bottom</span>
+                            <span class="text-blue-600">4 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• RSI Oversold</span>
+                            <span class="text-purple-600">23 stocks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 cursor-pointer hover:shadow-lg transition-shadow border-l-4 border-orange-500">
+                    <h3 class="text-lg font-semibold mb-2 flex items-center">
+                        💼 Fundamental Scanners
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Earnings and catalyst based alerts</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>• Earnings Beats</span>
+                            <span class="text-green-600">7 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• Analyst Upgrades</span>
+                            <span class="text-blue-600">5 stocks</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>• Insider Buying</span>
+                            <span class="text-purple-600">9 stocks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Scanner Results -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">🎯 Top Scanner Results</h3>
+                    <div class="flex items-center space-x-4">
+                        <select class="p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-sm">
+                            <option>All Categories</option>
+                            <option>Momentum</option>
+                            <option>Technical</option>
+                            <option>Fundamental</option>
+                        </select>
+                        <button class="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark text-sm">
+                            Run Scan
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Symbol</th>
+                                <th class="text-left py-2">Scanner</th>
+                                <th class="text-left py-2">Price</th>
+                                <th class="text-left py-2">Change</th>
+                                <th class="text-left py-2">Volume</th>
+                                <th class="text-left py-2">Logic Score</th>
+                                <th class="text-left py-2">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">NVDA</td>
+                                <td class="py-3 text-xs">Gap Up + Volume</td>
+                                <td class="py-3">$547.80</td>
+                                <td class="py-3 text-green-600">+12.4%</td>
+                                <td class="py-3 text-blue-600">340%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">9.8</span></td>
+                                <td class="py-3"><button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark text-xs">Trade</button></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">TSLA</td>
+                                <td class="py-3 text-xs">Breakout Alert</td>
+                                <td class="py-3">$261.45</td>
+                                <td class="py-3 text-green-600">+8.7%</td>
+                                <td class="py-3 text-blue-600">285%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">8.9</span></td>
+                                <td class="py-3"><button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark text-xs">Trade</button></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">AAPL</td>
+                                <td class="py-3 text-xs">Earnings Beat</td>
+                                <td class="py-3">$185.30</td>
+                                <td class="py-3 text-green-600">+5.2%</td>
+                                <td class="py-3 text-blue-600">180%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs">9.1</span></td>
+                                <td class="py-3"><button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark text-xs">Trade</button></td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3 font-medium">AMD</td>
+                                <td class="py-3 text-xs">Insider Activity</td>
+                                <td class="py-3">$143.80</td>
+                                <td class="py-3 text-green-600">+3.1%</td>
+                                <td class="py-3 text-blue-600">145%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded text-xs">8.3</span></td>
+                                <td class="py-3"><button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark text-xs">Trade</button></td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 font-medium">MSFT</td>
+                                <td class="py-3 text-xs">Cup & Handle</td>
+                                <td class="py-3">$407.25</td>
+                                <td class="py-3 text-green-600">+2.8%</td>
+                                <td class="py-3 text-blue-600">120%</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded text-xs">7.8</span></td>
+                                <td class="py-3"><button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark text-xs">Trade</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pre-Market & After Hours -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🌅 Pre-Market Movers</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">NVDA</span>
+                                <span class="text-sm text-gray-500 ml-2">+6.8%</span>
+                            </div>
+                            <span class="text-green-600 font-medium">$547.80</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">TSLA</span>
+                                <span class="text-sm text-gray-500 ml-2">+4.2%</span>
+                            </div>
+                            <span class="text-green-600 font-medium">$261.45</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">AAPL</span>
+                                <span class="text-sm text-gray-500 ml-2">+3.1%</span>
+                            </div>
+                            <span class="text-green-600 font-medium">$185.30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🌙 After Hours Activity</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">META</span>
+                                <span class="text-sm text-gray-500 ml-2">+2.8%</span>
+                            </div>
+                            <span class="text-green-600 font-medium">$542.15</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">GOOGL</span>
+                                <span class="text-sm text-gray-500 ml-2">+1.9%</span>
+                            </div>
+                            <span class="text-green-600 font-medium">$181.75</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                            <div>
+                                <span class="font-medium">AMZN</span>
+                                <span class="text-sm text-gray-500 ml-2">-1.2%</span>
+                            </div>
+                            <span class="text-red-600 font-medium">$195.80</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Market Research Tab -->
+        <div id="research" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">📰 Daily Market Intel & Research</h2>
+                <p class="text-gray-600 dark:text-gray-400">Comprehensive analysis combining news sentiment, technical patterns, and trading opportunities</p>
+            </div>
+
+            <!-- Market Summary Header -->
+            <div class="bg-gradient-to-r from-primary to-primary-dark text-white p-6 rounded-lg mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold">🎯 Today's Market Pulse - January 16, 2025</h3>
+                    <div class="text-sm opacity-90">
+                        <div>Market Sentiment: <span class="font-bold text-green-300">Bullish</span></div>
+                        <div>VIX: <span class="font-bold">14.8</span> (-8.2%)</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-white/10 rounded p-3">
+                        <div class="font-medium">S&P 500</div>
+                        <div class="text-lg font-bold">6,087.37 <span class="text-green-300">+0.85%</span></div>
+                        <div class="text-xs opacity-80">AI sector rotation continues</div>
+                    </div>
+                    <div class="bg-white/10 rounded p-3">
+                        <div class="font-medium">NASDAQ</div>
+                        <div class="text-lg font-bold">19,836.24 <span class="text-green-300">+1.24%</span></div>
+                        <div class="text-xs opacity-80">Tech earnings optimism</div>
+                    </div>
+                    <div class="bg-white/10 rounded p-3">
+                        <div class="font-medium">Dollar Index</div>
+                        <div class="text-lg font-bold">107.85 <span class="text-red-300">-0.42%</span></div>
+                        <div class="text-xs opacity-80">Fed dovish signals</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- News Sentiment Analysis -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">📈 News Sentiment Analysis</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20">
+                            <div class="font-medium text-green-800 dark:text-green-200 mb-2">🟢 Bullish Catalysts (73%)</div>
+                            <ul class="text-sm text-green-700 dark:text-green-300 space-y-1">
+                                <li>• NVIDIA AI chip demand surge - Q4 guidance raised</li>
+                                <li>• Fed officials hint at March rate cut possibility</li>
+                                <li>• Tech earnings season showing strong momentum</li>
+                                <li>• Biden infrastructure spending bill passed</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20">
+                            <div class="font-medium text-red-800 dark:text-red-200 mb-2">🔴 Bearish Risks (27%)</div>
+                            <ul class="text-sm text-red-700 dark:text-red-300 space-y-1">
+                                <li>• China trade tensions escalation concerns</li>
+                                <li>• Banking sector stress from commercial real estate</li>
+                                <li>• Energy prices volatility affecting margins</li>
+                            </ul>
+                        </div>
+                        <div class="mt-4">
+                            <div class="text-sm font-medium mb-2">Overall Sentiment Score</div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div class="bg-green-500 h-3 rounded-full flex items-center justify-center text-xs text-white font-bold" style="width: 73%">
+                                    73% Bullish
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🎯 Sector Rotation Intel</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded">
+                            <div>
+                                <div class="font-medium text-green-800 dark:text-green-200">Technology</div>
+                                <div class="text-sm text-green-600 dark:text-green-400">AI earnings momentum</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-green-600 font-bold">+2.8%</div>
+                                <div class="text-xs text-green-500">↗ Strong In</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded">
+                            <div>
+                                <div class="font-medium text-blue-800 dark:text-blue-200">Healthcare</div>
+                                <div class="text-sm text-blue-600 dark:text-blue-400">Biotech breakthrough</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-blue-600 font-bold">+1.4%</div>
+                                <div class="text-xs text-blue-500">↗ Moderate In</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded">
+                            <div>
+                                <div class="font-medium text-red-800 dark:text-red-200">Energy</div>
+                                <div class="text-sm text-red-600 dark:text-red-400">Oil price pressure</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-red-600 font-bold">-1.2%</div>
+                                <div class="text-xs text-red-500">↘ Rotation Out</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded">
+                            <div>
+                                <div class="font-medium text-orange-800 dark:text-orange-200">Financial</div>
+                                <div class="text-sm text-orange-600 dark:text-orange-400">Rate cut uncertainty</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-orange-600 font-bold">-0.6%</div>
+                                <div class="text-xs text-orange-500">→ Neutral</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Day Trading Opportunities -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    ⚡ Day Trading Opportunities
+                    <span class="ml-2 px-2 py-1 bg-red-500 text-white rounded text-xs">LIVE</span>
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium mb-3 text-green-600">🎯 High-Probability Setups</h4>
+                        <div class="space-y-3">
+                            <div class="border border-green-200 dark:border-green-700 rounded-lg p-4 bg-green-50 dark:bg-green-900/20">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="font-bold text-lg">NVDA</span>
+                                        <span class="ml-2 px-2 py-1 bg-green-500 text-white rounded text-xs">MOMENTUM</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-green-600 font-bold">$547.80</div>
+                                        <div class="text-xs text-gray-500">+12.4% premarket</div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                    Strong earnings beat + guidance raise. Volume 340% above average. RSI not overbought.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>Entry: $545-548</div>
+                                    <div>Target: $565-580</div>
+                                    <div>Stop: $535</div>
+                                    <div>Risk/Reward: 1:2.8</div>
+                                </div>
+                                <div class="mt-2 text-xs">
+                                    <span class="text-green-600">Logic Score: 9.2/10</span> | 
+                                    <span class="text-blue-600">News Impact: High</span>
+                                </div>
+                            </div>
+
+                            <div class="border border-blue-200 dark:border-blue-700 rounded-lg p-4 bg-blue-50 dark:bg-blue-900/20">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="font-bold text-lg">TSLA</span>
+                                        <span class="ml-2 px-2 py-1 bg-blue-500 text-white rounded text-xs">BREAKOUT</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-blue-600 font-bold">$261.45</div>
+                                        <div class="text-xs text-gray-500">+8.7% premarket</div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                    Breaking above 6-month resistance. China expansion news. Call volume surge.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>Entry: $260-263</div>
+                                    <div>Target: $275-285</div>
+                                    <div>Stop: $252</div>
+                                    <div>Risk/Reward: 1:2.1</div>
+                                </div>
+                                <div class="mt-2 text-xs">
+                                    <span class="text-green-600">Logic Score: 8.8/10</span> | 
+                                    <span class="text-blue-600">News Impact: Medium</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-3 text-orange-600">⚠️ Caution Zone Plays</h4>
+                        <div class="space-y-3">
+                            <div class="border border-yellow-200 dark:border-yellow-700 rounded-lg p-4 bg-yellow-50 dark:bg-yellow-900/20">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="font-bold text-lg">AAPL</span>
+                                        <span class="ml-2 px-2 py-1 bg-yellow-500 text-white rounded text-xs">RANGE</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-yellow-600 font-bold">$185.30</div>
+                                        <div class="text-xs text-gray-500">+2.1% premarket</div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                    Earnings beat but guidance cautious. Trading in tight range. Watch for breakout.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>Support: $182-184</div>
+                                    <div>Resistance: $188-190</div>
+                                    <div>Range Play Only</div>
+                                    <div>Low Volume</div>
+                                </div>
+                                <div class="mt-2 text-xs">
+                                    <span class="text-yellow-600">Logic Score: 6.5/10</span> | 
+                                    <span class="text-blue-600">News Impact: Mixed</span>
+                                </div>
+                            </div>
+
+                            <div class="border border-red-200 dark:border-red-700 rounded-lg p-4 bg-red-50 dark:bg-red-900/20">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <span class="font-bold text-lg">META</span>
+                                        <span class="ml-2 px-2 py-1 bg-red-500 text-white rounded text-xs">AVOID</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-red-600 font-bold">$542.15</div>
+                                        <div class="text-xs text-gray-500">-0.8% premarket</div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                    Regulatory pressure news. Low volume. Technical indicators mixed.
+                                </p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>Downtrend Risk</div>
+                                    <div>Weak Volume</div>
+                                    <div>News Overhang</div>
+                                    <div>Avoid Today</div>
+                                </div>
+                                <div class="mt-2 text-xs">
+                                    <span class="text-red-600">Logic Score: 3.2/10</span> | 
+                                    <span class="text-red-600">News Impact: Negative</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Swing Trading Setups -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    📊 Swing Trading Setups (2-7 Day Holds)
+                </h3>
+                <div class="space-y-4">
+                    <div class="border border-green-200 dark:border-green-700 rounded-lg p-5 bg-green-50 dark:bg-green-900/20">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-bold text-xl text-green-800 dark:text-green-200">SMCI - Super Micro Computer</h4>
+                                <p class="text-green-600 dark:text-green-400">AI Infrastructure Pure Play</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-green-600">$847.30</div>
+                                <div class="text-sm text-gray-500">52-Week Range: $425-$1,229</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Catalyst:</strong> Major cloud providers expanding AI data centers. SMCI positioned as key infrastructure provider.
+                                Partnership rumors with Google Cloud. Earnings in 3 weeks - expecting massive beat.
+                            </p>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                <strong>Technical:</strong> Breaking above 50-day MA with volume. Cup & handle pattern completion.
+                                RSI showing healthy pullback from overbought levels. Golden cross imminent.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div>
+                                <span class="font-medium">Entry Zone:</span><br>
+                                $840-850
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 1:</span><br>
+                                $950 (12% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 2:</span><br>
+                                $1,100 (30% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Stop Loss:</span><br>
+                                $780 (8% risk)
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm">
+                            <div>
+                                <span class="px-2 py-1 bg-green-500 text-white rounded">Logic Score: 9.1/10</span>
+                                <span class="ml-2 px-2 py-1 bg-blue-500 text-white rounded">News Sentiment: Strong Bullish</span>
+                            </div>
+                            <div class="text-green-600 font-medium">Risk/Reward: 1:3.8</div>
+                        </div>
+                    </div>
+
+                    <div class="border border-blue-200 dark:border-blue-700 rounded-lg p-5 bg-blue-50 dark:bg-blue-900/20">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-bold text-xl text-blue-800 dark:text-blue-200">RBLX - Roblox</h4>
+                                <p class="text-blue-600 dark:text-blue-400">Metaverse + AI Integration Play</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-blue-600">$52.85</div>
+                                <div class="text-sm text-gray-500">52-Week Range: $29.55-$79.41</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Catalyst:</strong> New AI-powered game creation tools launching Q1. Partnership with OpenAI confirmed.
+                                User engagement metrics showing strong recovery. Gen-Z spending trends favorable.
+                            </p>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                <strong>Technical:</strong> Double bottom at $48 support. Breaking above downtrend resistance.
+                                Volume surge on breakout. Institutional accumulation visible.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div>
+                                <span class="font-medium">Entry Zone:</span><br>
+                                $51-54
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 1:</span><br>
+                                $62 (18% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 2:</span><br>
+                                $72 (38% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Stop Loss:</span><br>
+                                $47 (9% risk)
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm">
+                            <div>
+                                <span class="px-2 py-1 bg-blue-500 text-white rounded">Logic Score: 8.4/10</span>
+                                <span class="ml-2 px-2 py-1 bg-green-500 text-white rounded">News Sentiment: Bullish</span>
+                            </div>
+                            <div class="text-blue-600 font-medium">Risk/Reward: 1:4.2</div>
+                        </div>
+                    </div>
+
+                    <div class="border border-purple-200 dark:border-purple-700 rounded-lg p-5 bg-purple-50 dark:bg-purple-900/20">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-bold text-xl text-purple-800 dark:text-purple-200">PLTR - Palantir</h4>
+                                <p class="text-purple-600 dark:text-purple-400">Government AI Contracts Momentum</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-purple-600">$78.42</div>
+                                <div class="text-sm text-gray-500">52-Week Range: $15.66-$80.34</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                                <strong>Catalyst:</strong> New Pentagon AI contract worth $480M announced. Commercial sector adoption accelerating.
+                                European expansion showing strong traction. Insider buying by executives.
+                            </p>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                <strong>Technical:</strong> Ascending triangle pattern near completion. High tight flag formation.
+                                Relative strength vs market strong. Options activity bullish.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                            <div>
+                                <span class="font-medium">Entry Zone:</span><br>
+                                $76-80
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 1:</span><br>
+                                $90 (16% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Target 2:</span><br>
+                                $105 (35% gain)
+                            </div>
+                            <div>
+                                <span class="font-medium">Stop Loss:</span><br>
+                                $70 (9% risk)
+                            </div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm">
+                            <div>
+                                <span class="px-2 py-1 bg-purple-500 text-white rounded">Logic Score: 8.9/10</span>
+                                <span class="ml-2 px-2 py-1 bg-green-500 text-white rounded">News Sentiment: Very Bullish</span>
+                            </div>
+                            <div class="text-purple-600 font-medium">Risk/Reward: 1:3.9</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Outlook & Strategy -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">🔮 Tomorrow's Strategy</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <h4 class="font-medium text-blue-800 dark:text-blue-200 mb-2">Pre-Market Watch List</h4>
+                            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                                <li>• NVDA earnings momentum continuation</li>
+                                <li>• SMCI infrastructure play breakout</li>
+                                <li>• Fed speakers at 2PM EST - watch rates</li>
+                                <li>• Oil inventory data - energy sector impact</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <h4 class="font-medium text-green-800 dark:text-green-200 mb-2">Key Levels to Watch</h4>
+                            <ul class="text-sm text-green-700 dark:text-green-300 space-y-1">
+                                <li>• SPY: Support 607, Resistance 612</li>
+                                <li>• QQQ: Support 495, Resistance 502</li>
+                                <li>• VIX: Below 15 = continued rally</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
+                            <h4 class="font-medium text-orange-800 dark:text-orange-200 mb-2">Risk Events</h4>
+                            <ul class="text-sm text-orange-700 dark:text-orange-300 space-y-1">
+                                <li>• 10AM: Consumer confidence data</li>
+                                <li>• 2PM: Fed Bostic speech on rates</li>
+                                <li>• 4PM: Netflix earnings after close</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">📊 Weekly Outlook</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-medium mb-2">Bullish Scenarios (65% probability)</h4>
+                            <div class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                                Tech earnings momentum continues, Fed maintains dovish tone, China trade tensions ease.
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div>SPY Target: 615-620</div>
+                                <div>NASDAQ: 20,200+</div>
+                                <div>Sectors: Tech, Healthcare</div>
+                                <div>Strategy: Momentum plays</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-2">Bearish Scenarios (35% probability)</h4>
+                            <div class="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                                Earnings disappoint, inflation resurges, geopolitical tensions escalate.
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div>SPY Support: 590-595</div>
+                                <div>NASDAQ: 19,000</div>
+                                <div>Sectors: Utilities, Bonds</div>
+                                <div>Strategy: Defensive, Cash</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-primary/10 rounded">
+                            <div class="font-medium text-primary">SpockTrade Recommendation</div>
+                            <div class="text-sm text-gray-700 dark:text-gray-300">
+                                Maintain bullish bias with tight risk management. Focus on AI/tech momentum with 60% long exposure.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Economic Calendar -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">📅 This Week's Economic Calendar</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Date</th>
+                                <th class="text-left py-2">Time</th>
+                                <th class="text-left py-2">Event</th>
+                                <th class="text-left py-2">Impact</th>
+                                <th class="text-left py-2">Expected</th>
+                                <th class="text-left py-2">Strategy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">Jan 17</td>
+                                <td class="py-3">10:00 AM</td>
+                                <td class="py-3">Consumer Confidence</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded text-xs">Medium</span></td>
+                                <td class="py-3">108.5</td>
+                                <td class="py-3">Watch consumer stocks</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">Jan 17</td>
+                                <td class="py-3">2:00 PM</td>
+                                <td class="py-3">Fed Bostic Speech</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-xs">High</span></td>
+                                <td class="py-3">Dovish tone</td>
+                                <td class="py-3">Rate sensitive plays</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">Jan 18</td>
+                                <td class="py-3">8:30 AM</td>
+                                <td class="py-3">Jobless Claims</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded text-xs">Low</span></td>
+                                <td class="py-3">215K</td>
+                                <td class="py-3">Labor market strength</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">Jan 19</td>
+                                <td class="py-3">10:30 AM</td>
+                                <td class="py-3">Oil Inventories</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded text-xs">Medium</span></td>
+                                <td class="py-3">-2.1M barrels</td>
+                                <td class="py-3">Energy sector trades</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">Jan 20</td>
+                                <td class="py-3">All Day</td>
+                                <td class="py-3">Options Expiration</td>
+                                <td class="py-3"><span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-xs">High</span></td>
+                                <td class="py-3">Volatility</td>
+                                <td class="py-3">Reduce position size</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backtesting Tab -->
+        <div id="backtesting" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">📊 Strategy Backtesting Lab</h2>
+                <p class="text-gray-600 dark:text-gray-400">Test your logic-based strategies against historical data</p>
+            </div>
+
+            <!-- Backtest Configuration -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">⚙️ Strategy Configuration</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Strategy Type</label>
+                            <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Momentum + Volume</option>
+                                <option>Breakout Strategy</option>
+                                <option>Mean Reversion</option>
+                                <option>Earnings Play</option>
+                                <option>Custom Logic</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Time Period</label>
+                            <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Last 3 Months</option>
+                                <option>Last 6 Months</option>
+                                <option>Last Year</option>
+                                <option>Last 2 Years</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Initial Capital ($)</label>
+                            <input type="number" value="100000" min="10000" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Position Size (%)</label>
+                            <input type="number" value="10" min="1" max="25" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Stop Loss (%)</label>
+                            <input type="number" value="5" min="1" max="20" step="0.5" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Take Profit (%)</label>
+                            <input type="number" value="15" min="5" max="50" step="0.5" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                    </div>
+                    <button class="mt-4 w-full bg-primary hover:bg-primary-dark text-white py-3 px-6 rounded-lg font-semibold transition-colors">
+                        🚀 Run Backtest
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4">📈 Quick Results</h3>
+                    <div class="space-y-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600">+127.3%</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Total Return</div>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span>Win Rate:</span>
+                                <span class="font-medium">73.2%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Sharpe Ratio:</span>
+                                <span class="font-medium">1.84</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Max Drawdown:</span>
+                                <span class="font-medium">-8.7%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Total Trades:</span>
+                                <span class="font-medium">156</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backtest Results -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold mb-4">📊 Detailed Results</h3>
+                <canvas id="backtestChart" class="w-full h-64 mb-4"></canvas>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div>
+                        <div class="text-xl font-bold text-green-600">$227,300</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Final Value</div>
+                    </div>
+                    <div>
+                        <div class="text-xl font-bold text-blue-600">2.27</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Profit Factor</div>
+                    </div>
+                    <div>
+                        <div class="text-xl font-bold text-purple-600">$817</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Avg Win</div>
+                    </div>
+                    <div>
+                        <div class="text-xl font-bold text-orange-600">$354</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Avg Loss</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trade Log -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4">📋 Recent Backtest Trades</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 dark:border-gray-700">
+                                <th class="text-left py-2">Date</th>
+                                <th class="text-left py-2">Symbol</th>
+                                <th class="text-left py-2">Entry</th>
+                                <th class="text-left py-2">Exit</th>
+                                <th class="text-left py-2">P&L</th>
+                                <th class="text-left py-2">Return</th>
+                                <th class="text-left py-2">Logic Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">2024-01-15</td>
+                                <td class="py-3 font-medium">NVDA</td>
+                                <td class="py-3">$485.20</td>
+                                <td class="py-3">$558.30</td>
+                                <td class="py-3 text-green-600">+$7,310</td>
+                                <td class="py-3 text-green-600">+15.1%</td>
+                                <td class="py-3">9.2</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">2024-01-12</td>
+                                <td class="py-3 font-medium">TSLA</td>
+                                <td class="py-3">$242.10</td>
+                                <td class="py-3">$278.45</td>
+                                <td class="py-3 text-green-600">+$3,635</td>
+                                <td class="py-3 text-green-600">+15.0%</td>
+                                <td class="py-3">8.8</td>
+                            </tr>
+                            <tr class="border-b border-gray-100 dark:border-gray-700">
+                                <td class="py-3">2024-01-10</td>
+                                <td class="py-3 font-medium">AAPL</td>
+                                <td class="py-3">$185.30</td>
+                                <td class="py-3">$176.80</td>
+                                <td class="py-3 text-red-600">-$850</td>
+                                <td class="py-3 text-red-600">-4.6%</td>
+                                <td class="py-3">7.1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SpockGPT Assistant Tab -->
+        <div id="spockgpt" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-2">🧠 SpockGPT Investment Assistant</h2>
+                <p class="text-gray-600 dark:text-gray-400">Your logic-driven AI advisor for investment strategies, market analysis, and symbol insights</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Chat Interface -->
+                <div class="lg:col-span-3">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md h-[600px] flex flex-col">
+                        <!-- Chat Header -->
+                        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold">🖖</div>
+                                <div>
+                                    <h3 class="font-semibold">SpockGPT Assistant</h3>
+                                    <div class="flex items-center space-x-2 text-sm">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                        <span class="text-green-600 dark:text-green-400">Online</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="clear-chat" class="px-3 py-1 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors">
+                                Clear Chat
+                            </button>
+                        </div>
+
+                        <!-- Chat Messages -->
+                        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-gray-50 dark:bg-gray-900/50">
+                            <!-- Welcome Message -->
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">🖖</div>
+                                <div class="flex-1 bg-white dark:bg-gray-700 rounded-lg p-3 shadow-sm">
+                                    <div class="text-sm font-medium text-primary mb-1">SpockGPT</div>
+                                    <div class="text-sm text-gray-700 dark:text-gray-300">
+                                        Greetings, logical trader. I am SpockGPT, your AI investment advisor. I can analyze market trends, evaluate investment strategies, provide symbol insights, and help optimize your portfolio based on logical principles.
+                                        <br><br>
+                                        How may I assist your trading endeavors today?
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input -->
+                        <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                            <div class="flex space-x-3">
+                                <input 
+                                    type="text" 
+                                    id="chat-input" 
+                                    placeholder="Ask about investment strategies, market trends, or specific symbols..."
+                                    class="flex-1 p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent"
+                                >
+                                <button 
+                                    id="send-message" 
+                                    class="px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Send
+                                </button>
+                            </div>
+                            <div id="typing-indicator" class="hidden mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                SpockGPT is analyzing... <span class="animate-pulse">●●●</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Examples -->
+                <div class="space-y-6">
+                    <!-- Quick Ask Buttons -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                        <h3 class="text-lg font-semibold mb-4">🚀 Quick Ask</h3>
+                        <div class="space-y-2">
+                            <button class="quick-ask w-full text-left p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-primary hover:text-white transition-colors text-sm" 
+                                    data-question="What's your analysis of NVIDIA's current technical setup and future outlook?">
+                                📊 Analyze NVIDIA
+                            </button>
+                            <button class="quick-ask w-full text-left p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-primary hover:text-white transition-colors text-sm" 
+                                    data-question="What are the best investment strategies for the current market environment?">
+                                💡 Market Strategy
+                            </button>
+                            <button class="quick-ask w-full text-left p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-primary hover:text-white transition-colors text-sm" 
+                                    data-question="How should I manage risk in my portfolio during volatile markets?">
+                                🛡️ Risk Management
+                            </button>
+                            <button class="quick-ask w-full text-left p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-primary hover:text-white transition-colors text-sm" 
+                                    data-question="What are the key factors to consider when evaluating AI stocks?">
+                                🤖 AI Stock Analysis
+                            </button>
+                            <button class="quick-ask w-full text-left p-3 bg-gray-50 dark:bg-gray-700 rounded hover:bg-primary hover:text-white transition-colors text-sm" 
+                                    data-question="Explain options trading strategies for earnings season.">
+                                📈 Options Strategy
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Market Context -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                        <h3 class="text-lg font-semibold mb-4">📊 Market Context</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span>S&P 500:</span>
+                                <span class="text-green-600">6,087 (+0.85%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>NASDAQ:</span>
+                                <span class="text-green-600">19,836 (+1.24%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>VIX:</span>
+                                <span class="text-green-600">14.8 (-8.2%)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>10Y Yield:</span>
+                                <span class="text-gray-600">4.23%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Topics -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                        <h3 class="text-lg font-semibold mb-4">🔥 Trending Topics</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="p-2 bg-blue-50 dark:bg-blue-900/20 rounded text-blue-700 dark:text-blue-300">
+                                AI Earnings Season Analysis
+                            </div>
+                            <div class="p-2 bg-green-50 dark:bg-green-900/20 rounded text-green-700 dark:text-green-300">
+                                Fed Rate Cut Implications
+                            </div>
+                            <div class="p-2 bg-purple-50 dark:bg-purple-900/20 rounded text-purple-700 dark:text-purple-300">
+                                Tech Sector Rotation
+                            </div>
+                            <div class="p-2 bg-orange-50 dark:bg-orange-900/20 rounded text-orange-700 dark:text-orange-300">
+                                Election Impact Analysis
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assistant Capabilities -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4">
+                        <h3 class="text-lg font-semibold mb-4">🎯 I Can Help With</h3>
+                        <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                            <div>• Technical & fundamental analysis</div>
+                            <div>• Portfolio optimization</div>
+                            <div>• Risk assessment strategies</div>
+                            <div>• Market trend analysis</div>
+                            <div>• Options trading strategies</div>
+                            <div>• Economic event impact</div>
+                            <div>• Sector rotation insights</div>
+                            <div>• Entry/exit timing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content hidden">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6">⚙️ SpockTrade Settings</h2>
+                
+                <div class="space-y-6">
+                    <!-- Risk Parameters -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold mb-4">🛡️ Risk Parameters</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Max Daily Drawdown (%)</label>
+                                <input type="number" value="5" min="1" max="10" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Per-Trade Risk (%)</label>
+                                <input type="number" value="2" min="0.5" max="5" step="0.1" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Portfolio Volatility Limit (%)</label>
+                                <input type="number" value="25" min="10" max="50" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logic Engine -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold mb-4">🤖 Logic Engine</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Auto-Rebalancing</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/40 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Emotional Override Protection</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/40 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Scan Frequency (minutes)</label>
+                                <select class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    <option>5</option>
+                                    <option>15</option>
+                                    <option selected>30</option>
+                                    <option>60</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold mb-4">🔔 Notifications</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Trade Executions</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/40 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Risk Alerts</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/40 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium">Social Copy Updates</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/40 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-primary hover:bg-primary-dark text-white py-3 px-6 rounded-lg font-semibold transition-colors">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab functionality
+        function initializeTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetTab = button.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs
+                    tabButtons.forEach(btn => btn.classList.remove('tab-active'));
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    
+                    // Add active class to clicked tab
+                    button.classList.add('tab-active');
+                    document.getElementById(targetTab).classList.remove('hidden');
+                });
+            });
+        }
+
+        // Initialize portfolio chart
+        function initializePortfolioChart() {
+            const ctx = document.getElementById('portfolioChart');
+            if (!ctx) return;
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['NVDA', 'TSLA', 'MSFT', 'AAPL', 'Cash'],
+                    datasets: [{
+                        data: [25, 20, 18, 15, 22],
+                        backgroundColor: [
+                            '#5D5CDE',
+                            '#10B981',
+                            '#3B82F6',
+                            '#F59E0B',
+                            '#6B7280'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                color: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Simulate real-time updates
+        function simulateRealTimeUpdates() {
+            const trades = document.querySelectorAll('#active-trades tr');
+            
+            setInterval(() => {
+                trades.forEach((trade, index) => {
+                    const pnlCell = trade.querySelector('td:nth-child(3)');
+                    if (pnlCell) {
+                        const currentValue = parseFloat(pnlCell.textContent.replace(/[$,+]/g, ''));
+                        const change = (Math.random() - 0.5) * 100;
+                        const newValue = currentValue + change;
+                        
+                        pnlCell.textContent = newValue >= 0 ? `+$${Math.abs(newValue).toFixed(0)}` : `-$${Math.abs(newValue).toFixed(0)}`;
+                        pnlCell.className = newValue >= 0 ? 'py-3 text-green-600' : 'py-3 text-red-600';
+                    }
+                });
+            }, 3000);
+        }
+
+        // Add some interactive effects
+        function addInteractiveEffects() {
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.bg-white, .dark\\:bg-gray-800');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-2px)';
+                    card.style.transition = 'transform 0.2s ease';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                });
+            });
+        }
+
+        // Show custom notification instead of alert
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 max-w-sm ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            } text-white`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize backtesting chart
+        function initializeBacktestChart() {
+            const ctx = document.getElementById('backtestChart');
+            if (!ctx) return;
+            
+            // Generate sample backtest data
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const portfolioValues = [100000, 105200, 112800, 109500, 118600, 126300, 133700, 128900, 141200, 152800, 167400, 227300];
+            const benchmarkValues = [100000, 103100, 108200, 105800, 111400, 115600, 119800, 116200, 122500, 127800, 134200, 142600];
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'SpockTrade Strategy',
+                        data: portfolioValues,
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'S&P 500 Benchmark',
+                        data: benchmarkValues,
+                        borderColor: '#6B7280',
+                        backgroundColor: 'rgba(107, 114, 128, 0.1)',
+                        fill: false,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000',
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Simulate real-time signal updates
+        function simulateSignalFeed() {
+            const signalFeed = document.getElementById('signal-feed');
+            if (!signalFeed) return;
+
+            const signals = [
+                {
+                    symbol: 'NVDA',
+                    type: 'BREAKOUT',
+                    score: 9.8,
+                    colorClass: 'border-red-500 bg-red-50 dark:bg-red-900/20',
+                    typeClass: 'bg-red-500',
+                    description: 'Technical breakout above $545 resistance with 340% volume spike. Earnings momentum + catalyst convergence.',
+                    entry: '$547.20',
+                    target: '$580+',
+                    stop: '$535'
+                },
+                {
+                    symbol: 'META',
+                    type: 'UNUSUAL OPTIONS',
+                    score: 9.3,
+                    colorClass: 'border-blue-500 bg-blue-50 dark:bg-blue-900/20',
+                    typeClass: 'bg-blue-500',
+                    description: 'Massive call volume at $550 strike. Unusual options flow detected with 500% above normal.',
+                    entry: '$542.15',
+                    target: '$560+',
+                    stop: '$530'
+                },
+                {
+                    symbol: 'AMZN',
+                    type: 'VOLUME SPIKE',
+                    score: 8.7,
+                    colorClass: 'border-green-500 bg-green-50 dark:bg-green-900/20',
+                    typeClass: 'bg-green-500',
+                    description: 'Volume 425% above average. Institutional accumulation pattern confirmed.',
+                    entry: '$195.80',
+                    target: '$210+',
+                    stop: '$188'
+                },
+                {
+                    symbol: 'GOOGL',
+                    type: 'CATALYST ALERT',
+                    score: 9.1,
+                    colorClass: 'border-purple-500 bg-purple-50 dark:bg-purple-900/20',
+                    typeClass: 'bg-purple-500',
+                    description: 'AI partnership announcement confirmed. Technical setup supports continuation.',
+                    entry: '$181.75',
+                    target: '$195+',
+                    stop: '$175'
+                }
+            ];
+
+            let signalIndex = 0;
+            
+            setInterval(() => {
+                // Add new signal to the top
+                const signal = signals[signalIndex % signals.length];
+                const timeAgo = Math.floor(Math.random() * 10) + 1;
+                
+                const signalElement = document.createElement('div');
+                signalElement.className = `border-l-4 ${signal.colorClass} p-4 rounded-r signal-card`;
+                signalElement.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-3">
+                            <span class="font-bold text-lg">${signal.symbol}</span>
+                            <span class="px-2 py-1 ${signal.typeClass} text-white rounded text-xs">${signal.type}</span>
+                            <span class="px-2 py-1 bg-gray-800 text-white rounded text-xs">${signal.score}</span>
+                        </div>
+                        <span class="text-sm text-gray-500">${timeAgo} min ago</span>
+                    </div>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+                        ${signal.description}
+                    </p>
+                    <div class="flex items-center justify-between text-xs">
+                        <span>Entry: ${signal.entry} | Target: ${signal.target} | Stop: ${signal.stop}</span>
+                        <button class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark trade-btn">Trade</button>
+                    </div>
+                `;
+                
+                // Insert at the beginning
+                signalFeed.insertBefore(signalElement, signalFeed.firstChild);
+                
+                // Remove old signals (keep only last 10)
+                while (signalFeed.children.length > 10) {
+                    signalFeed.removeChild(signalFeed.lastChild);
+                }
+                
+                signalIndex++;
+            }, 15000); // New signal every 15 seconds
+        }
+
+        // Update signal ticker
+        function updateSignalTicker() {
+            const lastUpdate = document.getElementById('last-update');
+            if (!lastUpdate) return;
+            
+            setInterval(() => {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                lastUpdate.textContent = timeString;
+            }, 30000); // Update every 30 seconds
+        }
+
+        // Simulate scanner results updates
+        function simulateScannerUpdates() {
+            const scannerCards = document.querySelectorAll('[data-scanner]');
+            
+            setInterval(() => {
+                // Update random stock counts in scanner cards
+                const momentumCard = document.querySelector('.border-primary');
+                if (momentumCard) {
+                    const counts = momentumCard.querySelectorAll('.text-green-600, .text-blue-600, .text-purple-600');
+                    counts.forEach(count => {
+                        const current = parseInt(count.textContent.split(' ')[0]);
+                        const change = Math.floor(Math.random() * 6) - 3; // -3 to +3
+                        count.textContent = `${Math.max(0, current + change)} stocks`;
+                    });
+                }
+            }, 20000); // Update every 20 seconds
+        }
+
+        // SpockGPT Chat Functions
+        function initializeSpockGPT() {
+            const chatInput = document.getElementById('chat-input');
+            const sendButton = document.getElementById('send-message');
+            const chatMessages = document.getElementById('chat-messages');
+            const clearButton = document.getElementById('clear-chat');
+            const typingIndicator = document.getElementById('typing-indicator');
+            const quickAskButtons = document.querySelectorAll('.quick-ask');
+
+            // Register handler for bot responses
+            if (window.Poe && window.Poe.registerHandler) {
+                window.Poe.registerHandler('spockgpt-chat', (result, context) => {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === 'error') {
+                        hideTypingIndicator();
+                        addBotMessage('I apologize, but I encountered an error while processing your request. Please try again.', true);
+                    } else if (msg.status === 'incomplete') {
+                        // Update the streaming response
+                        updateStreamingMessage(msg.content);
+                    } else if (msg.status === 'complete') {
+                        // Finalize the response
+                        hideTypingIndicator();
+                        finalizeStreamingMessage(msg.content);
+                    }
+                });
+            }
+
+            // Send message function
+            async function sendMessage(messageText) {
+                if (!messageText.trim()) return;
+
+                // Add user message to chat
+                addUserMessage(messageText);
+                
+                // Clear input
+                chatInput.value = '';
+                sendButton.disabled = true;
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Prepare the enhanced prompt for financial analysis
+                const enhancedPrompt = `@Claude-Sonnet-4 You are SpockGPT, a logical and analytical AI investment advisor for the SpockTrade platform. Current market context: S&P 500 at 6,087 (+0.85%), NASDAQ at 19,836 (+1.24%), VIX at 14.8. 
+
+User question: ${messageText}
+
+Please provide a logical, data-driven response focusing on investment strategy, technical analysis, risk management, or market insights. Use a professional but slightly Vulcan-logical tone. Include specific actionable advice where appropriate.`;
+
+                try {
+                    if (window.Poe && window.Poe.sendUserMessage) {
+                        await window.Poe.sendUserMessage(enhancedPrompt, {
+                            handler: 'spockgpt-chat',
+                            stream: true,
+                            openChat: false,
+                            handlerContext: { originalQuestion: messageText }
+                        });
+                    } else {
+                        // Fallback response if Poe API not available
+                        hideTypingIndicator();
+                        addBotMessage("I'm currently unable to connect to my analysis engine. Please ensure you're connected and try again. In the meantime, you can explore the other features of SpockTrade for market insights.", true);
+                    }
+                } catch (error) {
+                    hideTypingIndicator();
+                    addBotMessage("I encountered an issue processing your request. This appears to be a temporary connection problem. Please try again in a moment.", true);
+                    console.error('SpockGPT Error:', error);
+                } finally {
+                    sendButton.disabled = false;
+                }
+            }
+
+            // Add user message to chat
+            function addUserMessage(message) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'flex items-start space-x-3 justify-end';
+                messageDiv.innerHTML = `
+                    <div class="flex-1 bg-primary text-white rounded-lg p-3 shadow-sm max-w-md">
+                        <div class="text-sm font-medium mb-1">You</div>
+                        <div class="text-sm">${escapeHtml(message)}</div>
+                    </div>
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">U</div>
+                `;
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+            }
+
+            // Add bot message to chat
+            function addBotMessage(message, isComplete = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'flex items-start space-x-3';
+                messageDiv.id = isComplete ? '' : 'streaming-message';
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">🖖</div>
+                    <div class="flex-1 bg-white dark:bg-gray-700 rounded-lg p-3 shadow-sm">
+                        <div class="text-sm font-medium text-primary mb-1">SpockGPT</div>
+                        <div class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${formatMessage(message)}</div>
+                    </div>
+                `;
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+            }
+
+            // Update streaming message
+            function updateStreamingMessage(content) {
+                const streamingMsg = document.getElementById('streaming-message');
+                if (streamingMsg) {
+                    const contentDiv = streamingMsg.querySelector('.text-gray-700');
+                    if (contentDiv) {
+                        contentDiv.innerHTML = formatMessage(content);
+                        scrollToBottom();
+                    }
+                } else {
+                    // Create new streaming message if doesn't exist
+                    addBotMessage(content, false);
+                }
+            }
+
+            // Finalize streaming message
+            function finalizeStreamingMessage(content) {
+                const streamingMsg = document.getElementById('streaming-message');
+                if (streamingMsg) {
+                    const contentDiv = streamingMsg.querySelector('.text-gray-700');
+                    if (contentDiv) {
+                        contentDiv.innerHTML = formatMessage(content);
+                    }
+                    streamingMsg.removeAttribute('id');
+                    scrollToBottom();
+                }
+            }
+
+            // Format message with basic markdown support
+            function formatMessage(text) {
+                return escapeHtml(text)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code class="bg-gray-100 dark:bg-gray-600 px-1 rounded">$1</code>')
+                    .replace(/\n/g, '<br>');
+            }
+
+            // Escape HTML
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Show/hide typing indicator
+            function showTypingIndicator() {
+                if (typingIndicator) {
+                    typingIndicator.classList.remove('hidden');
+                }
+            }
+
+            function hideTypingIndicator() {
+                if (typingIndicator) {
+                    typingIndicator.classList.add('hidden');
+                }
+            }
+
+            // Scroll to bottom of chat
+            function scrollToBottom() {
+                setTimeout(() => {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 100);
+            }
+
+            // Event listeners
+            sendButton.addEventListener('click', () => {
+                sendMessage(chatInput.value);
+            });
+
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage(chatInput.value);
+                }
+            });
+
+            chatInput.addEventListener('input', () => {
+                sendButton.disabled = !chatInput.value.trim();
+            });
+
+            clearButton.addEventListener('click', () => {
+                // Keep only the welcome message
+                const welcomeMessage = chatMessages.firstElementChild;
+                chatMessages.innerHTML = '';
+                if (welcomeMessage) {
+                    chatMessages.appendChild(welcomeMessage);
+                }
+                showNotification('Chat history cleared', 'info');
+            });
+
+            // Quick ask button handlers
+            quickAskButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const question = button.getAttribute('data-question');
+                    chatInput.value = question;
+                    sendMessage(question);
+                });
+            });
+
+            // Initialize send button state
+            sendButton.disabled = true;
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTabs();
+            initializePortfolioChart();
+            initializeBacktestChart();
+            simulateRealTimeUpdates();
+            simulateSignalFeed();
+            updateSignalTicker();
+            simulateScannerUpdates();
+            addInteractiveEffects();
+            initializeSpockGPT();
+            
+            // Add click handlers for action buttons
+            document.querySelectorAll('button').forEach(button => {
+                if (button.textContent.includes('Force Rebalance')) {
+                    button.addEventListener('click', () => {
+                        showNotification('Logic scan initiated. Rebalancing portfolio...', 'info');
+                    });
+                }
+                if (button.textContent.includes('Market Scan') || button.textContent.includes('Run Scan')) {
+                    button.addEventListener('click', () => {
+                        showNotification('Scanning for high-momentum opportunities...', 'info');
+                    });
+                }
+                if (button.textContent.includes('Link & Copy')) {
+                    button.addEventListener('click', () => {
+                        showNotification('Trader linked successfully! Auto-sync enabled.', 'success');
+                    });
+                }
+                if (button.textContent.includes('Refresh Feed')) {
+                    button.addEventListener('click', () => {
+                        showNotification('Signal feed refreshed. New opportunities detected.', 'info');
+                    });
+                }
+                if (button.textContent.includes('Run Backtest')) {
+                    button.addEventListener('click', () => {
+                        showNotification('Backtesting strategy... Results will appear shortly.', 'info');
+                    });
+                }
+                if (button.textContent === 'Trade') {
+                    button.addEventListener('click', () => {
+                        showNotification('Trade signal executed via SpockTrade logic engine.', 'success');
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinishLine Sprint Tracker - Autonomous SDR Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 18px 24px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .section h3 {
+            color: #495057;
+            font-size: 18px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        .section p, .section li {
+            color: #6c757d;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .section ul {
+            margin-left: 20px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .metric-card h3 {
+            color: white;
+            font-size: 16px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .metric-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .description {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        .sprint-week {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .sprint-week h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .task-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .task-list li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .task-list li:before {
+            content: "□";
+            font-size: 20px;
+            margin-right: 12px;
+            color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .competitor-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .competitor-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .competitor-card h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 16px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .highlight strong {
+            color: #856404;
+        }
+
+        .pitch-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            line-height: 1.8;
+            margin-top: 20px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .tabs {
+                flex-wrap: nowrap;
+            }
+
+            .tab {
+                padding: 14px 16px;
+                font-size: 14px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pitch-box {
+                font-size: 16px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 FinishLine Sprint Tracker</h1>
+            <p>Autonomous SDR Agent - Weekly Execution Dashboard</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">📊 Overview</button>
+            <button class="tab" data-tab="traction">🚀 90-Day Plan</button>
+            <button class="tab" data-tab="market">🎯 Market Intel</button>
+            <button class="tab" data-tab="tech">⚙️ Tech Stack</button>
+            <button class="tab" data-tab="financials">💰 Financials</button>
+            <button class="tab" data-tab="pitch">🎤 Investor Pitch</button>
+        </div>
+
+        <div class="content">
+            <div id="overview" class="tab-content active">
+                <div class="section">
+                    <h2>Core Problem & MVP Hypothesis</h2>
+                    
+                    <h3>Refined Problem Statement</h3>
+                    <p>B2B sales teams rely on Sales Development Reps (SDRs) for top-of-funnel pipeline, yet these high-cost reps spend over 50% of their time on manual, low-value tasks: drafting repetitive emails, personalizing outreach, and logging activity in CRMs. This bottleneck throttles sales velocity and inflates customer acquisition costs.</p>
+
+                    <h3>Core MVP Hypothesis</h3>
+                    <p>An autonomous AI agent, integrated directly into Salesforce and HubSpot, can execute the entire top-of-funnel engagement sequence—from prospect data enrichment and hyper-personalized email drafting to multi-step sequence execution and meeting booking. This will free SDRs to focus exclusively on high-intent, engaged leads, effectively tripling their productive output.</p>
+                </div>
+
+                <div class="section">
+                    <h2>Key Success Metrics</h2>
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <h3>Design Partners</h3>
+                            <div class="value">5</div>
+                            <div class="description">High-fit B2B SaaS companies</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Prospect Interactions</h3>
+                            <div class="value">10,000+</div>
+                            <div class="description">Processed autonomously</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Paid Conversions</h3>
+                            <div class="value">2+</div>
+                            <div class="description">Design partners to customers</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Target MRR</h3>
+                            <div class="value">$1k</div>
+                            <div class="description">90-day milestone</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight">
+                    <strong>Mission:</strong> End manual prospecting and triple SDR productivity through autonomous AI agents.
+                </div>
+            </div>
+
+            <div id="traction" class="tab-content">
+                <div class="section">
+                    <h2>90-Day Traction Plan</h2>
+
+                    <div class="sprint-week">
+                        <h3>Weeks 1-4: Foundation & Design Partner Recruitment</h3>
+                        <ul class="task-list">
+                            <li>Finalize MVP feature set and technical architecture</li>
+                            <li>Build basic Salesforce and HubSpot API integrations</li>
+                            <li>Create pitch deck and outreach materials for design partners</li>
+                            <li>Identify and reach out to 20 target B2B SaaS companies</li>
+                            <li>Secure commitments from first 2 design partners</li>
+                        </ul>
+                    </div>
+
+                    <div class="sprint-week">
+                        <h3>Weeks 5-8: MVP Development & Initial Onboarding</h3>
+                        <ul class="task-list">
+                            <li>Complete core AI personalization engine (gpt-oss-20b integration)</li>
+                            <li>Build prospect data enrichment pipeline</li>
+                            <li>Develop email sequence automation logic</li>
+                            <li>Onboard first 3 design partners with white-glove support</li>
+                            <li>Launch initial prospect interactions (target: 2,000+)</li>
+                        </ul>
+                    </div>
+
+                    <div class="sprint-week">
+                        <h3>Weeks 9-10: Scale & Optimization</h3>
+                        <ul class="task-list">
+                            <li>Onboard remaining 2 design partners (total: 5)</li>
+                            <li>Process 5,000+ additional prospect interactions</li>
+                            <li>Gather feedback and iterate on personalization quality</li>
+                            <li>Build React dashboard for sequence monitoring and analytics</li>
+                            <li>Implement meeting booking automation</li>
+                        </ul>
+                    </div>
+
+                    <div class="sprint-week">
+                        <h3>Weeks 11-12: Validation & Conversion</h3>
+                        <ul class="task-list">
+                            <li>Process final 3,000+ prospect interactions (total: 10,000+)</li>
+                            <li>Collect quantitative impact data from all design partners</li>
+                            <li>Present pricing and commercial terms to design partners</li>
+                            <li>Convert minimum 2 design partners to paid contracts</li>
+                            <li>Achieve $1k MRR milestone and validate core value proposition</li>
+                            <li>Document case studies and prepare for next funding round</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight">
+                    <strong>Success Criteria:</strong> 5 design partners, 10,000+ interactions, 2+ paid conversions, $1k MRR
+                </div>
+            </div>
+
+            <div id="market" class="tab-content">
+                <div class="section">
+                    <h2>Market Intelligence & Competitive Analysis</h2>
+
+                    <h3>Total Available Market (TAM)</h3>
+                    <p>The B2B Sales Engagement & Intelligence market is valued at over <strong>$10 Billion</strong> and growing rapidly as companies increasingly invest in sales automation and AI-powered tools.</p>
+
+                    <h3>Top Competitors & Their Moats</h3>
+
+                    <div class="competitor-card">
+                        <h3>Outreach</h3>
+                        <p><strong>Position:</strong> Enterprise incumbent</p>
+                        <p><strong>Moat:</strong> Deep platform integration and existing workflow lock-in with large sales teams. Strong enterprise relationships and extensive feature set make them difficult to displace in large organizations.</p>
+                        <p><strong>Our Angle:</strong> Target mid-market companies frustrated with complexity and cost. Lead with AI-first autonomous capabilities that Outreach's legacy architecture struggles to match.</p>
+                    </div>
+
+                    <div class="competitor-card">
+                        <h3>Salesloft</h3>
+                        <p><strong>Position:</strong> Mid-market leader</p>
+                        <p><strong>Moat:</strong> Strong brand recognition, large user base, and comprehensive feature set. Known for excellent user experience and customer success organization.</p>
+                        <p><strong>Our Angle:</strong> Position as the "AI upgrade" to Salesloft. Emphasize autonomous execution vs. assisted workflows. Target companies ready to move beyond manual sequence management.</p>
+                    </div>
+
+                    <div class="competitor-card">
+                        <h3>Clay</h3>
+                        <p><strong>Position:</strong> New-generation data-first tool</p>
+                        <p><strong>Moat:</strong> Powerful data enrichment and aggregation engine that enables better personalization. Modern, flexible architecture appeals to technical users.</p>
+                        <p><strong>Our Angle:</strong> Integrate Clay's data philosophy but add autonomous execution layer. Partner potential for data enrichment while we own the end-to-end workflow automation.</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Our Competitive Advantages</h2>
+                    <ul>
+                        <li><strong>AI-First Architecture:</strong> Built from the ground up for autonomous operation, not bolted-on automation</li>
+                        <li><strong>Native CRM Integration:</strong> Lives inside Salesforce/HubSpot, eliminating context switching</li>
+                        <li><strong>Hyper-Personalization at Scale:</strong> Fine-tuned AI models that truly understand prospect context</li>
+                        <li><strong>Faster Time-to-Value:</strong> Simple onboarding, immediate impact on SDR productivity</li>
+                        <li><strong>Pricing Innovation:</strong> Performance-based pricing tied to meetings booked, not seats</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="tech" class="tab-content">
+                <div class="section">
+                    <h2>Core Technology Stack</h2>
+
+                    <h3>AI & Machine Learning</h3>
+                    <div>
+                        <span class="tech-badge">gpt-oss-20b</span>
+                        <p>Fine-tuned for efficient, contextual personalization. Optimized for B2B sales language patterns and outreach effectiveness. Enables hyper-personalized email generation at scale.</p>
+                    </div>
+
+                    <h3>Backend Infrastructure</h3>
+                    <div>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">FastAPI</span>
+                        <p>API-first architecture built on FastAPI for high-performance, scalable microservices. Enables rapid iteration and seamless integration with multiple CRM platforms.</p>
+                    </div>
+
+                    <h3>Frontend & User Interface</h3>
+                    <div>
+                        <span class="tech-badge">React</span>
+                        <p>Modern, responsive dashboard for sequence management, analytics, and performance monitoring. Intuitive interface for sales teams to oversee autonomous operations.</p>
+                    </div>
+
+                    <h3>Data & Storage</h3>
+                    <div>
+                        <span class="tech-badge">PostgreSQL</span>
+                        <p>Robust, scalable relational database for prospect data, interaction history, and analytics. Optimized for complex queries and real-time performance tracking.</p>
+                    </div>
+
+                    <h3>Platform Integrations</h3>
+                    <div>
+                        <span class="tech-badge">Salesforce API</span>
+                        <span class="tech-badge">HubSpot API</span>
+                        <span class="tech-badge">Google Workspace API</span>
+                        <p>Deep, bidirectional integrations with leading CRM platforms and email infrastructure. Seamless data sync, activity logging, and native user experience.</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Technical Architecture Principles</h2>
+                    <ul>
+                        <li><strong>API-First Design:</strong> All functionality exposed via clean RESTful APIs for flexibility and extensibility</li>
+                        <li><strong>Event-Driven Processing:</strong> Asynchronous job queue for scalable prospect interaction handling</li>
+                        <li><strong>Data Security:</strong> End-to-end encryption, SOC 2 compliance roadmap, granular access controls</li>
+                        <li><strong>Observability:</strong> Comprehensive logging, monitoring, and alerting for production reliability</li>
+                        <li><strong>Continuous Deployment:</strong> Automated testing and deployment pipeline for rapid iteration</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="financials" class="tab-content">
+                <div class="section">
+                    <h2>Pre-Seed Financial Model</h2>
+
+                    <div class="metric-grid">
+                        <div class="metric-card">
+                            <h3>Funding Ask</h3>
+                            <div class="value">$900k</div>
+                            <div class="description">Pre-Seed Round</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Runway</h3>
+                            <div class="value">18 mo</div>
+                            <div class="description">To product-market fit</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Monthly Burn</h3>
+                            <div class="value">$50k</div>
+                            <div class="description">Lean, focused team</div>
+                        </div>
+                        <div class="metric-card">
+                            <h3>Team Size</h3>
+                            <div class="value">4</div>
+                            <div class="description">2 Engineers + 1 GTM + 1 Founder</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Use of Funds Breakdown</h3>
+                    <ul>
+                        <li><strong>Engineering Talent (55%):</strong> 2 Senior Engineers at $180k/year total comp to build core product and scale infrastructure</li>
+                        <li><strong>Go-to-Market (20%):</strong> 1 GTM specialist to drive design partner recruitment, customer success, and early sales motion</li>
+                        <li><strong>Infrastructure & Tools (15%):</strong> Cloud hosting (AWS), AI model fine-tuning costs, CRM API access, development tools, and security compliance</li>
+                        <li><strong>Operations & Legal (10%):</strong> Legal formation, contracts, insurance, accounting, and general operational expenses</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h3>Key Milestones by Month</h3>
+                    <ul>
+                        <li><strong>Month 3:</strong> $1k MRR, 5 design partners, 10,000+ interactions</li>
+                        <li><strong>Month 6:</strong> $10k MRR, 15 paying customers, 100,000+ interactions</li>
+                        <li><strong>Month 12:</strong> $50k MRR, product-market fit validation, Series A readiness</li>
+                        <li><strong>Month 18:</strong> $100k+ MRR, 100+ customers, prepare for growth stage scaling</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <strong>Capital Efficiency:</strong> Lean team, open-source AI models, and API-based integrations minimize burn while maximizing product velocity.
+                </div>
+            </div>
+
+            <div id="pitch" class="tab-content">
+                <div class="section">
+                    <h2>The Investor Hook</h2>
+                    
+                    <div class="pitch-box">
+                        Sales teams spend over $10B a year on SDRs who waste half their day on manual data entry instead of selling. We built an autonomous AI agent that lives inside Salesforce and executes the entire top-of-funnel outreach, from personalization to booking the meeting. Our beta partners are already processing 10,000+ prospect interactions, tripling their SDR pipeline velocity. We are raising $900k to scale our GTM team and onboard our waitlist of 50+ companies. This is the end of manual prospecting.
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Investment Thesis</h2>
+                    <ul>
+                        <li><strong>Massive Market:</strong> $10B+ B2B sales engagement market with clear pain point affecting every company with an SDR team</li>
+                        <li><strong>Proven Demand:</strong> 50+ companies on waitlist before product launch demonstrates strong market pull</li>
+                        <li><strong>Technical Moat:</strong> AI-first architecture and native CRM integration create defensible competitive advantages</li>
+                        <li><strong>Unit Economics:</strong> High-margin SaaS model with performance-based pricing aligned to customer ROI</li>
+                        <li><strong>Experienced Team:</strong> Founders with deep sales tech and AI expertise, proven ability to execute</li>
+                        <li><strong>Clear Path to Scale:</strong> Land-and-expand motion within sales organizations, strong network effects</li>
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <h2>Why Now?</h2>
+                    <ul>
+                        <li><strong>AI Maturity:</strong> LLMs have reached the quality threshold for production-grade personalization at scale</li>
+                        <li><strong>Economic Pressure:</strong> Companies desperate to do more with less, willing to embrace AI automation</li>
+                        <li><strong>CRM Evolution:</strong> Salesforce and HubSpot opening up APIs and embracing AI-native workflows</li>
+                        <li><strong>Generational Shift:</strong> Sales leaders ready to reimagine SDR function with AI-first approach</li>
+                        <li><strong>Talent Shortage:</strong> Chronic difficulty hiring and retaining quality SDRs accelerates adoption</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <strong>Ask:</strong> Join us in building the autonomous sales future. $900k to reach product-market fit and validate the end of manual prospecting.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(function(tab) {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    tabs.forEach(function(t) {
+                        t.classList.remove('active');
+                    });
+                    
+                    contents.forEach(function(c) {
+                        c.classList.remove('active');
+                    });
+                    
+                    this.classList.add('active');
+                    document.getElementById(targetTab).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokenized Robo-TaxiCabs - InstaVestor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/chart.js"></script>
+    <script src="https://threejs.org/build/three.min.js"></script>
+    <script src="https://threejs.org/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-violet': '#8B5CF6',
+                        'tesla-red': '#E31837',
+                        'cyber-black': '#0A0A0A',
+                        'cyber-gray': '#1A1A1A'
+                    },
+                    animation: {
+                        'pulse-neon': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .glow-text {
+            text-shadow: 0 0 10px #8B5CF6, 0 0 20px #8B5CF6, 0 0 40px #8B5CF6;
+        }
+        .cyber-border {
+            border: 1px solid #8B5CF6;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+        .tesla-glow {
+            box-shadow: 0 0 20px rgba(227, 24, 55, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-cyber-black text-white min-h-screen">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="relative overflow-hidden bg-gradient-to-r from-cyber-black via-cyber-gray to-cyber-black py-8 px-6">
+        <div class="absolute inset-0 bg-gradient-to-r from-neon-violet/10 to-tesla-red/10"></div>
+        <div class="relative max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 animate-float">
+                <span class="text-tesla-red">Tokenized</span> 
+                <span class="glow-text">Robo-TaxiCabs</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-6">
+                Ride the Future. Own the Road.™
+            </p>
+            <div class="flex justify-center space-x-4 text-sm">
+                <span class="bg-neon-violet/20 px-3 py-1 rounded-full">🚗 Autonomous Fleet</span>
+                <span class="bg-tesla-red/20 px-3 py-1 rounded-full">⛓️ Blockchain Powered</span>
+                <span class="bg-green-500/20 px-3 py-1 rounded-full">💰 Fractional Ownership</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-cyber-gray/95 backdrop-blur-md border-b border-neon-violet/30">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex flex-wrap justify-center space-x-2 md:space-x-6">
+                <button onclick="showSection('dashboard')" class="nav-btn px-4 py-2 rounded-lg bg-neon-violet/20 hover:bg-neon-violet/40 transition-all text-base">
+                    📊 Dashboard
+                </button>
+                <button onclick="showSection('ownership')" class="nav-btn px-4 py-2 rounded-lg hover:bg-neon-violet/20 transition-all text-base">
+                    🪙 Ownership
+                </button>
+                <button onclick="showSection('vehicles')" class="nav-btn px-4 py-2 rounded-lg hover:bg-neon-violet/20 transition-all text-base">
+                    🚕 Vehicles
+                </button>
+                <button onclick="showSection('yields')" class="nav-btn px-4 py-2 rounded-lg hover:bg-neon-violet/20 transition-all text-base">
+                    📈 Yields
+                </button>
+                <button onclick="showSection('advertising')" class="nav-btn px-4 py-2 rounded-lg hover:bg-neon-violet/20 transition-all text-base">
+                    📺 Advertising
+                </button>
+                <button onclick="showSection('onboarding')" class="nav-btn px-4 py-2 rounded-lg hover:bg-neon-violet/20 transition-all text-base">
+                    🎓 Learn
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Fleet Dashboard Section -->
+        <section id="dashboard" class="section-content">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">📍</span> Fleet Dashboard
+                </h2>
+                
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-green-400">342</div>
+                        <div class="text-gray-400">Active Vehicles</div>
+                        <div class="text-sm text-neon-violet">+12 today</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-tesla-red">$2.4M</div>
+                        <div class="text-gray-400">Ride Revenue</div>
+                        <div class="text-sm text-green-400">+8.3%</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-neon-violet">$485K</div>
+                        <div class="text-gray-400">Ad Revenue</div>
+                        <div class="text-sm text-green-400">+18.5%</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-neon-violet">87%</div>
+                        <div class="text-gray-400">Fleet Utilization</div>
+                        <div class="text-sm text-green-400">+2.1%</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-yellow-400">4.2★</div>
+                        <div class="text-gray-400">Avg Rating</div>
+                        <div class="text-sm text-green-400">+0.1</div>
+                    </div>
+                </div>
+
+                <!-- City Filters -->
+                <div class="mb-6">
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="filterCity('all')" class="city-filter active px-4 py-2 rounded-lg bg-neon-violet text-white text-base">
+                            All Cities
+                        </button>
+                        <button onclick="filterCity('sf')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            San Francisco
+                        </button>
+                        <button onclick="filterCity('la')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            Los Angeles
+                        </button>
+                        <button onclick="filterCity('nyc')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            New York
+                        </button>
+                        <button onclick="filterCity('dubai')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            Dubai
+                        </button>
+                        <button onclick="filterCity('austin')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            Austin
+                        </button>
+                        <button onclick="filterCity('scottsdale')" class="city-filter px-4 py-2 rounded-lg bg-cyber-gray hover:bg-neon-violet/20 text-base">
+                            Scottsdale
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Map Placeholder -->
+                <div class="cyber-border bg-gradient-to-br from-cyber-gray to-cyber-black p-8 rounded-lg mb-6">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🗺️</div>
+                        <h3 class="text-xl font-semibold mb-2">Live Fleet Map</h3>
+                        <p class="text-gray-400 mb-4">Real-time visualization of RoboTaxi locations and routes</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                            <div class="text-center">
+                                <div class="w-3 h-3 bg-green-400 rounded-full mx-auto mb-1 animate-pulse"></div>
+                                <div class="text-sm">Available</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full mx-auto mb-1 animate-pulse"></div>
+                                <div class="text-sm">En Route</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-3 h-3 bg-tesla-red rounded-full mx-auto mb-1 animate-pulse"></div>
+                                <div class="text-sm">Occupied</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-3 h-3 bg-gray-400 rounded-full mx-auto mb-1"></div>
+                                <div class="text-sm">Maintenance</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fractional Ownership Section -->
+        <section id="ownership" class="section-content hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">🪙</span> Fractional Ownership
+                </h2>
+
+                <!-- Wallet Connection -->
+                <div class="cyber-border bg-cyber-gray p-6 rounded-lg mb-6">
+                    <div class="flex flex-col md:flex-row items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Connect Your Wallet</h3>
+                            <p class="text-gray-400">Connect to buy tokens and manage your portfolio</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 space-x-3">
+                            <button class="bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-lg font-semibold text-base">
+                                MetaMask
+                            </button>
+                            <button class="bg-blue-500 hover:bg-blue-600 px-6 py-3 rounded-lg font-semibold text-base">
+                                WalletConnect
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Token Purchase Interface -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Purchase Tokens</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Vehicle Selection</label>
+                                <select class="w-full bg-cyber-black border border-neon-violet/30 rounded-lg px-4 py-3 text-base">
+                                    <option>Tesla Model Y - SF001 ($250/token)</option>
+                                    <option>Tesla Model 3 - LA003 ($200/token)</option>
+                                    <option>Tesla Cybertruck - NYC007 ($350/token)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Number of Tokens</label>
+                                <input type="number" min="1" max="100" value="10" class="w-full bg-cyber-black border border-neon-violet/30 rounded-lg px-4 py-3 text-base">
+                                <p class="text-sm text-gray-400 mt-1">Min: 1 token, Max: 100 tokens per vehicle</p>
+                            </div>
+                            
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between mb-2">
+                                    <span>Tokens:</span>
+                                    <span>10</span>
+                                </div>
+                                <div class="flex justify-between mb-2">
+                                    <span>Price per token:</span>
+                                    <span>$250</span>
+                                </div>
+                                <div class="flex justify-between font-bold text-lg border-t border-neon-violet/30 pt-2">
+                                    <span>Total:</span>
+                                    <span class="text-tesla-red">$2,500</span>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full bg-gradient-to-r from-neon-violet to-tesla-red hover:opacity-90 py-3 rounded-lg font-semibold text-base transition-all">
+                                Purchase Tokens
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Yield Calculator -->
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Projected Yield Calculator</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Daily Projections</h4>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Revenue per ride:</span>
+                                        <span>$25.50</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Avg rides/day:</span>
+                                        <span>18</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Daily vehicle revenue:</span>
+                                        <span>$459</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Your share (4%):</span>
+                                        <span class="text-green-400">$18.36</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Annual Projections</h4>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Annual yield:</span>
+                                        <span class="text-green-400">$6,701</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">ROI:</span>
+                                        <span class="text-green-400">268%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Break-even:</span>
+                                        <span class="text-yellow-400">4.2 months</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vehicle Explorer Section -->
+        <section id="vehicles" class="section-content hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">🚕</span> Vehicle Explorer
+                </h2>
+
+                <!-- Vehicle Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Vehicle Card 1 -->
+                    <div class="cyber-border bg-cyber-gray rounded-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="bg-gradient-to-br from-tesla-red/20 to-neon-violet/20 p-6">
+                            <div class="text-4xl mb-3">🚗</div>
+                            <h3 class="text-xl font-bold">Tesla Model Y</h3>
+                            <p class="text-gray-400">VIN: SF001 • San Francisco</p>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Daily Revenue:</span>
+                                    <span class="text-green-400">$459</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Token Price:</span>
+                                    <span class="text-tesla-red">$250</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Available Tokens:</span>
+                                    <span class="text-neon-violet">45/100</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Utilization:</span>
+                                    <span class="text-yellow-400">89%</span>
+                                </div>
+                            </div>
+                            <button onclick="showVehicleDetails('SF001')" class="w-full bg-neon-violet hover:bg-neon-violet/80 py-2 rounded-lg text-base">
+                                🔍 View 3D Model
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vehicle Card 2 -->
+                    <div class="cyber-border bg-cyber-gray rounded-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="bg-gradient-to-br from-blue-500/20 to-green-500/20 p-6">
+                            <div class="text-4xl mb-3">🚙</div>
+                            <h3 class="text-xl font-bold">Tesla Model 3</h3>
+                            <p class="text-gray-400">VIN: LA003 • Los Angeles</p>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Daily Revenue:</span>
+                                    <span class="text-green-400">$380</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Token Price:</span>
+                                    <span class="text-tesla-red">$200</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Available Tokens:</span>
+                                    <span class="text-neon-violet">23/100</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Utilization:</span>
+                                    <span class="text-yellow-400">76%</span>
+                                </div>
+                            </div>
+                            <button onclick="showVehicleDetails('LA003')" class="w-full bg-neon-violet hover:bg-neon-violet/80 py-2 rounded-lg text-base">
+                                🔍 View 3D Model
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vehicle Card 3 -->
+                    <div class="cyber-border bg-cyber-gray rounded-lg overflow-hidden hover:scale-105 transition-transform">
+                        <div class="bg-gradient-to-br from-purple-500/20 to-pink-500/20 p-6">
+                            <div class="text-4xl mb-3">🚚</div>
+                            <h3 class="text-xl font-bold">Tesla Cybertruck</h3>
+                            <p class="text-gray-400">VIN: NYC007 • New York</p>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Daily Revenue:</span>
+                                    <span class="text-green-400">$650</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Token Price:</span>
+                                    <span class="text-tesla-red">$350</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Available Tokens:</span>
+                                    <span class="text-neon-violet">78/100</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Utilization:</span>
+                                    <span class="text-yellow-400">92%</span>
+                                </div>
+                            </div>
+                            <button onclick="showVehicleDetails('NYC007')" class="w-full bg-neon-violet hover:bg-neon-violet/80 py-2 rounded-lg text-base">
+                                🔍 View 3D Model
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yields & Payouts Section -->
+        <section id="yields" class="section-content hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">📈</span> Yields & Payouts
+                </h2>
+
+                <!-- Portfolio Overview -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="lg:col-span-2 cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Portfolio Performance</h3>
+                        <div class="h-64 flex items-center justify-center bg-cyber-black rounded-lg">
+                            <canvas id="portfolioChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Smart Contract Status</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Next Payout:</span>
+                                    <span class="text-green-400">2 days</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Pending Rewards:</span>
+                                    <span class="text-tesla-red">$156.43</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Auto-Compound:</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-violet"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Historical ROI</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">7 Days:</span>
+                                    <span class="text-green-400">+12.3%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">30 Days:</span>
+                                    <span class="text-green-400">+48.7%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">90 Days:</span>
+                                    <span class="text-green-400">+156.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                    <h3 class="text-xl font-semibold mb-4">Recent Transactions</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="border-b border-neon-violet/30">
+                                    <th class="pb-3 text-gray-400">Date</th>
+                                    <th class="pb-3 text-gray-400">Vehicle</th>
+                                    <th class="pb-3 text-gray-400">Type</th>
+                                    <th class="pb-3 text-gray-400">Amount</th>
+                                    <th class="pb-3 text-gray-400">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="space-y-2">
+                                <tr class="border-b border-gray-700">
+                                    <td class="py-3">Dec 15, 2024</td>
+                                    <td class="py-3">SF001</td>
+                                    <td class="py-3">Dividend</td>
+                                    <td class="py-3 text-green-400">+$18.36</td>
+                                    <td class="py-3"><span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-sm">Completed</span></td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="py-3">Dec 14, 2024</td>
+                                    <td class="py-3">LA003</td>
+                                    <td class="py-3">Dividend</td>
+                                    <td class="py-3 text-green-400">+$15.20</td>
+                                    <td class="py-3"><span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-sm">Completed</span></td>
+                                </tr>
+                                <tr class="border-b border-gray-700">
+                                    <td class="py-3">Dec 13, 2024</td>
+                                    <td class="py-3">NYC007</td>
+                                    <td class="py-3">Purchase</td>
+                                    <td class="py-3 text-tesla-red">-$3,500</td>
+                                    <td class="py-3"><span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded text-sm">Confirmed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advertising Section -->
+        <section id="advertising" class="section-content hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">📺</span> Advertising Revenue Streams
+                </h2>
+
+                <!-- Advertising Overview Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-green-400">$485K</div>
+                        <div class="text-gray-400">Monthly Ad Revenue</div>
+                        <div class="text-sm text-neon-violet">+18.5% vs last month</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-tesla-red">684</div>
+                        <div class="text-gray-400">LCD Panels Active</div>
+                        <div class="text-sm text-green-400">98.2% uptime</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-neon-violet">2.8M</div>
+                        <div class="text-gray-400">Daily Impressions</div>
+                        <div class="text-sm text-green-400">+22.1%</div>
+                    </div>
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <div class="text-2xl font-bold text-yellow-400">$7.42</div>
+                        <div class="text-gray-400">Avg CPM Rate</div>
+                        <div class="text-sm text-green-400">+$0.18</div>
+                    </div>
+                </div>
+
+                <!-- LCD Panel Management -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            🖥️ Dual LCD Door Panel System
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="font-semibold">Panel Configuration</span>
+                                    <span class="text-green-400">Active</span>
+                                </div>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Resolution:</span>
+                                        <span>1920x1080 OLED</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Brightness:</span>
+                                        <span>2500 nits</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Weatherproof:</span>
+                                        <span>IP67 Rated</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Power Draw:</span>
+                                        <span>45W per panel</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Revenue Performance</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Daily Revenue:</span>
+                                        <span class="text-green-400">$1,420</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Peak Hour Rate:</span>
+                                        <span class="text-yellow-400">$12.50/hour</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Off-Peak Rate:</span>
+                                        <span class="text-gray-300">$5.80/hour</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4 flex items-center">
+                            📱 Interior Passenger Display
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="font-semibold">Interactive Features</span>
+                                    <span class="text-blue-400">Enhanced</span>
+                                </div>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Touch Interface:</span>
+                                        <span>Multi-touch 21.5"</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Audio Support:</span>
+                                        <span>Surround Sound</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Camera Integration:</span>
+                                        <span>Face Recognition</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">AI Targeting:</span>
+                                        <span>Real-time</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3">Engagement Metrics</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Interaction Rate:</span>
+                                        <span class="text-green-400">34.2%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Avg Session:</span>
+                                        <span class="text-yellow-400">8.4 min</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Click-through:</span>
+                                        <span class="text-blue-400">12.8%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Campaigns -->
+                <div class="cyber-border bg-cyber-gray p-6 rounded-lg mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Active Advertising Campaigns</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-cyber-black p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-blue-400">Tesla Energy</h4>
+                                <span class="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded">Active</span>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Campaign Value:</span>
+                                    <span class="text-green-400">$45,200</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Duration:</span>
+                                    <span>30 days</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Impressions:</span>
+                                    <span class="text-neon-violet">2.1M</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">CTR:</span>
+                                    <span class="text-yellow-400">15.2%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-cyber-black p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-orange-400">Uber Eats</h4>
+                                <span class="text-xs bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded">Premium</span>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Campaign Value:</span>
+                                    <span class="text-green-400">$68,500</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Duration:</span>
+                                    <span>45 days</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Impressions:</span>
+                                    <span class="text-neon-violet">3.8M</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">CTR:</span>
+                                    <span class="text-yellow-400">22.7%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-cyber-black p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-semibold text-red-400">Netflix</h4>
+                                <span class="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded">Geo-Targeted</span>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Campaign Value:</span>
+                                    <span class="text-green-400">$32,800</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Duration:</span>
+                                    <span>21 days</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Impressions:</span>
+                                    <span class="text-neon-violet">1.6M</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">CTR:</span>
+                                    <span class="text-yellow-400">18.9%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Analytics -->
+                <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                    <h3 class="text-xl font-semibold mb-4">Revenue Analytics & Projections</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-cyber-black p-4 rounded-lg">
+                            <h4 class="font-semibold mb-3">Revenue Distribution</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-400">Door Panel Ads</span>
+                                        <span class="text-green-400">62%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-green-400 h-2 rounded-full w-3/5"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-400">Interior Display</span>
+                                        <span class="text-neon-violet">28%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-neon-violet h-2 rounded-full w-1/4"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-400">Interactive Features</span>
+                                        <span class="text-tesla-red">10%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div class="bg-tesla-red h-2 rounded-full w-1/12"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-cyber-black p-4 rounded-lg">
+                            <h4 class="font-semibold mb-3">Projected Growth</h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Q1 2025 Revenue:</span>
+                                    <span class="text-green-400">$1.8M</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Q2 2025 Revenue:</span>
+                                    <span class="text-green-400">$2.3M</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Annual Projection:</span>
+                                    <span class="text-tesla-red">$8.7M</span>
+                                </div>
+                                <div class="flex justify-between border-t border-neon-violet/30 pt-2">
+                                    <span class="text-gray-400 font-semibold">YoY Growth:</span>
+                                    <span class="text-neon-violet font-bold">+185%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Onboarding Section -->
+        <section id="onboarding" class="section-content hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-4 flex items-center">
+                    <span class="text-neon-violet">🎓</span> Learn About Tokenized RoboTaxis
+                </h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Explainer Video -->
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">How It Works</h3>
+                        <div class="bg-cyber-black rounded-lg p-8 text-center mb-4">
+                            <div class="text-6xl mb-4">🎬</div>
+                            <p class="text-gray-400 mb-4">Watch our 3-minute explainer video</p>
+                            <button class="bg-tesla-red hover:bg-tesla-red/80 px-6 py-3 rounded-lg font-semibold text-base">
+                                Play Video
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-neon-violet rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                                <div>
+                                    <h4 class="font-semibold">Buy Tokens</h4>
+                                    <p class="text-gray-400 text-sm">Purchase fractional ownership in autonomous vehicles</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-neon-violet rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                                <div>
+                                    <h4 class="font-semibold">Earn Revenue</h4>
+                                    <p class="text-gray-400 text-sm">Receive daily dividends from ride-sharing profits</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-neon-violet rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                                <div>
+                                    <h4 class="font-semibold">Trade & Compound</h4>
+                                    <p class="text-gray-400 text-sm">Reinvest profits or trade tokens on secondary markets</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Assessment -->
+                    <div class="cyber-border bg-cyber-gray p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold mb-4">Risk Assessment</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-semibold text-green-400">Market Risk</span>
+                                    <span class="text-green-400">Low</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-400 h-2 rounded-full w-1/4"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-semibold text-yellow-400">Technology Risk</span>
+                                    <span class="text-yellow-400">Medium</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-yellow-400 h-2 rounded-full w-1/2"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-semibold text-tesla-red">Regulatory Risk</span>
+                                    <span class="text-tesla-red">High</span>
+                                </div>
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div class="bg-tesla-red h-2 rounded-full w-3/4"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-yellow-500/10 border border-yellow-500/30 p-4 rounded-lg mb-4">
+                            <p class="text-yellow-400 text-sm">
+                                ⚠️ <strong>Important:</strong> Cryptocurrency and tokenized investments carry significant risks. 
+                                Only invest what you can afford to lose.
+                            </p>
+                        </div>
+
+                        <button class="w-full bg-neon-violet hover:bg-neon-violet/80 py-3 rounded-lg font-semibold text-base">
+                            Complete KYC/AML Verification
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TessaBot AI Assistant -->
+    <div id="tessabot" class="fixed bottom-6 right-6 z-50">
+        <div id="tessabot-widget" class="relative">
+            <!-- Chat Button -->
+            <button id="tessa-toggle" class="w-16 h-16 bg-gradient-to-r from-neon-violet to-tesla-red rounded-full flex items-center justify-center text-2xl animate-pulse-neon tesla-glow">
+                🤖
+            </button>
+            
+            <!-- Chat Interface -->
+            <div id="tessa-chat" class="hidden absolute bottom-20 right-0 w-80 h-96 bg-cyber-gray border border-neon-violet/50 rounded-lg shadow-2xl">
+                <div class="bg-gradient-to-r from-neon-violet/20 to-tesla-red/20 p-4 rounded-t-lg border-b border-neon-violet/30">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <div class="text-2xl">🤖</div>
+                            <div>
+                                <h3 class="font-semibold">TessaBot</h3>
+                                <p class="text-xs text-gray-400">AI Investment Assistant</p>
+                            </div>
+                        </div>
+                        <button id="tessa-close" class="text-gray-400 hover:text-white">✕</button>
+                    </div>
+                </div>
+                
+                <div id="tessa-messages" class="p-4 h-64 overflow-y-auto space-y-3">
+                    <div class="bg-neon-violet/20 p-3 rounded-lg">
+                        <p class="text-sm">👋 Hi! I'm TessaBot, your AI investment assistant. I can help you with:</p>
+                        <ul class="text-xs mt-2 space-y-1 text-gray-300">
+                            <li>• Vehicle performance analysis</li>
+                            <li>• ROI calculations</li>
+                            <li>• Portfolio optimization</li>
+                            <li>• Market insights</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="p-4 border-t border-neon-violet/30">
+                    <div class="flex space-x-2">
+                        <input id="tessa-input" type="text" placeholder="Ask TessaBot anything..." class="flex-1 bg-cyber-black border border-neon-violet/30 rounded-lg px-3 py-2 text-sm text-base">
+                        <button id="tessa-send" class="bg-neon-violet hover:bg-neon-violet/80 px-4 py-2 rounded-lg text-sm font-semibold">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Details Modal -->
+    <div id="vehicle-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-cyber-gray rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-neon-violet/30">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold">Vehicle Details</h2>
+                    <button onclick="closeVehicleModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+                </div>
+            </div>
+            <div id="vehicle-modal-content" class="p-6">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentSection = 'dashboard';
+        let tessaBotOpen = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeChart();
+            initializeTessaBot();
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-neon-violet/20');
+                btn.classList.add('hover:bg-neon-violet/20');
+            });
+            
+            event.target.classList.add('bg-neon-violet/20');
+            event.target.classList.remove('hover:bg-neon-violet/20');
+            
+            currentSection = sectionId;
+        }
+
+        // City filter
+        function filterCity(city) {
+            document.querySelectorAll('.city-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-neon-violet', 'text-white');
+                btn.classList.add('bg-cyber-gray', 'hover:bg-neon-violet/20');
+            });
+            
+            event.target.classList.add('active', 'bg-neon-violet', 'text-white');
+            event.target.classList.remove('bg-cyber-gray', 'hover:bg-neon-violet/20');
+            
+            // In a real app, this would filter the map data
+            console.log('Filtering by city:', city);
+        }
+
+        // Vehicle details modal
+        function showVehicleDetails(vehicleId) {
+            const vehicleData = {
+                'SF001': {
+                    model: 'Tesla Model Y',
+                    vin: 'SF001',
+                    city: 'San Francisco',
+                    dailyRevenue: '$459',
+                    tokenPrice: '$250',
+                    utilization: '89%',
+                    rating: '4.8★',
+                    totalRides: '1,247',
+                    owners: '55'
+                },
+                'LA003': {
+                    model: 'Tesla Model 3',
+                    vin: 'LA003',
+                    city: 'Los Angeles',
+                    dailyRevenue: '$380',
+                    tokenPrice: '$200',
+                    utilization: '76%',
+                    rating: '4.6★',
+                    totalRides: '892',
+                    owners: '77'
+                },
+                'NYC007': {
+                    model: 'Tesla Cybertruck',
+                    vin: 'NYC007',
+                    city: 'New York',
+                    dailyRevenue: '$650',
+                    tokenPrice: '$350',
+                    utilization: '92%',
+                    rating: '4.9★',
+                    totalRides: '1,856',
+                    owners: '22'
+                }
+            };
+
+            const vehicle = vehicleData[vehicleId];
+            if (!vehicle) return;
+
+            const modalContent = document.getElementById('vehicle-modal-content');
+            modalContent.innerHTML = `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- 3D Model Viewer -->
+                        <div class="cyber-border bg-cyber-black rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="font-semibold">3D Model Viewer</h4>
+                                <div class="flex space-x-2">
+                                    <button onclick="reset3DView('${vehicleId}')" class="text-xs bg-neon-violet/20 hover:bg-neon-violet/40 px-2 py-1 rounded">Reset</button>
+                                    <button onclick="toggle3DAutoRotate('${vehicleId}')" class="text-xs bg-tesla-red/20 hover:bg-tesla-red/40 px-2 py-1 rounded">Auto-Rotate</button>
+                                </div>
+                            </div>
+                            <div id="vehicle-3d-${vehicleId}" class="h-64 bg-gradient-to-br from-cyber-gray to-cyber-black rounded-lg relative overflow-hidden">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <div class="animate-spin text-4xl mb-2">🔄</div>
+                                        <p class="text-sm text-gray-400">Loading 3D Model...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-xs text-gray-400 text-center">
+                                🖱️ Drag to rotate • 🔍 Scroll to zoom • 📱 Touch to interact
+                            </div>
+                        </div>
+                        
+                        <!-- Vehicle Info -->
+                        <div class="space-y-4">
+                            <div class="text-center">
+                                <h3 class="text-2xl font-bold">${vehicle.model}</h3>
+                                <p class="text-gray-400">VIN: ${vehicle.vin} • ${vehicle.city}</p>
+                                <div class="flex justify-center space-x-4 mt-2 text-sm">
+                                    <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded">Active</span>
+                                    <span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded">FSD Enabled</span>
+                                    <span class="bg-neon-violet/20 text-neon-violet px-2 py-1 rounded">Tokenized</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-cyber-black p-4 rounded-lg">
+                                <h4 class="font-semibold mb-3 text-tesla-red">Tokenization Details</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Total Tokens:</span>
+                                        <span>100</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Available:</span>
+                                        <span class="text-green-400">${vehicleId === 'SF001' ? '45' : vehicleId === 'LA003' ? '23' : '78'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Token Contract:</span>
+                                        <span class="text-neon-violet font-mono text-xs">0x${vehicleId}...abc</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-400">Blockchain:</span>
+                                        <span>Polygon</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-green-400">${vehicle.dailyRevenue}</div>
+                            <div class="text-sm text-gray-400">Ride Revenue</div>
+                        </div>
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-neon-violet">$${vehicleId === 'SF001' ? '210' : vehicleId === 'LA003' ? '160' : '300'}</div>
+                            <div class="text-sm text-gray-400">Ad Revenue</div>
+                        </div>
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-tesla-red">${vehicle.tokenPrice}</div>
+                            <div class="text-sm text-gray-400">Token Price</div>
+                        </div>
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-yellow-400">${vehicle.utilization}</div>
+                            <div class="text-sm text-gray-400">Utilization</div>
+                        </div>
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-blue-400">${vehicle.rating}</div>
+                            <div class="text-sm text-gray-400">Rating</div>
+                        </div>
+                        <div class="bg-cyber-black p-4 rounded-lg text-center">
+                            <div class="text-lg font-bold text-pink-400">${vehicleId === 'SF001' ? '2,840' : vehicleId === 'LA003' ? '2,150' : '3,920'}</div>
+                            <div class="text-sm text-gray-400">Ad Impressions</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advertising Details -->
+                    <div class="bg-cyber-black p-4 rounded-lg">
+                        <h4 class="font-semibold mb-3 flex items-center text-neon-violet">
+                            📺 Dual LCD Advertising System
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Door Panel Ads:</span>
+                                    <span class="text-green-400">$${vehicleId === 'SF001' ? '125' : vehicleId === 'LA003' ? '95' : '180'}/day</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Interior Display:</span>
+                                    <span class="text-green-400">$${vehicleId === 'SF001' ? '85' : vehicleId === 'LA003' ? '65' : '120'}/day</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">CPM Rate:</span>
+                                    <span class="text-yellow-400">$${vehicleId === 'SF001' ? '7.40' : vehicleId === 'LA003' ? '7.44' : '7.65'}</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Active Campaigns:</span>
+                                    <span class="text-blue-400">${vehicleId === 'SF001' ? '8' : vehicleId === 'LA003' ? '6' : '12'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Screen Time:</span>
+                                    <span class="text-green-400">98.5%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Ad Revenue Share:</span>
+                                    <span class="text-tesla-red">${Math.round((vehicleId === 'SF001' ? 210 : vehicleId === 'LA003' ? 160 : 300) / (parseInt(vehicle.dailyRevenue.replace('$', '')) + (vehicleId === 'SF001' ? 210 : vehicleId === 'LA003' ? 160 : 300)) * 100)}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-cyber-black p-4 rounded-lg">
+                        <h4 class="font-semibold mb-3">7-Day Performance</h4>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Average daily rides:</span>
+                                <span>16.8</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Revenue growth:</span>
+                                <span class="text-green-400">+12.3%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Uptime:</span>
+                                <span class="text-green-400">99.2%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4">
+                        <button class="flex-1 bg-neon-violet hover:bg-neon-violet/80 py-3 rounded-lg font-semibold text-base">
+                            Buy Tokens
+                        </button>
+                        <button class="flex-1 border border-neon-violet/50 hover:bg-neon-violet/20 py-3 rounded-lg font-semibold text-base">
+                            View Contract
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('vehicle-modal').classList.remove('hidden');
+            document.getElementById('vehicle-modal').classList.add('flex');
+            
+            // Initialize 3D viewer after modal is shown
+            setTimeout(() => {
+                init3DViewer(vehicleId);
+            }, 100);
+        }
+
+        function closeVehicleModal() {
+            // Clean up any running 3D animations
+            Object.keys(vehicle3DScenes).forEach(vehicleId => {
+                const sceneData = vehicle3DScenes[vehicleId];
+                if (sceneData && sceneData.animationId) {
+                    cancelAnimationFrame(sceneData.animationId);
+                    sceneData.renderer.dispose();
+                    delete vehicle3DScenes[vehicleId];
+                }
+            });
+
+            document.getElementById('vehicle-modal').classList.add('hidden');
+            document.getElementById('vehicle-modal').classList.remove('flex');
+        }
+
+        // TessaBot functionality
+        function initializeTessaBot() {
+            const toggleBtn = document.getElementById('tessa-toggle');
+            const closeBtn = document.getElementById('tessa-close');
+            const sendBtn = document.getElementById('tessa-send');
+            const input = document.getElementById('tessa-input');
+
+            toggleBtn.addEventListener('click', toggleTessaBot);
+            closeBtn.addEventListener('click', closeTessaBot);
+            sendBtn.addEventListener('click', sendTessaMessage);
+            
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendTessaMessage();
+                }
+            });
+
+            // Register Poe handler for TessaBot responses
+            if (window.Poe && window.Poe.registerHandler) {
+                window.Poe.registerHandler('tessa-handler', handleTessaResponse);
+            }
+        }
+
+        function toggleTessaBot() {
+            const chat = document.getElementById('tessa-chat');
+            if (tessaBotOpen) {
+                closeTessaBot();
+            } else {
+                chat.classList.remove('hidden');
+                tessaBotOpen = true;
+            }
+        }
+
+        function closeTessaBot() {
+            const chat = document.getElementById('tessa-chat');
+            chat.classList.add('hidden');
+            tessaBotOpen = false;
+        }
+
+        async function sendTessaMessage() {
+            const input = document.getElementById('tessa-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addTessaMessage(message, 'user');
+            input.value = '';
+
+            // Add loading message
+            const loadingId = addTessaMessage('Thinking...', 'bot', true);
+
+            try {
+                if (window.Poe && window.Poe.sendUserMessage) {
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 You are TessaBot, an AI investment assistant for Tokenized Robo-TaxiCabs. Help the user with their question about autonomous vehicle investments, ROI calculations, or portfolio optimization. User question: ${message}`,
+                        {
+                            handler: 'tessa-handler',
+                            stream: true,
+                            openChat: false,
+                            handlerContext: { loadingId: loadingId }
+                        }
+                    );
+                } else {
+                    // Fallback response when Poe API is not available
+                    setTimeout(() => {
+                        removeTessaMessage(loadingId);
+                        addTessaMessage(getTessaFallbackResponse(message), 'bot');
+                    }, 1000);
+                }
+            } catch (error) {
+                removeTessaMessage(loadingId);
+                addTessaMessage('Sorry, I encountered an error. Please try again.', 'bot');
+            }
+        }
+
+        function handleTessaResponse(result, context) {
+            const { loadingId } = context;
+            const response = result.responses[0];
+
+            if (response.status === 'error') {
+                removeTessaMessage(loadingId);
+                addTessaMessage('Sorry, I encountered an error. Please try again.', 'bot');
+            } else if (response.status === 'incomplete') {
+                updateTessaMessage(loadingId, response.content);
+            } else if (response.status === 'complete') {
+                updateTessaMessage(loadingId, response.content);
+            }
+        }
+
+        function addTessaMessage(content, sender, isLoading = false) {
+            const messagesContainer = document.getElementById('tessa-messages');
+            const messageId = 'msg-' + Date.now();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.id = messageId;
+            messageDiv.className = sender === 'user' 
+                ? 'bg-tesla-red/20 p-3 rounded-lg ml-8' 
+                : 'bg-neon-violet/20 p-3 rounded-lg mr-8';
+            
+            messageDiv.innerHTML = `<p class="text-sm">${content}</p>`;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            return messageId;
+        }
+
+        function updateTessaMessage(messageId, content) {
+            const messageDiv = document.getElementById(messageId);
+            if (messageDiv) {
+                messageDiv.innerHTML = `<p class="text-sm">${content}</p>`;
+                const messagesContainer = document.getElementById('tessa-messages');
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        function removeTessaMessage(messageId) {
+            const messageDiv = document.getElementById(messageId);
+            if (messageDiv) {
+                messageDiv.remove();
+            }
+        }
+
+        function getTessaFallbackResponse(message) {
+            const responses = {
+                roi: "Based on current data, Tesla Model Y vehicles in San Francisco average $459 daily revenue with 89% utilization. For a $250 token representing 1% ownership, you could expect approximately $18.36 daily returns, resulting in a 268% annual ROI.",
+                risk: "Key risks include regulatory changes in autonomous vehicle laws, technology failures, market competition, and cryptocurrency volatility. We recommend diversifying across multiple vehicles and cities to minimize risk.",
+                portfolio: "Your current portfolio shows strong performance with 156% returns over 90 days. Consider rebalancing by adding exposure to high-utilization Cybertruck tokens in NYC for optimal growth.",
+                default: "I can help you analyze vehicle performance, calculate ROI, assess risks, and optimize your portfolio. What specific aspect of your RoboTaxi investment would you like to explore?"
+            };
+
+            const lowerMessage = message.toLowerCase();
+            if (lowerMessage.includes('roi') || lowerMessage.includes('return')) return responses.roi;
+            if (lowerMessage.includes('risk')) return responses.risk;
+            if (lowerMessage.includes('portfolio')) return responses.portfolio;
+            return responses.default;
+        }
+
+        // Chart initialization
+        function initializeChart() {
+            const ctx = document.getElementById('portfolioChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: [10000, 12300, 11800, 15600, 18200, 22100],
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#9CA3AF',
+                                callback: function(value) {
+                                    return '$' + (value / 1000) + 'K';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(139, 92, 246, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#9CA3AF'
+                            },
+                            grid: {
+                                color: 'rgba(139, 92, 246, 0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

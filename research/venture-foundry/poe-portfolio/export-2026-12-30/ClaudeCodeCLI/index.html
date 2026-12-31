@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACC - Startup Command Center</title>
+    <style>
+        /*
+         * SACC - Startup Command Center
+         * MIT License - Minimal, fast, production-ready command hub
+         */
+        
+        :root {
+            --bg-primary: #181818;
+            --bg-secondary: #252525;
+            --bg-tertiary: #333333;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --text-muted: #888888;
+            --accent: #5D5CDE;
+            --accent-hover: #4a49c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #404040;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --radius: 8px;
+        }
+        
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border: #dee2e6;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.2s, color 0.2s;
+        }
+        
+        .app-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .app-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .tab-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .tab-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .theme-toggle {
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .kpi-card {
+            text-align: center;
+        }
+        
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 8px 0;
+        }
+        
+        .kpi-delta {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .kpi-delta.positive {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .kpi-delta.negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .input {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+        
+        .input:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+        
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        .kanban-column {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            min-height: 400px;
+        }
+        
+        .kanban-header {
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .task-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: grab;
+        }
+        
+        .task-card:active {
+            cursor: grabbing;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .task-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .news-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .news-title {
+            font-weight: 600;
+        }
+        
+        .news-date {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .news-body {
+            color: var(--text-secondary);
+            margin-top: 12px;
+            display: none;
+        }
+        
+        .news-body.expanded {
+            display: block;
+        }
+        
+        .log-entry {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        .log-timestamp {
+            color: var(--text-muted);
+            margin-right: 12px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+        
+        .chart-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 16px;
+            margin-top: 16px;
+        }
+        
+        .shortcut-key {
+            background: var(--bg-tertiary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 16px;
+            }
+            
+            .tab-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .kanban {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header class="app-header">
+        <h1 class="app-title">SACC</h1>
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+            <button class="tab-btn" data-tab="tasks" role="tab">Tasks</button>
+            <button class="tab-btn" data-tab="metrics" role="tab">Metrics</button>
+            <button class="tab-btn" data-tab="news" role="tab">News</button>
+            <button class="tab-btn" data-tab="log" role="tab">Ops Log</button>
+            <button class="tab-btn" data-tab="settings" role="tab">Settings</button>
+        </nav>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    </header>
+
+    <main class="main-content">
+        <!-- Overview Tab -->
+        <div id="tab-overview" class="tab-content active" role="tabpanel">
+            <div class="grid grid-3">
+                <div class="card kpi-card">
+                    <div class="card-title">Revenue</div>
+                    <div class="kpi-value" id="kpi-revenue">$0</div>
+                    <div class="kpi-delta" id="kpi-revenue-delta"></div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="card-title">Active Users</div>
+                    <div class="kpi-value" id="kpi-users">0</div>
+                    <div class="kpi-delta" id="kpi-users-delta"></div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="card-title">Burn Rate</div>
+                    <div class="kpi-value" id="kpi-burn">$0</div>
+                    <div class="kpi-delta" id="kpi-burn-delta"></div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-title">Quick Add Task</div>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" class="input" id="quick-task-input" placeholder="Enter task title..." style="flex: 1;">
+                    <button class="btn" onclick="quickAddTask()">Add Task</button>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top: 24px;">
+                <div class="card-title">Latest Announcements</div>
+                <div id="latest-news"></div>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tab-tasks" class="tab-content" role="tabpanel">
+            <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                <input type="text" class="input" id="task-search" placeholder="Search tasks..." style="max-width: 300px;">
+                <button class="btn" onclick="openTaskModal()">New Task</button>
+            </div>
+            
+            <div class="kanban" id="kanban-board">
+                <div class="kanban-column" data-status="To Do">
+                    <div class="kanban-header">To Do</div>
+                    <div class="task-list" id="tasks-todo"></div>
+                </div>
+                <div class="kanban-column" data-status="In Progress">
+                    <div class="kanban-header">In Progress</div>
+                    <div class="task-list" id="tasks-progress"></div>
+                </div>
+                <div class="kanban-column" data-status="Done">
+                    <div class="kanban-header">Done</div>
+                    <div class="task-list" id="tasks-done"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Tab -->
+        <div id="tab-metrics" class="tab-content" role="tabpanel">
+            <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+                <span>Range:</span>
+                <button class="btn btn-secondary" data-range="7">Last 7 days</button>
+                <button class="btn btn-secondary" data-range="30">Last 30 days</button>
+                <button class="btn btn-secondary active" data-range="90">Last 90 days</button>
+            </div>
+            
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-title">Revenue Trend</div>
+                    <div class="chart-container">
+                        <canvas class="chart-canvas" id="revenue-chart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Active Users</div>
+                    <div class="chart-container">
+                        <canvas class="chart-canvas" id="users-chart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Burn Rate</div>
+                    <div class="chart-container">
+                        <canvas class="chart-canvas" id="burn-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Tab -->
+        <div id="tab-news" class="tab-content" role="tabpanel">
+            <div style="margin-bottom: 24px;">
+                <button class="btn" onclick="openNewsModal()">Add Announcement</button>
+            </div>
+            <div id="news-feed"></div>
+        </div>
+
+        <!-- Ops Log Tab -->
+        <div id="tab-log" class="tab-content" role="tabpanel">
+            <div style="margin-bottom: 24px;">
+                <button class="btn btn-secondary" onclick="clearLog()">Clear Log</button>
+            </div>
+            <div class="card">
+                <div id="ops-log"></div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="tab-settings" class="tab-content" role="tabpanel">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-title">Theme</div>
+                    <button class="btn" onclick="toggleTheme()">Toggle Dark/Light Mode</button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Data Management</div>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn" onclick="exportData()">Export Data</button>
+                        <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+                        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Import Data</button>
+                        <button class="btn btn-secondary" onclick="seedData()">Seed Demo Data</button>
+                        <button class="btn btn-danger" onclick="resetApp()">Reset App</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">About</div>
+                    <p>SACC - Startup Command Center v1.0</p>
+                    <p>MIT License | Execute faster, decide smarter, grow bigger.</p>
+                    <div style="margin-top: 16px;">
+                        <button class="btn btn-secondary" onclick="showShortcuts()">Keyboard Shortcuts</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 id="task-modal-title">New Task</h2>
+                <button onclick="closeTaskModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+            </div>
+            <form onsubmit="saveTask(event)">
+                <div class="form-group">
+                    <label class="form-label" for="task-title">Title *</label>
+                    <input type="text" id="task-title" class="input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="task-description">Description</label>
+                    <textarea id="task-description" class="input" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="task-status">Status</label>
+                    <select id="task-status" class="input">
+                        <option value="To Do">To Do</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Done">Done</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- News Modal -->
+    <div id="news-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2>New Announcement</h2>
+                <button onclick="closeNewsModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+            </div>
+            <form onsubmit="saveNews(event)">
+                <div class="form-group">
+                    <label class="form-label" for="news-title">Title *</label>
+                    <input type="text" id="news-title" class="input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="news-body">Content</label>
+                    <textarea id="news-body" class="input" rows="4"></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeNewsModal()">Cancel</button>
+                    <button type="submit" class="btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2>Keyboard Shortcuts</h2>
+                <button onclick="closeShortcutsModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">×</button>
+            </div>
+            <div class="shortcuts-grid">
+                <span class="shortcut-key">g 1-6</span><span>Switch to tab</span>
+                <span class="shortcut-key">n</span><span>New task</span>
+                <span class="shortcut-key">/</span><span>Focus search</span>
+                <span class="shortcut-key">?</span><span>Show shortcuts</span>
+                <span class="shortcut-key">Esc</span><span>Close modal</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        /*
+         * SACC - Startup Command Center
+         * State management, mock API, and UI components
+         */
+
+        // Global state
+        let currentTab = 'overview';
+        let currentTaskId = null;
+        let chartRange = 90;
+
+        // Mock API with LocalStorage persistence
+        const MockAPI = {
+            async getKPIs() {
+                await this.delay();
+                const kpis = this.getStoredData('sacc.kpis', {
+                    revenueMonthly: 12500,
+                    activeUsers: 1500,
+                    burnRateMonthly: 5000
+                });
+                return kpis;
+            },
+
+            async getKPIHistory() {
+                await this.delay();
+                return this.getStoredData('sacc.kpiHistory', [
+                    {period: '2025-01', revenue: 9000, activeUsers: 900, burn: 4800},
+                    {period: '2025-02', revenue: 10000, activeUsers: 1100, burn: 4900},
+                    {period: '2025-03', revenue: 11000, activeUsers: 1250, burn: 4950},
+                    {period: '2025-04', revenue: 12500, activeUsers: 1500, burn: 5000}
+                ]);
+            },
+
+            async getTasks() {
+                await this.delay();
+                return this.getStoredData('sacc.tasks', [
+                    {id: 1, title: 'Finalize Q3 Budget', description: 'Review and approve the final budget proposal with the finance team.', status: 'In Progress'},
+                    {id: 2, title: 'Recruit Senior Engineer', description: 'Draft job description and publish on key platforms.', status: 'To Do'}
+                ]);
+            },
+
+            async createTask(task) {
+                await this.delay();
+                const tasks = await this.getTasks();
+                const newTask = {
+                    ...task,
+                    id: Date.now()
+                };
+                tasks.push(newTask);
+                this.setStoredData('sacc.tasks', tasks);
+                this.appendLog('user', 'task.create', `Created '${task.title}'`);
+                return newTask;
+            },
+
+            async updateTask(id, patch) {
+                await this.delay();
+                const tasks = await this.getTasks();
+                const index = tasks.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    tasks[index] = {...tasks[index], ...patch};
+                    this.setStoredData('sacc.tasks', tasks);
+                    this.appendLog('user', 'task.update', `Updated '${tasks[index].title}'`);
+                    return tasks[index];
+                }
+                return null;
+            },
+
+            async deleteTask(id) {
+                await this.delay();
+                const tasks = await this.getTasks();
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    const filtered = tasks.filter(t => t.id !== id);
+                    this.setStoredData('sacc.tasks', filtered);
+                    this.appendLog('user', 'task.delete', `Deleted '${task.title}'`);
+                    return true;
+                }
+                return false;
+            },
+
+            async getNews() {
+                await this.delay();
+                return this.getStoredData('sacc.news', [
+                    {id: 1, title: 'SACC MVP shipped', date: '2025-01-16', body: 'Initial Command Center is live with KPIs and Tasks.'},
+                    {id: 2, title: 'Hiring push', date: '2025-01-14', body: 'Expanding engineering and growth teams.'}
+                ]);
+            },
+
+            async createNews(item) {
+                await this.delay();
+                const news = await this.getNews();
+                const newItem = {
+                    ...item,
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0]
+                };
+                news.unshift(newItem);
+                this.setStoredData('sacc.news', news);
+                this.appendLog('user', 'news.create', `Added announcement '${item.title}'`);
+                return newItem;
+            },
+
+            async getOpsLog() {
+                await this.delay();
+                return this.getStoredData('sacc.opslog', [
+                    {ts: Date.now() - 3600000, actor: 'system', type: 'app.init', detail: 'Application initialized'}
+                ]);
+            },
+
+            appendLog(actor, type, detail) {
+                const log = this.getStoredData('sacc.opslog', []);
+                log.unshift({
+                    ts: Date.now(),
+                    actor,
+                    type,
+                    detail
+                });
+                if (log.length > 100) log.splice(100);
+                this.setStoredData('sacc.opslog', log);
+            },
+
+            async getSettings() {
+                await this.delay();
+                return this.getStoredData('sacc.settings', {theme: 'dark'});
+            },
+
+            async updateSettings(patch) {
+                await this.delay();
+                const settings = await this.getSettings();
+                const updated = {...settings, ...patch};
+                this.setStoredData('sacc.settings', updated);
+                return updated;
+            },
+
+            getStoredData(key, defaultValue) {
+                try {
+                    const stored = localStorage.getItem(key);
+                    return stored ? JSON.parse(stored) : defaultValue;
+                } catch {
+                    return defaultValue;
+                }
+            },
+
+            setStoredData(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch {
+                    console.warn('Failed to save to localStorage');
+                }
+            },
+
+            delay() {
+                return new Promise(resolve => setTimeout(resolve, 200));
+            }
+        };
+
+        // Tab management
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            // Update active tab button
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`).setAttribute('aria-selected', 'true');
+            
+            // Update active tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Update URL hash
+            window.location.hash = tabName;
+            
+            // Load tab-specific data
+            loadTabData(tabName);
+        }
+
+        async function loadTabData(tabName) {
+            try {
+                switch (tabName) {
+                    case 'overview':
+                        await loadOverviewData();
+                        break;
+                    case 'tasks':
+                        await loadTasksData();
+                        break;
+                    case 'metrics':
+                        await loadMetricsData();
+                        break;
+                    case 'news':
+                        await loadNewsData();
+                        break;
+                    case 'log':
+                        await loadLogData();
+                        break;
+                }
+            } catch (error) {
+                showToast('Error loading data: ' + error.message, 'error');
+            }
+        }
+
+        // Overview tab
+        async function loadOverviewData() {
+            const [kpis, kpiHistory, news] = await Promise.all([
+                MockAPI.getKPIs(),
+                MockAPI.getKPIHistory(),
+                MockAPI.getNews()
+            ]);
+
+            // Update KPI cards
+            document.getElementById('kpi-revenue').textContent = `$${kpis.revenueMonthly.toLocaleString()}`;
+            document.getElementById('kpi-users').textContent = kpis.activeUsers.toLocaleString();
+            document.getElementById('kpi-burn').textContent = `$${kpis.burnRateMonthly.toLocaleString()}`;
+
+            // Calculate deltas
+            if (kpiHistory.length >= 2) {
+                const current = kpiHistory[kpiHistory.length - 1];
+                const previous = kpiHistory[kpiHistory.length - 2];
+                
+                updateKPIDelta('kpi-revenue-delta', current.revenue, previous.revenue);
+                updateKPIDelta('kpi-users-delta', current.activeUsers, previous.activeUsers);
+                updateKPIDelta('kpi-burn-delta', current.burn, previous.burn, true);
+            }
+
+            // Latest news
+            const latestNews = document.getElementById('latest-news');
+            latestNews.innerHTML = news.slice(0, 3).map(item => `
+                <div style="padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;" onclick="switchTab('news')">
+                    <div style="font-weight: 600;">${item.title}</div>
+                    <div style="color: var(--text-muted); font-size: 14px;">${item.date}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateKPIDelta(elementId, current, previous, inverse = false) {
+            const delta = current - previous;
+            const percentage = ((delta / previous) * 100).toFixed(1);
+            const element = document.getElementById(elementId);
+            
+            const isPositive = inverse ? delta < 0 : delta > 0;
+            const arrow = isPositive ? '↑' : '↓';
+            const className = isPositive ? 'positive' : 'negative';
+            
+            element.textContent = `${arrow} ${Math.abs(percentage)}%`;
+            element.className = `kpi-delta ${className}`;
+        }
+
+        async function quickAddTask() {
+            const input = document.getElementById('quick-task-input');
+            const title = input.value.trim();
+            
+            if (!title) {
+                showToast('Please enter a task title', 'error');
+                return;
+            }
+            
+            try {
+                await MockAPI.createTask({
+                    title,
+                    description: '',
+                    status: 'To Do'
+                });
+                
+                input.value = '';
+                showToast('Task added successfully');
+                
+                if (currentTab === 'tasks') {
+                    loadTasksData();
+                }
+            } catch (error) {
+                showToast('Error adding task: ' + error.message, 'error');
+            }
+        }
+
+        // Tasks tab
+        async function loadTasksData() {
+            const tasks = await MockAPI.getTasks();
+            
+            const columns = {
+                'To Do': document.getElementById('tasks-todo'),
+                'In Progress': document.getElementById('tasks-progress'),
+                'Done': document.getElementById('tasks-done')
+            };
+            
+            // Clear columns
+            Object.values(columns).forEach(column => column.innerHTML = '');
+            
+            // Group tasks by status
+            const grouped = tasks.reduce((acc, task) => {
+                if (!acc[task.status]) acc[task.status] = [];
+                acc[task.status].push(task);
+                return acc;
+            }, {});
+            
+            // Render tasks
+            Object.entries(grouped).forEach(([status, statusTasks]) => {
+                if (columns[status]) {
+                    columns[status].innerHTML = statusTasks.map(task => `
+                        <div class="task-card" draggable="true" data-task-id="${task.id}">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-description">${task.description}</div>
+                            <div class="task-actions">
+                                <button class="btn btn-small btn-secondary" onclick="editTask(${task.id})">Edit</button>
+                                <button class="btn btn-small btn-secondary" onclick="updateTaskStatus(${task.id})">Move</button>
+                                <button class="btn btn-small btn-danger" onclick="deleteTask(${task.id})">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            });
+        }
+
+        function openTaskModal(taskId = null) {
+            currentTaskId = taskId;
+            const modal = document.getElementById('task-modal');
+            const title = document.getElementById('task-modal-title');
+            
+            if (taskId) {
+                title.textContent = 'Edit Task';
+                // Load task data for editing
+                MockAPI.getTasks().then(tasks => {
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) {
+                        document.getElementById('task-title').value = task.title;
+                        document.getElementById('task-description').value = task.description;
+                        document.getElementById('task-status').value = task.status;
+                    }
+                });
+            } else {
+                title.textContent = 'New Task';
+                document.getElementById('task-title').value = '';
+                document.getElementById('task-description').value = '';
+                document.getElementById('task-status').value = 'To Do';
+            }
+            
+            modal.classList.add('active');
+            document.getElementById('task-title').focus();
+        }
+
+        function closeTaskModal() {
+            document.getElementById('task-modal').classList.remove('active');
+            currentTaskId = null;
+        }
+
+        async function saveTask(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('task-title').value.trim();
+            const description = document.getElementById('task-description').value.trim();
+            const status = document.getElementById('task-status').value;
+            
+            if (!title) {
+                showToast('Please enter a task title', 'error');
+                return;
+            }
+            
+            try {
+                if (currentTaskId) {
+                    await MockAPI.updateTask(currentTaskId, {title, description, status});
+                    showToast('Task updated successfully');
+                } else {
+                    await MockAPI.createTask({title, description, status});
+                    showToast('Task created successfully');
+                }
+                
+                closeTaskModal();
+                loadTasksData();
+            } catch (error) {
+                showToast('Error saving task: ' + error.message, 'error');
+            }
+        }
+
+        function editTask(taskId) {
+            openTaskModal(taskId);
+        }
+
+        async function updateTaskStatus(taskId) {
+            const tasks = await MockAPI.getTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            const statusOrder = ['To Do', 'In Progress', 'Done'];
+            const currentIndex = statusOrder.indexOf(task.status);
+            const nextStatus = statusOrder[(currentIndex + 1) % statusOrder.length];
+            
+            try {
+                await MockAPI.updateTask(taskId, {status: nextStatus});
+                loadTasksData();
+                showToast(`Task moved to ${nextStatus}`);
+            } catch (error) {
+                showToast('Error updating task: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+            
+            try {
+                await MockAPI.deleteTask(taskId);
+                loadTasksData();
+                showToast('Task deleted successfully');
+            } catch (error) {
+                showToast('Error deleting task: ' + error.message, 'error');
+            }
+        }
+
+        // Metrics tab
+        async function loadMetricsData() {
+            const history = await MockAPI.getKPIHistory();
+            
+            drawChart('revenue-chart', history.map(h => h.revenue), 'Revenue');
+            drawChart('users-chart', history.map(h => h.activeUsers), 'Users');
+            drawChart('burn-chart', history.map(h => h.burn), 'Burn Rate');
+        }
+
+        function drawChart(canvasId, data, label) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * devicePixelRatio;
+            canvas.height = rect.height * devicePixelRatio;
+            ctx.scale(devicePixelRatio, devicePixelRatio);
+            
+            const width = rect.width;
+            const height = rect.height;
+            const padding = 40;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            if (!data || data.length === 0) return;
+            
+            // Calculate bounds
+            const minValue = Math.min(...data);
+            const maxValue = Math.max(...data);
+            const range = maxValue - minValue || 1;
+            
+            // Draw axes
+            ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border');
+            ctx.lineWidth = 1;
+            
+            // Y-axis
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.stroke();
+            
+            // X-axis
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+            
+            // Draw data line
+            ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent');
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const stepX = (width - 2 * padding) / (data.length - 1);
+            
+            data.forEach((value, index) => {
+                const x = padding + index * stepX;
+                const y = height - padding - ((value - minValue) / range) * (height - 2 * padding);
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Draw data points
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent');
+            data.forEach((value, index) => {
+                const x = padding + index * stepX;
+                const y = height - padding - ((value - minValue) / range) * (height - 2 * padding);
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+        }
+
+        // News tab
+        async function loadNewsData() {
+            const news = await MockAPI.getNews();
+            const feed = document.getElementById('news-feed');
+            
+            feed.innerHTML = news.map(item => `
+                <div class="news-item" onclick="toggleNewsBody(${item.id})">
+                    <div class="news-header">
+                        <div class="news-title">${item.title}</div>
+                        <div class="news-date">${item.date}</div>
+                    </div>
+                    <div class="news-body" id="news-body-${item.id}">${item.body}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleNewsBody(newsId) {
+            const body = document.getElementById(`news-body-${newsId}`);
+            body.classList.toggle('expanded');
+        }
+
+        function openNewsModal() {
+            document.getElementById('news-modal').classList.add('active');
+            document.getElementById('news-title').focus();
+        }
+
+        function closeNewsModal() {
+            document.getElementById('news-modal').classList.remove('active');
+            document.getElementById('news-title').value = '';
+            document.getElementById('news-body').value = '';
+        }
+
+        async function saveNews(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('news-title').value.trim();
+            const body = document.getElementById('news-body').value.trim();
+            
+            if (!title) {
+                showToast('Please enter a title', 'error');
+                return;
+            }
+            
+            try {
+                await MockAPI.createNews({title, body});
+                closeNewsModal();
+                loadNewsData();
+                showToast('Announcement added successfully');
+            } catch (error) {
+                showToast('Error adding announcement: ' + error.message, 'error');
+            }
+        }
+
+        // Ops Log tab
+        async function loadLogData() {
+            const log = await MockAPI.getOpsLog();
+            const logContainer = document.getElementById('ops-log');
+            
+            logContainer.innerHTML = log.map(entry => `
+                <div class="log-entry">
+                    <span class="log-timestamp">${new Date(entry.ts).toLocaleString()}</span>
+                    <strong>${entry.actor}</strong> - ${entry.type}: ${entry.detail}
+                </div>
+            `).join('');
+        }
+
+        function clearLog() {
+            if (!confirm('Are you sure you want to clear the ops log?')) return;
+            
+            MockAPI.setStoredData('sacc.opslog', []);
+            MockAPI.appendLog('user', 'log.clear', 'Ops log cleared');
+            loadLogData();
+            showToast('Ops log cleared');
+        }
+
+        // Settings and utilities
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            body.setAttribute('data-theme', newTheme);
+            MockAPI.updateSettings({theme: newTheme});
+            MockAPI.appendLog('user', 'settings.theme', `Changed theme to ${newTheme}`);
+            
+            document.querySelector('.theme-toggle').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            showToast(`Switched to ${newTheme} mode`);
+        }
+
+        function exportData() {
+            const data = {
+                kpis: MockAPI.getStoredData('sacc.kpis', {}),
+                kpiHistory: MockAPI.getStoredData('sacc.kpiHistory', []),
+                tasks: MockAPI.getStoredData('sacc.tasks', []),
+                news: MockAPI.getStoredData('sacc.news', []),
+                opslog: MockAPI.getStoredData('sacc.opslog', []),
+                settings: MockAPI.getStoredData('sacc.settings', {})
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sacc-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            MockAPI.appendLog('user', 'data.export', 'Data exported');
+            showToast('Data exported successfully');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // Validate and import data
+                    if (data.kpis) MockAPI.setStoredData('sacc.kpis', data.kpis);
+                    if (data.kpiHistory) MockAPI.setStoredData('sacc.kpiHistory', data.kpiHistory);
+                    if (data.tasks) MockAPI.setStoredData('sacc.tasks', data.tasks);
+                    if (data.news) MockAPI.setStoredData('sacc.news', data.news);
+                    if (data.opslog) MockAPI.setStoredData('sacc.opslog', data.opslog);
+                    if (data.settings) MockAPI.setStoredData('sacc.settings', data.settings);
+                    
+                    MockAPI.appendLog('user', 'data.import', 'Data imported from file');
+                    showToast('Data imported successfully');
+                    loadTabData(currentTab);
+                } catch (error) {
+                    showToast('Error importing data: Invalid JSON file', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        function seedData() {
+            if (!confirm('This will overwrite current data with demo data. Continue?')) return;
+            
+            // Seed with default data
+            MockAPI.setStoredData('sacc.kpis', {
+                revenueMonthly: 15000,
+                activeUsers: 2000,
+                burnRateMonthly: 6000
+            });
+            
+            MockAPI.setStoredData('sacc.kpiHistory', [
+                {period: '2025-01', revenue: 9000, activeUsers: 900, burn: 4800},
+                {period: '2025-02', revenue: 10000, activeUsers: 1100, burn: 4900},
+                {period: '2025-03', revenue: 11000, activeUsers: 1250, burn: 4950},
+                {period: '2025-04', revenue: 12500, activeUsers: 1500, burn: 5000},
+                {period: '2025-05', revenue: 15000, activeUsers: 2000, burn: 6000}
+            ]);
+            
+            MockAPI.setStoredData('sacc.tasks', [
+                {id: 1, title: 'Finalize Q3 Budget', description: 'Review and approve the final budget proposal with the finance team.', status: 'In Progress'},
+                {id: 2, title: 'Recruit Senior Engineer', description: 'Draft job description and publish on key platforms.', status: 'To Do'},
+                {id: 3, title: 'Launch Marketing Campaign', description: 'Execute the new user acquisition campaign across social media.', status: 'To Do'},
+                {id: 4, title: 'Update Privacy Policy', description: 'Review and update privacy policy for GDPR compliance.', status: 'Done'}
+            ]);
+            
+            MockAPI.setStoredData('sacc.news', [
+                {id: 1, title: 'SACC MVP shipped', date: '2025-01-16', body: 'Initial Command Center is live with KPIs and Tasks. All team members can now access real-time startup metrics.'},
+                {id: 2, title: 'Hiring push', date: '2025-01-14', body: 'Expanding engineering and growth teams. We are looking for talented individuals to join our mission.'},
+                {id: 3, title: 'Product roadmap updated', date: '2025-01-10', body: 'Q1 roadmap finalized with focus on user experience improvements and new feature development.'}
+            ]);
+            
+            MockAPI.appendLog('system', 'data.seed', 'Demo data seeded');
+            showToast('Demo data loaded successfully');
+            loadTabData(currentTab);
+        }
+
+        function resetApp() {
+            if (!confirm('This will permanently delete all data and reset the app. Are you sure?')) return;
+            
+            ['sacc.kpis', 'sacc.kpiHistory', 'sacc.tasks', 'sacc.news', 'sacc.opslog', 'sacc.settings'].forEach(key => {
+                localStorage.removeItem(key);
+            });
+            
+            MockAPI.appendLog('user', 'app.reset', 'Application reset');
+            showToast('App reset successfully');
+            location.reload();
+        }
+
+        function showShortcuts() {
+            document.getElementById('shortcuts-modal').classList.add('active');
+        }
+
+        function closeShortcutsModal() {
+            document.getElementById('shortcuts-modal').classList.remove('active');
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ignore if typing in input/textarea
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                if (e.key === 'Escape') {
+                    e.target.blur();
+                }
+                return;
+            }
+            
+            // Close modals with Escape
+            if (e.key === 'Escape') {
+                closeTaskModal();
+                closeNewsModal();
+                closeShortcutsModal();
+                return;
+            }
+            
+            // Tab switching with g + number
+            if (e.key === 'g') {
+                document.addEventListener('keydown', function tabHandler(e2) {
+                    document.removeEventListener('keydown', tabHandler);
+                    const tabs = ['overview', 'tasks', 'metrics', 'news', 'log', 'settings'];
+                    const num = parseInt(e2.key);
+                    if (num >= 1 && num <= 6) {
+                        switchTab(tabs[num - 1]);
+                    }
+                });
+                return;
+            }
+            
+            // Other shortcuts
+            switch (e.key) {
+                case 'n':
+                    if (currentTab === 'tasks') {
+                        openTaskModal();
+                    }
+                    break;
+                case '/':
+                    e.preventDefault();
+                    const searchInput = document.getElementById('task-search');
+                    if (searchInput) {
+                        searchInput.focus();
+                    }
+                    break;
+                case '?':
+                    showShortcuts();
+                    break;
+            }
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up tab navigation
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+            
+            // Handle URL hash
+            const hash = window.location.hash.slice(1);
+            const validTabs = ['overview', 'tasks', 'metrics', 'news', 'log', 'settings'];
+            if (validTabs.includes(hash)) {
+                switchTab(hash);
+            } else {
+                switchTab('overview');
+            }
+            
+            // Load initial theme
+            MockAPI.getSettings().then(settings => {
+                if (settings.theme) {
+                    document.body.setAttribute('data-theme', settings.theme);
+                    document.querySelector('.theme-toggle').textContent = settings.theme === 'dark' ? '🌙' : '☀️';
+                }
+            });
+            
+            // Quick task input enter key
+            document.getElementById('quick-task-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    quickAddTask();
+                }
+            });
+            
+            // Task search
+            document.getElementById('task-search').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                document.querySelectorAll('.task-card').forEach(card => {
+                    const title = card.querySelector('.task-title').textContent.toLowerCase();
+                    const description = card.querySelector('.task-description').textContent.toLowerCase();
+                    const matches = title.includes(query) || description.includes(query);
+                    card.style.display = matches ? 'block' : 'none';
+                });
+            });
+            
+            // Chart range buttons
+            document.querySelectorAll('[data-range]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-range]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    chartRange = parseInt(this.dataset.range);
+                    if (currentTab === 'metrics') {
+                        loadMetricsData();
+                    }
+                });
+            });
+            
+            // Add helper functions to window for debugging
+            window.__seed = seedData;
+            window.__reset = resetApp;
+            window.__export = exportData;
+            
+            MockAPI.appendLog('system', 'app.init', 'Application initialized successfully');
+        });
+    </script>
+</body>
+</html>

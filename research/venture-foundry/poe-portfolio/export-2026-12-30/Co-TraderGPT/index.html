@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraderGPT - Kingdom Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        slate: {
+                            950: '#0a0c10',
+                            900: '#0f1218',
+                            800: '#1a1f2e',
+                            700: '#2a3142',
+                            600: '#3d4556'
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px currentColor; }
+            50% { opacity: 0.6; box-shadow: 0 0 16px currentColor; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::selection {
+            background: rgba(99, 102, 241, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1218;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a3142;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d4556;
+        }
+
+        .setup-card {
+            transition: all 0.2s ease;
+        }
+        .setup-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .level-bar {
+            transition: width 0.6s ease-out;
+        }
+
+        .modal-backdrop {
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-content {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* Light mode styles */
+        .light {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+        }
+
+        html:not(.dark) body {
+            background: #f8fafc;
+        }
+        html:not(.dark) .bg-slate-950 { background: #f8fafc; }
+        html:not(.dark) .bg-slate-900 { background: #ffffff; }
+        html:not(.dark) .bg-slate-900\/50 { background: rgba(255,255,255,0.8); }
+        html:not(.dark) .bg-slate-900\/30 { background: rgba(241,245,249,0.8); }
+        html:not(.dark) .bg-slate-800 { background: #f1f5f9; }
+        html:not(.dark) .bg-slate-800\/50 { background: rgba(241,245,249,0.5); }
+        html:not(.dark) .bg-slate-950\/50 { background: rgba(248,250,252,0.5); }
+        html:not(.dark) .border-slate-800 { border-color: #e2e8f0; }
+        html:not(.dark) .border-slate-700 { border-color: #cbd5e1; }
+        html:not(.dark) .text-slate-200 { color: #1e293b; }
+        html:not(.dark) .text-slate-300 { color: #334155; }
+        html:not(.dark) .text-slate-400 { color: #64748b; }
+        html:not(.dark) .text-slate-500 { color: #94a3b8; }
+        html:not(.dark) .text-slate-600 { color: #94a3b8; }
+        html:not(.dark) .text-white { color: #0f172a; }
+        html:not(.dark) .hover\:text-white:hover { color: #0f172a; }
+        html:not(.dark) .bg-black\/80 { background: rgba(255,255,255,0.9); }
+        html:not(.dark) .bg-black\/90 { background: rgba(255,255,255,0.95); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-200 font-sans">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-indigo-600 to-purple-600 rounded flex items-center justify-center">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-white leading-none text-sm sm:text-base">TRADER<span class="text-indigo-400">GPT</span></h1>
+                        <p class="text-[10px] text-slate-400 tracking-wider hidden sm:block">KINGDOM ANALYTICS</p>
+                    </div>
+                </div>
+                <div class="h-6 w-px bg-slate-700 mx-2 hidden sm:block"></div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="ticker-symbol" class="text-lg sm:text-xl font-bold text-white tracking-tight">AMD</span>
+                        <span id="ticker-price" class="text-sm font-mono text-red-400">$214.99</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="hidden lg:flex items-center gap-6 text-xs font-medium">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500">SMART MONEY:</span>
+                        <span id="smart-money" class="text-yellow-500">NEUTRAL</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-500">REGIME:</span>
+                        <span id="regime" class="text-indigo-300 bg-indigo-900/20 px-2 py-0.5 rounded border border-indigo-900/50">Trend Pullback / Catalyst Wait</span>
+                    </div>
+                </div>
+                <button
+                    onclick="showPricingModal()"
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2 px-3 sm:px-4 rounded transition-colors shadow-lg shadow-indigo-900/20"
+                >
+                    <span class="hidden sm:inline">UPGRADE ACCESS</span>
+                    <span class="sm:hidden">UPGRADE</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- DASHBOARD CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-12 gap-4 sm:gap-6">
+
+        <!-- LEFT COL: BULLISH SETUPS -->
+        <div class="col-span-12 md:col-span-4 space-y-4">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500" style="box-shadow: 0 0 10px rgba(16,185,129,0.5)"></div>
+                <h2 class="text-xs font-bold text-emerald-500 tracking-wider">BULLISH SETUPS</h2>
+            </div>
+            <div id="bullish-setups"></div>
+        </div>
+
+        <!-- CENTER COL: BEARISH SETUPS -->
+        <div class="col-span-12 md:col-span-4 space-y-4">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-red-500" style="box-shadow: 0 0 10px rgba(239,68,68,0.5)"></div>
+                <h2 class="text-xs font-bold text-red-500 tracking-wider">BEARISH SETUPS</h2>
+            </div>
+            <div id="bearish-setups"></div>
+
+            <!-- Locked content placeholder -->
+            <div class="border border-dashed border-slate-800 rounded-lg p-4 flex flex-col items-center justify-center text-center h-32 opacity-50">
+                <i data-lucide="lock" class="w-6 h-6 text-slate-600 mb-2"></i>
+                <p class="text-xs text-slate-500">Additional Short Strategies Locked</p>
+                <p class="text-[10px] text-slate-600">Upgrade to Pro for full short inventory</p>
+            </div>
+        </div>
+
+        <!-- RIGHT COL: LEVELS & NEWS -->
+        <div class="col-span-12 md:col-span-4 space-y-6">
+
+            <!-- LEVELS -->
+            <div class="bg-slate-900/30 border border-slate-800 rounded-lg p-5">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="activity" class="w-4 h-4 text-purple-400"></i>
+                    <h2 class="text-xs font-bold text-purple-400 tracking-wider">KEY LEVELS</h2>
+                </div>
+
+                <div class="mb-6">
+                    <p class="text-[10px] text-slate-500 uppercase mb-2">Resistance</p>
+                    <div id="resistance-levels"></div>
+                </div>
+
+                <div class="relative py-2 flex items-center justify-center">
+                    <div class="absolute w-full h-px bg-slate-800"></div>
+                    <span id="current-price-tag" class="relative bg-slate-900 border border-slate-700 px-2 py-0.5 text-[10px] font-mono text-white rounded">
+                        Current: $214.99
+                    </span>
+                </div>
+
+                <div class="mt-4">
+                    <p class="text-[10px] text-slate-500 uppercase mb-2">Support</p>
+                    <div id="support-levels"></div>
+                </div>
+            </div>
+
+            <!-- NEWS FEED -->
+            <div class="bg-slate-900/30 border border-slate-800 rounded-lg p-5">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="bell" class="w-4 h-4 text-orange-400"></i>
+                    <h2 class="text-xs font-bold text-orange-400 tracking-wider">TOP NEWS WIRE</h2>
+                </div>
+                <div id="news-feed" class="space-y-3"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER STATS -->
+    <footer class="border-t border-slate-800 bg-slate-900 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] text-slate-500">
+            <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+                <span>MAX PAIN: <span class="text-slate-300">$210.00</span></span>
+                <span>ZERO GAMMA: <span class="text-slate-300">$212.50</span></span>
+                <span>ATR(14): <span class="text-slate-300">$7.80</span></span>
+            </div>
+            <div>
+                Updated: Dec 29, 2025 07:20 AM EST
+            </div>
+        </div>
+    </footer>
+
+    <!-- SETUP DETAIL MODAL -->
+    <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 modal-backdrop">
+        <div id="setup-modal-content" class="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden modal-content max-h-[90vh] overflow-y-auto"></div>
+    </div>
+
+    <!-- PRICING MODAL -->
+    <div id="pricing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4 modal-backdrop">
+        <div class="w-full max-w-4xl grid md:grid-cols-2 gap-0 bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800 modal-content">
+
+            <!-- BASIC -->
+            <div class="p-8 md:p-12 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-1 bg-slate-600"></div>
+                <h3 class="text-xl font-bold text-white mb-2">TRADER BASIC</h3>
+                <div class="flex items-baseline gap-1 mb-6">
+                    <span class="text-4xl font-bold text-white">$20</span>
+                    <span class="text-slate-500">/mo</span>
+                </div>
+
+                <ul class="space-y-4 mb-8 text-sm text-slate-300 w-full text-left max-w-xs mx-auto">
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-slate-500 flex-shrink-0"></i>
+                        <span>5 Custom Tickers / Day</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-slate-500 flex-shrink-0"></i>
+                        <span>Standard Morning Reports</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-slate-500 flex-shrink-0"></i>
+                        <span>Limited TraderGPT Access</span>
+                    </li>
+                </ul>
+
+                <button class="mt-auto w-full py-3 border border-slate-600 rounded-lg text-white font-semibold hover:bg-slate-800 transition-colors">
+                    Select Basic
+                </button>
+            </div>
+
+            <!-- PRO -->
+            <div class="p-8 md:p-12 bg-slate-800/50 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-1 bg-indigo-500" style="box-shadow: 0 0 20px rgba(99,102,241,0.5)"></div>
+                <div class="absolute top-4 right-4">
+                    <span class="bg-indigo-500 text-white text-[10px] font-bold px-2 py-1 rounded-full">POPULAR</span>
+                </div>
+
+                <h3 class="text-xl font-bold text-white mb-2">TRADER PRO</h3>
+                <div class="flex items-baseline gap-1 mb-6">
+                    <span class="text-4xl font-bold text-white">$40</span>
+                    <span class="text-slate-500">/mo</span>
+                </div>
+
+                <ul class="space-y-4 mb-8 text-sm text-slate-200 w-full text-left max-w-xs mx-auto">
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                        <span>15 Custom Tickers / Day</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                        <span>Deep Dive Logic (Backtests)</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                        <span>Full TraderGPT Strategic Partner</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                        <span>Real-time Risk Alerts</span>
+                    </li>
+                </ul>
+
+                <button class="mt-auto w-full py-3 bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-900/30 rounded-lg text-white font-semibold transition-all transform hover:scale-[1.02]">
+                    Start Pro Trial
+                </button>
+            </div>
+
+        </div>
+        <button
+            class="absolute top-4 right-4 text-white/50 hover:text-white"
+            onclick="hidePricingModal()"
+        >
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Data
+        const TICKER_DATA = {
+            symbol: "AMD",
+            name: "Advanced Micro Devices",
+            price: 214.99,
+            change: -0.85,
+            changePercent: -0.39,
+            status: "BULLISH CONSOLIDATION",
+            smartMoney: "NEUTRAL",
+            regime: "Trend Pullback / Catalyst Wait",
+            sector: "Semiconductors (SMH)",
+            maxPain: 210.00,
+            zeroGamma: 212.50
+        };
+
+        const LEVELS = {
+            resistance: [
+                { label: "R3 (Breakout)", price: 227.00, strength: 100 },
+                { label: "R2 (Range Top)", price: 221.60, strength: 80 },
+                { label: "R1 (Trigger)", price: 216.83, strength: 60 }
+            ],
+            support: [
+                { label: "S1 (Pivot)", price: 213.00, strength: 60 },
+                { label: "S2 (Structural)", price: 209.50, strength: 90 },
+                { label: "S3 (Major)", price: 203.00, strength: 100 }
+            ]
+        };
+
+        const NEWS = [
+            { id: 1, source: "Unverified Wire", headline: "Alibaba MI308 Order 'Weighing' - Report", impact: "HIGH", sentiment: "positive", unverified: true },
+            { id: 2, source: "Regulatory", headline: "SAFE Chips Act: US Debates Easing Restrictions", impact: "MED", sentiment: "neutral" },
+            { id: 3, source: "Macro", headline: "10-Year Yields Near 4.1% Level Pre-Week Open", impact: "LOW", sentiment: "negative" },
+            { id: 4, source: "Sector", headline: "CES 2026: Nvidia CEO Keynote Set for Jan 6", impact: "MED", sentiment: "neutral" }
+        ];
+
+        const SETUPS = [
+            {
+                id: "bull-1",
+                type: "BULLISH",
+                title: "SUPPORT BOUNCE (PRIMARY)",
+                entry: 215.50,
+                stop: 209.50,
+                targets: ["221.60", "227.00", "240.00"],
+                rr: 1.32,
+                trigger: "Limit Buy @ $213.25-$214",
+                confidence: "High",
+                details: {
+                    logic: "Oversold recovery from $213-$214 consolidation base. Looking for a 5-minute candle close > $215.50 reclaiming VWAP.",
+                    conditions: [
+                        "Volume pace > 100% relative average",
+                        "SMH must hold $364 support",
+                        "Spread < $0.10"
+                    ],
+                    invalidation: "Close below $209.50 (Structure Loss)",
+                    backtest: "NOT RUN (OddsMaker Ready). Trade Expectation: Technical-First."
+                }
+            },
+            {
+                id: "bull-2",
+                type: "BULLISH",
+                title: "MOMENTUM BREAKOUT",
+                entry: 217.00,
+                stop: 215.50,
+                targets: ["221.60", "227.00"],
+                rr: 2.1,
+                trigger: "Stop Buy > $217.00",
+                confidence: "Medium",
+                details: {
+                    logic: "Clearing Friday's high ($216.83) signals end of consolidation.",
+                    conditions: [
+                        "Requires Volume > 15M shares/hour pace",
+                        "No overhead resistance until $221"
+                    ],
+                    invalidation: "Failure to hold $216 retest",
+                    backtest: "N/A"
+                }
+            },
+            {
+                id: "bear-1",
+                type: "BEARISH",
+                title: "SUPPORT BREAKDOWN",
+                entry: 209.25,
+                stop: 212.50,
+                targets: ["203.00", "198.00"],
+                rr: 1.9,
+                trigger: "Close < $209.50",
+                confidence: "Low",
+                details: {
+                    logic: "Loss of the 50-day MA and consolidation base triggers liquidation to next major structure.",
+                    conditions: [
+                        "SMH losing $360 level",
+                        "Catalyst failure (China news denial)"
+                    ],
+                    invalidation: "Reclaim of $210",
+                    backtest: "N/A"
+                }
+            }
+        ];
+
+        // Render functions
+        function renderLevelBar(level, type) {
+            const colorClass = type === 'resistance' ? 'bg-red-500' : 'bg-emerald-500';
+            return `
+                <div class="mb-3">
+                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                        <span>${level.label}</span>
+                        <span class="font-mono text-slate-200">$${level.price.toFixed(2)}</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full level-bar ${colorClass}"
+                             style="width: ${level.strength}%; opacity: ${level.strength / 100}"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetupCard(setup) {
+            const borderClass = setup.type === 'BULLISH'
+                ? 'border-emerald-900/50 hover:border-emerald-500/50 bg-emerald-950/10'
+                : 'border-red-900/50 hover:border-red-500/50 bg-red-950/10';
+            const dotClass = setup.type === 'BULLISH' ? 'bg-emerald-400' : 'bg-red-400';
+            const titleClass = setup.type === 'BULLISH' ? 'text-emerald-400' : 'text-red-400';
+
+            return `
+                <div onclick="showSetupModal('${setup.id}')"
+                     class="setup-card relative group cursor-pointer border rounded-lg p-4 mb-4 ${borderClass} hover:shadow-lg hover:shadow-slate-900/50">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full ${dotClass} animate-pulse"></div>
+                            <h3 class="font-bold text-sm tracking-wide ${titleClass}">
+                                ${setup.title}
+                            </h3>
+                        </div>
+                        <span class="text-xs font-mono text-slate-500 border border-slate-800 px-1.5 py-0.5 rounded">
+                            ${setup.rr}R
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 text-sm mb-3">
+                        <div>
+                            <p class="text-slate-500 text-xs uppercase">Entry</p>
+                            <p class="font-mono text-white">$${setup.entry.toFixed(2)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-slate-500 text-xs uppercase">Stop</p>
+                            <p class="font-mono text-red-400">$${setup.stop.toFixed(2)}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <p class="text-slate-500 text-xs uppercase">Targets</p>
+                        <div class="flex flex-wrap gap-2">
+                            ${setup.targets.map(t => `
+                                <span class="text-xs font-mono text-emerald-300 bg-emerald-900/20 px-1.5 rounded">$${t}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="activity" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-800/50 flex justify-between items-center">
+                        <span class="text-[10px] text-slate-400">Click for Deep Dive logic</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNewsItem(item) {
+            return `
+                <div class="group cursor-pointer">
+                    <div class="flex justify-between items-start">
+                        <p class="text-xs text-slate-300 group-hover:text-white transition-colors leading-snug">
+                            ${item.headline}
+                        </p>
+                        ${item.unverified ? '<span class="text-[9px] bg-red-900/50 text-red-300 px-1 rounded ml-2 whitespace-nowrap">UNVERIFIED</span>' : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-600 mt-1">${item.source}</p>
+                </div>
+            `;
+        }
+
+        function renderSetupModalContent(setup) {
+            const headerBg = setup.type === 'BULLISH' ? 'bg-emerald-900/20' : 'bg-red-900/20';
+            const iconBg = setup.type === 'BULLISH' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400';
+            const iconName = setup.type === 'BULLISH' ? 'trending-up' : 'trending-down';
+
+            return `
+                <div class="p-4 border-b border-slate-800 flex justify-between items-center ${headerBg}">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg ${iconBg}">
+                            <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white text-lg">${setup.title}</h3>
+                            <p class="text-xs text-slate-400 font-mono">ID: ${setup.id.toUpperCase()}</p>
+                        </div>
+                    </div>
+                    <button onclick="hideSetupModal()" class="text-slate-500 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- PRIMARY STATS -->
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                            <p class="text-[10px] text-slate-500 uppercase">Entry Trigger</p>
+                            <p class="text-lg font-mono font-bold text-white">$${setup.entry.toFixed(2)}</p>
+                        </div>
+                        <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                            <p class="text-[10px] text-slate-500 uppercase">Stop Loss</p>
+                            <p class="text-lg font-mono font-bold text-red-400">$${setup.stop.toFixed(2)}</p>
+                        </div>
+                        <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                            <p class="text-[10px] text-slate-500 uppercase">R-Multiple</p>
+                            <p class="text-lg font-mono font-bold text-indigo-400">${setup.rr}R</p>
+                        </div>
+                    </div>
+
+                    <!-- LOGIC & CONDITIONS -->
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-2">
+                                <i data-lucide="activity" class="w-3 h-3"></i> Execution Logic
+                            </h4>
+                            <p class="text-sm text-slate-400 leading-relaxed bg-slate-950/50 p-3 rounded border border-slate-800">
+                                ${setup.details.logic}
+                            </p>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-300 uppercase mb-2 flex items-center gap-2">
+                                <i data-lucide="check-circle" class="w-3 h-3"></i> Mandatory Conditions
+                            </h4>
+                            <ul class="space-y-2">
+                                ${setup.details.conditions.map(c => `
+                                    <li class="flex items-start gap-2 text-sm text-slate-400">
+                                        <span class="text-emerald-500 mt-1">•</span>
+                                        ${c}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold text-red-400 uppercase mb-2 flex items-center gap-2">
+                                <i data-lucide="alert-triangle" class="w-3 h-3"></i> Invalidation
+                            </h4>
+                            <p class="text-sm text-red-300/80 bg-red-950/20 p-3 rounded border border-red-900/30">
+                                ${setup.details.invalidation}
+                            </p>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-4">
+                            <h4 class="text-[10px] font-bold text-slate-500 uppercase mb-1">Backtest Intelligence</h4>
+                            <p class="text-xs font-mono text-indigo-300">${setup.details.backtest}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+                    <button
+                        onclick="hideSetupModal()"
+                        class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm rounded transition-colors"
+                    >
+                        Close Panel
+                    </button>
+                </div>
+            `;
+        }
+
+        // Modal functions
+        function showSetupModal(setupId) {
+            const setup = SETUPS.find(s => s.id === setupId);
+            if (!setup) return;
+
+            const modal = document.getElementById('setup-modal');
+            const content = document.getElementById('setup-modal-content');
+
+            content.innerHTML = renderSetupModalContent(setup);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            lucide.createIcons();
+        }
+
+        function hideSetupModal() {
+            const modal = document.getElementById('setup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showPricingModal() {
+            const modal = document.getElementById('pricing-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function hidePricingModal() {
+            const modal = document.getElementById('pricing-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modals on backdrop click
+        document.getElementById('setup-modal').addEventListener('click', function(e) {
+            if (e.target === this) hideSetupModal();
+        });
+        document.getElementById('pricing-modal').addEventListener('click', function(e) {
+            if (e.target === this) hidePricingModal();
+        });
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideSetupModal();
+                hidePricingModal();
+            }
+        });
+
+        // Initialize
+        function init() {
+            // Render bullish setups
+            const bullishContainer = document.getElementById('bullish-setups');
+            bullishContainer.innerHTML = SETUPS.filter(s => s.type === 'BULLISH')
+                .map(renderSetupCard).join('');
+
+            // Render bearish setups
+            const bearishContainer = document.getElementById('bearish-setups');
+            bearishContainer.innerHTML = SETUPS.filter(s => s.type === 'BEARISH')
+                .map(renderSetupCard).join('');
+
+            // Render resistance levels
+            const resistanceContainer = document.getElementById('resistance-levels');
+            resistanceContainer.innerHTML = LEVELS.resistance.map(l => renderLevelBar(l, 'resistance')).join('');
+
+            // Render support levels
+            const supportContainer = document.getElementById('support-levels');
+            supportContainer.innerHTML = LEVELS.support.map(l => renderLevelBar(l, 'support')).join('');
+
+            // Render news
+            const newsContainer = document.getElementById('news-feed');
+            newsContainer.innerHTML = NEWS.map(renderNewsItem).join('');
+
+            // Initialize Lucide icons
+            lucide.createIcons();
+        }
+
+        // Run on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+

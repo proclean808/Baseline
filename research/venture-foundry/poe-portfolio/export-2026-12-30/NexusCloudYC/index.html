@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusCloud Dashboard - YC Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ycBlue: '#5D5CDE',
+                        ycOrange: '#FF6B35',
+                        primary: '#5D5CDE',
+                        secondary: '#FF6B35',
+                        dark: '#181818',
+                        light: '#FFFFFF'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-soft': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-gray-50 dark:bg-dark text-gray-900 dark:text-white transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-8 h-8 bg-gradient-to-r from-ycBlue to-ycOrange rounded-lg mr-3"></div>
+                        <h1 class="text-xl font-bold text-gray-900 dark:text-white">NexusCloud</h1>
+                    </div>
+                    <div class="ml-8 flex space-x-4">
+                        <button onclick="switchModule('dashboard')" class="module-btn px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-ycBlue transition-colors">
+                            Dashboard
+                        </button>
+                        <button onclick="switchModule('compliance')" class="module-btn px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-ycBlue transition-colors">
+                            Compliance
+                        </button>
+                        <button onclick="switchModule('yc-connect')" class="module-btn px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-ycBlue transition-colors">
+                            YC Connect
+                        </button>
+                        <button onclick="switchModule('ar-vr')" class="module-btn px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-ycBlue transition-colors">
+                            AR/VR Lab
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleVoiceControl()" id="voiceBtn" class="bg-ycBlue hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
+                        🎤 Voice
+                    </button>
+                    <button onclick="toggleHandTracking()" id="handBtn" class="bg-ycOrange hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        ✋ Gesture
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Status Bar -->
+        <div class="mb-6 bg-gradient-to-r from-green-400 to-blue-500 dark:from-green-600 dark:to-blue-700 rounded-lg p-4 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-300 rounded-full animate-pulse mr-2"></div>
+                        <span class="text-sm font-medium">System Status: Optimal</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm">Cost Savings: <strong>32% ↓</strong></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm">Task Completion: <strong>94%</strong></span>
+                    </div>
+                </div>
+                <div id="statusMessage" class="text-sm font-medium">
+                    Ready for YC Demo Day
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Overlays -->
+        <div id="gestureModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-8 max-w-md mx-4 animate-slide-up">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-ycBlue rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl text-white">✋</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-4">Hand Tracking Active</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Use gestures to control the dashboard</p>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                            <strong>Pinch:</strong> Deploy
+                        </div>
+                        <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                            <strong>Swipe:</strong> Navigate
+                        </div>
+                        <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                            <strong>Point:</strong> Select
+                        </div>
+                        <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                            <strong>Wave:</strong> Menu
+                        </div>
+                    </div>
+                    <button onclick="closeGestureModal()" class="mt-6 bg-ycBlue text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Got it!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="voiceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-8 max-w-md mx-4 animate-slide-up">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-ycOrange rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                        <span class="text-2xl text-white">🎤</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-4">Voice Control Active</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Listening for commands...</p>
+                    <div id="voiceOutput" class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg min-h-[100px] text-left text-sm mb-4">
+                        Say commands like:<br>
+                        • "Show compliance report"<br>
+                        • "Generate pitch deck"<br>
+                        • "Deploy infrastructure"<br>
+                        • "Switch to YC Connect"
+                    </div>
+                    <button onclick="closeVoiceModal()" class="bg-ycOrange text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                        Stop Listening
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Module -->
+        <div id="dashboard-module" class="module-content">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Cost Reduction</p>
+                            <p class="text-3xl font-bold text-green-600">32%</p>
+                            <p class="text-xs text-gray-500">vs last quarter</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">💰</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Task Completion</p>
+                            <p class="text-3xl font-bold text-ycBlue">94%</p>
+                            <p class="text-xs text-gray-500">Xenia AI powered</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                            <span class="text-ycBlue text-xl">✅</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Deploy Speed</p>
+                            <p class="text-3xl font-bold text-ycOrange">50%</p>
+                            <p class="text-xs text-gray-500">faster delivery</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center">
+                            <span class="text-ycOrange text-xl">🚀</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Uptime</p>
+                            <p class="text-3xl font-bold text-green-600">99.9%</p>
+                            <p class="text-xs text-gray-500">auto-healing</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600 text-xl">🛡️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Cost Savings Over Time</h3>
+                    <canvas id="costChart" class="w-full h-64"></canvas>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Module Performance</h3>
+                    <canvas id="performanceChart" class="w-full h-64"></canvas>
+                </div>
+            </div>
+
+            <!-- Technology Stack -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-6">Integrated Technology Stack</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">⚛️</div>
+                        <div class="text-xs font-medium">Next.js</div>
+                    </div>
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">🔗</div>
+                        <div class="text-xs font-medium">NestJS</div>
+                    </div>
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">☁️</div>
+                        <div class="text-xs font-medium">Azure</div>
+                    </div>
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">🐳</div>
+                        <div class="text-xs font-medium">Docker</div>
+                    </div>
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">🤖</div>
+                        <div class="text-xs font-medium">AI/ML</div>
+                    </div>
+                    <div class="tech-item bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center hover:bg-ycBlue hover:text-white transition-colors cursor-pointer">
+                        <div class="text-2xl mb-2">🥽</div>
+                        <div class="text-xs font-medium">AR/VR</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance Module -->
+        <div id="compliance-module" class="module-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Compliance & Security Dashboard</h2>
+                    <button onclick="generateComplianceReport()" class="bg-ycBlue text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Generate Report
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-green-50 dark:bg-green-900 rounded-lg p-6">
+                        <h3 class="font-semibold text-green-800 dark:text-green-200 mb-2">Security Score</h3>
+                        <div class="text-3xl font-bold text-green-600">98/100</div>
+                        <p class="text-sm text-green-600 dark:text-green-400">Excellent</p>
+                    </div>
+                    <div class="bg-blue-50 dark:bg-blue-900 rounded-lg p-6">
+                        <h3 class="font-semibold text-blue-800 dark:text-blue-200 mb-2">Compliance Rate</h3>
+                        <div class="text-3xl font-bold text-blue-600">100%</div>
+                        <p class="text-sm text-blue-600 dark:text-blue-400">All standards met</p>
+                    </div>
+                    <div class="bg-orange-50 dark:bg-orange-900 rounded-lg p-6">
+                        <h3 class="font-semibold text-orange-800 dark:text-orange-200 mb-2">Active Monitoring</h3>
+                        <div class="text-3xl font-bold text-orange-600">24/7</div>
+                        <p class="text-sm text-orange-600 dark:text-orange-400">Real-time alerts</p>
+                    </div>
+                </div>
+
+                <div id="complianceOutput" class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 min-h-[200px]">
+                    <p class="text-gray-600 dark:text-gray-400">Click "Generate Report" to create a compliance assessment using AI...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- YC Connect Module -->
+        <div id="yc-connect-module" class="module-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Y Combinator Connect</h2>
+                    <button onclick="generatePitchDeck()" class="bg-ycOrange text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                        Generate Pitch Deck
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Alumni Success Stories</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <h4 class="font-medium">Cerebrium</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">40% infrastructure cost reduction</p>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <h4 class="font-medium">Similar Companies</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Average 25-35% savings</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Demo Day Metrics</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Cost Reduction</span>
+                                <span class="font-bold text-green-600">32%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Deployment Speed</span>
+                                <span class="font-bold text-ycBlue">50% faster</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Task Automation</span>
+                                <span class="font-bold text-ycOrange">94%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pitchDeckOutput" class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 min-h-[200px]">
+                    <p class="text-gray-600 dark:text-gray-400">Click "Generate Pitch Deck" to create investor presentation materials...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AR/VR Module -->
+        <div id="ar-vr-module" class="module-content hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">AR/VR Development Lab</h2>
+                    <button onclick="launchVRExperience()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all">
+                        Launch VR Demo
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900 dark:to-purple-900 rounded-lg p-6">
+                        <div class="text-3xl mb-3">🥽</div>
+                        <h3 class="font-semibold mb-2">Meta Quest 3</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Hand tracking enabled</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900 dark:to-red-900 rounded-lg p-6">
+                        <div class="text-3xl mb-3">🕶️</div>
+                        <h3 class="font-semibold mb-2">Ray-Ban Smart</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Gesture recognition</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-900 dark:to-blue-900 rounded-lg p-6">
+                        <div class="text-3xl mb-3">☁️</div>
+                        <h3 class="font-semibold mb-2">NVIDIA CloudXR</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Real-time streaming</p>
+                    </div>
+                </div>
+
+                <div id="vrOutput" class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 min-h-[200px]">
+                    <div class="flex items-center justify-center h-48">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">🌐</div>
+                            <p class="text-gray-600 dark:text-gray-400">Click "Launch VR Demo" to simulate AR/VR experience</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Hand Tracking Feedback -->
+    <div id="handTrackingFeedback" class="hidden fixed bottom-4 right-4 bg-ycOrange text-white p-4 rounded-lg shadow-lg animate-pulse z-40">
+        <p id="handTrackingMessage">Hand tracking active</p>
+    </div>
+
+    <!-- Voice Feedback -->
+    <div id="voiceFeedback" class="hidden fixed bottom-4 left-4 bg-ycBlue text-white p-4 rounded-lg shadow-lg animate-pulse z-40">
+        <p id="voiceMessage">Listening...</p>
+    </div>
+
+    <script>
+        // Dark mode detection and handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global state
+        let currentModule = 'dashboard';
+        let voiceActive = false;
+        let handTrackingActive = false;
+
+        // Initialize charts
+        let costChart, performanceChart;
+
+        function initializeCharts() {
+            // Cost Savings Chart
+            const costCtx = document.getElementById('costChart').getContext('2d');
+            costChart = new Chart(costCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Cost Savings %',
+                        data: [10, 15, 22, 25, 28, 32],
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Performance Chart
+            const perfCtx = document.getElementById('performanceChart').getContext('2d');
+            performanceChart = new Chart(perfCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Compliance', 'Cost Management', 'Deployment', 'Monitoring'],
+                    datasets: [{
+                        data: [98, 94, 92, 96],
+                        backgroundColor: ['#10B981', '#5D5CDE', '#FF6B35', '#F59E0B']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Module switching
+        function switchModule(module) {
+            // Hide all modules
+            document.querySelectorAll('.module-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show selected module
+            document.getElementById(module + '-module').classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.module-btn').forEach(btn => {
+                btn.classList.remove('text-ycBlue', 'bg-blue-50', 'dark:bg-blue-900');
+            });
+            
+            event.target.classList.add('text-ycBlue', 'bg-blue-50', 'dark:bg-blue-900');
+            currentModule = module;
+            
+            updateStatusMessage(`Switched to ${module.replace('-', ' ').toUpperCase()} module`);
+        }
+
+        // Voice control
+        function toggleVoiceControl() {
+            voiceActive = !voiceActive;
+            const btn = document.getElementById('voiceBtn');
+            const modal = document.getElementById('voiceModal');
+            
+            if (voiceActive) {
+                btn.textContent = '🎤 Listening...';
+                btn.classList.add('animate-pulse');
+                modal.classList.remove('hidden');
+                simulateVoiceCommands();
+            } else {
+                btn.textContent = '🎤 Voice';
+                btn.classList.remove('animate-pulse');
+                modal.classList.add('hidden');
+            }
+        }
+
+        function closeVoiceModal() {
+            voiceActive = false;
+            document.getElementById('voiceBtn').textContent = '🎤 Voice';
+            document.getElementById('voiceBtn').classList.remove('animate-pulse');
+            document.getElementById('voiceModal').classList.add('hidden');
+        }
+
+        function simulateVoiceCommands() {
+            const commands = [
+                "Listening for voice commands...",
+                "Processing natural language...",
+                "Voice pattern recognized",
+                "Ready for next command"
+            ];
+            
+            let index = 0;
+            const interval = setInterval(() => {
+                if (!voiceActive) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                document.getElementById('voiceOutput').innerHTML = commands[index % commands.length];
+                index++;
+            }, 2000);
+        }
+
+        // Hand tracking
+        function toggleHandTracking() {
+            handTrackingActive = !handTrackingActive;
+            const btn = document.getElementById('handBtn');
+            const modal = document.getElementById('gestureModal');
+            
+            if (handTrackingActive) {
+                btn.textContent = '✋ Tracking...';
+                btn.classList.add('animate-pulse');
+                modal.classList.remove('hidden');
+                simulateHandTracking();
+            } else {
+                btn.textContent = '✋ Gesture';
+                btn.classList.remove('animate-pulse');
+                modal.classList.add('hidden');
+                document.getElementById('handTrackingFeedback').classList.add('hidden');
+            }
+        }
+
+        function closeGestureModal() {
+            document.getElementById('gestureModal').classList.add('hidden');
+        }
+
+        function simulateHandTracking() {
+            const gestures = ['pinch', 'swipe', 'point', 'wave'];
+            const actions = {
+                'pinch': 'Deploying infrastructure...',
+                'swipe': 'Navigating modules...',
+                'point': 'Selecting element...',
+                'wave': 'Opening menu...'
+            };
+            
+            if (handTrackingActive) {
+                const gesture = gestures[Math.floor(Math.random() * gestures.length)];
+                const feedback = document.getElementById('handTrackingFeedback');
+                const message = document.getElementById('handTrackingMessage');
+                
+                message.textContent = `${gesture.toUpperCase()}: ${actions[gesture]}`;
+                feedback.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    if (handTrackingActive) {
+                        feedback.classList.add('hidden');
+                        setTimeout(() => simulateHandTracking(), 2000);
+                    }
+                }, 2000);
+            }
+        }
+
+        // AI-powered features using Poe API
+        function generateComplianceReport() {
+            const output = document.getElementById('complianceOutput');
+            output.innerHTML = '<div class="flex items-center"><div class="animate-spin rounded-full h-6 w-6 border-b-2 border-ycBlue mr-3"></div>Generating compliance report...</div>';
+            
+            if (window.Poe) {
+                window.Poe.registerHandler("compliance-handler", (result) => {
+                    const msg = result.responses[0];
+                    if (msg.status === "error") {
+                        output.innerHTML = `<div class="text-red-600">Error: ${msg.statusText}</div>`;
+                    } else if (msg.status === "incomplete") {
+                        output.innerHTML = `<div class="text-gray-600">${msg.content}</div>`;
+                    } else if (msg.status === "complete") {
+                        output.innerHTML = `<div class="prose dark:prose-invert max-w-none">${msg.content.replace(/\n/g, '<br>')}</div>`;
+                    }
+                });
+                
+                window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4 Generate a comprehensive compliance and security report for a cloud infrastructure management platform. Include sections on: 1) Security posture assessment, 2) Regulatory compliance status (SOC2, GDPR, HIPAA), 3) Risk assessment matrix, 4) Recommendations for improvements. Format as a professional report with specific metrics and actionable insights. Provide ONLY the report content with no explanations.",
+                    {
+                        handler: "compliance-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } else {
+                // Fallback for demo
+                setTimeout(() => {
+                    output.innerHTML = `
+                        <div class="prose dark:prose-invert max-w-none">
+                            <h3>Compliance & Security Report</h3>
+                            <p><strong>Security Score:</strong> 98/100 - Excellent</p>
+                            <p><strong>SOC2 Compliance:</strong> ✅ Fully Compliant</p>
+                            <p><strong>GDPR Status:</strong> ✅ All requirements met</p>
+                            <p><strong>Risk Level:</strong> Low - No critical vulnerabilities detected</p>
+                            <p><strong>Recommendations:</strong></p>
+                            <ul>
+                                <li>Implement additional MFA for admin accounts</li>
+                                <li>Schedule quarterly penetration testing</li>
+                                <li>Update encryption protocols to latest standards</li>
+                            </ul>
+                        </div>
+                    `;
+                }, 2000);
+            }
+            
+            updateStatusMessage('Generating compliance report with AI');
+        }
+
+        function generatePitchDeck() {
+            const output = document.getElementById('pitchDeckOutput');
+            output.innerHTML = '<div class="flex items-center"><div class="animate-spin rounded-full h-6 w-6 border-b-2 border-ycOrange mr-3"></div>Creating investor pitch deck...</div>';
+            
+            if (window.Poe) {
+                window.Poe.registerHandler("pitch-handler", (result) => {
+                    const msg = result.responses[0];
+                    if (msg.status === "error") {
+                        output.innerHTML = `<div class="text-red-600">Error: ${msg.statusText}</div>`;
+                    } else if (msg.status === "incomplete") {
+                        output.innerHTML = `<div class="text-gray-600">${msg.content}</div>`;
+                    } else if (msg.status === "complete") {
+                        output.innerHTML = `<div class="prose dark:prose-invert max-w-none">${msg.content.replace(/\n/g, '<br>')}</div>`;
+                    }
+                });
+                
+                window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4 Create a compelling Y Combinator Demo Day pitch deck for NexusCloud - a cloud infrastructure management platform that reduces costs by 32%, increases deployment speed by 50%, and achieves 94% task automation. Include: 1) Problem statement, 2) Solution overview, 3) Market opportunity, 4) Traction metrics, 5) Business model, 6) Competition analysis, 7) Financial projections, 8) Team, 9) Ask and use of funds. Make it investor-ready with specific numbers and compelling value proposition. Provide ONLY the pitch content with no explanations.",
+                    {
+                        handler: "pitch-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } else {
+                // Fallback for demo
+                setTimeout(() => {
+                    output.innerHTML = `
+                        <div class="prose dark:prose-invert max-w-none">
+                            <h3>NexusCloud - YC Demo Day Pitch</h3>
+                            <p><strong>Problem:</strong> Companies waste $100B annually on inefficient cloud infrastructure</p>
+                            <p><strong>Solution:</strong> AI-powered platform reducing costs by 32% with multimodal control</p>
+                            <p><strong>Traction:</strong></p>
+                            <ul>
+                                <li>32% average cost reduction for customers</li>
+                                <li>50% faster deployment cycles</li>
+                                <li>94% task automation rate</li>
+                                <li>99.9% system uptime</li>
+                            </ul>
+                            <p><strong>Market:</strong> $64B cloud management market growing 22% YoY</p>
+                            <p><strong>Ask:</strong> $2M to scale AI capabilities and expand enterprise sales</p>
+                        </div>
+                    `;
+                }, 2000);
+            }
+            
+            updateStatusMessage('Creating investor presentation');
+        }
+
+        function launchVRExperience() {
+            const output = document.getElementById('vrOutput');
+            output.innerHTML = `
+                <div class="text-center p-8">
+                    <div class="text-6xl mb-4 animate-bounce-soft">🥽</div>
+                    <h3 class="text-xl font-bold mb-4">VR Experience Launching...</h3>
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg p-6 text-white">
+                        <p class="mb-4">Initializing Meta Quest 3 interface...</p>
+                        <div class="w-full bg-white bg-opacity-20 rounded-full h-2 mb-4">
+                            <div class="bg-white h-2 rounded-full w-0 animate-[width_3s_ease-in-out]" style="animation: loadBar 3s ease-in-out forwards;"></div>
+                        </div>
+                        <p class="text-sm">Hand tracking: ✅ | Gesture recognition: ✅ | CloudXR: ✅</p>
+                    </div>
+                </div>
+            `;
+            
+            updateStatusMessage('VR environment loaded - hand tracking active');
+            
+            setTimeout(() => {
+                output.innerHTML = `
+                    <div class="bg-gradient-to-br from-blue-600 to-purple-700 rounded-lg p-8 text-white">
+                        <h3 class="text-2xl font-bold mb-6">🌐 Virtual Dashboard Active</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                                <h4 class="font-semibold">Hand Tracking</h4>
+                                <p class="text-sm">✋ Pinch to select | 👋 Wave for menu</p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                                <h4 class="font-semibold">Voice Commands</h4>
+                                <p class="text-sm">🎤 "Deploy infrastructure" | "Show metrics"</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-lg">🚀 Ready for immersive cloud management</p>
+                            <p class="text-sm mt-2">Meta Quest 3 + NVIDIA CloudXR + Hand Tracking</p>
+                        </div>
+                    </div>
+                `;
+            }, 3000);
+        }
+
+        function updateStatusMessage(message) {
+            document.getElementById('statusMessage').textContent = message;
+            setTimeout(() => {
+                document.getElementById('statusMessage').textContent = 'Ready for YC Demo Day';
+            }, 3000);
+        }
+
+        // Initialize everything when the page loads
+        window.addEventListener('load', function() {
+            setTimeout(initializeCharts, 100);
+        });
+
+        // Add CSS animation for loading bar
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes loadBar {
+                from { width: 0%; }
+                to { width: 100%; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

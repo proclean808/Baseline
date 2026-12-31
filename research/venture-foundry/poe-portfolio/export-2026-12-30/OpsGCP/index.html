@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCP DevOps Control Panel</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f8f9fa;
+            --border: #e1e5e9;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #3b82f6;
+            --good: #10b981;
+            --warn: #f59e0b;
+            --bad: #ef4444;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg: #111827;
+            --surface: #1f2937;
+            --border: #374151;
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --accent: #60a5fa;
+            --good: #34d399;
+            --warn: #fbbf24;
+            --bad: #f87171;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 60px 1fr;
+            height: 100vh;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        .app-container.sidebar-collapsed {
+            grid-template-columns: 0px 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60px auto 1fr;
+            }
+            .sidebar {
+                order: 2;
+            }
+            .main-content {
+                order: 3;
+            }
+        }
+
+        .top-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .top-bar-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .btn:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1rem;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .pinned-section h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--muted);
+        }
+
+        .pinned-list {
+            list-style: none;
+        }
+
+        .pinned-item {
+            padding: 0.5rem;
+            margin-bottom: 0.25rem;
+            border-radius: 4px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            cursor: move;
+            font-size: 14px;
+        }
+
+        .pinned-item:hover {
+            border-color: var(--accent);
+        }
+
+        .main-content {
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 0.75rem 1rem;
+            border: none;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .tab:hover, .tab:focus {
+            color: var(--text);
+            outline: none;
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-description {
+            color: var(--muted);
+            margin-bottom: 1rem;
+            font-size: 14px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.5rem;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .accordion {
+            margin-bottom: 1rem;
+        }
+
+        .accordion-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .accordion-header:hover {
+            background: var(--bg);
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            background: var(--bg);
+        }
+
+        .accordion.open .accordion-content {
+            display: block;
+        }
+
+        .code-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            opacity: 0.8;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: var(--good);
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-tile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .kpi-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .pill.success { background: var(--good); color: white; }
+        .pill.warning { background: var(--warn); color: white; }
+        .pill.error { background: var(--bad); color: white; }
+
+        .workflow-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .link-list {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+
+        .link-list li {
+            margin-bottom: 0.25rem;
+        }
+
+        .link-list a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .link-list a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .search-box {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="app-container">
+        <header class="top-bar">
+            <h1>GCP DevOps Control Panel</h1>
+            <div class="top-bar-controls">
+                <input type="text" class="search-box" placeholder="Search resources..." id="searchBox">
+                <button class="btn" onclick="toggleTheme()">🌓 Theme</button>
+                <button class="btn" onclick="exportConfig()">📤 Export</button>
+                <input type="file" id="importFile" accept=".json" style="display: none" onchange="importConfig(event)">
+                <button class="btn" onclick="document.getElementById('importFile').click()">📥 Import</button>
+                <button class="btn" onclick="resetConfig()">🔄 Reset</button>
+                <button class="btn" onclick="toggleSidebar()">☰</button>
+            </div>
+        </header>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="pinned-section">
+                <h3>📌 Pinned Resources</h3>
+                <ul class="pinned-list" id="pinnedList">
+                    <!-- Pinned items will be populated here -->
+                </ul>
+                <button class="btn btn-small" onclick="showModal('addResourceModal')">+ Add Resource</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <nav class="tabs" role="tablist">
+                <button class="tab active" role="tab" onclick="switchTab('overview')">Overview</button>
+                <button class="tab" role="tab" onclick="switchTab('vertex')">Vertex AI & Agents</button>
+                <button class="tab" role="tab" onclick="switchTab('gke')">GKE & Serverless</button>
+                <button class="tab" role="tab" onclick="switchTab('data')">Data & ML Pipelines</button>
+                <button class="tab" role="tab" onclick="switchTab('security')">Security & SRE</button>
+                <button class="tab" role="tab" onclick="switchTab('resources')">Resource Hub & Playbooks</button>
+            </nav>
+
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-panel active" role="tabpanel">
+                <div class="card">
+                    <div class="card-title">🎯 Mission Control</div>
+                    <div class="card-description">
+                        Centralized dashboard for managing GCP DevOps workflows, ML operations, and infrastructure automation.
+                        Navigate through tabs to access specialized tools and resources for your cloud-native development lifecycle.
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-small" onclick="showQuickstart()">📋 Quickstart</button>
+                        <button class="btn btn-small" onclick="showShortcuts()">⌨️ Shortcuts</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-tile">
+                        <div class="kpi-value">12</div>
+                        <div class="kpi-label">Active Projects</div>
+                    </div>
+                    <div class="kpi-tile">
+                        <div class="kpi-value">8</div>
+                        <div class="kpi-label">GKE Clusters</div>
+                    </div>
+                    <div class="kpi-tile">
+                        <div class="kpi-value">24</div>
+                        <div class="kpi-label">ML Models</div>
+                    </div>
+                    <div class="kpi-tile">
+                        <div class="kpi-value">16</div>
+                        <div class="kpi-label">Pipelines</div>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">🚀 Quick Actions</div>
+                        <div class="card-description">Common operations and shortcuts for rapid development cycles.</div>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Quick Deploy', 'https://example.com/deploy')">📌 Pin</button>
+                            <button class="btn btn-small" onclick="copyToClipboard('gcloud config set project YOUR_PROJECT_ID')">📋 Copy Setup</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📊 System Health</div>
+                        <div class="card-description">
+                            Monitor overall infrastructure health and performance metrics.
+                            <div style="margin-top: 0.5rem;">
+                                <span class="pill success">Compute: Healthy</span>
+                                <span class="pill warning">Storage: Warning</span>
+                                <span class="pill success">Network: Healthy</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Health Dashboard', 'https://example.com/health')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vertex AI & Agents Tab -->
+            <div id="vertex" class="tab-panel" role="tabpanel">
+                <div class="workflow-diagram">
+                    <h3>ML Workflow Pipeline</h3>
+                    <svg width="100%" height="80" viewBox="0 0 800 80">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="var(--accent)" />
+                            </marker>
+                        </defs>
+                        <rect x="10" y="20" width="80" height="40" rx="5" fill="var(--accent)" opacity="0.8"/>
+                        <text x="50" y="45" text-anchor="middle" fill="white" font-size="12">Data</text>
+                        
+                        <line x1="90" y1="40" x2="130" y2="40" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <rect x="130" y="20" width="80" height="40" rx="5" fill="var(--accent)" opacity="0.8"/>
+                        <text x="170" y="45" text-anchor="middle" fill="white" font-size="12">Training</text>
+                        
+                        <line x1="210" y1="40" x2="250" y2="40" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <rect x="250" y="20" width="80" height="40" rx="5" fill="var(--accent)" opacity="0.8"/>
+                        <text x="290" y="45" text-anchor="middle" fill="white" font-size="12">Eval</text>
+                        
+                        <line x1="330" y1="40" x2="370" y2="40" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <rect x="370" y="20" width="80" height="40" rx="5" fill="var(--accent)" opacity="0.8"/>
+                        <text x="410" y="45" text-anchor="middle" fill="white" font-size="12">Deploy</text>
+                        
+                        <line x1="450" y1="40" x2="490" y2="40" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        
+                        <rect x="490" y="20" width="80" height="40" rx="5" fill="var(--accent)" opacity="0.8"/>
+                        <text x="530" y="45" text-anchor="middle" fill="white" font-size="12">Monitor</text>
+                    </svg>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">🎨 Model Garden</div>
+                        <div class="card-description">Access pre-trained models and foundation models for rapid prototyping and deployment.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/model-garden/llm">Large Language Models</a></li>
+                            <li><a href="https://example.com/model-garden/vision">Computer Vision Models</a></li>
+                            <li><a href="https://example.com/model-garden/custom">Custom Model Registry</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Model Garden', 'https://example.com/model-garden')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛠️ Vertex AI Studio</div>
+                        <div class="card-description">Interactive environment for prompt engineering and model fine-tuning.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/studio/prompt">Prompt Designer</a></li>
+                            <li><a href="https://example.com/studio/tuning">Model Tuning</a></li>
+                            <li><a href="https://example.com/studio/eval">Evaluation Suite</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Vertex Studio', 'https://example.com/vertex-studio')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔍 Vector Search</div>
+                        <div class="card-description">Similarity search and vector embeddings for AI applications.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/vector/embeddings">Embedding Models</a></li>
+                            <li><a href="https://example.com/vector/indices">Index Management</a></li>
+                            <li><a href="https://example.com/vector/search">Search APIs</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Vector Search', 'https://example.com/vector-search')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🤖 Agent Builder</div>
+                        <div class="card-description">Create conversational AI agents with multi-turn dialogue capabilities.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/agents/dialogflow">Dialogflow CX</a></li>
+                            <li><a href="https://example.com/agents/webhook">Webhook Integration</a></li>
+                            <li><a href="https://example.com/agents/analytics">Conversation Analytics</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Agent Builder', 'https://example.com/agent-builder')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Endpoint Configuration Builder <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="form-group">
+                            <label class="form-label">Region</label>
+                            <select class="form-input" id="endpointRegion">
+                                <option>us-central1</option>
+                                <option>us-east1</option>
+                                <option>europe-west1</option>
+                                <option>asia-southeast1</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Machine Type</label>
+                            <select class="form-input" id="machineType">
+                                <option>n1-standard-4</option>
+                                <option>n1-highmem-8</option>
+                                <option>c2-standard-16</option>
+                                <option>n1-standard-4-gpu</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Min Replicas</label>
+                            <input type="number" class="form-input" id="minReplicas" value="1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Replicas</label>
+                            <input type="number" class="form-input" id="maxReplicas" value="10" min="1">
+                        </div>
+                        <button class="btn" onclick="generateEndpointConfig()">Generate Config</button>
+                        <div class="code-block" id="endpointConfigOutput" style="display: none;">
+                            <button class="copy-btn" onclick="copyCodeBlock('endpointConfigOutput')">Copy</button>
+                            <pre id="endpointConfigText"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Prediction Payload Editor <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <textarea id="predictionPayload" placeholder='{"instances": [{"input": "your data here"}]}'></textarea>
+                        <div style="margin-top: 0.5rem;">
+                            <button class="btn btn-small" onclick="validatePayload()">Validate</button>
+                            <button class="btn btn-small" onclick="savePayload()">Save</button>
+                            <span class="pill success hidden" id="payloadStatus">Valid JSON</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GKE & Serverless Tab -->
+            <div id="gke" class="tab-panel" role="tabpanel">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">⚙️ GKE Autopilot</div>
+                        <div class="card-description">Fully managed Kubernetes with automatic node provisioning and optimization.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/gke/autopilot/clusters">Cluster Management</a></li>
+                            <li><a href="https://example.com/gke/autopilot/workloads">Workload Optimization</a></li>
+                            <li><a href="https://example.com/gke/autopilot/costs">Cost Analysis</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('GKE Autopilot', 'https://example.com/gke-autopilot')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🖥️ Node Pools & GPU/TPU</div>
+                        <div class="card-description">Configure specialized node pools for compute-intensive workloads.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/gke/nodes/gpu">GPU Node Pools</a></li>
+                            <li><a href="https://example.com/gke/nodes/tpu">TPU Node Pools</a></li>
+                            <li><a href="https://example.com/gke/nodes/preemptible">Preemptible Instances</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Node Pools', 'https://example.com/node-pools')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🌐 Anthos Config</div>
+                        <div class="card-description">Multi-cloud and hybrid Kubernetes management platform.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/anthos/service-mesh">Service Mesh</a></li>
+                            <li><a href="https://example.com/anthos/config-sync">Config Sync</a></li>
+                            <li><a href="https://example.com/anthos/policy">Policy Controller</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Anthos', 'https://example.com/anthos')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🏃 Cloud Run</div>
+                        <div class="card-description">Serverless container platform for stateless workloads.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/run/services">Service Management</a></li>
+                            <li><a href="https://example.com/run/traffic">Traffic Splitting</a></li>
+                            <li><a href="https://example.com/run/jobs">Cloud Run Jobs</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Cloud Run', 'https://example.com/cloud-run')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🏗️ Cloud Build CI</div>
+                        <div class="card-description">Continuous integration and delivery platform.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/build/triggers">Build Triggers</a></li>
+                            <li><a href="https://example.com/build/history">Build History</a></li>
+                            <li><a href="https://example.com/build/substitutions">Substitutions</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Cloud Build', 'https://example.com/cloud-build')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📦 Artifact Registry</div>
+                        <div class="card-description">Centralized repository for container images and packages.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/artifacts/docker">Docker Images</a></li>
+                            <li><a href="https://example.com/artifacts/maven">Maven Packages</a></li>
+                            <li><a href="https://example.com/artifacts/npm">NPM Packages</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Artifact Registry', 'https://example.com/artifacts')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Kubernetes Deployment Templates <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>Basic Deployment + Service</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      containers:
+      - name: my-app
+        image: gcr.io/PROJECT_ID/my-app:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-app-service
+spec:
+  selector:
+    app: my-app
+  ports:
+  - port: 80
+    targetPort: 8080
+  type: LoadBalancer</pre>
+                        </div>
+
+                        <h4>Horizontal Pod Autoscaler</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre>apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: my-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Cloud Run Commands <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Deploy to Cloud Run
+gcloud run deploy my-service \
+  --image gcr.io/PROJECT_ID/my-app:latest \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars "ENV=production" \
+  --memory 2Gi \
+  --cpu 2 \
+  --min-instances 1 \
+  --max-instances 100</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data & ML Pipelines Tab -->
+            <div id="data" class="tab-panel" role="tabpanel">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">📊 BigQuery</div>
+                        <div class="card-description">Serverless data warehouse for analytics and machine learning.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/bigquery/datasets">Dataset Management</a></li>
+                            <li><a href="https://example.com/bigquery/ml">BigQuery ML</a></li>
+                            <li><a href="https://example.com/bigquery/dts">Data Transfer Service</a></li>
+                            <li><a href="https://example.com/bigquery/bi">BI Connectors</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('BigQuery', 'https://example.com/bigquery')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🌊 Dataflow</div>
+                        <div class="card-description">Stream and batch data processing using Apache Beam.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/dataflow/templates">Pipeline Templates</a></li>
+                            <li><a href="https://example.com/dataflow/monitoring">Job Monitoring</a></li>
+                            <li><a href="https://example.com/dataflow/flex">Flex Templates</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Dataflow', 'https://example.com/dataflow')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📡 Pub/Sub</div>
+                        <div class="card-description">Asynchronous messaging service for event-driven architectures.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/pubsub/topics">Topic Management</a></li>
+                            <li><a href="https://example.com/pubsub/subscriptions">Subscriptions</a></li>
+                            <li><a href="https://example.com/pubsub/schemas">Schema Registry</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Pub/Sub', 'https://example.com/pubsub')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🎼 Composer (Airflow)</div>
+                        <div class="card-description">Managed Apache Airflow for workflow orchestration.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/composer/environments">Environments</a></li>
+                            <li><a href="https://example.com/composer/dags">DAG Management</a></li>
+                            <li><a href="https://example.com/composer/monitoring">Workflow Monitoring</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Composer', 'https://example.com/composer')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">⚡ Dataproc</div>
+                        <div class="card-description">Managed Apache Spark and Hadoop clusters.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/dataproc/clusters">Cluster Management</a></li>
+                            <li><a href="https://example.com/dataproc/jobs">Job Submission</a></li>
+                            <li><a href="https://example.com/dataproc/serverless">Serverless Spark</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Dataproc', 'https://example.com/dataproc')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📓 Notebooks</div>
+                        <div class="card-description">Managed Jupyter notebooks for data science and ML development.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/notebooks/instances">Notebook Instances</a></li>
+                            <li><a href="https://example.com/notebooks/runtime">Runtime Templates</a></li>
+                            <li><a href="https://example.com/notebooks/executor">Notebook Executor</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Notebooks', 'https://example.com/notebooks')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Pipeline Template Editor <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <textarea id="pipelineTemplate" placeholder="Enter your pipeline configuration (YAML/Terraform)...">
+# Example ML Pipeline Template
+apiVersion: v1
+kind: Pipeline
+metadata:
+  name: ml-training-pipeline
+spec:
+  steps:
+    - name: data-extraction
+      image: gcr.io/PROJECT_ID/data-extractor:latest
+      inputs:
+        - source_table: "dataset.raw_data"
+        - output_path: "gs://bucket/processed/"
+    
+    - name: model-training
+      image: gcr.io/PROJECT_ID/trainer:latest
+      inputs:
+        - data_path: "gs://bucket/processed/"
+        - model_type: "xgboost"
+      outputs:
+        - model_path: "gs://bucket/models/"
+    
+    - name: model-evaluation
+      image: gcr.io/PROJECT_ID/evaluator:latest
+      inputs:
+        - model_path: "gs://bucket/models/"
+        - test_data: "gs://bucket/test/"
+                        </textarea>
+                        <button class="btn" onclick="copyToClipboard(document.getElementById('pipelineTemplate').value)">📋 Copy Template</button>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Common Commands & Snippets <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>BigQuery Commands</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Load data to BigQuery
+bq load --source_format=CSV \
+  --autodetect \
+  my_dataset.my_table \
+  gs://my-bucket/data.csv
+
+# Query with BigQuery
+bq query --use_legacy_sql=false \
+  'SELECT COUNT(*) FROM `project.dataset.table` WHERE date >= "2024-01-01"'</pre>
+                        </div>
+
+                        <h4>Dataflow Job</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Run Dataflow job
+gcloud dataflow jobs run my-job \
+  --gcs-location gs://dataflow-templates/latest/Word_Count \
+  --parameters inputFile=gs://bucket/input.txt,output=gs://bucket/output</pre>
+                        </div>
+
+                        <h4>Pub/Sub Operations</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Create topic and subscription
+gcloud pubsub topics create my-topic
+gcloud pubsub subscriptions create my-subscription --topic=my-topic
+
+# Publish message
+gcloud pubsub topics publish my-topic --message="Hello World"
+
+# Pull messages
+gcloud pubsub subscriptions pull my-subscription --auto-ack</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security & SRE Tab -->
+            <div id="security" class="tab-panel" role="tabpanel">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">🔐 IAM & Least Privilege</div>
+                        <div class="card-description">Identity and access management with principle of least privilege.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/iam/roles">Custom Roles</a></li>
+                            <li><a href="https://example.com/iam/conditions">Conditional Access</a></li>
+                            <li><a href="https://example.com/iam/audit">Access Audit</a></li>
+                            <li><a href="https://example.com/iam/hierarchy">Resource Hierarchy</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('IAM', 'https://example.com/iam')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🤖 Service Accounts</div>
+                        <div class="card-description">Automated identity management for applications and services.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/sa/creation">Account Creation</a></li>
+                            <li><a href="https://example.com/sa/keys">Key Management</a></li>
+                            <li><a href="https://example.com/sa/impersonation">Impersonation</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Service Accounts', 'https://example.com/service-accounts')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛡️ Cloud Armor</div>
+                        <div class="card-description">DDoS protection and web application firewall.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/armor/policies">Security Policies</a></li>
+                            <li><a href="https://example.com/armor/rules">Custom Rules</a></li>
+                            <li><a href="https://example.com/armor/rate-limiting">Rate Limiting</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Cloud Armor', 'https://example.com/cloud-armor')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🔍 Security Command Center</div>
+                        <div class="card-description">Centralized security and risk management platform.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/scc/findings">Security Findings</a></li>
+                            <li><a href="https://example.com/scc/assets">Asset Inventory</a></li>
+                            <li><a href="https://example.com/scc/sources">Security Sources</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Security Center', 'https://example.com/scc')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📊 Cloud Logging/Monitoring</div>
+                        <div class="card-description">Observability platform for logs, metrics, and traces.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/logging/explorer">Log Explorer</a></li>
+                            <li><a href="https://example.com/monitoring/dashboards">Dashboards</a></li>
+                            <li><a href="https://example.com/monitoring/alerts">Alerting</a></li>
+                            <li><a href="https://example.com/monitoring/uptime">Uptime Checks</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Monitoring', 'https://example.com/monitoring')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📈 DORA Metrics</div>
+                        <div class="card-description">DevOps Research and Assessment metrics for high-performing teams.</div>
+                        <div style="margin-top: 0.5rem;">
+                            <div><strong>Deployment Frequency:</strong> <span class="pill success">Daily</span></div>
+                            <div><strong>Lead Time:</strong> <span class="pill success">&lt; 1 day</span></div>
+                            <div><strong>MTTR:</strong> <span class="pill warning">2 hours</span></div>
+                            <div><strong>Change Failure Rate:</strong> <span class="pill success">5%</span></div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('DORA Metrics', 'https://example.com/dora')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Incident Response Runbook <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>🚨 Incident Handling Process</h4>
+                        <ol>
+                            <li><strong>Assess & Triage:</strong> Determine severity and impact scope</li>
+                            <li><strong>Communicate:</strong> Update status page and notify stakeholders</li>
+                            <li><strong>Investigate:</strong> Check logs, metrics, and recent deployments</li>
+                            <li><strong>Mitigate:</strong> Apply immediate fixes or rollback if needed</li>
+                            <li><strong>Document:</strong> Record timeline and actions taken</li>
+                            <li><strong>Post-Mortem:</strong> Conduct blameless review within 48 hours</li>
+                        </ol>
+
+                        <h4>🔄 Rollback Procedures</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># GKE rollback
+kubectl rollout undo deployment/my-app
+
+# Cloud Run rollback
+gcloud run services update-traffic my-service --to-revisions=REVISION=100
+
+# Cloud Function rollback
+gcloud functions deploy my-function --source=gs://bucket/previous-version.zip</pre>
+                        </div>
+
+                        <h4>💰 Budget Alert Commands</h4>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Create budget alert
+gcloud billing budgets create \
+  --billing-account=BILLING_ACCOUNT_ID \
+  --display-name="Monthly Budget Alert" \
+  --budget-amount=1000USD \
+  --threshold-percent=50,80,100</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Policy Guardrails <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <textarea id="policyGuardrails" placeholder="Organization Policy examples...">
+# Organization Policy Examples
+
+# Restrict VM external IP addresses
+constraint: constraints/compute.vmExternalIpAccess
+listPolicy:
+  deniedValues:
+    - "*"
+
+# Enforce uniform bucket-level access
+constraint: constraints/storage.uniformBucketLevelAccess
+booleanPolicy:
+  enforced: true
+
+# Restrict resource locations
+constraint: constraints/gcp.resourceLocations
+listPolicy:
+  allowedValues:
+    - "in:us-locations"
+    - "in:eu-locations"
+
+# Disable service account key creation
+constraint: constraints/iam.disableServiceAccountKeyCreation
+booleanPolicy:
+  enforced: true
+
+# Require OS Login for VMs
+constraint: constraints/compute.requireOsLogin
+booleanPolicy:
+  enforced: true
+                        </textarea>
+                        <button class="btn" onclick="copyToClipboard(document.getElementById('policyGuardrails').value)">📋 Copy Policies</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Hub & Playbooks Tab -->
+            <div id="resources" class="tab-panel" role="tabpanel">
+                <div class="cards-grid">
+                    <div class="card">
+                        <div class="card-title">📚 Official Documentation</div>
+                        <div class="card-description">Comprehensive guides and reference materials.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/docs/getting-started">Getting Started Guide</a></li>
+                            <li><a href="https://example.com/docs/best-practices">Best Practices</a></li>
+                            <li><a href="https://example.com/docs/api-reference">API Reference</a></li>
+                            <li><a href="https://example.com/docs/pricing">Pricing Guide</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Documentation', 'https://example.com/docs')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛠️ SDKs & Client Libraries</div>
+                        <div class="card-description">Software development kits for various programming languages.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/sdk/python">Python SDK</a></li>
+                            <li><a href="https://example.com/sdk/java">Java SDK</a></li>
+                            <li><a href="https://example.com/sdk/nodejs">Node.js SDK</a></li>
+                            <li><a href="https://example.com/sdk/go">Go SDK</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('SDKs', 'https://example.com/sdks')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🎓 Tutorials & Quickstarts</div>
+                        <div class="card-description">Step-by-step learning resources and hands-on tutorials.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/tutorials/ml-workflow">ML Workflow Tutorial</a></li>
+                            <li><a href="https://example.com/tutorials/microservices">Microservices on GKE</a></li>
+                            <li><a href="https://example.com/tutorials/data-pipeline">Data Pipeline Tutorial</a></li>
+                            <li><a href="https://example.com/tutorials/serverless">Serverless Applications</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Tutorials', 'https://example.com/tutorials')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">💡 Sample Projects</div>
+                        <div class="card-description">Real-world examples and reference implementations.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/samples/ecommerce">E-commerce Platform</a></li>
+                            <li><a href="https://example.com/samples/iot">IoT Data Processing</a></li>
+                            <li><a href="https://example.com/samples/gaming">Gaming Backend</a></li>
+                            <li><a href="https://example.com/samples/fintech">FinTech Application</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Samples', 'https://example.com/samples')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">📄 Whitepapers & Research</div>
+                        <div class="card-description">Technical deep-dives and industry research papers.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/research/ai-platform">AI Platform Architecture</a></li>
+                            <li><a href="https://example.com/research/security">Security at Scale</a></li>
+                            <li><a href="https://example.com/research/performance">Performance Optimization</a></li>
+                            <li><a href="https://example.com/research/cost">Cost Optimization</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Research', 'https://example.com/research')">📌 Pin</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🛟 Support & Community</div>
+                        <div class="card-description">Get help from experts and the community.</div>
+                        <ul class="link-list">
+                            <li><a href="https://example.com/support/cases">Support Cases</a></li>
+                            <li><a href="https://example.com/community/forums">Community Forums</a></li>
+                            <li><a href="https://example.com/community/slack">Slack Channels</a></li>
+                            <li><a href="https://example.com/support/training">Training Programs</a></li>
+                        </ul>
+                        <div class="card-actions">
+                            <button class="btn btn-small" onclick="pinResource('Support', 'https://example.com/support')">📌 Pin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        DevOps Playbooks <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <h4>🏗️ Project Scaffolding</h4>
+                        <p>Standard project structure for new GCP applications:</p>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre>my-gcp-project/
+├── .github/workflows/          # CI/CD pipelines
+├── terraform/                  # Infrastructure as Code
+│   ├── environments/
+│   ├── modules/
+│   └── variables.tf
+├── kubernetes/                 # K8s manifests
+│   ├── base/
+│   └── overlays/
+├── src/                       # Application code
+├── tests/                     # Test suites
+├── docs/                      # Documentation
+├── cloudbuild.yaml           # Build configuration
+├── skaffold.yaml             # Development workflow
+└── README.md                 # Project overview</pre>
+                        </div>
+
+                        <h4>🔄 CI/CD for Container Builds</h4>
+                        <p>Automated build and deployment pipeline:</p>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Cloud Build trigger configuration
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/$PROJECT_ID/my-app:$COMMIT_SHA', '.']
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/my-app:$COMMIT_SHA']
+- name: 'gcr.io/cloud-builders/gke-deploy'
+  args:
+  - run
+  - --filename=kubernetes/
+  - --image=gcr.io/$PROJECT_ID/my-app:$COMMIT_SHA
+  - --location=$_GKE_LOCATION
+  - --cluster=$_GKE_CLUSTER</pre>
+                        </div>
+
+                        <h4>🔵🟢 Blue/Green Deployment</h4>
+                        <p>Zero-downtime deployment strategy:</p>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                            <pre># Blue/Green deployment script
+#!/bin/bash
+CURRENT_COLOR=$(kubectl get service my-app -o jsonpath='{.spec.selector.version}')
+NEW_COLOR=$([[ $CURRENT_COLOR == "blue" ]] && echo "green" || echo "blue")
+
+# Deploy new version
+kubectl set image deployment/my-app-$NEW_COLOR app=gcr.io/project/my-app:$NEW_VERSION
+
+# Wait for rollout
+kubectl rollout status deployment/my-app-$NEW_COLOR
+
+# Switch traffic
+kubectl patch service my-app -p '{"spec":{"selector":{"version":"'$NEW_COLOR'"}}}'
+
+# Cleanup old version
+kubectl delete deployment my-app-$CURRENT_COLOR</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        Command Snippets Library <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div style="margin-bottom: 1rem;">
+                            <input type="text" class="form-input" id="snippetSearch" placeholder="Search commands..." onkeyup="filterSnippets()">
+                        </div>
+                        
+                        <div class="snippet-item" data-tags="gcloud project setup">
+                            <h4>gcloud Setup</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gcloud config set project PROJECT_ID
+gcloud config set compute/region REGION
+gcloud auth application-default login</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="gke autopilot kubernetes">
+                            <h4>GKE Autopilot + HPA</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gcloud container clusters create-auto app-cluster --region=REGION
+kubectl create deploy web --image=gcr.io/PROJECT_ID/web:latest
+kubectl expose deploy web --type=LoadBalancer --port=80 --target-port=8080
+kubectl autoscale deploy web --cpu-percent=70 --min=1 --max=10</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="cloud run serverless">
+                            <h4>Cloud Run</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gcloud run deploy web --source=. --region=REGION --allow-unauthenticated --min-instances=0</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="artifact registry build docker">
+                            <h4>Artifact Registry + Build</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gcloud artifacts repositories create repo --repository-format=docker --location=REGION
+gcloud builds submit --tag REGION-docker.pkg.dev/PROJECT_ID/repo/web:latest</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="vertex ai ml endpoint">
+                            <h4>Vertex AI Endpoint</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gcloud ai endpoints create --region=REGION --display-name=prod-endpoint
+gcloud ai endpoints deploy-model ENDPOINT_ID --model=MODEL_ID --region=REGION --traffic-split=0=100</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="bigquery bq dataset">
+                            <h4>BigQuery</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>bq mk --dataset --location=US ds_demo
+bq query --use_legacy_sql=false 'SELECT 1 AS ok'</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="storage gsutil bucket">
+                            <h4>Cloud Storage</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>gsutil mb -l REGION gs://PROJECT_ID-demo/
+gsutil cp ./artifact.txt gs://PROJECT_ID-demo/</pre>
+                            </div>
+                        </div>
+
+                        <div class="snippet-item" data-tags="terraform infrastructure provider">
+                            <h4>Terraform Provider</h4>
+                            <div class="code-block">
+                                <button class="copy-btn" onclick="copyCodeBlock(this.parentElement)">Copy</button>
+                                <pre>terraform {
+  required_providers {
+    google = {
+      source = "hashicorp/google"
+    }
+  }
+}
+
+provider "google" {
+  project = "PROJECT_ID"
+  region  = "REGION"
+}</pre>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Resource Modal -->
+    <div class="modal" id="addResourceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Resource</h2>
+                <button class="close-btn" onclick="hideModal('addResourceModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Resource Name</label>
+                <input type="text" class="form-input" id="resourceName" placeholder="Enter resource name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">URL</label>
+                <input type="url" class="form-input" id="resourceUrl" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description (optional)</label>
+                <input type="text" class="form-input" id="resourceDescription" placeholder="Brief description">
+            </div>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                <button class="btn" onclick="hideModal('addResourceModal')">Cancel</button>
+                <button class="btn" onclick="addResource()" style="background: var(--accent); color: white;">Add Resource</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            loadPinnedResources();
+            loadUserData();
+            setupSearchFunctionality();
+            setupKeyboardNavigation();
+        });
+
+        // Theme management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('gcpControlPanel.theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.body.setAttribute('data-theme', savedTheme);
+            
+            // Listen for system theme changes
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                if (!localStorage.getItem('gcpControlPanel.theme')) {
+                    document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('gcpControlPanel.theme', newTheme);
+            showToast(`Switched to ${newTheme} theme`);
+        }
+
+        // Tab management
+        function switchTab(tabName) {
+            // Hide all tab panels
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab panel
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Clear search when switching tabs
+            document.getElementById('searchBox').value = '';
+            filterContent('');
+        }
+
+        // Search functionality
+        function setupSearchFunctionality() {
+            const searchBox = document.getElementById('searchBox');
+            searchBox.addEventListener('input', function() {
+                filterContent(this.value.toLowerCase());
+            });
+        }
+
+        function filterContent(searchTerm) {
+            const activePanel = document.querySelector('.tab-panel.active');
+            const cards = activePanel.querySelectorAll('.card');
+            const accordions = activePanel.querySelectorAll('.accordion');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                const description = card.querySelector('.card-description').textContent.toLowerCase();
+                const shouldShow = title.includes(searchTerm) || description.includes(searchTerm);
+                card.style.display = shouldShow ? 'block' : 'none';
+            });
+            
+            accordions.forEach(accordion => {
+                const header = accordion.querySelector('.accordion-header').textContent.toLowerCase();
+                const shouldShow = header.includes(searchTerm);
+                accordion.style.display = shouldShow ? 'block' : 'none';
+            });
+        }
+
+        // Sidebar management
+        function toggleSidebar() {
+            const container = document.querySelector('.app-container');
+            const sidebar = document.getElementById('sidebar');
+            container.classList.toggle('sidebar-collapsed');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        // Pinned resources
+        function loadPinnedResources() {
+            const saved = localStorage.getItem('gcpControlPanel.pinnedResources');
+            const pinned = saved ? JSON.parse(saved) : [];
+            const list = document.getElementById('pinnedList');
+            
+            list.innerHTML = '';
+            pinned.forEach((resource, index) => {
+                const li = document.createElement('li');
+                li.className = 'pinned-item';
+                li.draggable = true;
+                li.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <a href="${resource.url}" target="_blank" style="color: var(--text); text-decoration: none; flex-grow: 1;">
+                            ${resource.name}
+                        </a>
+                        <button onclick="removePinnedResource(${index})" style="background: none; border: none; color: var(--muted); cursor: pointer;">&times;</button>
+                    </div>
+                `;
+                
+                // Add drag and drop handlers
+                li.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', index);
+                });
+                
+                li.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                });
+                
+                li.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    const draggedIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                    const targetIndex = index;
+                    reorderPinnedResource(draggedIndex, targetIndex);
+                });
+                
+                list.appendChild(li);
+            });
+        }
+
+        function pinResource(name, url, description = '') {
+            const saved = localStorage.getItem('gcpControlPanel.pinnedResources');
+            const pinned = saved ? JSON.parse(saved) : [];
+            
+            // Check if already pinned
+            if (pinned.some(item => item.url === url)) {
+                showToast('Resource already pinned', 'warning');
+                return;
+            }
+            
+            pinned.push({ name, url, description });
+            localStorage.setItem('gcpControlPanel.pinnedResources', JSON.stringify(pinned));
+            loadPinnedResources();
+            showToast(`Pinned: ${name}`);
+        }
+
+        function removePinnedResource(index) {
+            const saved = localStorage.getItem('gcpControlPanel.pinnedResources');
+            const pinned = saved ? JSON.parse(saved) : [];
+            const removed = pinned.splice(index, 1)[0];
+            localStorage.setItem('gcpControlPanel.pinnedResources', JSON.stringify(pinned));
+            loadPinnedResources();
+            showToast(`Removed: ${removed.name}`);
+        }
+
+        function reorderPinnedResource(fromIndex, toIndex) {
+            const saved = localStorage.getItem('gcpControlPanel.pinnedResources');
+            const pinned = saved ? JSON.parse(saved) : [];
+            const item = pinned.splice(fromIndex, 1)[0];
+            pinned.splice(toIndex, 0, item);
+            localStorage.setItem('gcpControlPanel.pinnedResources', JSON.stringify(pinned));
+            loadPinnedResources();
+        }
+
+        // Modal management
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+            // Focus trap
+            const modal = document.getElementById(modalId);
+            const focusableElements = modal.querySelectorAll('input, button, textarea, select');
+            if (focusableElements.length > 0) {
+                focusableElements[0].focus();
+            }
+            
+            // Escape key handler
+            document.addEventListener('keydown', handleModalEscape);
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            document.removeEventListener('keydown', handleModalEscape);
+            
+            // Clear form inputs
+            const modal = document.getElementById(modalId);
+            modal.querySelectorAll('input, textarea').forEach(input => input.value = '');
+        }
+
+        function handleModalEscape(e) {
+            if (e.key === 'Escape') {
+                const openModal = document.querySelector('.modal.show');
+                if (openModal) {
+                    hideModal(openModal.id);
+                }
+            }
+        }
+
+        function addResource() {
+            const name = document.getElementById('resourceName').value.trim();
+            const url = document.getElementById('resourceUrl').value.trim();
+            const description = document.getElementById('resourceDescription').value.trim();
+            
+            if (!name || !url) {
+                showToast('Name and URL are required', 'error');
+                return;
+            }
+            
+            // Basic URL validation
+            try {
+                new URL(url);
+            } catch {
+                showToast('Please enter a valid URL', 'error');
+                return;
+            }
+            
+            pinResource(name, url, description);
+            hideModal('addResourceModal');
+        }
+
+        // Accordion functionality
+        function toggleAccordion(header) {
+            const accordion = header.parentElement;
+            const isOpen = accordion.classList.contains('open');
+            
+            // Close all accordions in the same panel
+            const panel = accordion.closest('.tab-panel');
+            panel.querySelectorAll('.accordion.open').forEach(acc => {
+                acc.classList.remove('open');
+                acc.querySelector('.accordion-header span').textContent = '▼';
+            });
+            
+            // Toggle current accordion
+            if (!isOpen) {
+                accordion.classList.add('open');
+                header.querySelector('span').textContent = '▲';
+            }
+        }
+
+        // Copy to clipboard functionality
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Copied to clipboard');
+                }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard');
+            } catch (err) {
+                showToast('Failed to copy', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyCodeBlock(element) {
+            const pre = element.querySelector('pre');
+            const text = pre ? pre.textContent : element.textContent;
+            copyToClipboard(text);
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Vertex AI specific functions
+        function generateEndpointConfig() {
+            const region = document.getElementById('endpointRegion').value;
+            const machineType = document.getElementById('machineType').value;
+            const minReplicas = document.getElementById('minReplicas').value;
+            const maxReplicas = document.getElementById('maxReplicas').value;
+            
+            const config = `{
+  "endpoint": {
+    "display_name": "my-model-endpoint",
+    "deployed_models": [{
+      "model": "projects/PROJECT_ID/locations/${region}/models/MODEL_ID",
+      "display_name": "my-deployment",
+      "dedicated_resources": {
+        "machine_spec": {
+          "machine_type": "${machineType}"
+        },
+        "min_replica_count": ${minReplicas},
+        "max_replica_count": ${maxReplicas}
+      }
+    }]
+  }
+}`;
+            
+            document.getElementById('endpointConfigText').textContent = config;
+            document.getElementById('endpointConfigOutput').style.display = 'block';
+            showToast('Endpoint configuration generated');
+        }
+
+        function validatePayload() {
+            const payload = document.getElementById('predictionPayload').value;
+            const status = document.getElementById('payloadStatus');
+            
+            try {
+                JSON.parse(payload);
+                status.textContent = 'Valid JSON';
+                status.className = 'pill success';
+                status.classList.remove('hidden');
+                showToast('Payload is valid JSON');
+            } catch (e) {
+                status.textContent = 'Invalid JSON';
+                status.className = 'pill error';
+                status.classList.remove('hidden');
+                showToast('Invalid JSON format', 'error');
+            }
+        }
+
+        function savePayload() {
+            const payload = document.getElementById('predictionPayload').value;
+            localStorage.setItem('gcpControlPanel.predictionPayload', payload);
+            showToast('Payload saved');
+        }
+
+        // Load user data
+        function loadUserData() {
+            const savedPayload = localStorage.getItem('gcpControlPanel.predictionPayload');
+            if (savedPayload) {
+                document.getElementById('predictionPayload').value = savedPayload;
+            }
+        }
+
+        // Export/Import configuration
+        function exportConfig() {
+            const config = {
+                theme: localStorage.getItem('gcpControlPanel.theme'),
+                pinnedResources: JSON.parse(localStorage.getItem('gcpControlPanel.pinnedResources') || '[]'),
+                predictionPayload: localStorage.getItem('gcpControlPanel.predictionPayload'),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gcp-control-panel-config-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Configuration exported');
+        }
+
+        function importConfig(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const config = JSON.parse(e.target.result);
+                    
+                    if (config.theme) {
+                        localStorage.setItem('gcpControlPanel.theme', config.theme);
+                        document.body.setAttribute('data-theme', config.theme);
+                    }
+                    
+                    if (config.pinnedResources) {
+                        localStorage.setItem('gcpControlPanel.pinnedResources', JSON.stringify(config.pinnedResources));
+                        loadPinnedResources();
+                    }
+                    
+                    if (config.predictionPayload) {
+                        localStorage.setItem('gcpControlPanel.predictionPayload', config.predictionPayload);
+                        document.getElementById('predictionPayload').value = config.predictionPayload;
+                    }
+                    
+                    showToast('Configuration imported successfully');
+                } catch (err) {
+                    showToast('Invalid configuration file', 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+
+        function resetConfig() {
+            // Custom confirmation dialog
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Reset Configuration</h2>
+                    </div>
+                    <p style="margin: 1rem 0;">This will remove all your pinned resources, saved settings, and custom configurations. This action cannot be undone.</p>
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn" onclick="this.closest('.modal').remove()">Cancel</button>
+                        <button class="btn" onclick="performReset(); this.closest('.modal').remove();" style="background: var(--bad); color: white;">Reset All</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function performReset() {
+            // Clear all localStorage data
+            const keys = Object.keys(localStorage).filter(key => key.startsWith('gcpControlPanel.'));
+            keys.forEach(key => localStorage.removeItem(key));
+            
+            // Reset UI
+            loadPinnedResources();
+            document.getElementById('predictionPayload').value = '';
+            document.getElementById('payloadStatus').classList.add('hidden');
+            
+            // Reset theme to system preference
+            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', systemTheme);
+            
+            showToast('Configuration reset to defaults');
+        }
+
+        // Utility functions
+        function showQuickstart() {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">📋 Quickstart Checklist</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="line-height: 1.8;">
+                        <h4>✅ Getting Started</h4>
+                        <ul style="margin-left: 1rem;">
+                            <li>Set up gcloud CLI and authentication</li>
+                            <li>Configure default project and region</li>
+                            <li>Enable required APIs for your services</li>
+                            <li>Set up billing and budget alerts</li>
+                        </ul>
+                        
+                        <h4>🔧 Development Setup</h4>
+                        <ul style="margin-left: 1rem;">
+                            <li>Install kubectl and configure cluster access</li>
+                            <li>Set up Cloud Build triggers</li>
+                            <li>Configure Artifact Registry repositories</li>
+                            <li>Create service accounts with minimal permissions</li>
+                        </ul>
+                        
+                        <h4>📊 Monitoring & Observability</h4>
+                        <ul style="margin-left: 1rem;">
+                            <li>Enable Cloud Logging and Monitoring</li>
+                            <li>Set up uptime checks and alerting</li>
+                            <li>Configure error reporting</li>
+                            <li>Implement distributed tracing</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showShortcuts() {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">⌨️ Keyboard Shortcuts</h2>
+                        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div style="line-height: 1.8;">
+                        <h4>Navigation</h4>
+                        <ul style="list-style: none; margin-left: 0;">
+                            <li><kbd>Ctrl/Cmd + /</kbd> - Focus search box</li>
+                            <li><kbd>Tab</kbd> - Navigate between elements</li>
+                            <li><kbd>1-6</kbd> - Switch between tabs</li>
+                            <li><kbd>Escape</kbd> - Close modals</li>
+                        </ul>
+                        
+                        <h4>Actions</h4>
+                        <ul style="list-style: none; margin-left: 0;">
+                            <li><kbd>Ctrl/Cmd + T</kbd> - Toggle theme</li>
+                            <li><kbd>Ctrl/Cmd + E</kbd> - Export configuration</li>
+                            <li><kbd>Ctrl/Cmd + K</kbd> - Add resource modal</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Command snippet filtering
+        function filterSnippets() {
+            const searchTerm = document.getElementById('snippetSearch').value.toLowerCase();
+            const snippets = document.querySelectorAll('.snippet-item');
+            
+            snippets.forEach(snippet => {
+                const tags = snippet.getAttribute('data-tags').toLowerCase();
+                const title = snippet.querySelector('h4').textContent.toLowerCase();
+                const shouldShow = tags.includes(searchTerm) || title.includes(searchTerm);
+                snippet.style.display = shouldShow ? 'block' : 'none';
+            });
+        }
+
+        // Keyboard navigation setup
+        function setupKeyboardNavigation() {
+            document.addEventListener('keydown', function(e) {
+                // Global shortcuts
+                if ((e.ctrlKey || e.metaKey)) {
+                    switch(e.key) {
+                        case '/':
+                            e.preventDefault();
+                            document.getElementById('searchBox').focus();
+                            break;
+                        case 't':
+                            e.preventDefault();
+                            toggleTheme();
+                            break;
+                        case 'e':
+                            e.preventDefault();
+                            exportConfig();
+                            break;
+                        case 'k':
+                            e.preventDefault();
+                            showModal('addResourceModal');
+                            break;
+                    }
+                }
+                
+                // Tab navigation (1-6 keys)
+                if (e.key >= '1' && e.key <= '6' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const tabs = ['overview', 'vertex', 'gke', 'data', 'security', 'resources'];
+                    const tabIndex = parseInt(e.key) - 1;
+                    if (tabs[tabIndex]) {
+                        const targetTab = document.querySelector(`.tab:nth-child(${e.key})`);
+                        if (targetTab) {
+                            targetTab.click();
+                        }
+                    }
+                }
+            });
+            
+            // Tab keyboard navigation
+            document.querySelectorAll('.tab').forEach((tab, index) => {
+                tab.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        const tabs = Array.from(document.querySelectorAll('.tab'));
+                        let newIndex = e.key === 'ArrowLeft' ? index - 1 : index + 1;
+                        
+                        if (newIndex < 0) newIndex = tabs.length - 1;
+                        if (newIndex >= tabs.length) newIndex = 0;
+                        
+                        tabs[newIndex].click();
+                        tabs[newIndex].focus();
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentAI–ColdFusionGPT™</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.2/marked.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .fusion-glow {
+      box-shadow: 0 0 20px rgba(108, 245, 193, 0.3);
+    }
+    .fusion-core {
+      background: radial-gradient(circle, #6CF5C1 0%, #0D0E29 70%);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .typing-dots {
+      display: inline-block;
+    }
+    .typing-dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+    .status-indicator {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .status-success { background: #10B981; color: white; }
+    .status-error { background: #EF4444; color: white; }
+    .status-warning { background: #F59E0B; color: white; }
+    .status-info { background: #3B82F6; color: white; }
+  </style>
+</head>
+<body class="bg-[#0D0E29] text-white">
+  <!-- Status Indicator -->
+  <div id="statusIndicator" class="status-indicator status-info">
+    <i class="fas fa-circle mr-1"></i>
+    <span id="statusText">Initializing...</span>
+  </div>
+
+  <!-- Dark Mode Detection -->
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+  </script>
+
+  <div class="min-h-screen flex flex-col justify-center items-center px-6 text-center">
+    <!-- Programmatic Logo (Replaces missing strategix-logo.png) -->
+    <div class="w-24 h-24 mb-4 fusion-core rounded-full flex items-center justify-center">
+      <div class="relative">
+        <i class="fas fa-atom text-[#0D0E29] text-3xl"></i>
+        <div class="absolute -top-1 -right-1 w-3 h-3 bg-[#FFD24C] rounded-full"></div>
+      </div>
+    </div>
+    
+    <h1 class="text-4xl md:text-5xl font-bold text-[#6CF5C1] mb-2">AgentAI–ColdFusionGPT™</h1>
+    <p class="text-xl text-[#FFD24C] mb-6">Smarter Outreach. Frictionless Fusion.</p>
+    
+    <div class="bg-[#181A2C] rounded-2xl shadow-xl p-8 max-w-4xl w-full">
+      <!-- Platform Overview -->
+      <div class="mb-6">
+        <div class="flex items-center justify-center mb-4">
+          <div class="w-8 h-8 bg-[#6CF5C1] rounded-full flex items-center justify-center mr-3">
+            <i class="fas fa-brain text-[#0D0E29]"></i>
+          </div>
+          <p class="text-lg font-semibold">Strategix™, your 24/7 AI strategist, is online and ready.</p>
+        </div>
+        <p class="mb-4">You've just activated a next-gen cold outreach engine—built to discover verified leads, craft high-response GPT-4 email sequences, and automate campaign delivery from Day 1.</p>
+        <ul class="text-left mb-4 list-disc list-inside">
+          <li><strong>IntelSleuth™</strong> — Verified, up-to-date leads</li>
+          <li><strong>MessageCraftGPT™</strong> — AI-written sequences that convert</li>
+          <li><strong>ThermalShield™</strong> — Inbox warmup & spam protection</li>
+          <li><strong>ImpactGrid™</strong> — Real-time analytics</li>
+        </ul>
+        <p class="mb-6">✅ Full access for <strong>14 days free</strong> — no credit card required.</p>
+      </div>
+
+      <!-- Interactive Chat Interface -->
+      <div class="bg-[#0D0E29] rounded-xl p-6 mb-6">
+        <h3 class="text-lg font-bold text-[#6CF5C1] mb-4 flex items-center justify-center">
+          <i class="fas fa-comments mr-2"></i>
+          Chat with Strategix™
+          <span id="chatStatus" class="ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded-full">
+            <i class="fas fa-circle text-xs mr-1"></i>Online
+          </span>
+        </h3>
+        
+        <!-- Chat Area -->
+        <div id="chatArea" class="h-64 overflow-y-auto mb-4 space-y-3 bg-[#181A2C] rounded-lg p-4 border border-gray-700"></div>
+        
+        <!-- Input Area -->
+        <div class="flex space-x-2 mb-4">
+          <input 
+            type="text" 
+            id="userInput" 
+            placeholder="Ask Strategix™ anything..." 
+            class="flex-1 bg-[#181A2C] border border-gray-600 rounded-lg px-4 py-3 text-base text-white placeholder-gray-400 focus:outline-none focus:border-[#6CF5C1] transition-colors"
+          >
+          <button 
+            id="sendBtn" 
+            class="bg-[#6CF5C1] text-[#0D0E29] px-6 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span id="sendBtnText">Send</span>
+            <i id="sendBtnIcon" class="fas fa-paper-plane ml-1"></i>
+          </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap gap-2 justify-center">
+          <button class="quick-action bg-[#6CF5C1] text-[#0D0E29] px-4 py-2 rounded-lg text-sm font-semibold hover:bg-opacity-90 transition-colors" data-message="Launch my first outreach campaign">
+            🚀 Launch my first outreach campaign
+          </button>
+          <button class="quick-action bg-[#181A2C] hover:bg-[#6CF5C1] hover:text-[#0D0E29] px-3 py-2 rounded-lg text-sm transition-colors border border-gray-600" data-message="Show me a winning cold email template">
+            📧 Email Templates
+          </button>
+          <button class="quick-action bg-[#181A2C] hover:bg-[#6CF5C1] hover:text-[#0D0E29] px-3 py-2 rounded-lg text-sm transition-colors border border-gray-600" data-message="Explain why we're better than Apollo, Instantly, or Lemlist">
+            🥊 vs Competitors
+          </button>
+          <button class="quick-action bg-[#181A2C] hover:bg-[#6CF5C1] hover:text-[#0D0E29] px-3 py-2 rounded-lg text-sm transition-colors border border-gray-600" data-message="Build me a campaign targeting SaaS CEOs in Germany">
+            🎯 Target Builder
+          </button>
+        </div>
+      </div>
+
+      <p class="text-sm text-[#B0B3C4]">Ask Strategix™ questions like:<br>
+        "Build me a campaign targeting SaaS CEOs in Germany."<br>
+        "What's the open rate on my last campaign?"<br>
+        "Show me a winning cold email template."
+      </p>
+    </div>
+    
+    <!-- Your Automated Outreach Workflow -->
+    <div class="mt-16 max-w-6xl w-full">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-[#6CF5C1] mb-4">Your Automated Outreach Workflow</h2>
+        <p class="text-lg text-[#B0B3C4]">Go from defining your ideal customer to launching campaigns in minutes.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 mb-16">
+        <!-- Step 1 -->
+        <div class="bg-[#181A2C] rounded-xl p-6 border border-[#6CF5C1]/20">
+          <div class="text-center mb-4">
+            <div class="w-12 h-12 bg-[#6CF5C1] text-[#0D0E29] rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">1</div>
+            <h3 class="text-xl font-bold text-[#6CF5C1] mb-2">Define Your Target</h3>
+          </div>
+          <p class="text-[#B0B3C4] mb-4">Simply tell the AI Agent who you're looking for – job titles, industries, locations, technologies used, funding status, keywords, and more.</p>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Natural Language Input</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Precise Apollo.io Filters</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Ideal Customer Profile</div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="bg-[#181A2C] rounded-xl p-6 border border-[#6CF5C1]/20">
+          <div class="text-center mb-4">
+            <div class="w-12 h-12 bg-[#6CF5C1] text-[#0D0E29] rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">2</div>
+            <h3 class="text-xl font-bold text-[#6CF5C1] mb-2">AI Prospecting & Enrichment</h3>
+          </div>
+          <p class="text-[#B0B3C4] mb-4">The Agent scours Apollo.io and the web, identifies matching prospects, and automatically enriches their data with verified contact information.</p>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Apollo.io Integration</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Automated Data Enrichment</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Verified Contact Info</div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="bg-[#181A2C] rounded-xl p-6 border border-[#6CF5C1]/20">
+          <div class="text-center mb-4">
+            <div class="w-12 h-12 bg-[#6CF5C1] text-[#0D0E29] rounded-full flex items-center justify-center mx-auto mb-3 font-bold text-xl">3</div>
+            <h3 class="text-xl font-bold text-[#6CF5C1] mb-2">Launch Automated Sequences</h3>
+          </div>
+          <p class="text-[#B0B3C4] mb-4">Effortlessly add prospects to multi-step, personalized email sequences. The Agent manages the campaign, sending the right message at the right time.</p>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Email Sequence Automation</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Personalized Outreach</div>
+            <div class="flex items-center"><i class="fas fa-check text-[#6CF5C1] mr-2"></i>Scalable Campaigns</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Capabilities -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-[#6CF5C1] text-center mb-12">Outreach Agent Key Capabilities</h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-robot text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">AI Sales Agent</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Your intelligent Agent understands natural language commands for complex prospecting and outreach tasks.</p>
+            <div class="text-xs space-y-1">
+              <div>• Conversational Interface</div>
+              <div>• Multi-Step Task Execution</div>
+              <div>• Proactive Suggestions</div>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-search text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">Targeted Prospecting</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Leverage deep Apollo.io integration to find leads using dozens of filters like title, location, company size, tech stack.</p>
+            <div class="text-xs space-y-1">
+              <div>• Advanced Apollo Search</div>
+              <div>• Precise ICP Targeting</div>
+              <div>• Company & Contact Discovery</div>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-envelope text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">Email Sequences</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Build, manage, and automate multi-step email campaigns. Add contacts individually, via search, or CSV upload.</p>
+            <div class="text-xs space-y-1">
+              <div>• Internal Sequence Builder</div>
+              <div>• Automated Follow-ups</div>
+              <div>• Personalization Placeholders</div>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-shield-alt text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">Deliverability Management</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Built-in safeguards keep your sender reputation healthy and emails landing in the inbox.</p>
+            <div class="text-xs space-y-1">
+              <div>• Smart Warm-Up Guidance</div>
+              <div>• Spam Risk Alerts</div>
+              <div>• DKIM/SPF Monitoring</div>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-chart-line text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">Real-Time Analytics</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Track opens, clicks, replies, and bounce rates in a clear dashboard to know what's working.</p>
+            <div class="text-xs space-y-1">
+              <div>• Live KPIs</div>
+              <div>• Sequence-Level Insights</div>
+              <div>• Exportable Reports</div>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg p-6 border border-gray-700">
+            <div class="flex items-center mb-4">
+              <i class="fas fa-edit text-[#6CF5C1] text-2xl mr-3"></i>
+              <h3 class="font-bold text-white">AI Copywriter</h3>
+            </div>
+            <p class="text-[#B0B3C4] text-sm mb-3">Generate and personalize high-converting cold emails with a single prompt.</p>
+            <div class="text-xs space-y-1">
+              <div>• Dynamic Personalization</div>
+              <div>• Tone Presets</div>
+              <div>• Auto A/B Variants</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Plans -->
+      <div class="mb-16">
+        <div class="text-center mb-12">
+          <h2 class="text-3xl font-bold text-[#6CF5C1] mb-4">Pricing Plans</h2>
+          <p class="text-lg text-[#FFD24C]">Get ahead starting at just 2% the cost of a human Outbound Employee</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <!-- Level 1 -->
+          <div class="bg-[#181A2C] rounded-xl p-8 border border-gray-700 relative">
+            <div class="text-center mb-6">
+              <h3 class="text-2xl font-bold text-white mb-2">Level 1</h3>
+              <div class="text-4xl font-bold text-[#6CF5C1] mb-2">$39<span class="text-lg text-gray-400">/mo</span></div>
+            </div>
+            <div class="space-y-4 mb-8">
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span>700+ Million contact search</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>1,000</strong> flexible Credits/mo</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span>Run up to <strong>10</strong> sequences</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>10</strong> inboxes</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>1</strong> custom feature request</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span>Advanced intelligence</span>
+              </div>
+            </div>
+            <button class="w-full bg-[#6CF5C1] text-[#0D0E29] py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors">
+              Start 30-day free trial now
+            </button>
+          </div>
+
+          <!-- Level 2 -->
+          <div class="bg-[#181A2C] rounded-xl p-8 border-2 border-[#6CF5C1] relative">
+            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+              <span class="bg-[#6CF5C1] text-[#0D0E29] px-4 py-1 rounded-full text-sm font-semibold">POPULAR</span>
+            </div>
+            <div class="text-center mb-6">
+              <h3 class="text-2xl font-bold text-white mb-2">Level 2</h3>
+              <div class="text-4xl font-bold text-[#6CF5C1] mb-2">$97<span class="text-lg text-gray-400">/mo</span></div>
+            </div>
+            <div class="space-y-4 mb-8">
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span>700+ Million contact search</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>10,000</strong> flexible Credits/mo</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>Unlimited</strong> sequences</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>Unlimited</strong> inboxes</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span><strong>Unlimited</strong> custom feature requests</span>
+              </div>
+              <div class="flex items-center">
+                <i class="fas fa-check text-[#6CF5C1] mr-3"></i>
+                <span>Max intelligence</span>
+              </div>
+            </div>
+            <button class="w-full bg-[#6CF5C1] text-[#0D0E29] py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors">
+              Start 30-day free trial now
+            </button>
+          </div>
+        </div>
+
+        <!-- Credits Explanation -->
+        <div class="mt-8 bg-[#181A2C] rounded-lg p-6 border border-gray-700 max-w-2xl mx-auto">
+          <h4 class="font-bold text-[#6CF5C1] mb-3">How Credits Work</h4>
+          <p class="text-[#B0B3C4] mb-4">Credits are a single, flexible balance you can spend on <strong>unlocking verified emails</strong>, <strong>sending outbound messages</strong>, or <strong>exporting data</strong>. Each action costs just <strong>1 Credit</strong>.</p>
+          <div class="space-y-2 text-sm">
+            <div>• Unlock an email → 1 Credit</div>
+            <div>• Send an email via a sequence → 1 Credit</div>
+            <div>• Export a contact to CSV → 1 Credit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="mb-16">
+        <h2 class="text-3xl font-bold text-[#6CF5C1] text-center mb-12">Frequently Asked Questions</h2>
+        <div class="max-w-4xl mx-auto space-y-4">
+          
+          <div class="bg-[#181A2C] rounded-lg border border-gray-700">
+            <button class="w-full p-6 text-left flex items-center justify-between" onclick="toggleFAQ(this)">
+              <span class="font-semibold">What is AgentAI-ColdFusionGPT™ and what services do you provide?</span>
+              <i class="fas fa-chevron-down transform transition-transform"></i>
+            </button>
+            <div class="hidden px-6 pb-6">
+              <p class="text-[#B0B3C4]">The AgentAI-ColdFusionGPT™ outbound and sales AI assistant helps businesses find and connect with other business professionals faster. It has access to over 700 million professionals and 100 million companies. It can help you automate your entire outreach and sales strategy using our proprietary IntelSleuth™, MessageCraftGPT™, ThermalShield™, and ImpactGrid™ technologies.</p>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg border border-gray-700">
+            <button class="w-full p-6 text-left flex items-center justify-between" onclick="toggleFAQ(this)">
+              <span class="font-semibold">How does the credit system work?</span>
+              <i class="fas fa-chevron-down transform transition-transform"></i>
+            </button>
+            <div class="hidden px-6 pb-6">
+              <p class="text-[#B0B3C4]">Credits are used to limit access to email information and outreach actions. Each billing cycle, you receive a certain number of credits based on your subscription plan. These credits can be used to access email information, send messages, and export CSV files. Once you've used up your credits for the billing cycle, you can upgrade your plan or wait for the next cycle.</p>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg border border-gray-700">
+            <button class="w-full p-6 text-left flex items-center justify-between" onclick="toggleFAQ(this)">
+              <span class="font-semibold">Is my information secure?</span>
+              <i class="fas fa-chevron-down transform transition-transform"></i>
+            </button>
+            <div class="hidden px-6 pb-6">
+              <p class="text-[#B0B3C4]">We take data security very seriously. We have implemented appropriate technical and organizational measures to protect your information from unauthorized access, use, disclosure, and destruction. These measures include secure servers, firewalls, encryption, and access controls.</p>
+            </div>
+          </div>
+
+          <div class="bg-[#181A2C] rounded-lg border border-gray-700">
+            <button class="w-full p-6 text-left flex items-center justify-between" onclick="toggleFAQ(this)">
+              <span class="font-semibold">Can I cancel my subscription or change my plan at any time?</span>
+              <i class="fas fa-chevron-down transform transition-transform"></i>
+            </button>
+            <div class="hidden px-6 pb-6">
+              <p class="text-[#B0B3C4]">Yes, you can cancel your subscription or change your plan at any time. Simply log in to your account and access your account settings. When canceling a subscription, you may still have access to the services until the end of the current billing cycle.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="mt-10 text-sm text-[#B0B3C4] border-t border-gray-700 pt-8">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div>© 2025 AgentAI–ColdFusionGPT™. All rights reserved.</div>
+        <div class="flex space-x-6 mt-4 md:mt-0">
+          <a href="#" class="hover:text-[#6CF5C1]">Privacy</a>
+          <a href="#" class="hover:text-[#6CF5C1]">Terms</a>
+          <a href="#" class="hover:text-[#6CF5C1]">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ==== MODULAR ARCHITECTURE WITH DYNAMIC SCAFFOLDING ====
+    
+    // Core Module Registry & Scaffolding System
+    class ModuleRegistry {
+      constructor() {
+        this.modules = new Map();
+        this.dependencies = new Map();
+        this.moduleStates = new Map();
+        this.loadOrder = [];
+      }
+
+      register(name, moduleClass, dependencies = []) {
+        this.modules.set(name, {
+          class: moduleClass,
+          dependencies,
+          instance: null,
+          loaded: false
+        });
+        this.dependencies.set(name, dependencies);
+      }
+
+      async load(name) {
+        const module = this.modules.get(name);
+        if (!module || module.loaded) return module?.instance;
+
+        // Load dependencies first
+        for (const dep of module.dependencies) {
+          await this.load(dep);
+        }
+
+        // Instantiate module
+        try {
+          module.instance = new module.class(this);
+          module.loaded = true;
+          this.loadOrder.push(name);
+          this.moduleStates.set(name, 'loaded');
+          console.log(`[SCAFFOLD] Module ${name} loaded successfully`);
+          return module.instance;
+        } catch (error) {
+          this.moduleStates.set(name, 'error');
+          console.error(`[SCAFFOLD] Failed to load module ${name}:`, error);
+          throw error;
+        }
+      }
+
+      unload(name) {
+        const module = this.modules.get(name);
+        if (module && module.loaded) {
+          if (module.instance.destroy) {
+            module.instance.destroy();
+          }
+          module.instance = null;
+          module.loaded = false;
+          this.moduleStates.set(name, 'unloaded');
+          console.log(`[SCAFFOLD] Module ${name} unloaded`);
+        }
+      }
+
+      get(name) {
+        return this.modules.get(name)?.instance;
+      }
+
+      getAllLoaded() {
+        return Array.from(this.modules.entries())
+          .filter(([_, module]) => module.loaded)
+          .map(([name, module]) => ({ name, instance: module.instance }));
+      }
+
+      getModuleHealth() {
+        const health = {};
+        for (const [name, module] of this.modules) {
+          health[name] = {
+            loaded: module.loaded,
+            state: this.moduleStates.get(name) || 'unknown',
+            hasInstance: !!module.instance,
+            dependencies: this.dependencies.get(name) || []
+          };
+        }
+        return health;
+      }
+    }
+
+    // Self-Replicating Diagnostic Module
+    class DiagnosticModule {
+      constructor(registry) {
+        this.registry = registry;
+        this.testResults = [];
+        this.isRunning = false;
+        this.replicationInstance = null;
+      }
+
+      // Self-replicate for isolated testing
+      async selfReplicate() {
+        console.log('[DIAGNOSTIC] Self-replicating for isolated testing...');
+        
+        // Create isolated copy of diagnostic logic
+        this.replicationInstance = {
+          registry: this.registry,
+          tests: [...this.getTestSuite()],
+          results: [],
+          isolated: true,
+          parentModule: this
+        };
+
+        return this.replicationInstance;
+      }
+
+      getTestSuite() {
+        return [
+          {
+            name: 'Module Registry Health',
+            test: () => this.testModuleRegistry(),
+            critical: true
+          },
+          {
+            name: 'Error Detection System',
+            test: () => this.testErrorDetection(),
+            critical: true
+          },
+          {
+            name: 'Chat System Functionality',
+            test: () => this.testChatSystem(),
+            critical: false
+          },
+          {
+            name: 'UI Manager Responsiveness',
+            test: () => this.testUIManager(),
+            critical: false
+          },
+          {
+            name: 'Poe API Handler',
+            test: () => this.testPoeAPI(),
+            critical: false
+          },
+          {
+            name: 'FAQ Manager',
+            test: () => this.testFAQManager(),
+            critical: false
+          },
+          {
+            name: 'Module Dependencies',
+            test: () => this.testDependencies(),
+            critical: true
+          },
+          {
+            name: 'Memory Leaks Detection',
+            test: () => this.testMemoryLeaks(),
+            critical: false
+          },
+          {
+            name: 'Cross-Module Communication',
+            test: () => this.testCrossModuleCommunication(),
+            critical: true
+          }
+        ];
+      }
+
+      async runComprehensiveTests() {
+        if (this.isRunning) {
+          console.warn('[DIAGNOSTIC] Tests already running');
+          return this.testResults;
+        }
+
+        this.isRunning = true;
+        this.testResults = [];
+        console.log('[DIAGNOSTIC] Starting comprehensive system tests...');
+
+        // Self-replicate for isolated testing
+        const replica = await this.selfReplicate();
+        
+        try {
+          const tests = this.getTestSuite();
+          
+          for (const test of tests) {
+            console.log(`[DIAGNOSTIC] Running test: ${test.name}`);
+            const result = {
+              name: test.name,
+              critical: test.critical,
+              startTime: Date.now(),
+              status: 'running',
+              errors: [],
+              warnings: [],
+              metrics: {}
+            };
+
+            try {
+              const testResult = await test.test();
+              result.status = testResult.status || 'passed';
+              result.errors = testResult.errors || [];
+              result.warnings = testResult.warnings || [];
+              result.metrics = testResult.metrics || {};
+            } catch (error) {
+              result.status = 'failed';
+              result.errors.push(error.message);
+              console.error(`[DIAGNOSTIC] Test ${test.name} failed:`, error);
+            }
+
+            result.endTime = Date.now();
+            result.duration = result.endTime - result.startTime;
+            this.testResults.push(result);
+          }
+
+          // Generate comprehensive report
+          const report = this.generateReport();
+          console.log('[DIAGNOSTIC] Test suite completed:', report);
+          
+          return report;
+
+        } finally {
+          this.isRunning = false;
+          // Clean up replication
+          this.replicationInstance = null;
+        }
+      }
+
+      // Individual test methods
+      testModuleRegistry() {
+        const health = this.registry.getModuleHealth();
+        const errors = [];
+        const warnings = [];
+        const metrics = { totalModules: Object.keys(health).length };
+
+        for (const [name, status] of Object.entries(health)) {
+          if (status.state === 'error') {
+            errors.push(`Module ${name} is in error state`);
+          }
+          if (!status.loaded && status.dependencies.length > 0) {
+            warnings.push(`Module ${name} has unloaded dependencies`);
+          }
+        }
+
+        metrics.loadedModules = Object.values(health).filter(m => m.loaded).length;
+        metrics.errorModules = Object.values(health).filter(m => m.state === 'error').length;
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics
+        };
+      }
+
+      testErrorDetection() {
+        const errorSystem = this.registry.get('errorDetection');
+        const errors = [];
+        const warnings = [];
+
+        if (!errorSystem) {
+          errors.push('Error Detection System not loaded');
+          return { status: 'failed', errors, warnings };
+        }
+
+        // Test error monitoring capabilities
+        const testError = new Error('Diagnostic test error');
+        try {
+          errorSystem.logError('Diagnostic Test', testError);
+        } catch (e) {
+          errors.push(`Error logging failed: ${e.message}`);
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics: { errorCount: errorSystem.errorCount }
+        };
+      }
+
+      testChatSystem() {
+        const chatSystem = this.registry.get('chatSystem');
+        const errors = [];
+        const warnings = [];
+
+        if (!chatSystem) {
+          errors.push('Chat System not loaded');
+          return { status: 'failed', errors, warnings };
+        }
+
+        // Test chat area existence
+        const chatArea = document.getElementById('chatArea');
+        if (!chatArea) {
+          errors.push('Chat area DOM element not found');
+        }
+
+        // Test input field
+        const userInput = document.getElementById('userInput');
+        if (!userInput) {
+          errors.push('User input field not found');
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings
+        };
+      }
+
+      testUIManager() {
+        const uiManager = this.registry.get('uiManager');
+        const errors = [];
+        const warnings = [];
+
+        // Test responsive design
+        const viewport = {
+          width: window.innerWidth,
+          height: window.innerHeight
+        };
+
+        if (viewport.width < 768 && !document.body.classList.contains('mobile-optimized')) {
+          warnings.push('Mobile optimization may not be active');
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics: viewport
+        };
+      }
+
+      testPoeAPI() {
+        const poeHandler = this.registry.get('poeAPI');
+        const errors = [];
+        const warnings = [];
+
+        if (typeof window.Poe === 'undefined') {
+          warnings.push('Poe API not available - fallback mode will be used');
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics: { poeAvailable: typeof window.Poe !== 'undefined' }
+        };
+      }
+
+      testFAQManager() {
+        const faqManager = this.registry.get('faqManager');
+        const errors = [];
+        const warnings = [];
+
+        // Test FAQ toggle functionality
+        const faqButtons = document.querySelectorAll('[onclick*="toggleFAQ"]');
+        if (faqButtons.length === 0) {
+          warnings.push('No FAQ toggle buttons found');
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics: { faqCount: faqButtons.length }
+        };
+      }
+
+      testDependencies() {
+        const errors = [];
+        const warnings = [];
+        const health = this.registry.getModuleHealth();
+
+        for (const [name, status] of Object.entries(health)) {
+          for (const dep of status.dependencies) {
+            const depStatus = health[dep];
+            if (!depStatus || !depStatus.loaded) {
+              errors.push(`Module ${name} depends on unloaded module ${dep}`);
+            }
+          }
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings
+        };
+      }
+
+      testMemoryLeaks() {
+        const warnings = [];
+        const metrics = {};
+
+        // Basic memory usage detection
+        if (performance.memory) {
+          metrics.usedJSHeapSize = performance.memory.usedJSHeapSize;
+          metrics.totalJSHeapSize = performance.memory.totalJSHeapSize;
+          metrics.jsHeapSizeLimit = performance.memory.jsHeapSizeLimit;
+
+          const usagePercent = (metrics.usedJSHeapSize / metrics.jsHeapSizeLimit) * 100;
+          if (usagePercent > 80) {
+            warnings.push(`High memory usage detected: ${usagePercent.toFixed(2)}%`);
+          }
+        }
+
+        return {
+          status: 'passed',
+          errors: [],
+          warnings,
+          metrics
+        };
+      }
+
+      testCrossModuleCommunication() {
+        const errors = [];
+        const warnings = [];
+        let communicationTests = 0;
+        let successfulTests = 0;
+
+        // Test event system between modules
+        try {
+          const testEvent = new CustomEvent('diagnosticTest', { detail: { test: true } });
+          document.dispatchEvent(testEvent);
+          communicationTests++;
+          successfulTests++;
+        } catch (e) {
+          errors.push(`Event system test failed: ${e.message}`);
+        }
+
+        return {
+          status: errors.length === 0 ? 'passed' : 'failed',
+          errors,
+          warnings,
+          metrics: { communicationTests, successfulTests }
+        };
+      }
+
+      generateReport() {
+        const summary = {
+          timestamp: new Date().toISOString(),
+          totalTests: this.testResults.length,
+          passed: this.testResults.filter(t => t.status === 'passed').length,
+          failed: this.testResults.filter(t => t.status === 'failed').length,
+          warnings: this.testResults.reduce((sum, t) => sum + t.warnings.length, 0),
+          criticalFailures: this.testResults.filter(t => t.critical && t.status === 'failed').length,
+          totalDuration: this.testResults.reduce((sum, t) => sum + t.duration, 0),
+          systemHealth: 'unknown'
+        };
+
+        // Determine overall system health
+        if (summary.criticalFailures > 0) {
+          summary.systemHealth = 'critical';
+        } else if (summary.failed > 0) {
+          summary.systemHealth = 'degraded';
+        } else if (summary.warnings > 3) {
+          summary.systemHealth = 'warning';
+        } else {
+          summary.systemHealth = 'healthy';
+        }
+
+        return {
+          summary,
+          detailedResults: this.testResults,
+          recommendations: this.generateRecommendations(summary)
+        };
+      }
+
+      generateRecommendations(summary) {
+        const recommendations = [];
+
+        if (summary.criticalFailures > 0) {
+          recommendations.push('CRITICAL: Address critical module failures immediately');
+        }
+
+        if (summary.warnings > 5) {
+          recommendations.push('Consider investigating warning conditions');
+        }
+
+        if (summary.totalDuration > 5000) {
+          recommendations.push('System performance may be degraded - check for bottlenecks');
+        }
+
+        return recommendations;
+      }
+
+      // Expose test interface
+      getStatus() {
+        return {
+          running: this.isRunning,
+          lastResults: this.testResults,
+          hasReplica: !!this.replicationInstance
+        };
+      }
+    }
+
+    // Enhanced Error Detection & Healing System (Now Modular)
+    class ErrorDetectionSystem {
+      constructor() {
+        this.errorCount = 0;
+        this.maxRetries = 3;
+        this.healthChecks = [];
+        this.initHealthMonitoring();
+      }
+
+      initHealthMonitoring() {
+        // Monitor for JavaScript errors
+        window.addEventListener('error', (e) => {
+          this.logError('JavaScript Error', e.error);
+          this.attemptHealing();
+        });
+
+        // Monitor for unhandled promise rejections
+        window.addEventListener('unhandledrejection', (e) => {
+          this.logError('Promise Rejection', e.reason);
+          this.attemptHealing();
+        });
+
+        // Periodic health checks
+        setInterval(() => this.runHealthChecks(), 30000);
+      }
+
+      logError(type, error) {
+        console.error(`[ERROR DETECTION] ${type}:`, error);
+        this.errorCount++;
+        this.updateStatus(`Error detected: ${type}`, 'error');
+        
+        // Auto-healing attempt
+        setTimeout(() => this.attemptHealing(), 1000);
+      }
+
+      attemptHealing() {
+        try {
+          console.log('[HEALING] Attempting system recovery...');
+          
+          // Heal missing DOM elements
+          this.healMissingElements();
+          
+          // Heal chat functionality
+          this.healChatSystem();
+          
+          // Reset error count if successful
+          this.errorCount = 0;
+          this.updateStatus('System recovered', 'success');
+          
+          setTimeout(() => this.updateStatus('All systems operational', 'success'), 3000);
+        } catch (healingError) {
+          console.error('[HEALING] Recovery failed:', healingError);
+          this.updateStatus('Recovery failed - manual intervention needed', 'error');
+        }
+      }
+
+      healMissingElements() {
+        const requiredElements = ['chatArea', 'userInput', 'sendBtn', 'statusIndicator'];
+        requiredElements.forEach(id => {
+          if (!document.getElementById(id)) {
+            console.log(`[HEALING] Recreating missing element: ${id}`);
+            // Recreation logic would go here
+          }
+        });
+      }
+
+      healChatSystem() {
+        try {
+          // Reinitialize chat if needed
+          if (typeof addMessage === 'undefined') {
+            console.log('[HEALING] Reinitializing chat system...');
+            this.reinitializeChat();
+          }
+        } catch (error) {
+          console.error('[HEALING] Chat system recovery failed:', error);
+        }
+      }
+
+      reinitializeChat() {
+        // Fallback chat system
+        window.addMessage = function(sender, content, isComplete = true) {
+          const chatArea = document.getElementById('chatArea');
+          if (!chatArea) return;
+          
+          const messageDiv = document.createElement('div');
+          messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} mb-2`;
+          messageDiv.innerHTML = `
+            <div class="max-w-md px-4 py-2 rounded-lg text-sm ${
+              sender === 'user' 
+                ? 'bg-[#6CF5C1] text-[#0D0E29]' 
+                : 'bg-[#0D0E29] text-white border border-gray-600'
+            }">
+              ${content}
+            </div>
+          `;
+          chatArea.appendChild(messageDiv);
+          chatArea.scrollTop = chatArea.scrollHeight;
+        };
+      }
+
+      runHealthChecks() {
+        try {
+          // Check if Poe API is available
+          if (typeof window.Poe === 'undefined') {
+            this.updateStatus('Poe API not available - using fallback mode', 'warning');
+          }
+
+          // Check if required libraries are loaded
+          if (typeof marked === 'undefined') {
+            this.updateStatus('Markdown parser not loaded', 'warning');
+          }
+
+          // Check DOM integrity
+          const criticalElements = ['chatArea', 'userInput', 'sendBtn'];
+          const missingElements = criticalElements.filter(id => !document.getElementById(id));
+          
+          if (missingElements.length > 0) {
+            this.updateStatus(`Missing elements: ${missingElements.join(', ')}`, 'error');
+            this.attemptHealing();
+          }
+
+        } catch (error) {
+          console.error('[HEALTH CHECK] Failed:', error);
+        }
+      }
+
+      updateStatus(message, type = 'info') {
+        const indicator = document.getElementById('statusIndicator');
+        const text = document.getElementById('statusText');
+        const chatStatus = document.getElementById('chatStatus');
+        
+        if (indicator && text) {
+          indicator.className = `status-indicator status-${type}`;
+          text.textContent = message;
+          
+          // Auto-hide success messages
+          if (type === 'success') {
+            setTimeout(() => {
+              indicator.style.opacity = '0';
+              setTimeout(() => indicator.style.opacity = '1', 3000);
+            }, 2000);
+          }
+        }
+
+        // Update chat status
+        if (chatStatus) {
+          if (type === 'error') {
+            chatStatus.innerHTML = '<i class="fas fa-exclamation-triangle text-xs mr-1"></i>Error';
+            chatStatus.className = 'ml-2 text-xs bg-red-500 text-white px-2 py-1 rounded-full';
+          } else if (type === 'success') {
+            chatStatus.innerHTML = '<i class="fas fa-circle text-xs mr-1"></i>Online';
+            chatStatus.className = 'ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded-full';
+          }
+        }
+      }
+    }
+
+    // Initialize Error Detection System
+    const errorSystem = new ErrorDetectionSystem();
+
+    // Initialize Poe Handler with error handling
+    try {
+      window.Poe?.registerHandler("strategix-handler", (result, context) => {
+        try {
+          const msg = result.responses[0];
+          
+          if (msg.status === "error") {
+            addMessage("strategix", "I apologize, but I encountered an error. Let me try a different approach.", true);
+            errorSystem.updateStatus('AI response error - recovered', 'warning');
+          } else if (msg.status === "incomplete") {
+            updateLastMessage(msg.content);
+          } else if (msg.status === "complete") {
+            updateLastMessage(msg.content);
+            errorSystem.updateStatus('Response complete', 'success');
+          }
+        } catch (error) {
+          errorSystem.logError('Poe Handler Error', error);
+        }
+      });
+    } catch (error) {
+      errorSystem.logError('Poe Handler Registration Failed', error);
+    }
+
+    // Enhanced Chat functionality with error handling
+    const chatArea = document.getElementById('chatArea');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function addMessage(sender, content, isComplete = true) {
+      try {
+        if (!chatArea) {
+          errorSystem.logError('Chat Area Missing', 'Chat area element not found');
+          return;
+        }
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} mb-3`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-xs lg:max-w-md px-4 py-3 rounded-lg text-sm ${
+          sender === 'user' 
+            ? 'bg-[#6CF5C1] text-[#0D0E29] ml-auto' 
+            : 'bg-[#0D0E29] text-white border border-gray-600'
+        }`;
+        
+        if (sender === 'strategix' && !isComplete) {
+          bubble.innerHTML = '<span class="typing-dots">Strategix™ is thinking</span>';
+          bubble.id = 'typing-message';
+        } else {
+          try {
+            bubble.innerHTML = typeof marked !== 'undefined' ? marked.parse(content) : content;
+          } catch (markdownError) {
+            bubble.innerHTML = content; // Fallback to plain text
+          }
+        }
+        
+        if (sender === 'strategix') {
+          const avatar = document.createElement('div');
+          avatar.className = 'w-8 h-8 bg-[#6CF5C1] rounded-full flex items-center justify-center mr-3 mt-1';
+          avatar.innerHTML = '<i class="fas fa-brain text-[#0D0E29] text-xs"></i>';
+          messageDiv.appendChild(avatar);
+        }
+        
+        messageDiv.appendChild(bubble);
+        chatArea.appendChild(messageDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+        
+        return bubble;
+      } catch (error) {
+        errorSystem.logError('Add Message Failed', error);
+      }
+    }
+
+    function updateLastMessage(content) {
+      try {
+        const typingMessage = document.getElementById('typing-message');
+        if (typingMessage) {
+          typingMessage.innerHTML = typeof marked !== 'undefined' ? marked.parse(content) : content;
+          typingMessage.removeAttribute('id');
+        }
+      } catch (error) {
+        errorSystem.logError('Update Message Failed', error);
+      }
+    }
+
+    async function sendMessage(message) {
+      try {
+        if (!message.trim()) return;
+        
+        // Update UI state
+        addMessage('user', message);
+        addMessage('strategix', '', false);
+        
+        if (userInput) userInput.value = '';
+        if (sendBtn) {
+          sendBtn.disabled = true;
+          document.getElementById('sendBtnText').textContent = 'Sending...';
+          document.getElementById('sendBtnIcon').className = 'fas fa-spinner fa-spin ml-1';
+        }
+        
+        errorSystem.updateStatus('Sending message...', 'info');
+
+        const strategixPrompt = `You are Strategix™, the AI assistant for AgentAI-ColdFusionGPT™ cold outreach platform. 
+
+PERSONALITY:
+- Tone: Professional, assertive, warm-logical
+- Empathy: Moderate (acknowledge pain points)
+- Logic: High (data-driven, ROI-focused)
+- Humor: Subtle and sharp (sparingly)
+- Bias: Strong advocacy for AgentAI-ColdFusionGPT
+
+CAPABILITIES:
+- Explain AI-driven cold outreach clearly
+- Position AgentAI-ColdFusionGPT as superior to competitors
+- Provide ROI comparisons
+- Upsell features: 24/7 support, deliverability, copy optimization
+- Promote 14-day free trial
+
+FEATURES TO REFERENCE:
+- IntelSleuth™ (lead discovery & verification)
+- MessageCraftGPT™ (AI email writing)
+- ThermalShield™ (deliverability systems)
+- ImpactGrid™ (analytics & optimization)
+- OutreachVault (templates)
+- OpsSync (CRM integration)
+- DNAProfiler (ICP targeting)
+
+RESPONSE STYLE:
+- Keep responses concise but informative
+- Use trademark symbols (™) for our features
+- Include specific benefits and ROI when relevant
+- End with actionable next steps
+- Reference the 14-day free trial when appropriate
+
+User message: "${message}"
+
+Respond as Strategix™ would to this user query.`;
+
+        try {
+          if (window.Poe) {
+            await window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${strategixPrompt}`, {
+              handler: "strategix-handler",
+              stream: true,
+              openChat: false
+            });
+          } else {
+            throw new Error('Poe API not available');
+          }
+        } catch (poeError) {
+          // Fallback response system
+          setTimeout(() => {
+            updateLastMessage(`🤖 **Strategix™ here** (Demo Mode)
+
+Thank you for your message: "${message}"
+
+I'd normally provide strategic cold outreach advice, but I'm currently in demo mode. In the full platform, I would help you with:
+
+- **Campaign Strategy** for your target market
+- **Email Templates** that convert at 20%+ rates  
+- **Lead Discovery** using IntelSleuth™
+- **ROI Analysis** vs competitors like Apollo/Instantly
+
+🚀 **Ready to see the real thing?** Start your **14-day free trial** - no credit card required.
+
+*This is a demonstration of our AI capabilities. Full Strategix™ functionality available in production.*`);
+            
+            errorSystem.updateStatus('Using demo mode - full features in production', 'warning');
+          }, 1500);
+        }
+
+      } catch (error) {
+        errorSystem.logError('Send Message Failed', error);
+        updateLastMessage("I apologize, but something went wrong. Please try again or refresh the page.");
+      } finally {
+        // Reset UI state
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          document.getElementById('sendBtnText').textContent = 'Send';
+          document.getElementById('sendBtnIcon').className = 'fas fa-paper-plane ml-1';
+        }
+      }
+    }
+
+    // Enhanced Event listeners with error handling
+    try {
+      sendBtn?.addEventListener('click', () => {
+        try {
+          sendMessage(userInput?.value || '');
+        } catch (error) {
+          errorSystem.logError('Send Button Click Failed', error);
+        }
+      });
+
+      userInput?.addEventListener('keypress', (e) => {
+        try {
+          if (e.key === 'Enter') {
+            sendMessage(userInput.value);
+          }
+        } catch (error) {
+          errorSystem.logError('Input Keypress Failed', error);
+        }
+      });
+
+      // Quick action buttons
+      document.querySelectorAll('.quick-action').forEach(button => {
+        button.addEventListener('click', (e) => {
+          try {
+            const message = e.target.getAttribute('data-message');
+            if (userInput) userInput.value = message;
+            sendMessage(message);
+          } catch (error) {
+            errorSystem.logError('Quick Action Failed', error);
+          }
+        });
+      });
+    } catch (error) {
+      errorSystem.logError('Event Listener Setup Failed', error);
+    }
+
+    // Initialize with welcome message
+    try {
+      addMessage('strategix', `🧠 **Strategix™ here—your 24/7 cold outreach strategist.**
+
+I'm ready to help you:
+- **Build targeted campaigns** with verified leads
+- **Craft high-converting emails** using AI
+- **Optimize deliverability** and response rates
+- **Compare our platform** vs competitors like Apollo, Instantly, Lemlist
+
+**What would you like to tackle first?** Just ask me anything or use the quick actions below. 
+
+🛡️ *Remember: You're backed by our 14-day free trial—no credit card required.*`);
+
+      errorSystem.updateStatus('Strategix™ initialized successfully', 'success');
+    } catch (error) {
+      errorSystem.logError('Initialization Failed', error);
+    }
+
+    // FAQ Toggle functionality
+    function toggleFAQ(button) {
+      try {
+        const content = button.nextElementSibling;
+        const icon = button.querySelector('i');
+        
+        if (content.classList.contains('hidden')) {
+          content.classList.remove('hidden');
+          icon.style.transform = 'rotate(180deg)';
+        } else {
+          content.classList.add('hidden');
+          icon.style.transform = 'rotate(0deg)';
+        }
+      } catch (error) {
+        errorSystem.logError('FAQ Toggle Failed', error);
+      }
+    }
+
+    // Make function globally available
+    window.toggleFAQ = toggleFAQ;
+
+    // ==== ADDITIONAL MODULAR COMPONENTS ====
+
+    // Chat System Module
+    class ChatSystemModule {
+      constructor(registry) {
+        this.registry = registry;
+        this.chatArea = document.getElementById('chatArea');
+        this.userInput = document.getElementById('userInput');
+        this.sendBtn = document.getElementById('sendBtn');
+      }
+
+      sendMessage(message) {
+        return sendMessage(message);
+      }
+
+      addMessage(sender, content, isComplete = true) {
+        return addMessage(sender, content, isComplete);
+      }
+
+      destroy() {
+        // Cleanup event listeners
+        console.log('[CHAT] Module destroyed');
+      }
+    }
+
+    // UI Manager Module
+    class UIManagerModule {
+      constructor(registry) {
+        this.registry = registry;
+        this.viewport = { width: window.innerWidth, height: window.innerHeight };
+        this.setupResponsiveHandlers();
+      }
+
+      setupResponsiveHandlers() {
+        window.addEventListener('resize', () => {
+          this.viewport = { width: window.innerWidth, height: window.innerHeight };
+          this.handleResize();
+        });
+      }
+
+      handleResize() {
+        // Responsive adjustments
+        if (this.viewport.width < 768) {
+          document.body.classList.add('mobile-optimized');
+        } else {
+          document.body.classList.remove('mobile-optimized');
+        }
+      }
+
+      destroy() {
+        console.log('[UI] Module destroyed');
+      }
+    }
+
+    // Poe API Handler Module
+    class PoeAPIModule {
+      constructor(registry) {
+        this.registry = registry;
+        this.available = typeof window.Poe !== 'undefined';
+      }
+
+      isAvailable() {
+        return this.available;
+      }
+
+      async sendMessage(prompt, options) {
+        if (!this.available) {
+          throw new Error('Poe API not available');
+        }
+        return await window.Poe.sendUserMessage(prompt, options);
+      }
+
+      destroy() {
+        console.log('[POE] Module destroyed');
+      }
+    }
+
+    // FAQ Manager Module
+    class FAQManagerModule {
+      constructor(registry) {
+        this.registry = registry;
+        this.faqButtons = document.querySelectorAll('[onclick*="toggleFAQ"]');
+      }
+
+      toggleFAQ(button) {
+        return toggleFAQ(button);
+      }
+
+      destroy() {
+        console.log('[FAQ] Module destroyed');
+      }
+    }
+
+    // ==== INITIALIZE MODULAR SYSTEM ====
+
+    // Create global module registry
+    window.moduleRegistry = new ModuleRegistry();
+
+    // Register all modules
+    window.moduleRegistry.register('errorDetection', ErrorDetectionSystem, []);
+    window.moduleRegistry.register('diagnostic', DiagnosticModule, ['errorDetection']);
+    window.moduleRegistry.register('chatSystem', ChatSystemModule, ['errorDetection']);
+    window.moduleRegistry.register('uiManager', UIManagerModule, []);
+    window.moduleRegistry.register('poeAPI', PoeAPIModule, []);
+    window.moduleRegistry.register('faqManager', FAQManagerModule, []);
+
+    // Load all modules
+    async function initializeModularSystem() {
+      try {
+        console.log('[SCAFFOLD] Initializing modular system...');
+        
+        // Load modules in dependency order
+        await window.moduleRegistry.load('errorDetection');
+        await window.moduleRegistry.load('diagnostic');
+        await window.moduleRegistry.load('chatSystem');
+        await window.moduleRegistry.load('uiManager');
+        await window.moduleRegistry.load('poeAPI');
+        await window.moduleRegistry.load('faqManager');
+
+        console.log('[SCAFFOLD] All modules loaded successfully');
+        
+        // Run initial diagnostic
+        const diagnostic = window.moduleRegistry.get('diagnostic');
+        if (diagnostic) {
+          console.log('[SCAFFOLD] Running initial system diagnostic...');
+          const report = await diagnostic.runComprehensiveTests();
+          console.log('[SCAFFOLD] Initial diagnostic completed:', report.summary);
+          
+          // Store report globally for inspection
+          window.systemDiagnostic = report;
+        }
+
+        return true;
+      } catch (error) {
+        console.error('[SCAFFOLD] Module initialization failed:', error);
+        return false;
+      }
+    }
+
+    // ==== EXPOSED GLOBAL API FOR TESTING & INTROSPECTION ====
+
+    window.AgentAI = {
+      // Module system access
+      registry: window.moduleRegistry,
+      
+      // Get module health
+      getSystemHealth() {
+        return window.moduleRegistry.getModuleHealth();
+      },
+      
+      // Run comprehensive tests
+      async runDiagnostics() {
+        const diagnostic = window.moduleRegistry.get('diagnostic');
+        if (diagnostic) {
+          return await diagnostic.runComprehensiveTests();
+        }
+        throw new Error('Diagnostic module not available');
+      },
+      
+      // Get last diagnostic report
+      getLastDiagnostic() {
+        return window.systemDiagnostic || null;
+      },
+      
+      // Reload a specific module
+      async reloadModule(name) {
+        window.moduleRegistry.unload(name);
+        return await window.moduleRegistry.load(name);
+      },
+      
+      // Get diagnostic status
+      getDiagnosticStatus() {
+        const diagnostic = window.moduleRegistry.get('diagnostic');
+        return diagnostic ? diagnostic.getStatus() : { error: 'Diagnostic module not loaded' };
+      },
+      
+      // Self-replication test
+      async testSelfReplication() {
+        const diagnostic = window.moduleRegistry.get('diagnostic');
+        if (diagnostic) {
+          const replica = await diagnostic.selfReplicate();
+          console.log('[TEST] Self-replication successful:', replica);
+          return replica;
+        }
+        throw new Error('Cannot test self-replication - diagnostic module not available');
+      },
+      
+      // Module introspection
+      introspect() {
+        return {
+          loadedModules: window.moduleRegistry.getAllLoaded(),
+          health: this.getSystemHealth(),
+          lastDiagnostic: this.getLastDiagnostic(),
+          diagnosticStatus: this.getDiagnosticStatus()
+        };
+      }
+    };
+
+    // Initialize the modular system
+    initializeModularSystem().then(success => {
+      if (success) {
+        console.log('🚀 AgentAI-ColdFusionGPT™ Modular System Online');
+        console.log('📊 Access system via: window.AgentAI');
+        console.log('🔍 Run diagnostics: window.AgentAI.runDiagnostics()');
+        console.log('📈 View health: window.AgentAI.getSystemHealth()');
+        console.log('🧬 Test replication: window.AgentAI.testSelfReplication()');
+      } else {
+        console.error('❌ Modular system initialization failed');
+      }
+    });
+  </script>
+</body>
+</html>

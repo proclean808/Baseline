@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Intelligence - AI-Powered Email Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'bg-light': '#FFFFFF',
+                        'bg-dark': '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loading-dots::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        .entity-highlight {
+            background: linear-gradient(120deg, rgba(93, 92, 222, 0.2) 0%, rgba(93, 92, 222, 0.1) 100%);
+            border-radius: 3px;
+            padding: 1px 3px;
+            font-weight: 500;
+        }
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .section-content.expanded {
+            max-height: 1000px;
+        }
+    </style>
+</head>
+<body class="bg-bg-light dark:bg-bg-dark text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                <i class="fas fa-envelope-open-text text-primary mr-3"></i>
+                Email Intelligence
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400">AI-Powered Email Analysis & Interaction</p>
+        </div>
+
+        <!-- Email Input Section -->
+        <div id="input-section" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-paste mr-2 text-primary"></i>
+                    Paste Your Email Content
+                </h2>
+                <div class="flex space-x-2">
+                    <button 
+                        id="sample-btn"
+                        class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 text-sm"
+                        title="Load sample email"
+                    >
+                        <i class="fas fa-file-alt mr-1"></i>
+                        Sample
+                    </button>
+                    <button 
+                        id="clear-btn"
+                        class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 text-sm"
+                        title="Clear all content"
+                    >
+                        <i class="fas fa-trash mr-1"></i>
+                        Clear
+                    </button>
+                </div>
+            </div>
+            <textarea 
+                id="email-input" 
+                placeholder="Paste your email content here (e.g., DealBook newsletter, company updates, etc.)..."
+                class="w-full h-40 p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base focus:ring-2 focus:ring-primary focus:border-transparent resize-vertical"
+            ></textarea>
+            <div class="flex justify-between items-center mt-4">
+                <div class="flex space-x-2">
+                    <button 
+                        id="analyze-btn"
+                        class="bg-primary hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <i class="fas fa-magic mr-2"></i>
+                        Analyze Email
+                    </button>
+                    <button 
+                        id="export-btn"
+                        class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed hidden"
+                    >
+                        <i class="fas fa-download mr-2"></i>
+                        Export
+                    </button>
+                </div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">
+                    <kbd class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs">Ctrl+Enter</kbd> to analyze
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 mb-6 text-center">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mr-3"></div>
+            <span class="text-lg text-gray-600 dark:text-gray-400">
+                Processing email with AI<span class="loading-dots"></span>
+            </span>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="hidden space-y-6">
+            <!-- Summary Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-newspaper mr-2 text-primary"></i>
+                    Email Summary
+                </h2>
+                
+                <!-- Subject -->
+                <div class="mb-4">
+                    <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Subject:</h3>
+                    <p id="email-subject" class="text-xl font-semibold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-700 p-3 rounded-lg"></p>
+                </div>
+
+                <!-- Key Takeaways -->
+                <div class="mb-4">
+                    <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Key Takeaways:</h3>
+                    <div id="key-takeaways" class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg"></div>
+                </div>
+
+                <!-- Sentiment -->
+                <div class="mb-4">
+                    <h3 class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">Sentiment:</h3>
+                    <span id="sentiment-badge" class="inline-block px-3 py-1 rounded-full text-sm font-medium"></span>
+                </div>
+            </div>
+
+            <!-- Interactive Sections -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-list-ul mr-2 text-primary"></i>
+                    Content Sections
+                </h2>
+                <div id="content-sections" class="space-y-3"></div>
+            </div>
+
+            <!-- Actionable Insights -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-lightbulb mr-2 text-primary"></i>
+                    What's Next? - Actionable Insights
+                </h2>
+                <div id="actionable-insights" class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg"></div>
+            </div>
+
+            <!-- Q&A Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+                <h2 class="text-2xl font-semibold mb-4 text-gray-800 dark:text-gray-200">
+                    <i class="fas fa-question-circle mr-2 text-primary"></i>
+                    Ask About This Email
+                </h2>
+                <div class="flex space-x-2 mb-4">
+                    <input 
+                        id="question-input"
+                        type="text" 
+                        placeholder="Ask a question about the email content..."
+                        class="flex-1 p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-base focus:ring-2 focus:ring-primary focus:border-transparent"
+                    >
+                    <button 
+                        id="ask-btn"
+                        class="bg-primary hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 disabled:opacity-50"
+                    >
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div id="qa-history" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEmailContent = '';
+        let currentAnalysis = null;
+
+        // Register handlers for AI responses
+        window.Poe.registerHandler("analysis-handler", (result, context) => {
+            const response = result.responses[0];
+            
+            if (response.status === "error") {
+                showError("Analysis failed: " + response.statusText);
+                return;
+            }
+            
+            if (response.status === "complete") {
+                try {
+                    const analysis = JSON.parse(response.content);
+                    currentAnalysis = analysis;
+                    displayAnalysis(analysis);
+                    hideLoading();
+                    showResults();
+                } catch (e) {
+                    showError("Failed to parse analysis results. Please try again.");
+                }
+            }
+        });
+
+        window.Poe.registerHandler("qa-handler", (result, context) => {
+            const response = result.responses[0];
+            const questionId = context.questionId;
+            
+            if (response.status === "error") {
+                updateQAResponse(questionId, "Sorry, I couldn't process your question. Please try again.", true);
+                return;
+            }
+            
+            if (response.status === "incomplete") {
+                updateQAResponse(questionId, response.content, false);
+            } else if (response.status === "complete") {
+                updateQAResponse(questionId, response.content, false, true);
+            }
+        });
+
+        // Additional utility functions
+        function loadSampleEmail() {
+            const sampleEmail = `Subject: DealBook: Kimmel consequences
+
+Dear DealBook readers,
+
+Jimmy Kimmel returned to his late-night show after a week-long absence, but the controversy surrounding his comments about Sinclair Broadcasting isn't going away. Disney, which owns ABC and Kimmel's show, is now facing pressure from several fronts.
+
+**Tech News:**
+Nvidia announced a major investment in OpenAI, potentially worth $6.6 billion, as the AI arms race continues to heat up. This deal could reshape the competitive landscape in artificial intelligence and chip manufacturing.
+
+**Policy Updates:**
+President Trump announced significant changes to the H-1B visa program, drawing praise from tech leaders like Netflix co-founder Reed Hastings, who called it "a great solution" for addressing skilled worker shortages in the tech sector.
+
+**Supreme Court Ruling:**
+The Supreme Court issued a unanimous ruling on social media content moderation, affecting how platforms like Twitter and Facebook handle free speech issues.
+
+**Other Business News:**
+- Sinclair Broadcasting continues merger talks with Nexstar Media
+- FCC reviewing media ownership rules
+- Major Tylenol lawsuit settlement reaches $4.2 billion
+
+The implications of these developments will likely unfold over the coming weeks, particularly in the tech and media sectors.
+
+Best regards,
+The DealBook Team`;
+
+            document.getElementById('email-input').value = sampleEmail;
+            showSuccessToast('Sample email loaded! Click "Analyze Email" to see the AI analysis.');
+        }
+
+        function clearAll() {
+            showConfirmDialog("Are you sure you want to clear all content and results?", () => {
+                document.getElementById('email-input').value = '';
+                currentEmailContent = '';
+                currentAnalysis = null;
+                hideResults();
+                document.getElementById('export-btn').classList.add('hidden');
+                showSuccessToast('All content cleared.');
+            });
+        }
+
+        function exportAnalysis() {
+            if (!currentAnalysis) {
+                showCustomAlert('No analysis to export. Please analyze an email first.');
+                return;
+            }
+
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                originalEmail: currentEmailContent,
+                analysis: currentAnalysis
+            };
+
+            const jsonString = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `email-analysis-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showSuccessToast('Analysis exported successfully!');
+        }
+
+        function expandAllSections() {
+            const sections = document.querySelectorAll('.section-content');
+            const icons = document.querySelectorAll('[id^="icon-"]');
+            
+            sections.forEach(section => section.classList.add('expanded'));
+            icons.forEach(icon => icon.style.transform = 'rotate(180deg)');
+        }
+
+        function collapseAllSections() {
+            const sections = document.querySelectorAll('.section-content');
+            const icons = document.querySelectorAll('[id^="icon-"]');
+            
+            sections.forEach(section => section.classList.remove('expanded'));
+            icons.forEach(icon => icon.style.transform = 'rotate(0deg)');
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-question-circle text-orange-500 mr-3"></i>
+                        <h3 class="text-lg font-semibold">Confirm Action</h3>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors duration-200" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded transition-colors duration-200" onclick="this.closest('.fixed').remove(); (${onConfirm})();">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showSuccessToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            toast.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(toast);
+            
+            // Slide in
+            setTimeout(() => toast.classList.remove('translate-x-full'), 100);
+            
+            // Slide out and remove
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        function toggleAnalyzeButton(isAnalyzing) {
+            const btn = document.getElementById('analyze-btn');
+            if (isAnalyzing) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-magic mr-2"></i>Analyze Email';
+            }
+        }
+
+        function toggleAskButton(isAsking) {
+            const btn = document.getElementById('ask-btn');
+            if (isAsking) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            }
+        }
+
+        // Main analyze function
+        async function analyzeEmail() {
+            const emailContent = document.getElementById('email-input').value.trim();
+            
+            if (!emailContent) {
+                showCustomAlert('Please paste some email content to analyze.');
+                return;
+            }
+
+            currentEmailContent = emailContent;
+            toggleAnalyzeButton(true);
+            showLoading();
+            hideResults();
+
+            const prompt = `@Claude-Sonnet-4 Analyze this email content and provide a comprehensive analysis. Respond ONLY with raw JSON in the exact format below, with no explanations, additional text, or code block formatting:
+
+{
+  "subject": "extracted or inferred email subject",
+  "keyTakeaways": ["bullet point 1", "bullet point 2", "bullet point 3"],
+  "sentiment": "Positive|Neutral|Negative|Mixed",
+  "sections": [
+    {
+      "title": "Section Title",
+      "summary": "Brief summary of this section",
+      "content": "Full content for this section with entities highlighted",
+      "entities": ["entity1", "entity2"]
+    }
+  ],
+  "actionableInsights": ["insight 1", "insight 2", "insight 3"],
+  "suggestedQuestions": ["question 1", "question 2", "question 3"]
+}
+
+Email content:
+${emailContent}`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "analysis-handler",
+                    stream: false,
+                    openChat: false
+                });
+            } catch (err) {
+                toggleAnalyzeButton(false);
+                hideLoading();
+                showError("Failed to analyze email: " + err.message);
+            }
+        }
+
+        // Ask question function
+        async function askQuestion() {
+            const question = document.getElementById('question-input').value.trim();
+            
+            if (!question) {
+                showCustomAlert('Please enter a question.');
+                return;
+            }
+
+            if (!currentEmailContent) {
+                showCustomAlert('Please analyze an email first.');
+                return;
+            }
+
+            const questionId = 'q-' + Date.now();
+            toggleAskButton(true);
+            addQuestionToHistory(question, questionId);
+            document.getElementById('question-input').value = '';
+
+            const prompt = `@Claude-Sonnet-4 Based on the following email content, answer this question: "${question}"
+
+Provide a clear, concise answer based only on the information in the email. If the information isn't available in the email, say so.
+
+Email content:
+${currentEmailContent}`;
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "qa-handler",
+                    stream: true,
+                    openChat: false,
+                    handlerContext: { questionId }
+                });
+            } catch (err) {
+                updateQAResponse(questionId, "Error: " + err.message, true);
+            } finally {
+                toggleAskButton(false);
+            }
+        }
+
+        // Display functions
+        function displayAnalysis(analysis) {
+            // Subject
+            document.getElementById('email-subject').textContent = analysis.subject || 'No subject found';
+
+            // Key takeaways
+            const takeawaysHtml = analysis.keyTakeaways.map((item, index) => 
+                `<div class="flex items-start space-x-2 mb-2 fade-in" style="animation-delay: ${index * 0.1}s">
+                    <i class="fas fa-check-circle text-green-500 mt-1 flex-shrink-0"></i>
+                    <span>${item}</span>
+                </div>`
+            ).join('');
+            document.getElementById('key-takeaways').innerHTML = takeawaysHtml;
+
+            // Sentiment
+            const sentimentBadge = document.getElementById('sentiment-badge');
+            const sentimentColors = {
+                'Positive': 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100',
+                'Negative': 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100',
+                'Mixed': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100',
+                'Neutral': 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100'
+            };
+            sentimentBadge.className = `inline-block px-3 py-1 rounded-full text-sm font-medium ${sentimentColors[analysis.sentiment] || sentimentColors.Neutral}`;
+            sentimentBadge.textContent = analysis.sentiment || 'Neutral';
+
+            // Content sections with expand/collapse all buttons
+            const sectionsHeader = `
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">${analysis.sections.length} sections found</span>
+                    <div class="space-x-2">
+                        <button onclick="expandAllSections()" class="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors duration-200">Expand All</button>
+                        <button onclick="collapseAllSections()" class="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded transition-colors duration-200">Collapse All</button>
+                    </div>
+                </div>
+            `;
+
+            const sectionsHtml = analysis.sections.map((section, index) => 
+                `<div class="border border-gray-200 dark:border-gray-600 rounded-lg fade-in" style="animation-delay: ${index * 0.1}s">
+                    <button class="w-full text-left p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 flex justify-between items-center" onclick="toggleSection(${index})">
+                        <div>
+                            <h4 class="font-semibold text-gray-800 dark:text-gray-200">${section.title}</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${section.summary}</p>
+                            <div class="flex flex-wrap gap-1 mt-2">
+                                ${section.entities.map(entity => `<span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded">${entity}</span>`).join('')}
+                            </div>
+                        </div>
+                        <i id="icon-${index}" class="fas fa-chevron-down text-gray-400 transform transition-transform duration-200"></i>
+                    </button>
+                    <div id="content-${index}" class="section-content px-4 pb-4">
+                        <div class="prose dark:prose-invert max-w-none">
+                            ${highlightEntities(section.content, section.entities)}
+                        </div>
+                    </div>
+                </div>`
+            ).join('');
+            
+            document.getElementById('content-sections').innerHTML = sectionsHeader + sectionsHtml;
+
+            // Actionable insights
+            const insightsHtml = analysis.actionableInsights.map((insight, index) => 
+                `<div class="flex items-start space-x-2 mb-3 fade-in" style="animation-delay: ${index * 0.1}s">
+                    <i class="fas fa-lightbulb text-yellow-500 mt-1 flex-shrink-0"></i>
+                    <span>${insight}</span>
+                </div>`
+            ).join('');
+            document.getElementById('actionable-insights').innerHTML = insightsHtml;
+
+            // Add suggested questions
+            if (analysis.suggestedQuestions && analysis.suggestedQuestions.length > 0) {
+                const suggestedHtml = analysis.suggestedQuestions.map(q => 
+                    `<button class="inline-block bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 px-3 py-1 rounded-full text-sm mr-2 mb-2 transition-colors duration-200" onclick="askSuggestedQuestion('${q.replace(/'/g, '\\\'')}')">${q}</button>`
+                ).join('');
+                
+                const qaSection = document.querySelector('#qa-history').parentElement;
+                const existingSuggestions = qaSection.querySelector('.suggested-questions');
+                if (existingSuggestions) existingSuggestions.remove();
+                
+                const suggestedDiv = document.createElement('div');
+                suggestedDiv.className = 'suggested-questions mb-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg';
+                suggestedDiv.innerHTML = `<p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Suggested questions:</p>${suggestedHtml}`;
+                qaSection.insertBefore(suggestedDiv, document.getElementById('qa-history'));
+            }
+
+            // Show export button
+            document.getElementById('export-btn').classList.remove('hidden');
+            toggleAnalyzeButton(false);
+        }
+
+        function highlightEntities(content, entities) {
+            let highlighted = content;
+            entities.forEach(entity => {
+                const regex = new RegExp(`\\b${entity.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+                highlighted = highlighted.replace(regex, `<span class="entity-highlight">${entity}</span>`);
+            });
+            return highlighted;
+        }
+
+        function toggleSection(index) {
+            const content = document.getElementById(`content-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+            
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('expanded');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function addQuestionToHistory(question, questionId) {
+            const qaHistory = document.getElementById('qa-history');
+            const qaItem = document.createElement('div');
+            qaItem.className = 'border border-gray-200 dark:border-gray-600 rounded-lg p-4';
+            qaItem.innerHTML = `
+                <div class="flex items-start space-x-3 mb-3">
+                    <i class="fas fa-user-circle text-primary mt-1"></i>
+                    <p class="font-medium">${question}</p>
+                </div>
+                <div id="answer-${questionId}" class="flex items-start space-x-3">
+                    <i class="fas fa-robot text-green-500 mt-1"></i>
+                    <div class="flex-1">
+                        <div class="inline-block animate-pulse bg-gray-200 dark:bg-gray-600 rounded px-3 py-1">Thinking...</div>
+                    </div>
+                </div>
+            `;
+            qaHistory.appendChild(qaItem);
+            qaItem.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateQAResponse(questionId, content, isError = false, isComplete = false) {
+            const answerDiv = document.getElementById(`answer-${questionId}`);
+            if (!answerDiv) return;
+
+            const statusClass = isError ? 'text-red-600 dark:text-red-400' : 'text-gray-800 dark:text-gray-200';
+            const icon = isError ? 'fas fa-exclamation-triangle text-red-500' : 'fas fa-robot text-green-500';
+            
+            answerDiv.innerHTML = `
+                <i class="${icon} mt-1"></i>
+                <div class="flex-1 prose dark:prose-invert max-w-none ${statusClass}">
+                    ${marked.parse(content)}
+                    ${!isComplete && !isError ? '<span class="animate-pulse">|</span>' : ''}
+                </div>
+            `;
+        }
+
+        function askSuggestedQuestion(question) {
+            document.getElementById('question-input').value = question;
+            askQuestion();
+        }
+
+        // UI Helper functions
+        function showLoading() {
+            document.getElementById('loading-state').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-state').classList.add('hidden');
+        }
+
+        function showResults() {
+            document.getElementById('results-section').classList.remove('hidden');
+        }
+
+        function hideResults() {
+            document.getElementById('results-section').classList.add('hidden');
+        }
+
+        function showError(message) {
+            hideLoading();
+            showCustomAlert(message);
+        }
+
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-info-circle text-primary mr-3"></i>
+                        <h3 class="text-lg font-semibold">Notice</h3>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-purple-700 rounded transition-colors duration-200" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Event listeners
+        document.getElementById('analyze-btn').addEventListener('click', analyzeEmail);
+        document.getElementById('ask-btn').addEventListener('click', askQuestion);
+        document.getElementById('sample-btn').addEventListener('click', loadSampleEmail);
+        document.getElementById('clear-btn').addEventListener('click', clearAll);
+        document.getElementById('export-btn').addEventListener('click', exportAnalysis);
+        document.getElementById('question-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askQuestion();
+        });
+        document.getElementById('email-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) analyzeEmail();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>BotCast Arena · Poe-Native Evidence Build</title>
+<style>
+:root{--bg:#050914;--surface:#0a1221;--card:#101a2d;--line:#213251;--text:#e8eef8;--muted:#95a4ba;--dim:#66758d;--blue:#38bdf8;--green:#34d399;--purple:#a78bfa;--yellow:#facc15;--red:#fb7185;--r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:Inter,system-ui,sans-serif}
+@media(prefers-color-scheme:light){:root{--bg:#edf2f7;--surface:#f8fafc;--card:#fff;--line:#cbd5e1;--text:#162033;--muted:#475569;--dim:#7b879b}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 78% -10%,rgba(56,189,248,.14),transparent 34%),var(--bg);color:var(--text);font:14px/1.5 var(--sans)}
+button,input,textarea,select{font:inherit}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;gap:11px;padding:12px 17px}
+.brand{font:800 16px var(--mono);letter-spacing:1.8px;background:linear-gradient(90deg,var(--blue),var(--purple));background-clip:text;color:transparent}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 11px var(--red)}
+.dot.ok{background:var(--green);box-shadow:0 0 11px var(--green)}
+.runtime{margin-left:auto;font:10px var(--mono);color:var(--muted)}
+nav{display:flex;gap:4px;overflow:auto;padding:0 12px 9px;scrollbar-width:none}
+nav button{border:1px solid transparent;background:none;color:var(--muted);padding:8px 12px;border-radius:8px;white-space:nowrap;cursor:pointer}
+nav button.active{color:var(--blue);border-color:var(--blue);background:var(--card)}
+main{max-width:1320px;margin:auto;padding:18px}
+.panel{display:none}
+.panel.active{display:block}
+.title{display:flex;gap:10px;align-items:baseline;margin:3px 0 15px}
+.title h1{font:700 14px var(--mono);letter-spacing:1.4px;margin:0}
+.title span{font:10px var(--mono);color:var(--dim)}
+.notice{padding:12px 14px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--blue) 55%,var(--line));background:color-mix(in srgb,var(--blue) 6%,var(--card));border-radius:var(--r);color:var(--muted)}
+.notice strong{color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stack{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px}
+.card h2{font:700 10px var(--mono);letter-spacing:1.1px;color:var(--muted);margin:0 0 11px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.label{display:block;margin:9px 0 5px;font:10px var(--mono);letter-spacing:.6px;color:var(--dim)}
+input,textarea,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:16px;outline:none}
+textarea{min-height:94px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.1)}
+.btn{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:9px 13px;cursor:pointer;font-weight:650}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{border:0;background:linear-gradient(135deg,var(--blue),#0284c7);color:#06111e}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.models{display:grid;gap:8px}
+.model{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.model input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}
+.model input[type=text]{font:12px var(--mono);padding:8px}
+.badge{font:9px var(--mono);padding:3px 7px;border-radius:99px;background:var(--card);color:var(--dim)}
+.badge.run{color:var(--yellow)}
+.badge.ok{color:var(--green)}
+.badge.err{color:var(--red)}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{min-height:160px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.rhead{display:flex;gap:8px;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.rhead b{font:700 11px var(--mono)}
+.rhead span{margin-left:auto;font:9px var(--mono);color:var(--dim)}
+.raw{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+.empty{padding:14px;text-align:center;color:var(--dim);font-style:italic}
+.log{max-height:220px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:#050911;color:#a7b5c9;font:10px/1.65 var(--mono)}
+.log [data-level=error]{color:var(--red)}
+.log [data-level=success]{color:var(--green)}
+.log [data-level=warn]{color:var(--yellow)}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.metric{padding:11px 7px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.metric b{display:block;font:700 18px var(--mono);color:var(--blue)}
+.metric span{font:8px var(--mono);color:var(--dim)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:11px}
+th{font:9px var(--mono);color:var(--dim);background:var(--surface)}
+td code{font:10px var(--mono);color:var(--blue)}
+.ow-toolbar{display:grid;grid-template-columns:1fr 210px;gap:9px;margin-bottom:11px}
+.ow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ow-card{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;gap:8px}
+.ow-card.selected{border-color:var(--green)}
+.ow-head{display:flex;gap:8px;align-items:flex-start}
+.ow-head input{width:17px;height:17px;accent-color:var(--green)}
+.ow-name{font:700 12px var(--mono)}
+.ow-maker{font-size:10px;color:var(--dim)}
+.ow-id{font:9px var(--mono);color:var(--blue);overflow-wrap:anywhere}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font:8px var(--mono);padding:3px 6px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:var(--surface)}
+.fit{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.fit span{padding:3px 1px;text-align:center;border-radius:4px;background:var(--surface);color:var(--dim);font:8px var(--mono)}
+.fit span.on{color:var(--green);background:rgba(52,211,153,.09)}
+.ow-note{font-size:10px;color:var(--muted)}
+.ow-handle{display:grid;grid-template-columns:1fr auto;gap:6px}
+.ow-handle input{font:11px var(--mono);padding:8px}
+.memory-list{display:grid;gap:7px}
+.memory-item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.memory-item b{font:10px var(--mono)}
+.memory-item div{font-size:10px;color:var(--dim)}
+.control{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.control i{font-style:normal;color:var(--green)}
+.control.fail i{color:var(--red)}
+.control small{display:block;color:var(--dim)}
+.toastbox{position:fixed;z-index:99;top:62px;right:14px;display:grid;gap:7px}
+.toast{max-width:360px;padding:10px 13px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;background:var(--card);box-shadow:0 10px 32px #0007}
+.toast.error{border-left-color:var(--red)}
+.toast.success{border-left-color:var(--green)}
+@media(max-width:1000px){
+  .ow-grid{grid-template-columns:1fr 1fr}
+  .metrics{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:800px){
+  .grid,.result-grid,.ow-grid{grid-template-columns:1fr}
+  .ow-toolbar{grid-template-columns:1fr}
+  .model{grid-template-columns:auto 1fr auto}
+  .model .remove{grid-column:2/4}
+  .runtime{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="head">
+    <span id="runtimeDot" class="dot"></span>
+    <span class="brand">BOTCAST ARENA</span>
+    <span id="runtimeText" class="runtime">CHECKING POE RUNTIME</span>
+  </div>
+  <nav id="nav"></nav>
+</div>
+
+<main>
+  <section id="arena" class="panel active">
+    <div class="title">
+      <h1>POE MODEL ARENA</h1>
+      <span>raw responses · observed client telemetry · no synthetic scoring</span>
+    </div>
+
+    <div class="notice">
+      <strong>Evidence contract:</strong> this build displays raw Poe responses and measurements captured by this page. It never asks a model to invent performance telemetry. Provider token counts, internal tool calls, and model-side fan-out are unavailable through the Poe Embed API and remain explicitly unknown.
+    </div>
+
+    <div class="grid">
+      <div class="stack">
+        <div class="card">
+          <h2>RUN CONFIGURATION</h2>
+
+          <label class="label">OBJECTIVE</label>
+          <textarea id="objective" placeholder="Enter the actual task for every selected model. No task is generated automatically."></textarea>
+
+          <div class="grid">
+            <div>
+              <label class="label">TOPOLOGY</label>
+              <select id="strategy">
+                <option value="parallel">Parallel raw comparison</option>
+                <option value="debate">Parallel adversarial positions</option>
+                <option value="swarm">Parallel independent angles</option>
+                <option value="waterfall">Sequential handoff</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label">BRANCH TIMEOUT</label>
+              <select id="timeout">
+                <option value="60000">60 seconds</option>
+                <option value="90000" selected>90 seconds</option>
+                <option value="120000">120 seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="label">EXACT POE BOT HANDLES</label>
+          <div id="modelList" class="models"></div>
+
+          <div class="row" style="margin-top:10px">
+            <button id="addModel" class="btn">+ Add handle</button>
+            <button id="launch" class="btn primary">▶ Run selected models</button>
+            <button id="cancel" class="btn danger" disabled>Cancel locally</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row between">
+            <h2 style="margin:0">RUN EVENT LOG</h2>
+            <button id="clearLog" class="btn">Clear</button>
+          </div>
+          <div id="eventLog" class="log"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2 style="margin:0">RAW MODEL RESPONSES</h2>
+          <span id="runBadge" class="badge">NO RUN</span>
+        </div>
+        <div id="results" class="result-grid" style="margin-top:11px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="openweights" class="panel">
+    <div class="title">
+      <h1>OPEN-WEIGHT ROUTER</h1>
+      <span>catalog metadata · exact Poe handle required</span>
+    </div>
+
+    <div class="notice">
+      <strong>No routing fiction:</strong> checkpoint names are not assumed to be Poe handles. Enter the exact handle shown in Poe before adding or comparing a model. Missing handles cause a hard stop.
+    </div>
+
+    <div class="card">
+      <div class="ow-toolbar">
+        <input id="owSearch" placeholder="Search family, maker, checkpoint, capability, or license">
+
+        <select id="owFilter">
+          <option value="all">All deployment classes</option>
+          <option value="edge">Phone / edge</option>
+          <option value="laptop">Laptop / workstation</option>
+          <option value="server">Server</option>
+          <option value="cluster">Cluster</option>
+        </select>
+      </div>
+
+      <div class="row between" style="margin-bottom:11px">
+        <div class="row">
+          <button id="selectLocal" class="btn">Select practical local set</button>
+          <button id="clearOpen" class="btn">Clear selection</button>
+        </div>
+        <button id="configureOpen" class="btn primary">Configure selected in Arena</button>
+      </div>
+
+      <div id="owGrid" class="ow-grid"></div>
+    </div>
+  </section>
+
+  <section id="trace" class="panel">
+    <div class="title">
+      <h1>TRACE RECEIPT</h1>
+      <span>Arena-controlled fan-out only</span>
+    </div>
+
+    <div class="notice">
+      <strong>Scope:</strong> these timings begin and end inside the Canvas. They measure orchestration wall time and response delivery—not provider compute time. Internal model/tool fan-out is <code>UNAVAILABLE</code>, never inferred.
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><b id="mLaunched">0</b><span>LAUNCHED</span></div>
+      <div class="metric"><b id="mComplete">0</b><span>COMPLETE</span></div>
+      <div class="metric"><b id="mFailed">0</b><span>FAILED</span></div>
+      <div class="metric"><b id="mPeak">0</b><span>PEAK ACTIVE</span></div>
+      <div class="metric"><b id="mWall">—</b><span>WALL MS</span></div>
+      <div class="metric"><b id="mYield">—</b><span>COMPLETION</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2 style="margin:0">BRANCH RECEIPTS</h2>
+        <button id="exportTrace" class="btn">Export trace JSON</button>
+      </div>
+      <div id="traceTable" class="table-wrap" style="margin-top:10px">
+        <div class="empty">Run the Arena to generate observed receipts.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>FIELDS POE DOES NOT EXPOSE</h2>
+      <div class="tags">
+        <span class="tag">inputTokens: UNAVAILABLE</span>
+        <span class="tag">outputTokens: UNAVAILABLE</span>
+        <span class="tag">internalToolCalls: UNAVAILABLE</span>
+        <span class="tag">modelFanOut: UNAVAILABLE</span>
+        <span class="tag">providerComputeMs: UNAVAILABLE</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="memory" class="panel">
+    <div class="title">
+      <h1>SESSION RECEIPTS</h1>
+      <span>RAM only · exportable · no persistence claim</span>
+    </div>
+
+    <div class="notice">
+      <strong>Poe constraint:</strong> Canvas has no included database and browser local storage is disabled. Receipts exist only in this open session unless exported.
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+      <button id="exportSession" class="btn primary">Export session JSON</button>
+      <button id="clearSession" class="btn danger">Clear session receipts</button>
+    </div>
+
+    <div id="memoryList" class="memory-list">
+      <div class="empty">No completed runs.</div>
+    </div>
+  </section>
+
+  <section id="controls" class="panel">
+    <div class="title">
+      <h1>CONTROL AUDIT</h1>
+      <span>deterministic local checks</span>
+    </div>
+
+    <div class="notice">
+      <strong>Bounded scope:</strong> this audit checks the Canvas runtime, configuration, trace completeness, sender validation, and prohibited dependency exposure. It is not a network or model security scan.
+    </div>
+
+    <button id="runAudit" class="btn primary">Run control audit</button>
+
+    <div id="auditResults" class="stack" style="margin-top:12px">
+      <div class="empty">Audit not run.</div>
+    </div>
+  </section>
+</main>
+
+<div id="toastbox" class="toastbox"></div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const iso = () => new Date().toISOString();
+const perf = () => performance.now();
+
+const PANELS = [
+  ['arena','◉ Arena'],
+  ['openweights','◇ Open Weights'],
+  ['trace','⌁ Trace Receipt'],
+  ['memory','◆ Session'],
+  ['controls','⬡ Controls']
+];
+
+const DEFAULT_MODELS = [
+  'GPT-5.4',
+  'Claude-Sonnet-4.6',
+  'Gemini-3.1-Pro'
+];
+
+const OPEN_MODELS = [
+  {
+    id:'qwen3_8b',
+    family:'Qwen3 8B',
+    maker:'Alibaba · Qwen',
+    checkpoint:'Qwen/Qwen3-8B',
+    params:'8B dense',
+    context:'128K',
+    license:'Apache-2.0',
+    cap:['reasoning','multilingual','tools'],
+    fit:['laptop','server'],
+    note:'Balanced workstation-class candidate.',
+    handle:'',
+    selected:true
+  },
+  {
+    id:'qwen3_30b',
+    family:'Qwen3 30B-A3B',
+    maker:'Alibaba · Qwen',
+    checkpoint:'Qwen/Qwen3-30B-A3B',
+    params:'30B · 3B active',
+    context:'128K',
+    license:'Apache-2.0',
+    cap:['MoE','reasoning','agents'],
+    fit:['server','cluster'],
+    note:'Low active-parameter MoE.',
+    handle:'',
+    selected:false
+  },
+  {
+    id:'deepseek7b',
+    family:'DeepSeek R1 Distill 7B',
+    maker:'DeepSeek AI',
+    checkpoint:'deepseek-ai/DeepSeek-R1-Distill-Qwen-7B',
+    params:'7B dense',
+    context:'model card',
+    license:'MIT + upstream',
+    cap:['reasoning','math','local'],
+    fit:['laptop','server'],
+    note:'Practical R1-derived local checkpoint.',
+    handle:'',
+    selected:true
+  },
+  {
+    id:'deepseekr1',
+    family:'DeepSeek R1',
+    maker:'DeepSeek AI',
+    checkpoint:'deepseek-ai/DeepSeek-R1',
+    params:'671B · 37B active',
+    context:'128K',
+    license:'MIT',
+    cap:['MoE','reasoning','math'],
+    fit:['cluster'],
+    note:'Full model requires cluster-class infrastructure.',
+    handle:'',
+    selected:false
+  },
+  {
+    id:'kimik2',
+    family:'Kimi K2 Instruct',
+    maker:'Moonshot AI',
+    checkpoint:'moonshotai/Kimi-K2-Instruct',
+    params:'1T · 32B active',
+    context:'128K',
+    license:'Modified MIT',
+    cap:['MoE','coding','tools','agents'],
+    fit:['cluster'],
+    note:'Open agentic flagship; infrastructure-heavy.',
+    handle:'',
+    selected:false
+  },
+  {
+    id:'nemotron35',
+    family:'Nemotron 3.5 Lightning',
+    maker:'NVIDIA',
+    checkpoint:'nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4',
+    params:'30B · 3B active',
+    context:'up to 1M',
+    license:'OpenMDW-1.1',
+    cap:['MoE','agents','long context'],
+    fit:['server','cluster'],
+    note:'Agent and sub-agent workhorse.',
+    handle:'',
+    selected:false
+  },
+  {
+    id:'gemma4',
+    family:'Gemma 4 E4B',
+    maker:'Google DeepMind',
+    checkpoint:'google/gemma-4-e4b-it',
+    params:'E4B class',
+    context:'up to 256K',
+    license:'Apache-2.0',
+    cap:['multimodal','multilingual','edge'],
+    fit:['edge','laptop','server'],
+    note:'Compact mobile and laptop candidate.',
+    handle:'',
+    selected:true
+  }
+];
+
+const state = {
+  runtime:false,
+  activeRun:null,
+  lastRun:null,
+  runs:new Map(),
+  session:[]
+};
+
+const C = {
+  NO_RUNTIME:'ERR_POE_RUNTIME_UNAVAILABLE',
+  EMPTY:'ERR_OBJECTIVE_EMPTY',
+  NO_MODELS:'ERR_NO_MODELS_SELECTED',
+  INVALID_HANDLE:'ERR_INVALID_POE_HANDLE',
+  HANDLE_REQUIRED:'ERR_POE_HANDLE_REQUIRED',
+  TIMEOUT:'ERR_TIMEOUT',
+  SENDER:'ERR_SENDER_MISMATCH',
+  REMOTE:'ERR_REMOTE_RESPONSE',
+  SEND:'ERR_SEND_REJECTED',
+  CANCEL:'ERR_RUN_CANCELLED',
+  STALE:'ERR_STALE_RESPONSE',
+  DUP:'ERR_DUPLICATE_RESPONSE'
+};
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g,character => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[character]);
+}
+
+function norm(value){
+  return String(value || '')
+    .replace(/^@/,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g,'');
+}
+
+function id(){
+  return crypto?.randomUUID?.() ||
+    `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function toast(message,type='info'){
+  const node=document.createElement('div');
+  node.className=`toast ${type}`;
+  node.textContent=message;
+  $('#toastbox').append(node);
+  setTimeout(() => node.remove(),4200);
+}
+
+function log(message,level='info'){
+  const node=document.createElement('div');
+  node.dataset.level=level;
+  node.textContent=`${iso()} · ${message}`;
+  $('#eventLog').append(node);
+  $('#eventLog').scrollTop=$('#eventLog').scrollHeight;
+}
+
+function switchPanel(panelId){
+  $$('.panel').forEach(panel =>
+    panel.classList.toggle('active',panel.id===panelId)
+  );
+
+  $$('nav button').forEach(button =>
+    button.classList.toggle('active',button.dataset.panel===panelId)
+  );
+}
+
+function initNav(){
+  PANELS.forEach(([panelId,label],index) => {
+    const button=document.createElement('button');
+    button.dataset.panel=panelId;
+    button.className=index ? '' : 'active';
+    button.textContent=`${label} ${index+1}`;
+    button.onclick=() => switchPanel(panelId);
+    $('#nav').append(button);
+  });
+
+  addEventListener('keydown',event => {
+    if(
+      !/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) &&
+      /^[1-5]$/.test(event.key)
+    ){
+      switchPanel(PANELS[Number(event.key)-1][0]);
+    }
+  });
+}
+
+function addModelRow(handle='',checked=true){
+  const node=document.createElement('div');
+  node.className='model';
+  node.dataset.id=`model_${id()}`;
+
+  node.innerHTML=`
+    <input
+      type="checkbox"
+      ${checked?'checked':''}
+      aria-label="Activate model"
+    >
+    <input
+      type="text"
+      value="${esc(handle)}"
+      placeholder="Exact Poe bot handle"
+    >
+    <span class="badge">READY</span>
+    <button class="btn danger remove">Remove</button>
+  `;
+
+  node.querySelector('.remove').onclick=() => {
+    if(state.activeRun){
+      toast('ERR_RUN_ACTIVE','error');
+      return;
+    }
+
+    node.remove();
+    renderResults(null,true);
+  };
+
+  $('#modelList').append(node);
+  renderResults(null,true);
+
+  return node;
+}
+
+function initModels(){
+  DEFAULT_MODELS.forEach(handle => addModelRow(handle,true));
+}
+
+function selectedModels(){
+  return $$('.model')
+    .filter(node => node.querySelector('[type=checkbox]').checked)
+    .map(node => ({
+      id:node.dataset.id,
+      handle:node.querySelector('[type=text]').value.trim(),
+      node
+    }))
+    .filter(model => model.handle);
+}
+
+function validateModels(models){
+  if(!models.length){
+    throw new Error(C.NO_MODELS);
+  }
+
+  for(const model of models){
+    if(!/^[A-Za-z0-9._-]{2,80}$/.test(model.handle)){
+      throw new Error(
+        `${C.INVALID_HANDLE}: ${model.handle || 'blank'}`
+      );
+    }
+  }
+
+  const seen=new Set();
+
+  for(const model of models){
+    const key=norm(model.handle);
+
+    if(seen.has(key)){
+      throw new Error(
+        `ERR_DUPLICATE_MODEL_HANDLE: ${model.handle}`
+      );
+    }
+
+    seen.add(key);
+  }
+}
+
+function setBadge(model,status,text){
+  if(!model?.node) return;
+
+  const badge=model.node.querySelector('.badge');
+  badge.className=`badge ${status}`;
+  badge.textContent=text;
+}
+
+function renderResults(run,configOnly=false){
+  if(run===undefined){
+    run=state.activeRun || state.lastRun;
+  }
+
+  const box=$('#results');
+  box.innerHTML='';
+
+  const models=configOnly
+    ? selectedModels()
+    : (run?.models || selectedModels());
+
+  if(!models.length){
+    box.innerHTML=
+      '<div class="empty">Add and select at least one exact Poe handle.</div>';
+    return;
+  }
+
+  models.forEach(model => {
+    const branch=run?.branches.get(model.id);
+    const node=document.createElement('article');
+
+    node.className='result';
+    node.dataset.result=model.id;
+
+    node.innerHTML=`
+      <div class="rhead">
+        <b>${esc(model.handle)}</b>
+        <span>${esc(branch?.status || 'READY')}</span>
+      </div>
+      <div class="raw">${esc(branch?.content || 'Awaiting run...')}</div>
+    `;
+
+    box.append(node);
+  });
+}
+
+function updateResult(branch){
+  const node=$(`[data-result="${branch.modelId}"]`);
+  if(!node) return;
+
+  node.querySelector('.rhead span').textContent=branch.status;
+  node.querySelector('.raw').textContent=
+    branch.content || branch.errorCode || '';
+}
+
+function checkRuntime(){
+  state.runtime=Boolean(
+    window.Poe &&
+    typeof window.Poe.sendUserMessage==='function' &&
+    typeof window.Poe.registerHandler==='function'
+  );
+
+  $('#runtimeText').textContent=state.runtime
+    ? 'POE RUNTIME CONNECTED'
+    : 'POE RUNTIME UNAVAILABLE';
+
+  $('#runtimeDot').classList.toggle('ok',state.runtime);
+
+  if(!state.runtime){
+    log(
+      `${C.NO_RUNTIME} · load this file inside Poe Canvas`,
+      'error'
+    );
+  }
+}
+
+function makeBranch(run,model,index){
+  return {
+    branchId:`branch_${String(index+1).padStart(2,'0')}`,
+    runId:run.runId,
+    traceId:run.traceId,
+    modelId:model.id,
+    targetHandle:model.handle,
+    senderId:null,
+    status:'QUEUED',
+    queuedAt:iso(),
+    dispatchAt:null,
+    acceptedAt:null,
+    firstEventAt:null,
+    completedAt:null,
+    durationMs:null,
+    ttfbMs:null,
+    content:'',
+    contentChars:0,
+    errorCode:null,
+
+    inputTokens:'UNAVAILABLE',
+    outputTokens:'UNAVAILABLE',
+    internalToolCalls:'UNAVAILABLE',
+    modelFanOut:'UNAVAILABLE',
+    providerComputeMs:'UNAVAILABLE',
+
+    _dispatchPerf:null,
+    _settled:false
+  };
+}
+
+function branchPrompt(run,index,handoff=''){
+  const base=`
+BotCast Arena run ${run.runId}.
+
+Complete this user-supplied objective directly:
+
+${run.objective}
+
+State assumptions and evidence gaps.
+
+Do not invent sources, telemetry, traces, tool calls, or benchmark results.
+`.trim();
+
+  if(run.strategy==='debate'){
+    return `${base}
+
+Assigned position: ${
+  index%2
+    ? 'challenge the proposition and identify failure modes'
+    : 'defend the strongest viable form of the proposition'
+}.`;
+  }
+
+  if(run.strategy==='swarm'){
+    return `${base}
+
+Provide an independent angle. Do not claim awareness of other branches.`;
+  }
+
+  if(run.strategy==='waterfall'){
+    return `${base}
+
+Prior branch output follows. Critique and improve it without claiming it is external evidence:
+
+${handoff.slice(0,10000)}`;
+  }
+
+  return base;
+}
+
+function settleBranch(run,branch,status,errorCode=null){
+  if(branch._settled) return;
+
+  branch._settled=true;
+  branch.status=status;
+  branch.errorCode=errorCode;
+  branch.completedAt=iso();
+  branch.durationMs=Math.round(perf()-branch._dispatchPerf);
+  branch.contentChars=branch.content.length;
+
+  run.active=Math.max(0,run.active-1);
+
+  const pending=run.pending.get(branch.branchId);
+  run.pending.delete(branch.branchId);
+
+  updateResult(branch);
+  renderTrace(run);
+
+  if(status==='COMPLETE'){
+    setBadge(
+      run.models.find(model => model.id===branch.modelId),
+      'ok',
+      'COMPLETE'
+    );
+
+    pending?.resolve(branch);
+  }else{
+    setBadge(
+      run.models.find(model => model.id===branch.modelId),
+      'err',
+      'ERROR'
+    );
+
+    pending?.reject(
+      new Error(errorCode || C.REMOTE)
+    );
+  }
+}
+
+function dispatchBranch(run,model,index,handoff=''){
+  const branch=run.branches.get(model.id);
+
+  return new Promise(async(resolve,reject) => {
+    branch.dispatchAt=iso();
+    branch._dispatchPerf=perf();
+    branch.status='DISPATCHING';
+
+    run.active++;
+    run.peakActive=Math.max(run.peakActive,run.active);
+
+    setBadge(model,'run','SENDING');
+    updateResult(branch);
+    renderTrace(run);
+
+    const timer=setTimeout(
+      () => settleBranch(run,branch,'ERROR',C.TIMEOUT),
+      run.timeoutMs
+    );
+
+    run.pending.set(branch.branchId,{
+      branch,
+      resolve:value => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      reject:error => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    });
+
+    try{
+      const sent=await window.Poe.sendUserMessage(
+        `@${model.handle} ${branchPrompt(run,index,handoff)}`,
+        {
+          stream:true,
+          openChat:false,
+          handler:'botcast-evidence-v3',
+          handlerContext:{
+            runId:run.runId,
+            branchId:branch.branchId,
+            targetHandle:model.handle,
+            modelId:model.id
+          }
+        }
+      );
+
+      branch.acceptedAt=iso();
+
+      if(!sent?.success){
+        settleBranch(run,branch,'ERROR',C.SEND);
+      }
+    }catch(error){
+      settleBranch(
+        run,
+        branch,
+        'ERROR',
+        error?.errorType
+          ? `ERR_POE_${error.errorType}`
+          : C.SEND
+      );
+    }
+  });
+}
+
+function registerHandler(){
+  if(!state.runtime) return;
+
+  window.Poe.registerHandler(
+    'botcast-evidence-v3',
+    (result,context={}) => {
+      const run=state.runs.get(context.runId);
+
+      if(!run || run.cancelled){
+        console.warn(C.STALE,context);
+        return;
+      }
+
+      const pending=run.pending.get(context.branchId);
+
+      if(!pending){
+        console.warn(C.DUP,context);
+        return;
+      }
+
+      const branch=pending.branch;
+      const responses=result?.responses || [];
+
+      const response=
+        responses.find(item =>
+          norm(item.senderId)===norm(context.targetHandle)
+        ) || responses[0];
+
+      if(
+        result?.status==='error' ||
+        response?.status==='error'
+      ){
+        branch.content=response?.content || '';
+        settleBranch(run,branch,'ERROR',C.REMOTE);
+        return;
+      }
+
+      if(!response) return;
+
+      if(norm(response.senderId)!==norm(context.targetHandle)){
+        branch.senderId=response.senderId;
+        settleBranch(run,branch,'ERROR',C.SENDER);
+        return;
+      }
+
+      branch.senderId=response.senderId;
+      branch.content=response.content || '';
+      branch.contentChars=branch.content.length;
+
+      if(!branch.firstEventAt){
+        branch.firstEventAt=iso();
+        branch.ttfbMs=Math.round(
+          perf()-branch._dispatchPerf
+        );
+      }
+
+      if(
+        result.status==='incomplete' ||
+        response.status==='incomplete'
+      ){
+        branch.status='STREAMING';
+
+        setBadge(
+          run.models.find(model => model.id===branch.modelId),
+          'run',
+          'STREAM'
+        );
+
+        updateResult(branch);
+        renderTrace(run);
+        return;
+      }
+
+      if(
+        result.status==='complete' ||
+        response.status==='complete'
+      ){
+        settleBranch(run,branch,'COMPLETE');
+      }
+    }
+  );
+}
+
+async function launch(
+  objective=$('#objective').value.trim(),
+  strategy=$('#strategy').value
+){
+  if(state.activeRun){
+    toast('ERR_RUN_ACTIVE','error');
+    return;
+  }
+
+  try{
+    if(!state.runtime){
+      throw new Error(C.NO_RUNTIME);
+    }
+
+    if(!objective){
+      throw new Error(C.EMPTY);
+    }
+
+    const models=selectedModels();
+    validateModels(models);
+
+    const run={
+      runId:id(),
+      traceId:id().replaceAll('-',''),
+      objective,
+      strategy,
+      models,
+      branches:new Map(),
+      pending:new Map(),
+      startedAt:iso(),
+      completedAt:null,
+      startPerf:perf(),
+      wallMs:null,
+      active:0,
+      peakActive:0,
+      cancelled:false,
+      timeoutMs:Number($('#timeout').value)
+    };
+
+    models.forEach((model,index) =>
+      run.branches.set(
+        model.id,
+        makeBranch(run,model,index)
+      )
+    );
+
+    state.activeRun=run;
+    state.runs.set(run.runId,run);
+
+    $('#runBadge').textContent=
+      `RUN ${run.runId.slice(0,8)}`;
+
+    $('#launch').disabled=true;
+    $('#cancel').disabled=false;
+
+    renderResults(run);
+    renderTrace(run);
+
+    log(
+      `RUN_START ${run.runId} · ${strategy} · ${models.length} branches`,
+      'success'
+    );
+
+    if(strategy==='waterfall'){
+      let handoff='';
+
+      for(let index=0;index<models.length;index++){
+        if(run.cancelled){
+          throw new Error(C.CANCEL);
+        }
+
+        try{
+          const branch=await dispatchBranch(
+            run,
+            models[index],
+            index,
+            handoff
+          );
+
+          handoff=branch.content;
+        }catch{
+          handoff=
+            'PRIOR BRANCH FAILED; no handoff evidence available.';
+        }
+      }
+    }else{
+      await Promise.allSettled(
+        models.map((model,index) =>
+          dispatchBranch(run,model,index)
+        )
+      );
+    }
+
+    finishRun(run);
+  }catch(error){
+    toast(error.message,'error');
+    log(error.message,'error');
+
+    if(state.activeRun){
+      finishRun(state.activeRun);
+    }
+  }
+}
+
+function finishRun(run){
+  if(run.completedAt) return;
+
+  run.completedAt=iso();
+  run.wallMs=Math.round(perf()-run.startPerf);
+
+  state.lastRun=run;
+  state.activeRun=null;
+  state.session.push(runReceipt(run));
+
+  $('#launch').disabled=false;
+  $('#cancel').disabled=true;
+
+  renderTrace(run);
+  renderSession();
+
+  const complete=[...run.branches.values()]
+    .filter(branch => branch.status==='COMPLETE')
+    .length;
+
+  log(
+    `RUN_END ${run.runId} · ${complete}/${run.models.length} complete · wall ${run.wallMs}ms`,
+    complete ? 'success' : 'error'
+  );
+}
+
+function cancelRun(){
+  const run=state.activeRun;
+  if(!run) return;
+
+  run.cancelled=true;
+
+  for(const branch of run.branches.values()){
+    if(!branch._settled && branch.dispatchAt){
+      settleBranch(
+        run,
+        branch,
+        'ERROR',
+        C.CANCEL
+      );
+    }
+  }
+
+  finishRun(run);
+}
+
+function publicBranch(branch){
+  const {
+    _dispatchPerf,
+    _settled,
+    ...clean
+  }=branch;
+
+  return clean;
+}
+
+function runReceipt(run){
+  return {
+    schema:'botcast.poe.trace.v1',
+    runId:run.runId,
+    traceId:run.traceId,
+    objective:run.objective,
+    strategy:run.strategy,
+    startedAt:run.startedAt,
+    completedAt:run.completedAt,
+    wallMs:run.wallMs,
+    peakActive:run.peakActive,
+    scope:'Arena-controlled Poe message branches only',
+    unavailable:[
+      'provider token counts',
+      'internal tool calls',
+      'model-side fan-out',
+      'provider compute time'
+    ],
+    branches:[...run.branches.values()]
+      .map(publicBranch)
+  };
+}
+
+function renderTrace(run=state.activeRun || state.lastRun){
+  if(!run) return;
+
+  const branches=[...run.branches.values()];
+  const complete=branches.filter(
+    branch => branch.status==='COMPLETE'
+  ).length;
+
+  const failed=branches.filter(
+    branch => branch.status==='ERROR'
+  ).length;
+
+  $('#mLaunched').textContent=
+    branches.filter(branch => branch.dispatchAt).length;
+
+  $('#mComplete').textContent=complete;
+  $('#mFailed').textContent=failed;
+  $('#mPeak').textContent=run.peakActive;
+
+  $('#mWall').textContent=
+    run.wallMs ?? Math.round(perf()-run.startPerf);
+
+  $('#mYield').textContent=branches.length
+    ? `${Math.round(complete/branches.length*100)}%`
+    : '—';
+
+  $('#traceTable').innerHTML=`
+    <table>
+      <thead>
+        <tr>
+          <th>BRANCH</th>
+          <th>MODEL</th>
+          <th>STATUS</th>
+          <th>DISPATCH</th>
+          <th>FIRST EVENT</th>
+          <th>COMPLETE</th>
+          <th>TTFB MS</th>
+          <th>DURATION MS</th>
+          <th>CHARS</th>
+          <th>ERROR</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${branches.map(branch => `
+          <tr>
+            <td><code>${branch.branchId}</code></td>
+            <td>${esc(branch.targetHandle)}</td>
+            <td>${branch.status}</td>
+            <td>${branch.dispatchAt || '—'}</td>
+            <td>${branch.firstEventAt || '—'}</td>
+            <td>${branch.completedAt || '—'}</td>
+            <td>${branch.ttfbMs ?? '—'}</td>
+            <td>${branch.durationMs ?? '—'}</td>
+            <td>${branch.contentChars}</td>
+            <td>${branch.errorCode || '—'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function download(name,data){
+  const blob=new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:'application/json'}
+  );
+
+  const anchor=document.createElement('a');
+  anchor.href=URL.createObjectURL(blob);
+  anchor.download=name;
+  anchor.click();
+
+  setTimeout(
+    () => URL.revokeObjectURL(anchor.href),
+    1000
+  );
+}
+
+function renderSession(){
+  const box=$('#memoryList');
+
+  if(!state.session.length){
+    box.innerHTML=
+      '<div class="empty">No completed runs.</div>';
+    return;
+  }
+
+  box.innerHTML=state.session.map((receipt,index) => `
+    <div class="memory-item">
+      <div>
+        <b>${receipt.runId}</b>
+        <div>
+          ${receipt.startedAt} ·
+          ${receipt.strategy} ·
+          ${
+            receipt.branches.filter(
+              branch => branch.status==='COMPLETE'
+            ).length
+          }/${receipt.branches.length}
+          complete · ${receipt.wallMs}ms
+        </div>
+      </div>
+      <button
+        class="btn"
+        data-session-export="${index}"
+      >
+        Export
+      </button>
+    </div>
+  `).join('');
+
+  $$('[data-session-export]').forEach(button => {
+    button.onclick=() => {
+      const receipt=
+        state.session[
+          Number(button.dataset.sessionExport)
+        ];
+
+      download(
+        `botcast-trace-${receipt.runId}.json`,
+        receipt
+      );
+    };
+  });
+}
+
+function renderOpen(){
+  const query=$('#owSearch').value.toLowerCase();
+  const filter=$('#owFilter').value;
+
+  const visible=OPEN_MODELS.filter(model => {
+    const searchable=[
+      model.family,
+      model.maker,
+      model.checkpoint,
+      model.license,
+      ...model.cap,
+      ...model.fit
+    ].join(' ').toLowerCase();
+
+    return (
+      (!query || searchable.includes(query)) &&
+      (filter==='all' || model.fit.includes(filter))
+    );
+  });
+
+  $('#owGrid').innerHTML=visible.map(model => `
+    <article class="ow-card ${model.selected?'selected':''}">
+      <div class="ow-head">
+        <input
+          type="checkbox"
+          data-ow-select="${model.id}"
+          ${model.selected?'checked':''}
+          aria-label="Select ${esc(model.family)}"
+        >
+        <div>
+          <div class="ow-name">${esc(model.family)}</div>
+          <div class="ow-maker">${esc(model.maker)}</div>
+        </div>
+      </div>
+
+      <div class="ow-id">${esc(model.checkpoint)}</div>
+
+      <div class="tags">
+        <span class="tag">${esc(model.params)}</span>
+        <span class="tag">${esc(model.context)}</span>
+        <span class="tag">${esc(model.license)}</span>
+        ${model.cap.map(
+          capability =>
+            `<span class="tag">${esc(capability)}</span>`
+        ).join('')}
+      </div>
+
+      <div class="fit">
+        ${['edge','laptop','server','cluster'].map(
+          deploymentClass => `
+            <span class="${
+              model.fit.includes(deploymentClass)
+                ? 'on'
+                : ''
+            }">
+              ${deploymentClass}
+            </span>
+          `
+        ).join('')}
+      </div>
+
+      <div class="ow-note">${esc(model.note)}</div>
+
+      <label class="label">EXACT POE HANDLE</label>
+
+      <div class="ow-handle">
+        <input
+          data-ow-handle="${model.id}"
+          value="${esc(model.handle)}"
+          placeholder="Required; copy from Poe"
+        >
+        <button
+          class="btn"
+          data-ow-add="${model.id}"
+        >
+          Add
+        </button>
+      </div>
+    </article>
+  `).join('') || '<div class="empty">No matching entries.</div>';
+
+  $$('[data-ow-select]').forEach(input => {
+    input.onchange=() => {
+      const model=OPEN_MODELS.find(
+        item => item.id===input.dataset.owSelect
+      );
+
+      model.selected=input.checked;
+      renderOpen();
+    };
+  });
+
+  $$('[data-ow-handle]').forEach(input => {
+    input.oninput=() => {
+      const model=OPEN_MODELS.find(
+        item => item.id===input.dataset.owHandle
+      );
+
+      model.handle=input.value.trim();
+    };
+  });
+
+  $$('[data-ow-add]').forEach(button => {
+    button.onclick=() => {
+      const model=OPEN_MODELS.find(
+        item => item.id===button.dataset.owAdd
+      );
+
+      addOpenToArena(model);
+    };
+  });
+}
+
+function addOpenToArena(model){
+  if(!model.handle){
+    toast(
+      `${C.HANDLE_REQUIRED}: ${model.family}`,
+      'error'
+    );
+    return null;
+  }
+
+  if(!/^[A-Za-z0-9._-]{2,80}$/.test(model.handle)){
+    toast(
+      `${C.INVALID_HANDLE}: ${model.handle}`,
+      'error'
+    );
+    return null;
+  }
+
+  const existing=$$('.model').find(node =>
+    norm(node.querySelector('[type=text]').value)===
+    norm(model.handle)
+  );
+
+  if(existing){
+    existing.querySelector('[type=checkbox]').checked=true;
+    return existing;
+  }
+
+  return addModelRow(model.handle,true);
+}
+
+function configureOpen(){
+  const chosen=OPEN_MODELS.filter(
+    model => model.selected
+  );
+
+  const missing=chosen.filter(
+    model => !model.handle
+  );
+
+  if(chosen.length<2){
+    toast(
+      'ERR_SELECT_AT_LEAST_TWO_MODELS',
+      'error'
+    );
+    return;
+  }
+
+  if(missing.length){
+    toast(
+      `${C.HANDLE_REQUIRED}: ${
+        missing.map(model => model.family).join(', ')
+      }`,
+      'error'
+    );
+    return;
+  }
+
+  $$('.model [type=checkbox]').forEach(
+    input => input.checked=false
+  );
+
+  for(const model of chosen){
+    addOpenToArena(model)
+      .querySelector('[type=checkbox]')
+      .checked=true;
+  }
+
+  switchPanel('arena');
+  renderResults(null,true);
+
+  toast(
+    'Selected handles configured. Enter the real task and run.',
+    'success'
+  );
+}
+
+function audit(){
+  const run=state.activeRun || state.lastRun;
+
+  const tests=[
+    [
+      'Poe runtime connected',
+      state.runtime,
+      'Embed API unavailable'
+    ],
+    [
+      'No opaque external scripts',
+      $$('script[src]').length===0,
+      'External script dependency detected'
+    ],
+    [
+      'Selected handles valid',
+      (() => {
+        try{
+          validateModels(selectedModels());
+          return true;
+        }catch{
+          return false;
+        }
+      })(),
+      'Missing, duplicate, or invalid handles'
+    ],
+    [
+      'No synthetic scoring',
+      !document.documentElement.innerHTML
+        .includes('hallucination score'),
+      'Synthetic score surface detected'
+    ],
+    [
+      'Trace branch completeness',
+      !run || [...run.branches.values()].every(
+        branch =>
+          branch.branchId &&
+          branch.traceId &&
+          branch.queuedAt
+      ),
+      'Malformed branch receipt'
+    ],
+    [
+      'Internal fan-out marked unavailable',
+      !run || [...run.branches.values()].every(
+        branch =>
+          branch.modelFanOut==='UNAVAILABLE'
+      ),
+      'Unsupported internal metric populated'
+    ]
+  ];
+
+  $('#auditResults').innerHTML=tests.map(
+    ([name,passed,detail]) => `
+      <div class="control ${passed?'':'fail'}">
+        <i>${passed?'✓':'!'}</i>
+        <div>
+          ${name}
+          <small>${passed?'PASS':detail}</small>
+        </div>
+        <span class="badge ${passed?'ok':'err'}">
+          ${passed?'PASS':'FAIL'}
+        </span>
+      </div>
+    `
+  ).join('');
+
+  const passed=tests.every(test => test[1]);
+
+  toast(
+    passed
+      ? 'Control audit passed'
+      : 'Control audit found failures',
+    passed ? 'success' : 'error'
+  );
+}
+
+function bind(){
+  initNav();
+  initModels();
+  renderOpen();
+  renderResults();
+  renderSession();
+
+  $('#addModel').onclick=() =>
+    addModelRow('',true);
+
+  $('#launch').onclick=() =>
+    launch();
+
+  $('#cancel').onclick=
+    cancelRun;
+
+  $('#clearLog').onclick=() =>
+    $('#eventLog').innerHTML='';
+
+  $('#exportTrace').onclick=() => {
+    const run=state.activeRun || state.lastRun;
+
+    if(!run){
+      toast('ERR_NO_TRACE','error');
+      return;
+    }
+
+    download(
+      `botcast-trace-${run.runId}.json`,
+      runReceipt(run)
+    );
+  };
+
+  $('#exportSession').onclick=() =>
+    download(
+      `botcast-session-${Date.now()}.json`,
+      {
+        schema:'botcast.poe.session.v1',
+        exportedAt:iso(),
+        runs:state.session
+      }
+    );
+
+  $('#clearSession').onclick=() => {
+    state.session=[];
+    renderSession();
+  };
+
+  $('#owSearch').oninput=
+    renderOpen;
+
+  $('#owFilter').onchange=
+    renderOpen;
+
+  $('#selectLocal').onclick=() => {
+    OPEN_MODELS.forEach(model => {
+      model.selected=[
+        'qwen3_8b',
+        'deepseek7b',
+        'gemma4'
+      ].includes(model.id);
+    });
+
+    renderOpen();
+  };
+
+  $('#clearOpen').onclick=() => {
+    OPEN_MODELS.forEach(
+      model => model.selected=false
+    );
+
+    renderOpen();
+  };
+
+  $('#configureOpen').onclick=
+    configureOpen;
+
+  $('#runAudit').onclick=
+    audit;
+}
+
+document.addEventListener('DOMContentLoaded',() => {
+  bind();
+  checkRuntime();
+  registerHandler();
+});
+})();
+</script>
+</body>
+</html>

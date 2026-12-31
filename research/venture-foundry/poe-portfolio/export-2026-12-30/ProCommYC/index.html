@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice AI Operator & Notebook Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'gray-900': '#181818'
+                    },
+                    animation: {
+                        'pulse-ring': 'pulse-ring 1.5s ease-out infinite',
+                        'wave': 'wave 2s linear infinite',
+                        'typing': 'typing 1.5s infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); }
+            80%, 100% { transform: scale(1.33); opacity: 0; }
+        }
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+        @keyframes typing {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .voice-visualizer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+        
+        .voice-bar {
+            width: 3px;
+            height: 20px;
+            background: currentColor;
+            animation: wave 2s linear infinite;
+        }
+        
+        .voice-bar:nth-child(2) { animation-delay: 0.1s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.3s; }
+        .voice-bar:nth-child(5) { animation-delay: 0.4s; }
+        
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 min-h-screen text-gray-900 dark:text-white">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent mb-2">
+                AI Voice Operator Assistant
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 text-lg">Voice-powered AI with integrated notebook management</p>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Main Voice Interface -->
+            <div class="xl:col-span-2 space-y-6">
+                <!-- Voice Control Panel -->
+                <div class="glass-effect rounded-2xl p-8 text-center">
+                    <div class="relative mb-6">
+                        <button id="voiceBtn" class="relative w-32 h-32 mx-auto bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center text-white shadow-2xl hover:scale-105 transition-all duration-300">
+                            <svg id="micIcon" class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                            </svg>
+                            <div id="pulseRing" class="absolute inset-0 rounded-full bg-primary opacity-30 animate-pulse-ring hidden"></div>
+                        </button>
+                        
+                        <!-- Voice Visualizer -->
+                        <div id="voiceVisualizer" class="voice-visualizer mt-4 text-primary hidden">
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="voiceStatus" class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-4">
+                        Click to start voice conversation
+                    </div>
+                    
+                    <div class="flex justify-center gap-4 mb-6">
+                        <button id="playLastResponse" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50" disabled>
+                            🔊 Play Last Response
+                        </button>
+                        <button id="clearConversation" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                            🗑️ Clear Chat
+                        </button>
+                    </div>
+                    
+                    <!-- Manual Text Input -->
+                    <div class="mt-6">
+                        <div class="flex gap-2">
+                            <input type="text" id="textInput" placeholder="Or type your message here..." class="flex-1 p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <button id="sendTextBtn" class="bg-primary text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity">
+                                Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversation History -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 max-h-96 overflow-y-auto">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                        💬 Conversation History
+                    </h3>
+                    <div id="conversationHistory" class="space-y-4">
+                        <div class="text-gray-500 dark:text-gray-400 text-center py-8">
+                            Start a conversation to see the history here
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button class="quick-action bg-blue-50 dark:bg-blue-900/30 p-4 rounded-xl hover:scale-105 transition-transform" data-action="schedule">
+                        📅<br><span class="text-sm font-medium">Schedule Meeting</span>
+                    </button>
+                    <button class="quick-action bg-green-50 dark:bg-green-900/30 p-4 rounded-xl hover:scale-105 transition-transform" data-action="email">
+                        📧<br><span class="text-sm font-medium">Draft Email</span>
+                    </button>
+                    <button class="quick-action bg-purple-50 dark:bg-purple-900/30 p-4 rounded-xl hover:scale-105 transition-transform" data-action="brainstorm">
+                        💡<br><span class="text-sm font-medium">Brainstorm Ideas</span>
+                    </button>
+                    <button class="quick-action bg-orange-50 dark:bg-orange-900/30 p-4 rounded-xl hover:scale-105 transition-transform" data-action="research">
+                        🔍<br><span class="text-sm font-medium">Research Topic</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notebook Panel -->
+            <div class="space-y-6">
+                <!-- Notebook Manager -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold flex items-center gap-2">
+                            📔 Notebooks
+                        </h3>
+                        <button id="createNotebook" class="bg-primary text-white px-3 py-1 rounded-lg text-sm hover:opacity-90">
+                            + New
+                        </button>
+                    </div>
+                    
+                    <div id="notebookList" class="space-y-2 mb-4">
+                        <!-- Notebooks will be populated here -->
+                    </div>
+                    
+                    <div id="activeNotebook" class="hidden">
+                        <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 id="notebookTitle" class="font-medium"></h4>
+                                <div class="flex gap-2">
+                                    <button id="saveNote" class="text-green-600 hover:text-green-700">💾</button>
+                                    <button id="shareNote" class="text-blue-600 hover:text-blue-700">📤</button>
+                                    <button id="deleteNote" class="text-red-600 hover:text-red-700">🗑️</button>
+                                </div>
+                            </div>
+                            <textarea id="noteContent" rows="8" class="w-full p-3 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 resize-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Start writing your notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div class="bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-900/30 dark:to-blue-900/30 rounded-2xl p-6">
+                    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                        🤖 AI Insights
+                    </h3>
+                    <div id="aiInsights" class="space-y-3">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-3 text-sm">
+                            Ask me anything or use voice commands to get started!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voice Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6">
+                    <h3 class="text-lg font-semibold mb-3">🎙️ Voice Settings</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Voice</label>
+                            <select id="voiceSelect" class="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700">
+                                <option value="Sarah">Sarah (Default)</option>
+                                <option value="George">George</option>
+                                <option value="Monika Sogam">Monika Sogam</option>
+                                <option value="Jessica">Jessica</option>
+                                <option value="Brian">Brian</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Speed</label>
+                            <input type="range" id="speechSpeed" min="0.5" max="2" step="0.1" value="1" class="w-full">
+                            <div class="text-xs text-gray-500 text-center">0.5x - 2x</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="autoPlay" checked class="rounded">
+                            <label for="autoPlay" class="text-sm">Auto-play responses</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="processingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-sm w-full mx-4 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p id="processingText" class="text-gray-700 dark:text-gray-300 mb-2">Processing...</p>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+                <span id="processingStep">Analyzing your request</span><span class="animate-typing">...</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global state
+        let isRecording = false;
+        let mediaRecorder;
+        let audioChunks = [];
+        let currentNotebook = null;
+        let notebooks = [];
+        let conversationHistory = [];
+        let lastAudioResponse = null;
+
+        // Initialize notebooks with sample data
+        notebooks = [
+            { id: 1, title: 'Meeting Notes', content: 'Today\'s standup meeting:\n- Sprint planning discussion\n- New feature requirements\n- Bug fixes prioritization', created: '2024-01-15' },
+            { id: 2, title: 'Project Ideas', content: 'Brainstorming session:\n- AI voice assistant\n- Automated workflow tools\n- Customer feedback analysis', created: '2024-01-14' },
+            { id: 3, title: 'Research Notes', content: 'Voice AI technologies:\n- Speech recognition APIs\n- Natural language processing\n- Voice synthesis options', created: '2024-01-13' }
+        ];
+
+        // DOM elements
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceVisualizer = document.getElementById('voiceVisualizer');
+        const pulseRing = document.getElementById('pulseRing');
+        const conversationDiv = document.getElementById('conversationHistory');
+        const textInput = document.getElementById('textInput');
+        const sendTextBtn = document.getElementById('sendTextBtn');
+        const processingModal = document.getElementById('processingModal');
+        const processingText = document.getElementById('processingText');
+        const processingStep = document.getElementById('processingStep');
+
+        // Poe API handlers
+        window.Poe.registerHandler("chat-handler", (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === "error") {
+                hideProcessing();
+                showNotification("Error: " + msg.statusText, "error");
+                addToConversation("Assistant", "Sorry, I encountered an error. Please try again.", "error");
+            } else if (msg.status === "incomplete") {
+                updateProcessingStep("Generating response...");
+                // For streaming, update the conversation in real-time
+                updateLastAssistantMessage(msg.content);
+            } else if (msg.status === "complete") {
+                hideProcessing();
+                addToConversation("Assistant", msg.content, "assistant");
+                
+                // Auto-generate speech if enabled
+                if (document.getElementById('autoPlay').checked) {
+                    generateSpeech(msg.content);
+                }
+                
+                // Add AI insights
+                updateAIInsights(msg.content);
+            }
+        });
+
+        window.Poe.registerHandler("speech-handler", (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === "error") {
+                showNotification("Speech generation failed: " + msg.statusText, "error");
+            } else if (msg.status === "complete") {
+                if (msg.attachments && msg.attachments.length > 0) {
+                    const audioUrl = msg.attachments[0].url;
+                    lastAudioResponse = audioUrl;
+                    playAudio(audioUrl);
+                    document.getElementById('playLastResponse').disabled = false;
+                }
+            }
+        });
+
+        // Voice recording functionality
+        async function initializeVoiceRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+                
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    audioChunks = [];
+                    await processVoiceInput(audioBlob);
+                };
+                
+                return true;
+            } catch (error) {
+                showNotification("Microphone access denied. Please use text input.", "warning");
+                return false;
+            }
+        }
+
+        async function toggleVoiceRecording() {
+            if (!mediaRecorder) {
+                const initialized = await initializeVoiceRecording();
+                if (!initialized) return;
+            }
+
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        function startRecording() {
+            isRecording = true;
+            audioChunks = [];
+            mediaRecorder.start();
+            
+            voiceStatus.textContent = "Listening... Speak now";
+            voiceVisualizer.classList.remove('hidden');
+            pulseRing.classList.remove('hidden');
+            voiceBtn.classList.add('scale-110');
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            mediaRecorder.stop();
+            
+            voiceStatus.textContent = "Processing your voice...";
+            voiceVisualizer.classList.add('hidden');
+            pulseRing.classList.add('hidden');
+            voiceBtn.classList.remove('scale-110');
+            
+            showProcessing("Converting speech to text...");
+        }
+
+        async function processVoiceInput(audioBlob) {
+            try {
+                // Convert audio to text using Web Speech API or send to speech recognition service
+                // For demo purposes, we'll simulate speech recognition
+                updateProcessingStep("Converting speech to text...");
+                
+                // Simulate speech recognition delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // For demo, we'll use a sample text. In real implementation, 
+                // you would use a speech-to-text service
+                const transcribedText = await simulateSpeechRecognition();
+                
+                if (transcribedText) {
+                    addToConversation("You", transcribedText, "user");
+                    await sendMessageToAI(transcribedText);
+                } else {
+                    hideProcessing();
+                    showNotification("Could not understand the audio. Please try again.", "warning");
+                }
+                
+            } catch (error) {
+                hideProcessing();
+                showNotification("Error processing voice input: " + error.message, "error");
+            }
+            
+            voiceStatus.textContent = "Click to start voice conversation";
+        }
+
+        async function simulateSpeechRecognition() {
+            // This is a demo simulation. In a real app, you'd integrate with:
+            // - Web Speech API
+            // - Google Speech-to-Text
+            // - Azure Speech Services
+            // - AWS Transcribe
+            
+            const samplePhrases = [
+                "Hello, can you help me schedule a meeting for tomorrow?",
+                "What are the latest trends in AI technology?",
+                "Can you summarize my notes from today's meeting?",
+                "I need help brainstorming ideas for my project",
+                "What's the weather like today?",
+                "Create a new notebook for my research notes"
+            ];
+            
+            return samplePhrases[Math.floor(Math.random() * samplePhrases.length)];
+        }
+
+        async function sendMessageToAI(message) {
+            try {
+                updateProcessingStep("Thinking...");
+                
+                await window.Poe.sendUserMessage(
+                    `@GPT-4o ${message}`,
+                    {
+                        handler: "chat-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                hideProcessing();
+                showNotification("Error: " + err.message, "error");
+            }
+        }
+
+        async function generateSpeech(text) {
+            try {
+                const voice = document.getElementById('voiceSelect').value;
+                const speed = document.getElementById('speechSpeed').value;
+                
+                await window.Poe.sendUserMessage(
+                    `@ElevenLabs-v2.5-Turbo ${text} --voice ${voice}`,
+                    {
+                        handler: "speech-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                showNotification("Speech generation failed: " + err.message, "error");
+            }
+        }
+
+        function playAudio(url) {
+            const audio = new Audio(url);
+            const speed = parseFloat(document.getElementById('speechSpeed').value);
+            audio.playbackRate = speed;
+            audio.play().catch(err => {
+                showNotification("Audio playback failed", "error");
+            });
+        }
+
+        // Conversation management
+        function addToConversation(sender, message, type) {
+            conversationHistory.push({ sender, message, type, timestamp: new Date() });
+            updateConversationDisplay();
+        }
+
+        function updateLastAssistantMessage(content) {
+            // Update the last assistant message during streaming
+            const lastMessage = conversationHistory[conversationHistory.length - 1];
+            if (lastMessage && lastMessage.type === 'assistant') {
+                lastMessage.message = content;
+            } else {
+                conversationHistory.push({ 
+                    sender: "Assistant", 
+                    message: content, 
+                    type: "assistant", 
+                    timestamp: new Date() 
+                });
+            }
+            updateConversationDisplay();
+        }
+
+        function updateConversationDisplay() {
+            if (conversationHistory.length === 0) {
+                conversationDiv.innerHTML = '<div class="text-gray-500 dark:text-gray-400 text-center py-8">Start a conversation to see the history here</div>';
+                return;
+            }
+
+            conversationDiv.innerHTML = conversationHistory.map(item => {
+                const isUser = item.type === 'user';
+                const isError = item.type === 'error';
+                
+                return `
+                    <div class="flex ${isUser ? 'justify-end' : 'justify-start'} mb-4">
+                        <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                            isUser 
+                                ? 'bg-primary text-white' 
+                                : isError 
+                                    ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+                                    : 'bg-gray-100 dark:bg-gray-700'
+                        }">
+                            <div class="font-medium text-sm mb-1">${item.sender}</div>
+                            <div class="text-sm">${item.message}</div>
+                            <div class="text-xs opacity-70 mt-1">${item.timestamp.toLocaleTimeString()}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            conversationDiv.scrollTop = conversationDiv.scrollHeight;
+        }
+
+        // Notebook management
+        function loadNotebooks() {
+            const notebookList = document.getElementById('notebookList');
+            notebookList.innerHTML = notebooks.map(notebook => `
+                <div class="notebook-item p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${currentNotebook && currentNotebook.id === notebook.id ? 'bg-primary/10 border-primary' : ''}" data-id="${notebook.id}">
+                    <div class="font-medium text-sm">${notebook.title}</div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400">${notebook.created}</div>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.notebook-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const id = parseInt(item.dataset.id);
+                    selectNotebook(id);
+                });
+            });
+        }
+
+        function selectNotebook(id) {
+            currentNotebook = notebooks.find(n => n.id === id);
+            if (currentNotebook) {
+                document.getElementById('notebookTitle').textContent = currentNotebook.title;
+                document.getElementById('noteContent').value = currentNotebook.content;
+                document.getElementById('activeNotebook').classList.remove('hidden');
+                loadNotebooks(); // Refresh to show selection
+            }
+        }
+
+        function createNewNotebook() {
+            const title = prompt("Enter notebook title:");
+            if (title && title.trim()) {
+                const newNotebook = {
+                    id: Date.now(),
+                    title: title.trim(),
+                    content: '',
+                    created: new Date().toISOString().split('T')[0]
+                };
+                notebooks.unshift(newNotebook);
+                loadNotebooks();
+                selectNotebook(newNotebook.id);
+            }
+        }
+
+        function saveCurrentNote() {
+            if (currentNotebook) {
+                currentNotebook.content = document.getElementById('noteContent').value;
+                showNotification("Note saved successfully!", "success");
+            }
+        }
+
+        function deleteCurrentNote() {
+            if (currentNotebook) {
+                if (confirm(`Are you sure you want to delete "${currentNotebook.title}"?`)) {
+                    notebooks = notebooks.filter(n => n.id !== currentNotebook.id);
+                    currentNotebook = null;
+                    document.getElementById('activeNotebook').classList.add('hidden');
+                    loadNotebooks();
+                    showNotification("Notebook deleted", "success");
+                }
+            }
+        }
+
+        // Quick actions
+        const quickActions = {
+            schedule: "Help me schedule a meeting for tomorrow at 2 PM with the development team",
+            email: "Draft a professional email to introduce our new product features",
+            brainstorm: "Let's brainstorm creative ideas for improving user engagement",
+            research: "Research the latest trends in artificial intelligence and machine learning"
+        };
+
+        function handleQuickAction(action) {
+            const message = quickActions[action];
+            if (message) {
+                textInput.value = message;
+                sendTextMessage();
+            }
+        }
+
+        async function sendTextMessage() {
+            const message = textInput.value.trim();
+            if (!message) return;
+
+            addToConversation("You", message, "user");
+            textInput.value = '';
+            
+            await sendMessageToAI(message);
+        }
+
+        function updateAIInsights(response) {
+            const insights = document.getElementById('aiInsights');
+            const insight = `
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-3 text-sm">
+                    <div class="font-medium mb-1">💡 Key Insight</div>
+                    <div class="text-gray-600 dark:text-gray-400">${response.substring(0, 100)}${response.length > 100 ? '...' : ''}</div>
+                </div>
+            `;
+            insights.innerHTML = insight + insights.innerHTML;
+        }
+
+        // Utility functions
+        function showProcessing(message = "Processing...") {
+            processingText.textContent = message;
+            processingModal.classList.remove('hidden');
+        }
+
+        function hideProcessing() {
+            processingModal.classList.add('hidden');
+        }
+
+        function updateProcessingStep(step) {
+            document.getElementById('processingStep').textContent = step;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-transform duration-300 translate-x-full`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Event listeners
+        voiceBtn.addEventListener('click', toggleVoiceRecording);
+        sendTextBtn.addEventListener('click', sendTextMessage);
+        textInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendTextMessage();
+            }
+        });
+
+        document.getElementById('playLastResponse').addEventListener('click', () => {
+            if (lastAudioResponse) {
+                playAudio(lastAudioResponse);
+            }
+        });
+
+        document.getElementById('clearConversation').addEventListener('click', () => {
+            conversationHistory = [];
+            updateConversationDisplay();
+            showNotification("Conversation cleared", "success");
+        });
+
+        document.getElementById('createNotebook').addEventListener('click', createNewNotebook);
+        document.getElementById('saveNote').addEventListener('click', saveCurrentNote);
+        document.getElementById('deleteNote').addEventListener('click', deleteCurrentNote);
+
+        document.querySelectorAll('.quick-action').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const action = btn.dataset.action;
+                handleQuickAction(action);
+            });
+        });
+
+        // Initialize the app
+        loadNotebooks();
+        updateConversationDisplay();
+    </script>
+</body>
+</html>

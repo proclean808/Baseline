@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Ecosystem Knowledge Graph</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+:root {
+  --bg-primary: #f5f3ef;
+  --bg-secondary: #ebe8e2;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fafaf8;
+  --text-primary: #1a1a22;
+  --text-secondary: #4a4a5a;
+  --text-muted: #8a8a9a;
+  --border: #d8d5ce;
+  --border-subtle: #e8e5de;
+  --accent-neo: #e07a2f;
+  --accent-neo-glow: rgba(224, 122, 47, 0.2);
+  --accent-navam: #6d5ce0;
+  --accent-navam-glow: rgba(109, 92, 224, 0.2);
+  --accent-shared: #2fb88e;
+  --accent-shared-glow: rgba(47, 184, 142, 0.2);
+  --node-model: #e05f7a;
+  --node-framework: #5faae0;
+  --node-tool: #e0a72f;
+  --node-product: #5fe0b8;
+  --node-concept: #b05fe0;
+  --node-company: #e0742f;
+  --node-accelerator: #2fa8e0;
+  --node-cloud: #88b04b;
+  --link-color: rgba(120, 120, 140, 0.15);
+  --link-active: rgba(120, 120, 140, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'DM Sans', sans-serif;
+}
+
+.dark {
+  --bg-primary: #121218;
+  --bg-secondary: #1a1a24;
+  --bg-card: #1e1e2a;
+  --bg-card-hover: #24243a;
+  --text-primary: #e8e6f0;
+  --text-secondary: #a0a0b8;
+  --text-muted: #606078;
+  --border: #2a2a3a;
+  --border-subtle: #222233;
+  --accent-neo: #f09040;
+  --accent-neo-glow: rgba(240, 144, 64, 0.15);
+  --accent-navam: #8070f0;
+  --accent-navam-glow: rgba(128, 112, 240, 0.12);
+  --accent-shared: #40d8a0;
+  --accent-shared-glow: rgba(64, 216, 160, 0.12);
+  --link-color: rgba(140, 140, 170, 0.08);
+  --link-active: rgba(140, 140, 170, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* ─── LAYOUT ─── */
+.app {
+  display: flex; flex-direction: column;
+  width: 100%; height: 100%;
+}
+
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.topbar-brand {
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-neo), var(--accent-navam));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: #fff; font-weight: 700;
+}
+
+.brand-title {
+  font-size: 15px; font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 10px; color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.search-wrap {
+  flex: 1; max-width: 380px;
+  position: relative;
+}
+
+.search-wrap i {
+  position: absolute; left: 12px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted); font-size: 13px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-family: var(--font-sans);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--accent-navam);
+  box-shadow: 0 0 0 3px var(--accent-navam-glow);
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+.topbar-actions {
+  display: flex; gap: 6px; flex-shrink: 0;
+}
+
+.btn-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px;
+  transition: all 0.15s;
+}
+
+.btn-icon:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn-icon.active {
+  background: var(--accent-navam);
+  color: #fff;
+  border-color: var(--accent-navam);
+}
+
+/* ─── MAIN AREA ─── */
+.main-area {
+  display: flex; flex: 1; min-height: 0;
+  position: relative;
+}
+
+/* ─── SIDE PANEL ─── */
+.side-panel {
+  width: 280px; flex-shrink: 0;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: margin-left 0.3s ease, opacity 0.3s ease;
+}
+
+.side-panel.hidden {
+  margin-left: -280px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.panel-title {
+  font-size: 12px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.filter-chips {
+  padding: 10px 14px;
+  display: flex; flex-wrap: wrap; gap: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.chip .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+
+.chip.active {
+  border-color: transparent;
+  color: #fff;
+}
+
+.chip[data-source="neosignal"].active { background: var(--accent-neo); }
+.chip[data-source="navam"].active { background: var(--accent-navam); }
+.chip[data-source="shared"].active { background: var(--accent-shared); }
+.chip[data-type="model"].active { background: var(--node-model); }
+.chip[data-type="framework"].active { background: var(--node-framework); }
+.chip[data-type="tool"].active { background: var(--node-tool); }
+.chip[data-type="product"].active { background: var(--node-product); }
+.chip[data-type="concept"].active { background: var(--node-concept); }
+.chip[data-type="company"].active { background: var(--node-company); }
+.chip[data-type="accelerator"].active { background: var(--node-accelerator); }
+.chip[data-type="cloud"].active { background: var(--node-cloud); }
+
+/* ─── METRICS ─── */
+.metrics-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.metrics-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.metric-card {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 20px; font-weight: 600;
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 10px; color: var(--text-muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── LEGEND ─── */
+.legend-list {
+  flex: 1; overflow-y: auto;
+  padding: 10px 14px;
+}
+
+.legend-group-title {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-top: 10px;
+}
+
+.legend-group-title:first-child { margin-top: 0; }
+
+.legend-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+
+.legend-item:hover .legend-label { color: var(--text-primary); }
+
+.legend-swatch {
+  width: 10px; height: 10px;
+  border-radius: 3px; flex-shrink: 0;
+}
+
+.legend-label {
+  font-size: 12px; color: var(--text-secondary);
+  transition: color 0.15s;
+}
+
+.legend-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ─── GRAPH CANVAS ─── */
+.graph-container {
+  flex: 1; position: relative;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.graph-container svg {
+  width: 100%; height: 100%;
+}
+
+/* Graph elements */
+.node-group { cursor: pointer; }
+.node-group:hover .node-circle { filter: brightness(1.15); }
+
+.node-circle {
+  transition: filter 0.2s;
+}
+
+.node-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  fill: var(--text-primary);
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.link-line {
+  stroke: var(--link-color);
+  stroke-linecap: round;
+  transition: stroke 0.2s, stroke-width 0.2s;
+}
+
+.link-line.highlighted {
+  stroke: var(--link-active);
+}
+
+/* ─── TOOLTIP ─── */
+.graph-tooltip {
+  position: fixed;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 500;
+  max-width: 260px;
+}
+
+.graph-tooltip.visible { opacity: 1; }
+
+.tooltip-name {
+  font-size: 13px; font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.tooltip-type {
+  font-size: 10px; font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.tooltip-desc {
+  font-size: 11px; color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.tooltip-meta {
+  display: flex; gap: 12px;
+  margin-top: 6px; padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tooltip-stat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.tooltip-stat span { color: var(--text-muted); font-size: 10px; }
+
+/* ─── DETAIL PANEL ─── */
+.detail-panel {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 320px;
+  background: var(--bg-card);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 24px rgba(0,0,0,0.06);
+  z-index: 200;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.dark .detail-panel { box-shadow: -4px 0 24px rgba(0,0,0,0.3); }
+
+.detail-panel.open { transform: translateX(0); }
+
+.detail-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+
+.detail-close {
+  width: 28px; height: 28px;
+  border-radius: 6px; border: none;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.detail-close:hover { background: var(--border); color: var(--text-primary); }
+
+.detail-node-name {
+  font-size: 18px; font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.detail-node-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+  margin-top: 6px;
+}
+
+.detail-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+}
+
+.detail-section-title {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+
+.detail-section-title:first-child { margin-top: 0; }
+
+.detail-desc {
+  font-size: 13px; line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.detail-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.detail-stat {
+  padding: 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.detail-stat-value {
+  font-family: var(--font-mono);
+  font-size: 18px; font-weight: 600;
+}
+
+.detail-stat-label {
+  font-size: 10px; color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.detail-connections {
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+.conn-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.conn-item:hover { background: var(--bg-secondary); }
+
+.conn-dot {
+  width: 8px; height: 8px;
+  border-radius: 3px; flex-shrink: 0;
+}
+
+.conn-name {
+  font-size: 12px; font-weight: 500;
+  flex: 1;
+}
+
+.conn-rel {
+  font-size: 10px; color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ─── BOTTOM BAR (zoom) ─── */
+.bottom-bar {
+  position: absolute;
+  bottom: 12px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+}
+
+.zoom-btn {
+  width: 32px; height: 32px;
+  border: none; border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.zoom-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+.zoom-level {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 40px;
+  text-align: center;
+}
+
+/* ─── SOURCE BADGES ─── */
+.source-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 9px; font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.source-badge.neo {
+  background: var(--accent-neo-glow);
+  color: var(--accent-neo);
+}
+
+.source-badge.navam {
+  background: var(--accent-navam-glow);
+  color: var(--accent-navam);
+}
+
+.source-badge.shared {
+  background: var(--accent-shared-glow);
+  color: var(--accent-shared);
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .side-panel { display: none; }
+  .detail-panel { width: 100%; }
+  .topbar { padding: 8px 10px; gap: 8px; }
+  .brand-title { font-size: 13px; }
+  .brand-sub { display: none; }
+  .search-wrap { max-width: none; }
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in { animation: fadeIn 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon"><i class="fas fa-project-diagram" style="font-size:14px"></i></div>
+      <div>
+        <div class="brand-title">AI Ecosystem Graph</div>
+        <div class="brand-sub">NeoSignal &times; Navam</div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search nodes&hellip;">
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon active" id="togglePanel" title="Toggle sidebar"><i class="fas fa-layer-group"></i></button>
+      <button class="btn-icon" id="resetBtn" title="Reset view"><i class="fas fa-expand"></i></button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <!-- SIDE PANEL -->
+    <div class="side-panel" id="sidePanel">
+      <div class="panel-header">
+        <span class="panel-title">Filters</span>
+        <span style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono)" id="nodeCount"></span>
+      </div>
+
+      <!-- Source filters -->
+      <div class="filter-chips" id="sourceFilters"></div>
+
+      <!-- Type filters -->
+      <div class="filter-chips" id="typeFilters"></div>
+
+      <!-- Metrics -->
+      <div class="metrics-section">
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend-list" id="legendList"></div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="graph-container" id="graphContainer">
+      <svg id="graphSvg"></svg>
+      <!-- Zoom controls -->
+      <div class="bottom-bar">
+        <button class="zoom-btn" id="zoomOut"><i class="fas fa-minus"></i></button>
+        <span class="zoom-level" id="zoomLevel">100%</span>
+        <button class="zoom-btn" id="zoomIn"><i class="fas fa-plus"></i></button>
+        <button class="zoom-btn" id="zoomFit"><i class="fas fa-compress-arrows-alt"></i></button>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-header">
+        <div>
+          <div class="detail-node-name" id="detailName"></div>
+          <div class="detail-node-badge" id="detailBadge"></div>
+        </div>
+        <button class="detail-close" id="detailClose"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="detail-body" id="detailBody"></div>
+    </div>
+
+    <!-- TOOLTIP -->
+    <div class="graph-tooltip" id="tooltip">
+      <div class="tooltip-name" id="tooltipName"></div>
+      <div class="tooltip-type" id="tooltipType"></div>
+      <div class="tooltip-desc" id="tooltipDesc"></div>
+      <div class="tooltip-meta" id="tooltipMeta"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DARK MODE
+   ═══════════════════════════════════════════ */
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(event) {
+  if (event.matches) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+});
+
+/* ═══════════════════════════════════════════
+   KNOWLEDGE GRAPH DATA
+   ═══════════════════════════════════════════ */
+var graphData = {
+  nodes: [
+    // ── COMPANIES ──
+    { id: "neosignal", label: "NeoSignal", type: "company", source: "neosignal", desc: "AI Infrastructure Intelligence platform. Track, compare, and build with the latest AI models, accelerators, cloud providers, and frameworks. Real-time market signals and compatibility analysis.", url: "https://neosignal.io", score: 95 },
+    { id: "navam", label: "Navam", type: "company", source: "navam", desc: "AI product studio \u2014 fork working code, customize, and ship in days. Battle-tested multi-agent systems with full documentation, 90%+ test coverage, BSL-1.1 licensed.", url: "https://www.navam.io", score: 92 },
+    { id: "google", label: "Google DeepMind", type: "company", source: "shared", desc: "Leading AI research lab behind Gemini models and DeepMind breakthroughs.", score: 98 },
+    { id: "openai", label: "OpenAI", type: "company", source: "shared", desc: "Creator of GPT series, o3 reasoning models, and Sora video generation.", score: 97 },
+    { id: "anthropic", label: "Anthropic", type: "company", source: "shared", desc: "AI safety company building Claude model family. Claude Opus 4.5 first to break 80% on SWE-bench.", score: 96 },
+    { id: "meta", label: "Meta AI", type: "company", source: "shared", desc: "Open-source AI leader with LLaMA models and contributions to agentic reasoning research.", score: 90 },
+    { id: "nvidia", label: "NVIDIA", type: "company", source: "neosignal", desc: "Dominant GPU manufacturer and AI accelerator provider. Blackwell architecture powers frontier training.", score: 97 },
+    { id: "xai", label: "xAI", type: "company", source: "shared", desc: "Elon Musk's AI company building Grok models for complex reasoning tasks.", score: 85 },
+
+    // ── MODELS (NeoSignal tracked) ──
+    { id: "gemini3pro", label: "Gemini 3 Pro", type: "model", source: "neosignal", desc: "Google's state-of-the-art model. ELO 1,490. Excels at math, coding, and long-horizon agent tasks. 1M context window.", score: 99, elo: 1490 },
+    { id: "gpt52", label: "GPT-5.2", type: "model", source: "neosignal", desc: "OpenAI's latest. ELO 1,486. Handles long contexts and multi-step tasks with 400K token window.", score: 98, elo: 1486 },
+    { id: "claude_opus", label: "Claude Opus 4.5", type: "model", source: "shared", desc: "Anthropic's flagship. First to break 80% on SWE-bench Verified (80.9%). 1M context, customizable output effort.", score: 96 },
+    { id: "grok4", label: "Grok 4", type: "model", source: "neosignal", desc: "xAI's most intelligent model. State-of-the-art coding, reasoning, and complex multi-step tasks. 256K context.", score: 88 },
+    { id: "claude_sonnet", label: "Claude Sonnet 4.5", type: "model", source: "shared", desc: "Anthropic's balanced model. Customizable thinking budget up to 32K tokens. 200K context window.", score: 90 },
+    { id: "gemini3flash", label: "Gemini 3 Flash", type: "model", source: "neosignal", desc: "Google's fast & affordable model. Exceptional world knowledge and multimodal understanding at lower cost.", score: 87 },
+
+    // ── PRODUCTS (Navam) ──
+    { id: "lattice", label: "Lattice", type: "product", source: "navam", desc: "Agentic AI lab assistant for research engineers, platform leads, and CTOs. Grounded recommendations with full citations for AI infrastructure decisions.", techStack: "Python, LangGraph, Anthropic, Vue" },
+    { id: "sentinel", label: "Sentinel", type: "product", source: "navam", desc: "Click-to-add visual canvas for AI agent testing. React Flow 12.3, real-time YAML generation, type-safe Pydantic DSL. 473 tests, 68 components.", techStack: "React, TypeScript, Python, Tauri" },
+    { id: "navam_invest", label: "Navam Invest", type: "product", source: "navam", desc: "10-agent AI investment intelligence system with LangGraph orchestration, streaming TUI, and intelligent caching. Professional-grade analysis for retail investors.", techStack: "Python, Anthropic, PostgreSQL" },
+    { id: "moments", label: "Moments", type: "product", source: "navam", desc: "Next.js dashboard with D3.js force-directed graphs, three-tier analytics, and correlation matrix. 237+ entities, 1,814 relationships.", techStack: "Next.js, React, TypeScript, D3.js" },
+    { id: "command", label: "Command", type: "product", source: "navam", desc: "AI-powered terminal productivity tool. Frontier LLMs directly in your command line with markdown-based automation.", techStack: "Python, Multi-provider LLM" },
+    { id: "memo", label: "Memo", type: "product", source: "navam", desc: "AI browsing companion with multi-provider support, YouTube integration, and privacy-first design. Local Ollama support.", techStack: "Browser Extension, Multi-AI" },
+
+    // ── TOOLS (NeoSignal) ──
+    { id: "parallelism", label: "Parallelism Advisor", type: "tool", source: "neosignal", desc: "Optimize tensor, pipeline, and data parallelism for large model training and inference." },
+    { id: "kg_tool", label: "Knowledge Graph", type: "tool", source: "neosignal", desc: "Explore entity relationships across the AI infrastructure ecosystem." },
+    { id: "serving_engine", label: "Serving Engine Advisor", type: "tool", source: "neosignal", desc: "Find the optimal inference engine for your model serving needs." },
+    { id: "roi_calc", label: "Enterprise AI ROI", type: "tool", source: "neosignal", desc: "Quantify AI investment returns with comprehensive cost-benefit analysis." },
+    { id: "reasoning_advisor", label: "Reasoning Strategy", type: "tool", source: "neosignal", desc: "Optimize LLM reasoning approaches for specific task requirements." },
+    { id: "vibe_calc", label: "Vibe Calculator", type: "tool", source: "neosignal", desc: "localhost:app to Production reality check. Estimate real-world deployment costs." },
+
+    // ── FRAMEWORKS ──
+    { id: "langgraph", label: "LangGraph", type: "framework", source: "shared", desc: "Multi-agent orchestration framework. Used by Navam products and tracked by NeoSignal for agent capabilities." },
+    { id: "d3js", label: "D3.js", type: "framework", source: "shared", desc: "Data visualization library powering force-directed graphs in both NeoSignal's knowledge graph tool and Navam's Moments dashboard." },
+    { id: "react", label: "React", type: "framework", source: "navam", desc: "Frontend library used across Navam products including Sentinel (React Flow 12.3) and Moments." },
+    { id: "nextjs", label: "Next.js", type: "framework", source: "navam", desc: "Full-stack React framework powering Navam's Moments dashboard." },
+    { id: "sglang", label: "SGLang", type: "framework", source: "neosignal", desc: "Inference framework achieving 64x RAG throughput via RadixAttention. Key NeoSignal signal." },
+    { id: "vllm", label: "vLLM", type: "framework", source: "neosignal", desc: "High-throughput LLM serving engine tracked by NeoSignal for inference optimization." },
+
+    // ── CONCEPTS ──
+    { id: "agentic_reasoning", label: "Agentic Reasoning", type: "concept", source: "shared", desc: "Multi-agent collaboration frontier. UIUC, Meta, Amazon, Google DeepMind survey identifies three capability layers: foundational, self-evolving, and collective.", score: 82 },
+    { id: "knowledge_graphs", label: "Knowledge Graphs", type: "concept", source: "shared", desc: "Entity-relationship networks for AI infrastructure intelligence. Core to both NeoSignal's tools and Navam's Moments product." },
+    { id: "vibe_coding", label: "Vibe Coding", type: "concept", source: "navam", desc: "Development philosophy: humans focus on strategic direction while AI handles implementation. Core to Navam's product approach." },
+    { id: "model_comparison", label: "Model Comparison", type: "concept", source: "neosignal", desc: "Systematic evaluation of frontier AI models using ELO ratings, benchmarks, and compatibility analysis." },
+    { id: "multi_agent", label: "Multi-Agent Systems", type: "concept", source: "shared", desc: "Coordinated AI agent architectures. Navam builds them; NeoSignal tracks and analyzes the ecosystem." },
+    { id: "infra_intel", label: "Infrastructure Intelligence", type: "concept", source: "neosignal", desc: "Real-time market signals about AI infrastructure: models, accelerators, cloud providers, and frameworks." },
+    { id: "fork_ship", label: "Fork & Ship", type: "concept", source: "navam", desc: "Navam's core value: battle-tested reference implementations you can fork, customize with vibe coding, and ship in days." },
+
+    // ── AGENTS ──
+    { id: "claude_code", label: "Claude Code", type: "tool", source: "shared", desc: "Anthropic's agentic coding agent. NeoSignal score: 92. Used for complex multi-step coding tasks.", score: 92 },
+    { id: "writer_agent", label: "Writer Action Agent", type: "tool", source: "neosignal", desc: "Leads GAIA Level 3 at 61%, surpassing Manus AI (57.7%) and OpenAI Deep Research (47.6%).", score: 91 },
+
+    // ── ACCELERATORS ──
+    { id: "blackwell", label: "Blackwell GPU", type: "accelerator", source: "neosignal", desc: "NVIDIA's latest GPU architecture for frontier AI training and inference." },
+    { id: "tpu_v5", label: "TPU v5", type: "accelerator", source: "neosignal", desc: "Google's custom AI accelerator. Optimized for large-scale model training." },
+
+    // ── CLOUD ──
+    { id: "aws", label: "AWS", type: "cloud", source: "neosignal", desc: "Amazon Web Services. Leading cloud provider for AI workloads." },
+    { id: "gcp", label: "Google Cloud", type: "cloud", source: "neosignal", desc: "Google Cloud Platform. Native integration with TPUs and Gemini models." },
+    { id: "azure", label: "Azure", type: "cloud", source: "neosignal", desc: "Microsoft Azure. Deep OpenAI integration and enterprise AI services." }
+  ],
+
+  links: [
+    // NeoSignal internal relationships
+    { source: "neosignal", target: "gemini3pro", rel: "tracks" },
+    { source: "neosignal", target: "gpt52", rel: "tracks" },
+    { source: "neosignal", target: "claude_opus", rel: "tracks" },
+    { source: "neosignal", target: "grok4", rel: "tracks" },
+    { source: "neosignal", target: "claude_sonnet", rel: "tracks" },
+    { source: "neosignal", target: "gemini3flash", rel: "tracks" },
+    { source: "neosignal", target: "parallelism", rel: "provides" },
+    { source: "neosignal", target: "kg_tool", rel: "provides" },
+    { source: "neosignal", target: "serving_engine", rel: "provides" },
+    { source: "neosignal", target: "roi_calc", rel: "provides" },
+    { source: "neosignal", target: "reasoning_advisor", rel: "provides" },
+    { source: "neosignal", target: "vibe_calc", rel: "provides" },
+    { source: "neosignal", target: "infra_intel", rel: "defines" },
+    { source: "neosignal", target: "model_comparison", rel: "enables" },
+
+    // Navam internal relationships
+    { source: "navam", target: "lattice", rel: "builds" },
+    { source: "navam", target: "sentinel", rel: "builds" },
+    { source: "navam", target: "navam_invest", rel: "builds" },
+    { source: "navam", target: "moments", rel: "builds" },
+    { source: "navam", target: "command", rel: "builds" },
+    { source: "navam", target: "memo", rel: "builds" },
+    { source: "navam", target: "vibe_coding", rel: "practices" },
+    { source: "navam", target: "fork_ship", rel: "enables" },
+
+    // Product to Framework connections
+    { source: "lattice", target: "langgraph", rel: "uses" },
+    { source: "sentinel", target: "react", rel: "uses" },
+    { source: "navam_invest", target: "langgraph", rel: "uses" },
+    { source: "moments", target: "d3js", rel: "uses" },
+    { source: "moments", target: "nextjs", rel: "uses" },
+    { source: "moments", target: "react", rel: "uses" },
+    { source: "moments", target: "knowledge_graphs", rel: "implements" },
+
+    // Company to Model connections
+    { source: "google", target: "gemini3pro", rel: "develops" },
+    { source: "google", target: "gemini3flash", rel: "develops" },
+    { source: "openai", target: "gpt52", rel: "develops" },
+    { source: "anthropic", target: "claude_opus", rel: "develops" },
+    { source: "anthropic", target: "claude_sonnet", rel: "develops" },
+    { source: "anthropic", target: "claude_code", rel: "develops" },
+    { source: "xai", target: "grok4", rel: "develops" },
+
+    // Cross-platform connections (NeoSignal and Navam synergy)
+    { source: "kg_tool", target: "knowledge_graphs", rel: "implements" },
+    { source: "kg_tool", target: "d3js", rel: "uses" },
+    { source: "lattice", target: "infra_intel", rel: "leverages" },
+    { source: "lattice", target: "claude_sonnet", rel: "powered by" },
+    { source: "navam_invest", target: "claude_opus", rel: "powered by" },
+    { source: "sentinel", target: "multi_agent", rel: "tests" },
+
+    // Concept connections
+    { source: "agentic_reasoning", target: "multi_agent", rel: "enables" },
+    { source: "multi_agent", target: "langgraph", rel: "orchestrated by" },
+    { source: "vibe_coding", target: "fork_ship", rel: "enables" },
+    { source: "claude_code", target: "agentic_reasoning", rel: "embodies" },
+    { source: "writer_agent", target: "agentic_reasoning", rel: "advances" },
+
+    // Accelerator and Cloud
+    { source: "nvidia", target: "blackwell", rel: "manufactures" },
+    { source: "google", target: "tpu_v5", rel: "develops" },
+    { source: "aws", target: "blackwell", rel: "hosts" },
+    { source: "gcp", target: "tpu_v5", rel: "hosts" },
+    { source: "azure", target: "gpt52", rel: "serves" },
+    { source: "neosignal", target: "blackwell", rel: "tracks" },
+    { source: "neosignal", target: "tpu_v5", rel: "tracks" },
+    { source: "neosignal", target: "aws", rel: "tracks" },
+    { source: "neosignal", target: "gcp", rel: "tracks" },
+    { source: "neosignal", target: "azure", rel: "tracks" },
+    { source: "neosignal", target: "sglang", rel: "tracks" },
+    { source: "neosignal", target: "vllm", rel: "tracks" },
+    { source: "neosignal", target: "claude_code", rel: "tracks" },
+    { source: "neosignal", target: "writer_agent", rel: "tracks" },
+
+    // Framework connections
+    { source: "serving_engine", target: "vllm", rel: "evaluates" },
+    { source: "serving_engine", target: "sglang", rel: "evaluates" },
+    { source: "parallelism", target: "blackwell", rel: "optimizes for" },
+
+    // Meta connections
+    { source: "meta", target: "agentic_reasoning", rel: "researches" },
+    { source: "google", target: "agentic_reasoning", rel: "researches" }
+  ]
+};
+
+/* ═══════════════════════════════════════════
+   GRAPH COLORS AND CONFIGURATION
+   ═══════════════════════════════════════════ */
+var typeColors = {
+  model: "var(--node-model)",
+  framework: "var(--node-framework)",
+  tool: "var(--node-tool)",
+  product: "var(--node-product)",
+  concept: "var(--node-concept)",
+  company: "var(--node-company)",
+  accelerator: "var(--node-accelerator)",
+  cloud: "var(--node-cloud)"
+};
+
+var typeRawColors = {
+  model: "#e05f7a",
+  framework: "#5faae0",
+  tool: "#e0a72f",
+  product: "#5fe0b8",
+  concept: "#b05fe0",
+  company: "#e0742f",
+  accelerator: "#2fa8e0",
+  cloud: "#88b04b"
+};
+
+var sourceLabels = {
+  neosignal: "NeoSignal",
+  navam: "Navam",
+  shared: "Shared"
+};
+
+/* ═══════════════════════════════════════════
+   APP STATE
+   ═══════════════════════════════════════════ */
+var state = {
+  activeSources: new Set(["neosignal", "navam", "shared"]),
+  activeTypes: new Set(Object.keys(typeColors)),
+  searchQuery: "",
+  selectedNode: null,
+  hoveredNode: null,
+  panelOpen: true
+};
+
+/* ═══════════════════════════════════════════
+   COMPUTE GRAPH METRICS
+   ═══════════════════════════════════════════ */
+function computeDegree(nodes, links) {
+  var deg = {};
+  nodes.forEach(function(n) { deg[n.id] = 0; });
+  links.forEach(function(l) {
+    var s = typeof l.source === "object" ? l.source.id : l.source;
+    var t = typeof l.target === "object" ? l.target.id : l.target;
+    if (deg[s] !== undefined) deg[s]++;
+    if (deg[t] !== undefined) deg[t]++;
+  });
+  return deg;
+}
+
+function computeBetweenness(nodes, links) {
+  var ids = nodes.map(function(n) { return n.id; });
+  var adj = {};
+  ids.forEach(function(id) { adj[id] = []; });
+  links.forEach(function(l) {
+    var s = typeof l.source === "object" ? l.source.id : l.source;
+    var t = typeof l.target === "object" ? l.target.id : l.target;
+    if (adj[s]) adj[s].push(t);
+    if (adj[t]) adj[t].push(s);
+  });
+
+  var bc = {};
+  ids.forEach(function(id) { bc[id] = 0; });
+
+  ids.forEach(function(src) {
+    var stack = [];
+    var pred = {};
+    var sigma = {};
+    var dist = {};
+    var delta = {};
+    ids.forEach(function(id) { pred[id] = []; sigma[id] = 0; dist[id] = -1; delta[id] = 0; });
+    sigma[src] = 1; dist[src] = 0;
+    var queue = [src];
+    while (queue.length) {
+      var v = queue.shift();
+      stack.push(v);
+      (adj[v] || []).forEach(function(w) {
+        if (dist[w] < 0) { queue.push(w); dist[w] = dist[v] + 1; }
+        if (dist[w] === dist[v] + 1) { sigma[w] += sigma[v]; pred[w].push(v); }
+      });
+    }
+    while (stack.length) {
+      var w = stack.pop();
+      pred[w].forEach(function(v2) { delta[v2] += (sigma[v2] / sigma[w]) * (1 + delta[w]); });
+      if (w !== src) bc[w] += delta[w];
+    }
+  });
+
+  var n = ids.length;
+  var norm = n > 2 ? (n - 1) * (n - 2) : 1;
+  ids.forEach(function(id) { bc[id] /= norm; });
+  return bc;
+}
+
+/* ═══════════════════════════════════════════
+   FILTER LOGIC
+   ═══════════════════════════════════════════ */
+function getFilteredData() {
+  var q = state.searchQuery.toLowerCase();
+  var nodes = graphData.nodes.filter(function(n) {
+    if (!state.activeSources.has(n.source)) return false;
+    if (!state.activeTypes.has(n.type)) return false;
+    if (q && !n.label.toLowerCase().includes(q) && !n.type.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  var nodeIds = new Set(nodes.map(function(n) { return n.id; }));
+  var links = graphData.links.filter(function(l) { return nodeIds.has(l.source) && nodeIds.has(l.target); });
+  return { nodes: nodes, links: links };
+}
+
+/* ═══════════════════════════════════════════
+   BUILD UI
+   ═══════════════════════════════════════════ */
+function buildFilters() {
+  var srcContainer = document.getElementById("sourceFilters");
+  var typeContainer = document.getElementById("typeFilters");
+
+  srcContainer.innerHTML = "";
+  ["neosignal", "navam", "shared"].forEach(function(src) {
+    var chip = document.createElement("div");
+    chip.className = "chip" + (state.activeSources.has(src) ? " active" : "");
+    chip.dataset.source = src;
+    var colorVar = src === "shared" ? "shared" : src;
+    chip.innerHTML = "<span class=\"dot\" style=\"background:var(--accent-" + colorVar + ")\"></span>" + sourceLabels[src];
+    chip.addEventListener("click", function() {
+      if (state.activeSources.has(src)) {
+        if (state.activeSources.size > 1) state.activeSources.delete(src);
+      } else {
+        state.activeSources.add(src);
+      }
+      buildFilters();
+      updateGraph();
+    });
+    srcContainer.appendChild(chip);
+  });
+
+  typeContainer.innerHTML = "";
+  Object.keys(typeColors).forEach(function(type) {
+    var count = graphData.nodes.filter(function(n) { return n.type === type && state.activeSources.has(n.source); }).length;
+    if (count === 0) return;
+    var chip = document.createElement("div");
+    chip.className = "chip" + (state.activeTypes.has(type) ? " active" : "");
+    chip.dataset.type = type;
+    chip.innerHTML = "<span class=\"dot\" style=\"background:" + typeColors[type] + "\"></span>" + type.charAt(0).toUpperCase() + type.slice(1) + " <span style=\"opacity:0.7\">" + count + "</span>";
+    chip.addEventListener("click", function() {
+      if (state.activeTypes.has(type)) {
+        if (state.activeTypes.size > 1) state.activeTypes.delete(type);
+      } else {
+        state.activeTypes.add(type);
+      }
+      buildFilters();
+      updateGraph();
+    });
+    typeContainer.appendChild(chip);
+  });
+}
+
+function updateMetrics(nodes, links) {
+  var degree = computeDegree(nodes, links);
+  var bc = computeBetweenness(nodes, links);
+
+  var maxDeg = 0, maxDegNode = "";
+  var maxBC = 0, maxBCNode = "";
+  nodes.forEach(function(n) {
+    if (degree[n.id] > maxDeg) { maxDeg = degree[n.id]; maxDegNode = n.label; }
+    if (bc[n.id] > maxBC) { maxBC = bc[n.id]; maxBCNode = n.label; }
+  });
+
+  var grid = document.getElementById("metricsGrid");
+  grid.innerHTML =
+    "<div class=\"metric-card\">" +
+      "<div class=\"metric-value\">" + nodes.length + "</div>" +
+      "<div class=\"metric-label\">Nodes</div>" +
+    "</div>" +
+    "<div class=\"metric-card\">" +
+      "<div class=\"metric-value\">" + links.length + "</div>" +
+      "<div class=\"metric-label\">Edges</div>" +
+    "</div>" +
+    "<div class=\"metric-card\" style=\"grid-column:1/3\">" +
+      "<div class=\"metric-value\" style=\"font-size:14px\">" + (maxDegNode || "\u2014") + "</div>" +
+      "<div class=\"metric-label\">Most Connected (" + maxDeg + " links)</div>" +
+    "</div>" +
+    "<div class=\"metric-card\" style=\"grid-column:1/3\">" +
+      "<div class=\"metric-value\" style=\"font-size:14px\">" + (maxBCNode || "\u2014") + "</div>" +
+      "<div class=\"metric-label\">Highest Betweenness (" + maxBC.toFixed(3) + ")</div>" +
+    "</div>";
+
+  document.getElementById("nodeCount").textContent = nodes.length + " nodes \u00b7 " + links.length + " edges";
+}
+
+function buildLegend(nodes) {
+  var container = document.getElementById("legendList");
+  container.innerHTML = "";
+
+  var groups = { neosignal: [], navam: [], shared: [] };
+  nodes.forEach(function(n) { if (groups[n.source]) groups[n.source].push(n); });
+
+  Object.entries(groups).forEach(function(entry) {
+    var src = entry[0];
+    var items = entry[1];
+    if (items.length === 0) return;
+    var title = document.createElement("div");
+    title.className = "legend-group-title";
+    title.textContent = sourceLabels[src] + " (" + items.length + ")";
+    container.appendChild(title);
+
+    items.sort(function(a, b) { return a.label.localeCompare(b.label); }).forEach(function(n) {
+      var item = document.createElement("div");
+      item.className = "legend-item";
+      item.innerHTML =
+        "<div class=\"legend-swatch\" style=\"background:" + typeColors[n.type] + "\"></div>" +
+        "<span class=\"legend-label\">" + n.label + "</span>" +
+        "<span class=\"legend-count\">" + n.type + "</span>";
+      item.addEventListener("click", function() { selectNode(n.id); });
+      container.appendChild(item);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   D3 FORCE GRAPH
+   ═══════════════════════════════════════════ */
+var svg = d3.select("#graphSvg");
+var graphG = svg.append("g").attr("class", "graph-g");
+var linkGroup = graphG.append("g").attr("class", "links");
+var nodeGroupG = graphG.append("g").attr("class", "nodes");
+
+var simulation;
+var currentNodes = [];
+var currentLinks = [];
+
+var zoom = d3.zoom()
+  .scaleExtent([0.15, 4])
+  .on("zoom", function(event) {
+    graphG.attr("transform", event.transform);
+    document.getElementById("zoomLevel").textContent = Math.round(event.transform.k * 100) + "%";
+  });
+svg.call(zoom);
+
+document.getElementById("zoomIn").addEventListener("click", function() { svg.transition().duration(300).call(zoom.scaleBy, 1.3); });
+document.getElementById("zoomOut").addEventListener("click", function() { svg.transition().duration(300).call(zoom.scaleBy, 0.77); });
+document.getElementById("zoomFit").addEventListener("click", fitGraph);
+document.getElementById("resetBtn").addEventListener("click", fitGraph);
+
+function fitGraph() {
+  if (!currentNodes.length) return;
+  var box = graphG.node().getBBox();
+  var parent = document.getElementById("graphContainer");
+  var w = parent.clientWidth, h = parent.clientHeight;
+  var padding = 60;
+  var bw = box.width || 1;
+  var bh = box.height || 1;
+  var scale = Math.min((w - padding * 2) / bw, (h - padding * 2) / bh, 2);
+  var tx = w / 2 - (box.x + bw / 2) * scale;
+  var ty = h / 2 - (box.y + bh / 2) * scale;
+  svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+}
+
+function getNodeRadius(d, degree) {
+  var base = d.type === "company" ? 18 : d.type === "product" ? 14 : 10;
+  var extra = Math.min((degree[d.id] || 0) * 0.8, 12);
+  return base + extra;
+}
+
+function updateGraph() {
+  var data = getFilteredData();
+  var degree = computeDegree(data.nodes, data.links);
+
+  currentNodes = data.nodes.map(function(d) {
+    var existing = currentNodes.find(function(n) { return n.id === d.id; });
+    var result = Object.assign({}, d);
+    if (existing) { result.x = existing.x; result.y = existing.y; }
+    return result;
+  });
+  currentLinks = data.links.map(function(d) { return Object.assign({}, d); });
+
+  updateMetrics(data.nodes, data.links);
+  buildLegend(data.nodes);
+
+  if (simulation) simulation.stop();
+
+  var parent = document.getElementById("graphContainer");
+  var w = parent.clientWidth, h = parent.clientHeight;
+
+  simulation = d3.forceSimulation(currentNodes)
+    .force("link", d3.forceLink(currentLinks).id(function(d) { return d.id; }).distance(function(d) {
+      var s = typeof d.source === "object" ? d.source : currentNodes.find(function(n) { return n.id === d.source; });
+      var t = typeof d.target === "object" ? d.target : currentNodes.find(function(n) { return n.id === d.target; });
+      if (!s || !t) return 100;
+      return (s.type === "company" || t.type === "company") ? 120 : 80;
+    }).strength(0.4))
+    .force("charge", d3.forceManyBody().strength(function(d) { return d.type === "company" ? -500 : -200; }))
+    .force("center", d3.forceCenter(w / 2, h / 2))
+    .force("collision", d3.forceCollide().radius(function(d) { return getNodeRadius(d, degree) + 8; }))
+    .force("x", d3.forceX(w / 2).strength(0.04))
+    .force("y", d3.forceY(h / 2).strength(0.04));
+
+  // Links
+  var links = linkGroup.selectAll(".link-line").data(currentLinks, function(d) {
+    var s = typeof d.source === "object" ? d.source.id : d.source;
+    var t = typeof d.target === "object" ? d.target.id : d.target;
+    return s + "-" + t;
+  });
+  links.exit().transition().duration(300).attr("opacity", 0).remove();
+  var linksEnter = links.enter().append("line")
+    .attr("class", "link-line")
+    .attr("opacity", 0)
+    .attr("stroke-width", 1.2);
+  linksEnter.transition().duration(400).attr("opacity", 1);
+  var allLinks = linksEnter.merge(links);
+
+  // Nodes
+  var nodes = nodeGroupG.selectAll(".node-group").data(currentNodes, function(d) { return d.id; });
+  nodes.exit().transition().duration(300).attr("opacity", 0).remove();
+
+  var nodesEnter = nodes.enter().append("g")
+    .attr("class", "node-group")
+    .attr("opacity", 0)
+    .call(d3.drag()
+      .on("start", dragStart)
+      .on("drag", dragging)
+      .on("end", dragEnd)
+    );
+
+  nodesEnter.append("circle")
+    .attr("class", "node-circle")
+    .attr("r", function(d) { return getNodeRadius(d, degree); })
+    .attr("fill", function(d) { return typeRawColors[d.type] || "#999"; })
+    .attr("stroke", function(d) { return typeRawColors[d.type] || "#999"; })
+    .attr("stroke-width", 2)
+    .attr("stroke-opacity", 0.3)
+    .attr("fill-opacity", 0.85);
+
+  nodesEnter.append("text")
+    .attr("class", "node-label")
+    .attr("dy", function(d) { return getNodeRadius(d, degree) + 13; })
+    .attr("font-size", function(d) { return d.type === "company" ? "11px" : "10px"; })
+    .text(function(d) { return d.label; });
+
+  nodesEnter.transition().duration(500).attr("opacity", 1);
+
+  var allNodes = nodesEnter.merge(nodes);
+
+  allNodes.select(".node-circle")
+    .transition().duration(300)
+    .attr("r", function(d) { return getNodeRadius(d, degree); })
+    .attr("fill", function(d) { return typeRawColors[d.type] || "#999"; });
+
+  allNodes.select(".node-label")
+    .attr("dy", function(d) { return getNodeRadius(d, degree) + 13; });
+
+  allNodes
+    .on("mouseover", function(event, d) { showTooltip(event, d, degree); })
+    .on("mousemove", function(event) { moveTooltip(event); })
+    .on("mouseout", hideTooltip)
+    .on("click", function(event, d) {
+      event.stopPropagation();
+      selectNode(d.id);
+    });
+
+  simulation.on("tick", function() {
+    allLinks
+      .attr("x1", function(d) { return d.source.x; })
+      .attr("y1", function(d) { return d.source.y; })
+      .attr("x2", function(d) { return d.target.x; })
+      .attr("y2", function(d) { return d.target.y; });
+
+    allNodes.attr("transform", function(d) { return "translate(" + d.x + "," + d.y + ")"; });
+  });
+
+  simulation.on("end", function() {
+    setTimeout(fitGraph, 100);
+  });
+
+  setTimeout(fitGraph, 800);
+}
+
+function dragStart(event, d) {
+  if (!event.active) simulation.alphaTarget(0.3).restart();
+  d.fx = d.x; d.fy = d.y;
+}
+
+function dragging(event, d) {
+  d.fx = event.x; d.fy = event.y;
+}
+
+function dragEnd(event, d) {
+  if (!event.active) simulation.alphaTarget(0);
+  d.fx = null; d.fy = null;
+}
+
+/* ═══════════════════════════════════════════
+   TOOLTIP
+   ═══════════════════════════════════════════ */
+var tooltipEl = document.getElementById("tooltip");
+
+function showTooltip(event, d, degree) {
+  state.hoveredNode = d.id;
+  highlightConnections(d.id);
+
+  document.getElementById("tooltipName").textContent = d.label;
+  var typeEl = document.getElementById("tooltipType");
+  typeEl.textContent = d.type;
+  typeEl.style.color = typeRawColors[d.type] || "#999";
+  var descText = d.desc || "";
+  document.getElementById("tooltipDesc").textContent = descText.substring(0, 120) + (descText.length > 120 ? "\u2026" : "");
+
+  var meta = "<div class=\"tooltip-stat\"><span>Links </span>" + (degree[d.id] || 0) + "</div>";
+  if (d.score) meta += "<div class=\"tooltip-stat\"><span>Score </span>" + d.score + "</div>";
+  if (d.elo) meta += "<div class=\"tooltip-stat\"><span>ELO </span>" + d.elo.toLocaleString() + "</div>";
+  document.getElementById("tooltipMeta").innerHTML = meta;
+
+  tooltipEl.classList.add("visible");
+  moveTooltip(event);
+}
+
+function moveTooltip(event) {
+  var x = event.clientX + 14;
+  var y = event.clientY - 10;
+  tooltipEl.style.left = x + "px";
+  tooltipEl.style.top = y + "px";
+}
+
+function hideTooltip() {
+  state.hoveredNode = null;
+  tooltipEl.classList.remove("visible");
+  clearHighlights();
+}
+
+/* ═══════════════════════════════════════════
+   HIGHLIGHTING
+   ═══════════════════════════════════════════ */
+function highlightConnections(nodeId) {
+  var connectedIds = new Set([nodeId]);
+  currentLinks.forEach(function(l) {
+    var s = typeof l.source === "object" ? l.source.id : l.source;
+    var t = typeof l.target === "object" ? l.target.id : l.target;
+    if (s === nodeId) connectedIds.add(t);
+    if (t === nodeId) connectedIds.add(s);
+  });
+
+  nodeGroupG.selectAll(".node-group")
+    .attr("opacity", function(d) { return connectedIds.has(d.id) ? 1 : 0.15; });
+
+  linkGroup.selectAll(".link-line")
+    .attr("opacity", function(l) {
+      var s = typeof l.source === "object" ? l.source.id : l.source;
+      var t = typeof l.target === "object" ? l.target.id : l.target;
+      return (s === nodeId || t === nodeId) ? 1 : 0.04;
+    })
+    .attr("stroke-width", function(l) {
+      var s = typeof l.source === "object" ? l.source.id : l.source;
+      var t = typeof l.target === "object" ? l.target.id : l.target;
+      return (s === nodeId || t === nodeId) ? 2.5 : 1.2;
+    })
+    .classed("highlighted", function(l) {
+      var s = typeof l.source === "object" ? l.source.id : l.source;
+      var t = typeof l.target === "object" ? l.target.id : l.target;
+      return (s === nodeId || t === nodeId);
+    });
+}
+
+function clearHighlights() {
+  if (state.selectedNode) {
+    highlightConnections(state.selectedNode);
+    return;
+  }
+  nodeGroupG.selectAll(".node-group").attr("opacity", 1);
+  linkGroup.selectAll(".link-line")
+    .attr("opacity", 1)
+    .attr("stroke-width", 1.2)
+    .classed("highlighted", false);
+}
+
+/* ═══════════════════════════════════════════
+   NODE SELECTION / DETAIL PANEL
+   ═══════════════════════════════════════════ */
+function selectNode(nodeId) {
+  var node = graphData.nodes.find(function(n) { return n.id === nodeId; });
+  if (!node) return;
+
+  state.selectedNode = nodeId;
+  highlightConnections(nodeId);
+
+  var filteredData = getFilteredData();
+  var degree = computeDegree(filteredData.nodes, filteredData.links);
+  var bc = computeBetweenness(filteredData.nodes, filteredData.links);
+
+  document.getElementById("detailName").textContent = node.label;
+  var badge = document.getElementById("detailBadge");
+  badge.textContent = node.type;
+  badge.style.background = typeRawColors[node.type] || "#999";
+
+  var body = document.getElementById("detailBody");
+  var srcBadge = "";
+  if (node.source === "neosignal") srcBadge = "<span class=\"source-badge neo\">NeoSignal</span>";
+  else if (node.source === "navam") srcBadge = "<span class=\"source-badge navam\">Navam</span>";
+  else srcBadge = "<span class=\"source-badge shared\">Shared</span>";
+
+  var connections = [];
+  graphData.links.forEach(function(l) {
+    var ls = typeof l.source === "object" ? l.source.id : l.source;
+    var lt = typeof l.target === "object" ? l.target.id : l.target;
+    if (ls === nodeId) {
+      var tn = graphData.nodes.find(function(n) { return n.id === lt; });
+      if (tn) connections.push({ node: tn, rel: l.rel, dir: "\u2192" });
+    }
+    if (lt === nodeId) {
+      var sn = graphData.nodes.find(function(n) { return n.id === ls; });
+      if (sn) connections.push({ node: sn, rel: l.rel, dir: "\u2190" });
+    }
+  });
+
+  var html = "<div style=\"margin-bottom:12px\">" + srcBadge + "</div>" +
+    "<div class=\"detail-section-title\">Description</div>" +
+    "<div class=\"detail-desc\">" + (node.desc || "No description available.") + "</div>";
+
+  if (node.techStack) {
+    html += "<div class=\"detail-section-title\">Tech Stack</div>" +
+      "<div class=\"detail-desc\" style=\"font-family:var(--font-mono);font-size:12px\">" + node.techStack + "</div>";
+  }
+
+  if (node.url) {
+    html += "<div class=\"detail-section-title\">URL</div>" +
+      "<div class=\"detail-desc\"><a href=\"" + node.url + "\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--accent-navam);text-decoration:none\">" + node.url + "</a></div>";
+  }
+
+  html += "<div class=\"detail-section-title\">Network Analysis</div>" +
+    "<div class=\"detail-stats\">" +
+      "<div class=\"detail-stat\">" +
+        "<div class=\"detail-stat-value\">" + (degree[nodeId] || 0) + "</div>" +
+        "<div class=\"detail-stat-label\">Connections</div>" +
+      "</div>" +
+      "<div class=\"detail-stat\">" +
+        "<div class=\"detail-stat-value\">" + (bc[nodeId] || 0).toFixed(3) + "</div>" +
+        "<div class=\"detail-stat-label\">Betweenness</div>" +
+      "</div>";
+
+  if (node.score) {
+    html += "<div class=\"detail-stat\">" +
+      "<div class=\"detail-stat-value\">" + node.score + "</div>" +
+      "<div class=\"detail-stat-label\">Signal Score</div></div>";
+  }
+  if (node.elo) {
+    html += "<div class=\"detail-stat\">" +
+      "<div class=\"detail-stat-value\">" + node.elo.toLocaleString() + "</div>" +
+      "<div class=\"detail-stat-label\">ELO Rating</div></div>";
+  }
+  html += "</div>";
+
+  if (connections.length > 0) {
+    html += "<div class=\"detail-section-title\">Connections (" + connections.length + ")</div><div class=\"detail-connections\">";
+    connections.forEach(function(c) {
+      html += "<div class=\"conn-item\" data-node-id=\"" + c.node.id + "\">" +
+        "<div class=\"conn-dot\" style=\"background:" + (typeRawColors[c.node.type] || "#999") + "\"></div>" +
+        "<span class=\"conn-name\">" + c.node.label + "</span>" +
+        "<span class=\"conn-rel\">" + c.dir + " " + c.rel + "</span>" +
+      "</div>";
+    });
+    html += "</div>";
+  }
+
+  body.innerHTML = html;
+
+  body.querySelectorAll(".conn-item").forEach(function(el) {
+    el.addEventListener("click", function() {
+      selectNode(el.dataset.nodeId);
+    });
+  });
+
+  document.getElementById("detailPanel").classList.add("open");
+
+  var simNode = currentNodes.find(function(n) { return n.id === nodeId; });
+  if (simNode && simNode.x != null) {
+    var parentEl = document.getElementById("graphContainer");
+    var w = parentEl.clientWidth, h = parentEl.clientHeight;
+    svg.transition().duration(500).call(
+      zoom.transform,
+      d3.zoomIdentity.translate(w / 2 - simNode.x, h / 2 - simNode.y).scale(1.2)
+    );
+  }
+}
+
+function closeDetail() {
+  state.selectedNode = null;
+  document.getElementById("detailPanel").classList.remove("open");
+  clearHighlights();
+}
+
+document.getElementById("detailClose").addEventListener("click", closeDetail);
+
+svg.on("click", function() {
+  if (state.selectedNode) closeDetail();
+});
+
+/* ═══════════════════════════════════════════
+   SEARCH
+   ═══════════════════════════════════════════ */
+document.getElementById("searchInput").addEventListener("input", function(e) {
+  state.searchQuery = e.target.value;
+  updateGraph();
+});
+
+/* ═══════════════════════════════════════════
+   TOGGLE PANEL
+   ═══════════════════════════════════════════ */
+document.getElementById("togglePanel").addEventListener("click", function() {
+  state.panelOpen = !state.panelOpen;
+  document.getElementById("sidePanel").classList.toggle("hidden", !state.panelOpen);
+  this.classList.toggle("active", state.panelOpen);
+});
+
+/* ═══════════════════════════════════════════
+   INITIALIZE
+   ═══════════════════════════════════════════ */
+buildFilters();
+updateGraph();
+
+window.addEventListener("resize", function() {
+  setTimeout(fitGraph, 200);
+});
+</script>
+</body>
+</html>
+

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchBridgeXR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .loading-dots {
+            animation: loading 1.4s infinite ease-in-out;
+        }
+        .loading-dots:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes loading {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .result-card {
+            transition: all 0.3s ease;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .synthesis-card {
+            background: linear-gradient(135deg, #5D5CDE 0%, #7C3AED 100%);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">SearchBridgeXR</h1>
+            <p class="text-gray-600 dark:text-gray-400">Multi-source AI search and synthesis platform</p>
+        </div>
+
+        <!-- Search Interface -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <div class="flex-1">
+                    <input 
+                        type="text" 
+                        id="searchQuery" 
+                        placeholder="Enter your search query..."
+                        class="w-full text-base px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white"
+                    >
+                </div>
+                <button 
+                    id="searchBtn"
+                    class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick="performSearch()"
+                >
+                    <span id="searchBtnText">Search</span>
+                    <div id="searchSpinner" class="hidden flex justify-center">
+                        <div class="loading-dots w-2 h-2 bg-white rounded-full mx-1"></div>
+                        <div class="loading-dots w-2 h-2 bg-white rounded-full mx-1"></div>
+                        <div class="loading-dots w-2 h-2 bg-white rounded-full mx-1"></div>
+                    </div>
+                </button>
+            </div>
+            
+            <!-- Search Options -->
+            <div class="mt-4 flex flex-wrap gap-2">
+                <label class="flex items-center">
+                    <input type="checkbox" id="useGPT" checked class="mr-2 text-primary">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">GPT-4o</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" id="useClaude" checked class="mr-2 text-primary">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Claude Sonnet</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" id="useGemini" checked class="mr-2 text-primary">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Gemini 2.0</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" id="usePerplexity" class="mr-2 text-primary">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Perplexity</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400 ml-1">(Web Search)</span>
+                </label>
+                <label class="flex items-center">
+                    <input type="checkbox" id="useSearchGPT" class="mr-2 text-primary">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">SearchGPT</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400 ml-1">(Web Search)</span>
+                </label>
+            </div>
+            
+            <!-- Synthesis Parameters Toggle -->
+            <div class="mt-4">
+                <button 
+                    id="toggleSynthesis" 
+                    onclick="toggleSynthesisParams()"
+                    class="text-sm text-primary hover:text-opacity-80 font-medium flex items-center"
+                >
+                    <span id="synthesisToggleText">⚙️ Synthesis Parameters</span>
+                    <svg id="synthesisChevron" class="w-4 h-4 ml-1 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Synthesis Parameters Panel -->
+            <div id="synthesisParams" class="hidden mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Synthesis Style -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Style</label>
+                        <select id="synthesisStyle" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="balanced">Balanced</option>
+                            <option value="analytical">Analytical</option>
+                            <option value="creative">Creative</option>
+                            <option value="critical">Critical</option>
+                            <option value="comparative">Comparative</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Response Length -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Length</label>
+                        <select id="synthesisLength" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="comprehensive">Comprehensive</option>
+                            <option value="detailed">Detailed</option>
+                            <option value="concise">Concise</option>
+                            <option value="brief">Brief</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Focus Area -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Focus</label>
+                        <select id="synthesisFocus" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="accuracy">Accuracy</option>
+                            <option value="practical">Practical Applications</option>
+                            <option value="theoretical">Theoretical Depth</option>
+                            <option value="latest">Latest Information</option>
+                            <option value="consensus">Consensus Building</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Tone -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tone</label>
+                        <select id="synthesisTone" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="professional">Professional</option>
+                            <option value="casual">Casual</option>
+                            <option value="technical">Technical</option>
+                            <option value="educational">Educational</option>
+                            <option value="conversational">Conversational</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Output Format -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Format</label>
+                        <select id="synthesisFormat" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="structured">Structured</option>
+                            <option value="narrative">Narrative</option>
+                            <option value="bullets">Bullet Points</option>
+                            <option value="qa">Q&A Style</option>
+                            <option value="summary">Executive Summary</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Synthesis Bot -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Synthesis Bot</label>
+                        <select id="synthesisBot" class="w-full text-sm px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-800 dark:text-white">
+                            <option value="Claude-Sonnet-4">Claude Sonnet 4</option>
+                            <option value="GPT-4o">GPT-4o</option>
+                            <option value="Gemini-2.0-Flash">Gemini 2.0</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Advanced Options -->
+                <div class="mt-4 pt-4 border-t border-gray-300 dark:border-gray-600">
+                    <div class="flex flex-wrap gap-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="includeConflicts" class="mr-2 text-primary">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Highlight conflicts between sources</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="includeConfidence" class="mr-2 text-primary">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Include confidence indicators</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="includeSources" class="mr-2 text-primary">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Reference source perspectives</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsContainer" class="hidden">
+            <!-- Synthesis Section -->
+            <div id="synthesisSection" class="mb-8">
+                <div class="synthesis-card rounded-lg p-6 text-white">
+                    <h2 class="text-2xl font-bold mb-4">🔗 Synthesized Answer</h2>
+                    <div id="synthesisContent" class="prose prose-invert max-w-none">
+                        <div class="flex items-center justify-center py-8">
+                            <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                            <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                            <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                            <span class="ml-3">Synthesizing responses...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source Results Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div id="gptResult" class="result-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hidden">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-sm">G</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">GPT-4o</h3>
+                    </div>
+                    <div id="gptContent" class="prose dark:prose-invert max-w-none text-sm">
+                        <div class="flex items-center py-4">
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <span class="ml-3 text-gray-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="claudeResult" class="result-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hidden">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-sm">C</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Claude Sonnet</h3>
+                    </div>
+                    <div id="claudeContent" class="prose dark:prose-invert max-w-none text-sm">
+                        <div class="flex items-center py-4">
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <span class="ml-3 text-gray-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="geminiResult" class="result-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hidden">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-sm">G</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Gemini 2.0</h3>
+                    </div>
+                    <div id="geminiContent" class="prose dark:prose-invert max-w-none text-sm">
+                        <div class="flex items-center py-4">
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <span class="ml-3 text-gray-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="perplexityResult" class="result-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hidden">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-sm">P</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Perplexity</h3>
+                        <span class="ml-2 text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">Web Search</span>
+                    </div>
+                    <div id="perplexityContent" class="prose dark:prose-invert max-w-none text-sm">
+                        <div class="flex items-center py-4">
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <span class="ml-3 text-gray-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="searchGPTResult" class="result-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hidden">
+                    <div class="flex items-center mb-4">
+                        <div class="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-white font-bold text-sm">S</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">SearchGPT</h3>
+                        <span class="ml-2 text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">Web Search</span>
+                    </div>
+                    <div id="searchGPTContent" class="prose dark:prose-invert max-w-none text-sm">
+                        <div class="flex items-center py-4">
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                            <span class="ml-3 text-gray-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-gray-500 dark:text-gray-400 text-sm">
+            <p>SearchBridgeXR • Multi-source AI search and synthesis</p>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        let searchResults = {};
+        let currentQuery = '';
+
+        // Register handlers for bot responses
+        window.Poe.registerHandler("gpt-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateResult('gpt', msg.content, msg.status);
+            if (msg.status === 'complete') {
+                searchResults.gpt = msg.content;
+                checkAndSynthesize();
+            }
+        });
+
+        window.Poe.registerHandler("claude-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateResult('claude', msg.content, msg.status);
+            if (msg.status === 'complete') {
+                searchResults.claude = msg.content;
+                checkAndSynthesize();
+            }
+        });
+
+        window.Poe.registerHandler("gemini-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateResult('gemini', msg.content, msg.status);
+            if (msg.status === 'complete') {
+                searchResults.gemini = msg.content;
+                checkAndSynthesize();
+            }
+        });
+
+        window.Poe.registerHandler("perplexity-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateResult('perplexity', msg.content, msg.status);
+            if (msg.status === 'complete') {
+                searchResults.perplexity = msg.content;
+                checkAndSynthesize();
+            }
+        });
+
+        window.Poe.registerHandler("searchgpt-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateResult('searchGPT', msg.content, msg.status);
+            if (msg.status === 'complete') {
+                searchResults.searchGPT = msg.content;
+                checkAndSynthesize();
+            }
+        });
+
+
+
+        window.Poe.registerHandler("synthesis-handler", (result, context) => {
+            const msg = result.responses[0];
+            updateSynthesis(msg.content, msg.status);
+        });
+
+        function updateResult(source, content, status) {
+            const contentDiv = document.getElementById(`${source}Content`);
+            
+            if (status === 'error') {
+                contentDiv.innerHTML = '<p class="text-red-500">Error loading response</p>';
+            } else {
+                contentDiv.innerHTML = marked.parse(content || '');
+            }
+        }
+
+        function updateSynthesis(content, status) {
+            const synthesisDiv = document.getElementById('synthesisContent');
+            
+            if (status === 'error') {
+                synthesisDiv.innerHTML = '<p class="text-red-300">Error generating synthesis</p>';
+            } else if (status === 'incomplete') {
+                synthesisDiv.innerHTML = marked.parse(content || '');
+            } else if (status === 'complete') {
+                synthesisDiv.innerHTML = marked.parse(content);
+            }
+        }
+
+        function checkAndSynthesize() {
+            const selectedBots = [];
+            if (document.getElementById('useGPT').checked) selectedBots.push('gpt');
+            if (document.getElementById('useClaude').checked) selectedBots.push('claude');
+            if (document.getElementById('useGemini').checked) selectedBots.push('gemini');
+            if (document.getElementById('usePerplexity').checked) selectedBots.push('perplexity');
+            if (document.getElementById('useSearchGPT').checked) selectedBots.push('searchGPT');
+
+            const completedResults = Object.keys(searchResults);
+            const allCompleted = selectedBots.every(bot => completedResults.includes(bot));
+
+            if (allCompleted) {
+                synthesizeResults();
+            }
+        }
+
+        async function synthesizeResults() {
+            const resultsText = Object.entries(searchResults)
+                .map(([source, content]) => `${source.toUpperCase()}: ${content}`)
+                .join('\n\n');
+
+            // Get user-selected synthesis parameters
+            const params = getSynthesisParameters();
+            const synthesisPrompt = buildSynthesisPrompt(resultsText, params);
+
+            try {
+                await window.Poe.sendUserMessage(synthesisPrompt, {
+                    handler: "synthesis-handler",
+                    stream: true,
+                    openChat: false
+                });
+            } catch (err) {
+                document.getElementById('synthesisContent').innerHTML = 
+                    '<p class="text-red-300">Error generating synthesis: ' + err.message + '</p>';
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) {
+                showCustomAlert('Please enter a search query');
+                return;
+            }
+
+            currentQuery = query;
+            searchResults = {};
+
+            // Update UI
+            const searchBtn = document.getElementById('searchBtn');
+            const searchBtnText = document.getElementById('searchBtnText');
+            const searchSpinner = document.getElementById('searchSpinner');
+            
+            searchBtn.disabled = true;
+            searchBtnText.classList.add('hidden');
+            searchSpinner.classList.remove('hidden');
+
+            document.getElementById('resultsContainer').classList.remove('hidden');
+
+            // Show selected result cards and reset content
+            const selectedBots = [];
+            if (document.getElementById('useGPT').checked) {
+                selectedBots.push('gpt');
+                document.getElementById('gptResult').classList.remove('hidden');
+                resetResultCard('gpt');
+            } else {
+                document.getElementById('gptResult').classList.add('hidden');
+            }
+
+            if (document.getElementById('useClaude').checked) {
+                selectedBots.push('claude');
+                document.getElementById('claudeResult').classList.remove('hidden');
+                resetResultCard('claude');
+            } else {
+                document.getElementById('claudeResult').classList.add('hidden');
+            }
+
+            if (document.getElementById('useGemini').checked) {
+                selectedBots.push('gemini');
+                document.getElementById('geminiResult').classList.remove('hidden');
+                resetResultCard('gemini');
+            } else {
+                document.getElementById('geminiResult').classList.add('hidden');
+            }
+
+            if (document.getElementById('usePerplexity').checked) {
+                selectedBots.push('perplexity');
+                document.getElementById('perplexityResult').classList.remove('hidden');
+                resetResultCard('perplexity');
+            } else {
+                document.getElementById('perplexityResult').classList.add('hidden');
+            }
+
+            if (document.getElementById('useSearchGPT').checked) {
+                selectedBots.push('searchGPT');
+                document.getElementById('searchGPTResult').classList.remove('hidden');
+                resetResultCard('searchGPT');
+            } else {
+                document.getElementById('searchGPTResult').classList.add('hidden');
+            }
+
+
+
+            // Reset synthesis
+            document.getElementById('synthesisContent').innerHTML = `
+                <div class="flex items-center justify-center py-8">
+                    <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                    <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                    <div class="loading-dots w-3 h-3 bg-white rounded-full mx-1"></div>
+                    <span class="ml-3">Synthesizing responses...</span>
+                </div>
+            `;
+
+            // Send queries to selected bots
+            try {
+                const promises = [];
+
+                if (selectedBots.includes('gpt')) {
+                    promises.push(
+                        window.Poe.sendUserMessage(`@GPT-4o ${query}`, {
+                            handler: "gpt-handler",
+                            stream: true,
+                            openChat: false
+                        })
+                    );
+                }
+
+                if (selectedBots.includes('claude')) {
+                    promises.push(
+                        window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${query}`, {
+                            handler: "claude-handler",
+                            stream: true,
+                            openChat: false
+                        })
+                    );
+                }
+
+                if (selectedBots.includes('gemini')) {
+                    promises.push(
+                        window.Poe.sendUserMessage(`@Gemini-2.0-Flash ${query}`, {
+                            handler: "gemini-handler",
+                            stream: true,
+                            openChat: false
+                        })
+                    );
+                }
+
+                if (selectedBots.includes('perplexity')) {
+                    promises.push(
+                        window.Poe.sendUserMessage(`@Perplexity ${query}`, {
+                            handler: "perplexity-handler",
+                            stream: true,
+                            openChat: false
+                        })
+                    );
+                }
+
+                if (selectedBots.includes('searchGPT')) {
+                    promises.push(
+                        window.Poe.sendUserMessage(`@SearchGPT ${query}`, {
+                            handler: "searchgpt-handler",
+                            stream: true,
+                            openChat: false
+                        })
+                    );
+                }
+
+
+
+                await Promise.all(promises);
+
+            } catch (err) {
+                showCustomAlert('Error initiating search: ' + err.message);
+            } finally {
+                // Reset search button
+                searchBtn.disabled = false;
+                searchBtnText.classList.remove('hidden');
+                searchSpinner.classList.add('hidden');
+            }
+        }
+
+        function resetResultCard(source) {
+            document.getElementById(`${source}Content`).innerHTML = `
+                <div class="flex items-center py-4">
+                    <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                    <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                    <div class="loading-dots w-2 h-2 bg-gray-400 rounded-full mx-1"></div>
+                    <span class="ml-3 text-gray-500">Loading...</span>
+                </div>
+            `;
+        }
+
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-opacity-90 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Toggle synthesis parameters panel
+        function toggleSynthesisParams() {
+            const panel = document.getElementById('synthesisParams');
+            const chevron = document.getElementById('synthesisChevron');
+            
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                panel.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Get synthesis parameters
+        function getSynthesisParameters() {
+            const style = document.getElementById('synthesisStyle').value;
+            const length = document.getElementById('synthesisLength').value;
+            const focus = document.getElementById('synthesisFocus').value;
+            const tone = document.getElementById('synthesisTone').value;
+            const format = document.getElementById('synthesisFormat').value;
+            const bot = document.getElementById('synthesisBot').value;
+            
+            const includeConflicts = document.getElementById('includeConflicts').checked;
+            const includeConfidence = document.getElementById('includeConfidence').checked;
+            const includeSources = document.getElementById('includeSources').checked;
+            
+            return {
+                style, length, focus, tone, format, bot,
+                includeConflicts, includeConfidence, includeSources
+            };
+        }
+
+        // Build synthesis prompt with parameters
+        function buildSynthesisPrompt(resultsText, params) {
+            let styleInstruction = '';
+            switch (params.style) {
+                case 'analytical':
+                    styleInstruction = 'Take an analytical approach, breaking down complex information and examining evidence systematically.';
+                    break;
+                case 'creative':
+                    styleInstruction = 'Use a creative approach, making connections and presenting information in an engaging, innovative way.';
+                    break;
+                case 'critical':
+                    styleInstruction = 'Apply critical thinking, questioning assumptions and evaluating the strength of arguments.';
+                    break;
+                case 'comparative':
+                    styleInstruction = 'Focus on comparing and contrasting different perspectives and approaches.';
+                    break;
+                default:
+                    styleInstruction = 'Provide a balanced synthesis that considers all perspectives fairly.';
+            }
+
+            let lengthInstruction = '';
+            switch (params.length) {
+                case 'brief':
+                    lengthInstruction = 'Keep the response brief and to the point (2-3 paragraphs maximum).';
+                    break;
+                case 'concise':
+                    lengthInstruction = 'Provide a concise but complete response (4-5 paragraphs).';
+                    break;
+                case 'detailed':
+                    lengthInstruction = 'Provide a detailed response with thorough explanations.';
+                    break;
+                default:
+                    lengthInstruction = 'Provide a comprehensive response covering all important aspects.';
+            }
+
+            let focusInstruction = '';
+            switch (params.focus) {
+                case 'practical':
+                    focusInstruction = 'Emphasize practical applications and real-world implications.';
+                    break;
+                case 'theoretical':
+                    focusInstruction = 'Focus on theoretical foundations and conceptual depth.';
+                    break;
+                case 'latest':
+                    focusInstruction = 'Prioritize the most recent and up-to-date information.';
+                    break;
+                case 'consensus':
+                    focusInstruction = 'Identify areas of agreement and build consensus between sources.';
+                    break;
+                default:
+                    focusInstruction = 'Prioritize accuracy and factual correctness above all else.';
+            }
+
+            let toneInstruction = '';
+            switch (params.tone) {
+                case 'casual':
+                    toneInstruction = 'Use a casual, friendly tone that\'s easy to understand.';
+                    break;
+                case 'technical':
+                    toneInstruction = 'Use precise technical language appropriate for experts.';
+                    break;
+                case 'educational':
+                    toneInstruction = 'Use an educational tone that explains concepts clearly for learning.';
+                    break;
+                case 'conversational':
+                    toneInstruction = 'Use a conversational tone as if explaining to a friend.';
+                    break;
+                default:
+                    toneInstruction = 'Maintain a professional, authoritative tone.';
+            }
+
+            let formatInstruction = '';
+            switch (params.format) {
+                case 'narrative':
+                    formatInstruction = 'Present the information as a flowing narrative story.';
+                    break;
+                case 'bullets':
+                    formatInstruction = 'Structure the response using clear bullet points and lists.';
+                    break;
+                case 'qa':
+                    formatInstruction = 'Format the response as a series of questions and answers.';
+                    break;
+                case 'summary':
+                    formatInstruction = 'Present as an executive summary with key takeaways highlighted.';
+                    break;
+                default:
+                    formatInstruction = 'Use a well-structured format with clear headings and sections.';
+            }
+
+            let advancedInstructions = '';
+            const advancedOptions = [];
+            
+            if (params.includeConflicts) {
+                advancedOptions.push('Explicitly highlight any conflicts or disagreements between sources');
+            }
+            if (params.includeConfidence) {
+                advancedOptions.push('Include confidence indicators for different claims (high/medium/low confidence)');
+            }
+            if (params.includeSources) {
+                advancedOptions.push('Reference which source perspective supports each major point');
+            }
+            
+            if (advancedOptions.length > 0) {
+                advancedInstructions = 'Additional requirements: ' + advancedOptions.join(', ') + '.';
+            }
+
+            return `@${params.bot} Synthesize the following AI responses to answer: "${currentQuery}"
+
+Instructions:
+- ${styleInstruction}
+- ${lengthInstruction}
+- ${focusInstruction}
+- ${toneInstruction}
+- ${formatInstruction}
+${advancedInstructions ? '- ' + advancedInstructions : ''}
+
+Combine insights, resolve contradictions, and create a cohesive response.
+
+Sources:
+${resultsText}
+
+Provide ONLY the synthesized answer.`;
+        }
+
+
+
+        // Enter key support
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    </script>
+</body>
+</html>
+
+

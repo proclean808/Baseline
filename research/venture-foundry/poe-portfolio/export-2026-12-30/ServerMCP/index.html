@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServerMCP - MCP Server Development Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4C4BC9',
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .tab-content {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #5D5CDE 0%, #4C4BC9 100%);
+        }
+        .modal {
+            backdrop-filter: blur(8px);
+        }
+        .code-editor {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .notification {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 1.25s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); }
+            80%, 100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="server" class="w-8 h-8"></i>
+                    <h1 class="text-2xl font-bold">ServerMCP</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm opacity-90">
+                        MCP Server Development Platform
+                    </div>
+                    <button id="settings-btn" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto space-x-1 py-2">
+                <button class="tab-btn active flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="finance">
+                    <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                    <span>Finance</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="developers">
+                    <i data-lucide="code" class="w-4 h-4"></i>
+                    <span>Developers</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="manufacturing">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Manufacturing</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="it">
+                    <i data-lucide="server" class="w-4 h-4"></i>
+                    <span>IT</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="retail">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Retail</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="business">
+                    <i data-lucide="bar-chart" class="w-4 h-4"></i>
+                    <span>Business</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="healthcare">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    <span>Healthcare</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="security">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span>Security</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="server-builder">
+                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                    <span>Builder</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="testing">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Testing</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="tools-resources">
+                    <i data-lucide="tool" class="w-4 h-4"></i>
+                    <span>Tools & Resources</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="integration">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                    <span>Integration</span>
+                </button>
+                <button class="tab-btn flex items-center space-x-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200" data-tab="documentation">
+                    <i data-lucide="book" class="w-4 h-4"></i>
+                    <span>Documentation</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- Finance Tab -->
+        <div id="finance" class="tab-content">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-green-500 p-3 rounded-lg">
+                            <i data-lucide="dollar-sign" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Finance MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Streamline financial operations with AI-powered integrations
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="calculator" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Financial Analysis</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Build servers that analyze financial data, calculate ratios, and generate reports.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• P&L statement analysis</li>
+                            <li>• Cash flow projections</li>
+                            <li>• Financial ratio calculations</li>
+                        </ul>
+                        <button onclick="showServerModal('Financial Analysis', 'finance')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="trending-up" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Market Data</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Connect to market data feeds and provide real-time financial information.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Stock price monitoring</li>
+                            <li>• Currency exchange rates</li>
+                            <li>• Economic indicators</li>
+                        </ul>
+                        <button onclick="showServerModal('Market Data', 'finance')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="credit-card" class="w-6 h-6 text-purple-600"></i>
+                            <h3 class="text-xl font-semibold">Payment Processing</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Integrate with payment systems and automate financial transactions.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Payment gateway integration</li>
+                            <li>• Invoice generation</li>
+                            <li>• Transaction reconciliation</li>
+                        </ul>
+                        <button onclick="showServerModal('Payment Processing', 'finance')" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Sample Finance Server Templates</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('expense-tracker')">
+                            <h4 class="font-medium mb-2">Expense Tracker</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Track and categorize business expenses automatically</p>
+                            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">Ready to use</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('budget-monitor')">
+                            <h4 class="font-medium mb-2">Budget Monitor</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Monitor spending against budget limits</p>
+                            <span class="text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded">Template</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar structure for other category tabs... (keeping content similar but adding onclick handlers) -->
+        <!-- Developers Tab -->
+        <div id="developers" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-blue-500 p-3 rounded-lg">
+                            <i data-lucide="code" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Developer Tools MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Enhance development workflows with AI-powered tools
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="git-branch" class="w-6 h-6 text-orange-600"></i>
+                            <h3 class="text-xl font-semibold">Version Control</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Integrate with Git repositories and automate development workflows.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Repository analysis</li>
+                            <li>• Commit history tracking</li>
+                            <li>• Branch management</li>
+                        </ul>
+                        <button onclick="showServerModal('Version Control', 'developers')" class="w-full bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="bug" class="w-6 h-6 text-red-600"></i>
+                            <h3 class="text-xl font-semibold">Code Analysis</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Analyze code quality, detect bugs, and suggest improvements.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Static code analysis</li>
+                            <li>• Security vulnerability scanning</li>
+                            <li>• Code metrics and complexity</li>
+                        </ul>
+                        <button onclick="showServerModal('Code Analysis', 'developers')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="play" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">CI/CD Integration</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Connect to build systems and automate deployment pipelines.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Build status monitoring</li>
+                            <li>• Deployment automation</li>
+                            <li>• Pipeline orchestration</li>
+                        </ul>
+                        <button onclick="showServerModal('CI/CD Integration', 'developers')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Development Environment Templates</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('project-scaffold')">
+                            <h4 class="font-medium mb-2">Project Scaffold</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Generate project structures and boilerplate code</p>
+                            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">Popular</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('doc-generator')">
+                            <h4 class="font-medium mb-2">Documentation Generator</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Auto-generate API docs and README files</p>
+                            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">New</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manufacturing Tab -->
+        <div id="manufacturing" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-orange-500 p-3 rounded-lg">
+                            <i data-lucide="settings" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Manufacturing MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Optimize manufacturing processes with intelligent automation
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="gauge" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Production Monitoring</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Monitor production lines and track performance metrics in real-time.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Equipment status tracking</li>
+                            <li>• Production rate monitoring</li>
+                            <li>• Quality control metrics</li>
+                        </ul>
+                        <button onclick="showServerModal('Production Monitoring', 'manufacturing')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="package" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Inventory Management</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Automate inventory tracking and optimize supply chain operations.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Stock level monitoring</li>
+                            <li>• Reorder point calculations</li>
+                            <li>• Supplier integration</li>
+                        </ul>
+                        <button onclick="showServerModal('Inventory Management', 'manufacturing')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="wrench" class="w-6 h-6 text-red-600"></i>
+                            <h3 class="text-xl font-semibold">Maintenance Scheduling</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Predictive maintenance and equipment lifecycle management.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Preventive maintenance</li>
+                            <li>• Equipment diagnostics</li>
+                            <li>• Downtime prediction</li>
+                        </ul>
+                        <button onclick="showServerModal('Maintenance Scheduling', 'manufacturing')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Manufacturing Integration Examples</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('erp-integration')">
+                            <h4 class="font-medium mb-2">ERP Integration</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Connect with SAP, Oracle, or other ERP systems</p>
+                            <span class="text-xs bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 px-2 py-1 rounded">Enterprise</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('iot-sensors')">
+                            <h4 class="font-medium mb-2">IoT Sensor Data</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Process data from industrial IoT sensors</p>
+                            <span class="text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded">Advanced</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IT Tab -->
+        <div id="it" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-gray-500 p-3 rounded-lg">
+                            <i data-lucide="server" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">IT Operations MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Streamline IT operations and infrastructure management
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="monitor" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">System Monitoring</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Monitor server health, performance metrics, and system alerts.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• CPU and memory monitoring</li>
+                            <li>• Network performance tracking</li>
+                            <li>• Alert management</li>
+                        </ul>
+                        <button onclick="showServerModal('System Monitoring', 'it')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="cloud" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Cloud Management</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Manage cloud resources across AWS, Azure, and Google Cloud.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Resource provisioning</li>
+                            <li>• Cost optimization</li>
+                            <li>• Security compliance</li>
+                        </ul>
+                        <button onclick="showServerModal('Cloud Management', 'it')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="database" class="w-6 h-6 text-purple-600"></i>
+                            <h3 class="text-xl font-semibold">Database Operations</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Automate database maintenance, backups, and performance tuning.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Backup automation</li>
+                            <li>• Query optimization</li>
+                            <li>• Performance monitoring</li>
+                        </ul>
+                        <button onclick="showServerModal('Database Operations', 'it')" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">IT Infrastructure Templates</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('incident-response')">
+                            <h4 class="font-medium mb-2">Incident Response</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Automate incident detection and response workflows</p>
+                            <span class="text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 px-2 py-1 rounded">Critical</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('capacity-planning')">
+                            <h4 class="font-medium mb-2">Capacity Planning</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Predict resource needs and plan infrastructure scaling</p>
+                            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">Analytics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Retail Tab -->
+        <div id="retail" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-900/20 dark:to-rose-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-pink-500 p-3 rounded-lg">
+                            <i data-lucide="shopping-bag" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Retail & Hospitality MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Enhance customer experiences and optimize operations
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="users" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Customer Management</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Manage customer relationships and personalize experiences.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Customer profile management</li>
+                            <li>• Purchase history analysis</li>
+                            <li>• Loyalty program integration</li>
+                        </ul>
+                        <button onclick="showServerModal('Customer Management', 'retail')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="shopping-cart" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Point of Sale</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Integrate with POS systems and process transactions.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Transaction processing</li>
+                            <li>• Inventory updates</li>
+                            <li>• Receipt generation</li>
+                        </ul>
+                        <button onclick="showServerModal('Point of Sale', 'retail')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="calendar" class="w-6 h-6 text-purple-600"></i>
+                            <h3 class="text-xl font-semibold">Reservations</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Manage bookings and reservations for hospitality services.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Booking management</li>
+                            <li>• Availability tracking</li>
+                            <li>• Customer notifications</li>
+                        </ul>
+                        <button onclick="showServerModal('Reservations', 'retail')" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Retail & Hospitality Solutions</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('menu-management')">
+                            <h4 class="font-medium mb-2">Menu Management</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Dynamic menu updates and pricing optimization</p>
+                            <span class="text-xs bg-pink-100 dark:bg-pink-900 text-pink-800 dark:text-pink-200 px-2 py-1 rounded">Restaurant</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('product-recommendations')">
+                            <h4 class="font-medium mb-2">Product Recommendations</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">AI-powered product suggestions for customers</p>
+                            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">E-commerce</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Tab -->
+        <div id="business" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-indigo-500 p-3 rounded-lg">
+                            <i data-lucide="bar-chart" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Business-Line User MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Empower business users with domain-specific AI tools
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="file-text" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Document Processing</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Automate document workflows and data extraction.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Contract analysis</li>
+                            <li>• Form processing</li>
+                            <li>• Report generation</li>
+                        </ul>
+                        <button onclick="showServerModal('Document Processing', 'business')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="pie-chart" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Business Analytics</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Generate insights and visualizations from business data.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• KPI dashboards</li>
+                            <li>• Trend analysis</li>
+                            <li>• Performance metrics</li>
+                        </ul>
+                        <button onclick="showServerModal('Business Analytics', 'business')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="workflow" class="w-6 h-6 text-purple-600"></i>
+                            <h3 class="text-xl font-semibold">Workflow Automation</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Streamline business processes and approval workflows.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Approval routing</li>
+                            <li>• Task automation</li>
+                            <li>• Process optimization</li>
+                        </ul>
+                        <button onclick="showServerModal('Workflow Automation', 'business')" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Business User Templates</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('sales-pipeline')">
+                            <h4 class="font-medium mb-2">Sales Pipeline</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Track leads and manage sales opportunities</p>
+                            <span class="text-xs bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded">CRM</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('project-tracker')">
+                            <h4 class="font-medium mb-2">Project Tracker</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Monitor project progress and deliverables</p>
+                            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">PM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Healthcare Tab -->
+        <div id="healthcare" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-red-50 to-pink-50 dark:from-red-900/20 dark:to-pink-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-red-500 p-3 rounded-lg">
+                            <i data-lucide="heart" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Healthcare MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Improve patient care with secure AI integrations
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="clipboard-list" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Patient Records</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Secure access to electronic health records and patient data.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• EHR integration</li>
+                            <li>• Medical history access</li>
+                            <li>• Appointment scheduling</li>
+                        </ul>
+                        <button onclick="showServerModal('Patient Records', 'healthcare')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="activity" class="w-6 h-6 text-green-600"></i>
+                            <h3 class="text-xl font-semibold">Clinical Decision Support</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Provide evidence-based recommendations for clinical decisions.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Drug interaction checking</li>
+                            <li>• Treatment guidelines</li>
+                            <li>• Diagnostic assistance</li>
+                        </ul>
+                        <button onclick="showServerModal('Clinical Decision Support', 'healthcare')" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="shield-check" class="w-6 h-6 text-purple-600"></i>
+                            <h3 class="text-xl font-semibold">Compliance & Security</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Ensure HIPAA compliance and maintain data security.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• HIPAA audit trails</li>
+                            <li>• Data encryption</li>
+                            <li>• Access controls</li>
+                        </ul>
+                        <button onclick="showServerModal('Compliance & Security', 'healthcare')" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Healthcare Integration Examples</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('telemedicine')">
+                            <h4 class="font-medium mb-2">Telemedicine Platform</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Connect with video conferencing and remote monitoring</p>
+                            <span class="text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 px-2 py-1 rounded">HIPAA Compliant</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('lab-results')">
+                            <h4 class="font-medium mb-2">Lab Results Integration</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Automatic lab result processing and reporting</p>
+                            <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">HL7 FHIR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="security" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-slate-50 to-gray-50 dark:from-slate-900/20 dark:to-gray-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-slate-500 p-3 rounded-lg">
+                            <i data-lucide="shield" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Security Operations MCP Servers</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Strengthen cybersecurity with intelligent threat detection
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="eye" class="w-6 h-6 text-red-600"></i>
+                            <h3 class="text-xl font-semibold">Threat Detection</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Monitor networks and systems for security threats and anomalies.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Real-time threat monitoring</li>
+                            <li>• Anomaly detection</li>
+                            <li>• Threat intelligence feeds</li>
+                        </ul>
+                        <button onclick="showServerModal('Threat Detection', 'security')" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="alert-triangle" class="w-6 h-6 text-orange-600"></i>
+                            <h3 class="text-xl font-semibold">Incident Response</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Automate security incident response and remediation workflows.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Automated incident creation</li>
+                            <li>• Response orchestration</li>
+                            <li>• Forensic data collection</li>
+                        </ul>
+                        <button onclick="showServerModal('Incident Response', 'security')" class="w-full bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="lock" class="w-6 h-6 text-blue-600"></i>
+                            <h3 class="text-xl font-semibold">Vulnerability Management</h3>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">
+                            Scan for vulnerabilities and manage security assessments.
+                        </p>
+                        <ul class="text-sm space-y-2 mb-4">
+                            <li>• Vulnerability scanning</li>
+                            <li>• Risk assessment</li>
+                            <li>• Patch management</li>
+                        </ul>
+                        <button onclick="showServerModal('Vulnerability Management', 'security')" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Create Server
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Security Operations Templates</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('siem-integration')">
+                            <h4 class="font-medium mb-2">SIEM Integration</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Connect with Splunk, QRadar, or other SIEM platforms</p>
+                            <span class="text-xs bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 px-2 py-1 rounded">Enterprise</span>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" onclick="loadTemplate('compliance-monitoring')">
+                            <h4 class="font-medium mb-2">Compliance Monitoring</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">Automate SOC 2, ISO 27001, and other compliance checks</p>
+                            <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">Audit Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Server Builder Tab -->
+        <div id="server-builder" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-purple-500 p-3 rounded-lg">
+                            <i data-lucide="wrench" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Server Builder</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Build custom MCP servers with our visual editor
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <!-- Configuration Panel -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 sticky top-24">
+                            <h3 class="text-lg font-semibold mb-4">Server Configuration</h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Server Name</label>
+                                    <input id="server-name" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="my-mcp-server" value="my-mcp-server" />
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Description</label>
+                                    <textarea id="server-description" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" rows="3" placeholder="A brief description of your server">A custom MCP server with specialized tools</textarea>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Version</label>
+                                    <input id="server-version" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="1.0.0" value="1.0.0" />
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Language</label>
+                                    <select id="server-language" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="python">Python</option>
+                                        <option value="typescript">TypeScript</option>
+                                        <option value="javascript">JavaScript</option>
+                                        <option value="go">Go</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Category</label>
+                                    <select id="server-category" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="general">General Purpose</option>
+                                        <option value="finance">Finance</option>
+                                        <option value="developers">Developer Tools</option>
+                                        <option value="manufacturing">Manufacturing</option>
+                                        <option value="it">IT Operations</option>
+                                        <option value="retail">Retail & Hospitality</option>
+                                        <option value="business">Business</option>
+                                        <option value="healthcare">Healthcare</option>
+                                        <option value="security">Security</option>
+                                    </select>
+                                </div>
+
+                                <div class="border-t pt-4">
+                                    <h4 class="font-medium mb-3">Tools</h4>
+                                    <div id="tools-list" class="space-y-2 mb-3">
+                                        <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-2 rounded">
+                                            <span class="text-sm">example_tool</span>
+                                            <button onclick="removeTool('example_tool')" class="text-red-500 hover:text-red-700">
+                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button onclick="showAddToolModal()" class="w-full text-sm bg-gray-100 dark:bg-gray-700 border border-dashed border-gray-300 dark:border-gray-600 px-3 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                        + Add Tool
+                                    </button>
+                                </div>
+
+                                <div class="border-t pt-4">
+                                    <h4 class="font-medium mb-3">Resources</h4>
+                                    <div id="resources-list" class="space-y-2 mb-3">
+                                        <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-2 rounded">
+                                            <span class="text-sm">file://project/</span>
+                                            <button onclick="removeResource('file://project/')" class="text-red-500 hover:text-red-700">
+                                                <i data-lucide="x" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button onclick="showAddResourceModal()" class="w-full text-sm bg-gray-100 dark:bg-gray-700 border border-dashed border-gray-300 dark:border-gray-600 px-3 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                        + Add Resource
+                                    </button>
+                                </div>
+                                
+                                <button onclick="generateServer()" class="w-full bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200 font-medium">
+                                    Generate Server
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Code Editor -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                                <h3 class="text-lg font-semibold">Generated Code</h3>
+                                <div class="flex space-x-2">
+                                    <button onclick="copyCode()" class="text-sm bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                        <i data-lucide="copy" class="w-4 h-4 inline mr-1"></i>
+                                        Copy
+                                    </button>
+                                    <button onclick="downloadCode()" class="text-sm bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                        <i data-lucide="download" class="w-4 h-4 inline mr-1"></i>
+                                        Download
+                                    </button>
+                                    <button onclick="showTab('testing')" class="text-sm bg-primary text-white px-3 py-1 rounded hover:bg-primary-dark transition-colors">
+                                        <i data-lucide="play" class="w-4 h-4 inline mr-1"></i>
+                                        Test
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4">
+                                <pre class="code-editor p-4 rounded-lg overflow-x-auto text-sm min-h-96"><code id="generated-code">#!/usr/bin/env python3
+"""
+my-mcp-server
+A custom MCP server with specialized tools
+Generated by ServerMCP
+"""
+
+import asyncio
+import json
+from typing import Any, Sequence
+from mcp import ClientSession, StdioServerParameters
+from mcp.server import NotificationOptions, Server
+from mcp.server.models import InitializationOptions
+import mcp.server.stdio
+import mcp.types as types
+
+# Initialize the MCP server
+server = Server("my-mcp-server")
+
+@server.list_tools()
+async def handle_list_tools() -> list[types.Tool]:
+    """List available tools."""
+    return [
+        types.Tool(
+            name="example_tool",
+            description="An example tool for demonstration",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Message to process"
+                    }
+                },
+                "required": ["message"]
+            }
+        )
+    ]
+
+@server.call_tool()
+async def handle_call_tool(
+    name: str, arguments: dict[str, Any] | None
+) -> list[types.TextContent]:
+    """Handle tool calls."""
+    if name == "example_tool":
+        message = arguments.get("message", "") if arguments else ""
+        return [
+            types.TextContent(
+                type="text",
+                text=f"Processed: {message}"
+            )
+        ]
+    else:
+        raise ValueError(f"Unknown tool: {name}")
+
+@server.list_resources()
+async def handle_list_resources() -> list[types.Resource]:
+    """List available resources."""
+    return [
+        types.Resource(
+            uri="file://project/readme.md",
+            name="Project README",
+            mimeType="text/markdown"
+        )
+    ]
+
+@server.read_resource()
+async def handle_read_resource(uri: str) -> str:
+    """Read resource content."""
+    if uri.startswith("file://project/"):
+        # Handle file resource reading
+        filepath = uri.replace("file://project/", "")
+        try:
+            with open(filepath, "r") as f:
+                return f.read()
+        except FileNotFoundError:
+            raise ValueError(f"File not found: {filepath}")
+    else:
+        raise ValueError(f"Unknown resource: {uri}")
+
+async def main():
+    # Run the server using stdin/stdout streams
+    async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+        await server.run(
+            read_stream,
+            write_stream,
+            InitializationOptions(
+                server_name="my-mcp-server",
+                server_version="1.0.0",
+                capabilities=server.get_capabilities(
+                    notification_options=NotificationOptions(),
+                    experimental_capabilities={},
+                ),
+            ),
+        )
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testing Tab -->
+        <div id="testing" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-green-500 p-3 rounded-lg">
+                            <i data-lucide="play" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Testing & Validation</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Test your MCP server and validate functionality
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- MCP Inspector -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <i data-lucide="search" class="w-6 h-6 text-primary"></i>
+                            <h3 class="text-xl font-semibold">MCP Inspector</h3>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Server Endpoint</label>
+                                <input id="test-endpoint" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="stdio://path/to/server.py" value="stdio://my-mcp-server.py" />
+                            </div>
+                            
+                            <button onclick="connectToServer()" class="w-full bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <span id="connect-btn-text">Connect & Inspect</span>
+                                <i id="connect-spinner" class="hidden w-4 h-4 animate-spin ml-2" data-lucide="loader"></i>
+                            </button>
+                            
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <h4 class="font-medium mb-2">Connection Status</h4>
+                                <div class="flex items-center space-x-2">
+                                    <div id="connection-indicator" class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                                    <span id="connection-status" class="text-sm text-gray-600 dark:text-gray-300">Not connected</span>
+                                </div>
+                                <div id="connection-details" class="hidden mt-2">
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">
+                                        <div>Server: my-mcp-server v1.0.0</div>
+                                        <div>Protocol: MCP v1.0</div>
+                                        <div>Transport: stdio</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Test Results -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-xl font-semibold mb-4">Test Results</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium">Server Initialization</span>
+                                    <span id="init-status" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Pending</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div id="init-progress" class="progress-bar bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium">Tool Discovery</span>
+                                    <span id="tools-status" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Pending</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div id="tools-progress" class="progress-bar bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium">Resource Listing</span>
+                                    <span id="resources-status" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Pending</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div id="resources-progress" class="progress-bar bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <h4 class="font-medium mb-2">Test Log</h4>
+                            <div id="test-log" class="text-sm text-gray-600 dark:text-gray-300 font-mono max-h-32 overflow-y-auto">
+                                Ready to run tests...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Manual Testing -->
+                <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Manual Testing</h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-medium mb-3">Tool Testing</h4>
+                            <div class="space-y-3">
+                                <select id="tool-select" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                                    <option value="">Select a tool to test</option>
+                                    <option value="example_tool">example_tool</option>
+                                </select>
+                                <textarea id="tool-args" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" rows="3" placeholder='{"message": "Hello World"}'></textarea>
+                                <button onclick="executeTool()" class="w-full bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                    Execute Tool
+                                </button>
+                                <div id="tool-result" class="hidden p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded text-sm">
+                                    <h5 class="font-medium text-green-800 dark:text-green-200 mb-1">Result:</h5>
+                                    <pre class="text-green-700 dark:text-green-300"></pre>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium mb-3">Resource Testing</h4>
+                            <div class="space-y-3">
+                                <select id="resource-select" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                                    <option value="">Select a resource to test</option>
+                                    <option value="file://project/readme.md">file://project/readme.md</option>
+                                </select>
+                                <input id="resource-uri" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" placeholder="Resource URI" />
+                                <button onclick="fetchResource()" class="w-full bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                    Fetch Resource
+                                </button>
+                                <div id="resource-result" class="hidden p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded text-sm">
+                                    <h5 class="font-medium text-blue-800 dark:text-blue-200 mb-1">Content:</h5>
+                                    <pre class="text-blue-700 dark:text-blue-300 max-h-32 overflow-y-auto"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools & Resources Tab -->
+        <div id="tools-resources" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-cyan-500 p-3 rounded-lg">
+                            <i data-lucide="tool" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Tools & Resources</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Manage server tools and resources
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Tools Section -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold">Server Tools</h3>
+                            <button onclick="showAddToolModal()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm transition-colors duration-200">
+                                Add Tool
+                            </button>
+                        </div>
+                        
+                        <div id="tools-management-list" class="space-y-3">
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">File Operations</h4>
+                                    <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded">Active</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">Read, write, and manage files in the workspace</p>
+                                <div class="flex space-x-2 mt-3">
+                                    <button onclick="editTool('file_operations')" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Edit</button>
+                                    <button onclick="deleteTool('file_operations')" class="text-xs text-red-600 dark:text-red-400">Delete</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Database Query</h4>
+                                    <span class="text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded">Draft</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">Execute SQL queries and manage database connections</p>
+                                <div class="flex space-x-2 mt-3">
+                                    <button onclick="editTool('database_query')" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Edit</button>
+                                    <button onclick="deleteTool('database_query')" class="text-xs text-red-600 dark:text-red-400">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="showAddToolModal()" class="w-full mt-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg py-8 text-gray-500 dark:text-gray-400 hover:border-primary hover:text-primary transition-colors duration-200">
+                            <i data-lucide="plus" class="w-6 h-6 mx-auto mb-2"></i>
+                            <div>Add New Tool</div>
+                        </button>
+                    </div>
+
+                    <!-- Resources Section -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold">Resources</h3>
+                            <button onclick="showAddResourceModal()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm transition-colors duration-200">
+                                Add Resource
+                            </button>
+                        </div>
+                        
+                        <div id="resources-management-list" class="space-y-3">
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">Project Files</h4>
+                                    <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">file://</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">Access to project source code and documentation</p>
+                                <div class="flex space-x-2 mt-3">
+                                    <button onclick="configureResource('project_files')" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Configure</button>
+                                    <button onclick="removeResource('project_files')" class="text-xs text-red-600 dark:text-red-400">Remove</button>
+                                </div>
+                            </div>
+                            
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium">API Endpoints</h4>
+                                    <span class="text-xs bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded">http://</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">RESTful API endpoints for external services</p>
+                                <div class="flex space-x-2 mt-3">
+                                    <button onclick="configureResource('api_endpoints')" class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">Configure</button>
+                                    <button onclick="removeResource('api_endpoints')" class="text-xs text-red-600 dark:text-red-400">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="showAddResourceModal()" class="w-full mt-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg py-8 text-gray-500 dark:text-gray-400 hover:border-primary hover:text-primary transition-colors duration-200">
+                            <i data-lucide="database" class="w-6 h-6 mx-auto mb-2"></i>
+                            <div>Add New Resource</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Tab -->
+        <div id="integration" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-teal-50 to-green-50 dark:from-teal-900/20 dark:to-green-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-teal-500 p-3 rounded-lg">
+                            <i data-lucide="link" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">AI Client Integration</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Connect your MCP servers to AI clients
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg flex items-center justify-center">
+                                <i data-lucide="message-square" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold">Claude Desktop</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                            Integrate with Anthropic's Claude Desktop application
+                        </p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Status:</span>
+                                <span class="text-green-600 dark:text-green-400">Supported</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Protocol:</span>
+                                <span>stdio</span>
+                            </div>
+                        </div>
+                        <button onclick="configureClaudeDesktop()" class="w-full bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Configure
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center">
+                                <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold">Custom Client</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                            Connect to your own MCP-compatible AI client
+                        </p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Status:</span>
+                                <span class="text-yellow-600 dark:text-yellow-400">Custom</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Protocol:</span>
+                                <span>stdio/http</span>
+                            </div>
+                        </div>
+                        <button onclick="setupCustomClient()" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Setup
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center">
+                                <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold">Web Interface</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                            Serve your MCP server via HTTP for web clients
+                        </p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Status:</span>
+                                <span class="text-blue-600 dark:text-blue-400">Available</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span>Protocol:</span>
+                                <span>HTTP/WebSocket</span>
+                            </div>
+                        </div>
+                        <button onclick="deployWebInterface()" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Deploy
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Configuration Instructions -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Configuration Instructions</h3>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
+                        <h4 class="font-medium mb-2">Claude Desktop Configuration</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                            Add the following to your Claude Desktop configuration file:
+                        </p>
+                        <pre class="bg-gray-900 text-green-400 p-3 rounded text-xs overflow-x-auto"><code>{
+  "mcpServers": {
+    "my-mcp-server": {
+      "command": "python",
+      "args": ["/path/to/your/server.py"],
+      "env": {}
+    }
+  }
+}</code></pre>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="space-y-3">
+                            <h4 class="font-medium">Connection Status</h4>
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div id="integration-connection-indicator" class="w-3 h-3 bg-red-400 rounded-full"></div>
+                                    <span class="text-sm">Disconnected</span>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-300">
+                                    No active connections detected
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <h4 class="font-medium">Quick Actions</h4>
+                            <div class="space-y-2">
+                                <button onclick="copyConfigToClipboard()" class="w-full text-left px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    📋 Copy config to clipboard
+                                </button>
+                                <button onclick="openConfigDirectory()" class="w-full text-left px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    📁 Open config directory
+                                </button>
+                                <button onclick="testConnection()" class="w-full text-left px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    🔄 Test connection
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation Tab -->
+        <div id="documentation" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-8 mb-8">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="bg-amber-500 p-3 rounded-lg">
+                            <i data-lucide="book" class="w-8 h-8 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Documentation & Resources</h2>
+                            <p class="text-lg text-gray-600 dark:text-gray-300">
+                                Learn about MCP protocol and server development
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-4 gap-6 mb-8">
+                    <div class="lg:col-span-1">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 sticky top-24">
+                            <h3 class="font-semibold mb-3">Quick Links</h3>
+                            <nav class="space-y-2">
+                                <a href="#getting-started" onclick="showDocSection('getting-started')" class="block text-sm text-primary hover:underline cursor-pointer">Getting Started</a>
+                                <a href="#protocol-spec" onclick="showDocSection('protocol-spec')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Protocol Spec</a>
+                                <a href="#server-api" onclick="showDocSection('server-api')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Server API</a>
+                                <a href="#client-integration" onclick="showDocSection('client-integration')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Client Integration</a>
+                                <a href="#examples" onclick="showDocSection('examples')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Examples</a>
+                                <a href="#best-practices" onclick="showDocSection('best-practices')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Best Practices</a>
+                                <a href="#troubleshooting" onclick="showDocSection('troubleshooting')" class="block text-sm text-gray-600 dark:text-gray-300 hover:text-primary cursor-pointer">Troubleshooting</a>
+                            </nav>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-3">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                            <div id="doc-content">
+                                <div id="getting-started">
+                                    <h3 class="text-xl font-semibold mb-4">Model Context Protocol (MCP)</h3>
+                                    
+                                    <div class="prose dark:prose-invert max-w-none">
+                                        <p class="text-gray-600 dark:text-gray-300 mb-6">
+                                            MCP represents a fundamental shift in how we think about AI integration. Instead of building point-to-point connections between AI models and external services, we're creating a standardized ecosystem where capabilities can be shared, reused, and combined in powerful ways.
+                                        </p>
+                                        
+                                        <h4 class="text-lg font-semibold mb-3">Core Concepts</h4>
+                                        
+                                        <div class="grid md:grid-cols-2 gap-4 mb-6">
+                                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                                <h5 class="font-medium mb-2">🔧 Tools</h5>
+                                                <p class="text-sm text-gray-600 dark:text-gray-300">
+                                                    Functions that AI can call to perform actions like file operations, API calls, or data processing.
+                                                </p>
+                                            </div>
+                                            
+                                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                                <h5 class="font-medium mb-2">📁 Resources</h5>
+                                                <p class="text-sm text-gray-600 dark:text-gray-300">
+                                                    Data sources that AI can read from, such as files, databases, or API endpoints.
+                                                </p>
+                                            </div>
+                                            
+                                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                                <h5 class="font-medium mb-2">🖥️ Servers</h5>
+                                                <p class="text-sm text-gray-600 dark:text-gray-300">
+                                                    Applications that provide tools and resources to MCP clients via standardized protocols.
+                                                </p>
+                                            </div>
+                                            
+                                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                                <h5 class="font-medium mb-2">🤖 Clients</h5>
+                                                <p class="text-sm text-gray-600 dark:text-gray-300">
+                                                    AI applications that connect to MCP servers to extend their capabilities.
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        <h4 class="text-lg font-semibold mb-3">Protocol Features</h4>
+                                        
+                                        <ul class="space-y-2 mb-6">
+                                            <li class="flex items-start space-x-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i>
+                                                <span class="text-sm">Standardized communication protocol</span>
+                                            </li>
+                                            <li class="flex items-start space-x-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i>
+                                                <span class="text-sm">Bidirectional messaging with JSON-RPC</span>
+                                            </li>
+                                            <li class="flex items-start space-x-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i>
+                                                <span class="text-sm">Multiple transport layers (stdio, HTTP, WebSocket)</span>
+                                            </li>
+                                            <li class="flex items-start space-x-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i>
+                                                <span class="text-sm">Rich schema definitions with JSON Schema</span>
+                                            </li>
+                                            <li class="flex items-start space-x-2">
+                                                <i data-lucide="check" class="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0"></i>
+                                                <span class="text-sm">Progress tracking and cancellation support</span>
+                                            </li>
+                                        </ul>
+                                        
+                                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                                            <div class="flex items-start space-x-3">
+                                                <i data-lucide="lightbulb" class="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5"></i>
+                                                <div>
+                                                    <h5 class="font-medium text-blue-900 dark:text-blue-100 mb-1">Getting Started Tip</h5>
+                                                    <p class="text-sm text-blue-800 dark:text-blue-200">
+                                                        The MCP ecosystem is still young, which means there's tremendous opportunity to build servers that solve real problems for developers and organizations. Start with a simple server for a tool you use regularly.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Example Code Snippets -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-xl font-semibold mb-4">Code Examples</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="font-medium mb-2">Basic Tool Implementation</h4>
+                            <pre class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm"><code>@server.call_tool()
+async def handle_call_tool(name: str, arguments: dict) -> list[types.TextContent]:
+    if name == "read_file":
+        filepath = arguments.get("path")
+        with open(filepath, "r") as f:
+            content = f.read()
+        return [types.TextContent(type="text", text=content)]
+    
+    raise ValueError(f"Unknown tool: {name}")</code></pre>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium mb-2">Resource Provider</h4>
+                            <pre class="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm"><code>@server.list_resources()
+async def handle_list_resources() -> list[types.Resource]:
+    return [
+        types.Resource(
+            uri="file://project/readme.md",
+            name="Project README",
+            mimeType="text/markdown"
+        )
+    ]</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Server Creation Modal -->
+    <div id="server-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <h3 id="modal-title" class="text-xl font-semibold">Create New Server</h3>
+                    <button onclick="closeModal('server-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Server Name</label>
+                        <input id="modal-server-name" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Description</label>
+                        <textarea id="modal-server-description" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Language</label>
+                            <select id="modal-language" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="python">Python</option>
+                                <option value="typescript">TypeScript</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="go">Go</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Template</label>
+                            <select id="modal-template" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="basic">Basic Server</option>
+                                <option value="advanced">Advanced Server</option>
+                                <option value="specialized">Specialized Server</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Features</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2" checked> File operations
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2"> Database integration
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2"> API endpoints
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2"> Authentication
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="closeModal('server-modal')" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="createServerFromModal()" class="flex-1 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors">
+                        Create Server
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tool Modal -->
+    <div id="add-tool-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-lg w-full mx-4">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Add Tool</h3>
+                    <button onclick="closeModal('add-tool-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Tool Name</label>
+                        <input id="tool-name" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="my_tool" />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Description</label>
+                        <input id="tool-description" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Tool description" />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Parameters (JSON Schema)</label>
+                        <textarea id="tool-schema" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" rows="6" placeholder='{"type": "object", "properties": {"param": {"type": "string"}}, "required": ["param"]}'></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="closeModal('add-tool-modal')" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="addTool()" class="flex-1 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors">
+                        Add Tool
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Resource Modal -->
+    <div id="add-resource-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-lg w-full mx-4">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Add Resource</h3>
+                    <button onclick="closeModal('add-resource-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Resource Type</label>
+                        <select id="resource-type" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option value="file">File System</option>
+                            <option value="http">HTTP Endpoint</option>
+                            <option value="database">Database</option>
+                            <option value="memory">In-Memory</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">URI</label>
+                        <input id="resource-uri-input" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="file://path/to/resource" />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Name</label>
+                        <input id="resource-name" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Resource name" />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">MIME Type</label>
+                        <input id="resource-mime" type="text" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="text/plain" />
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="closeModal('add-resource-modal')" class="flex-1 px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="addResource()" class="flex-1 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors">
+                        Add Resource
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full mx-4">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-semibold">Settings</h3>
+                    <button onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="dark-mode-toggle" class="mr-2">
+                            <span>Dark mode</span>
+                        </label>
+                    </div>
+                    
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="auto-save" class="mr-2" checked>
+                            <span>Auto-save server configurations</span>
+                        </label>
+                    </div>
+                    
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="show-tips" class="mr-2" checked>
+                            <span>Show helpful tips</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <button onclick="closeModal('settings-modal')" class="w-full bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Global state
+        let currentProject = {
+            name: "my-mcp-server",
+            description: "A custom MCP server with specialized tools",
+            version: "1.0.0",
+            language: "python",
+            category: "general",
+            tools: ["example_tool"],
+            resources: ["file://project/"]
+        };
+
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function showTab(targetTab) {
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'text-white');
+                btn.classList.add('text-gray-600', 'dark:text-gray-300', 'hover:bg-gray-100', 'dark:hover:bg-gray-700');
+            });
+            
+            // Show target tab content
+            const targetContent = document.getElementById(targetTab);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+            
+            // Add active class to clicked button
+            const activeButton = document.querySelector(`[data-tab="${targetTab}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active', 'bg-primary', 'text-white');
+                activeButton.classList.remove('text-gray-600', 'dark:text-gray-300', 'hover:bg-gray-100', 'dark:hover:bg-gray-700');
+            }
+
+            // Re-initialize Lucide icons
+            setTimeout(() => lucide.createIcons(), 100);
+        }
+
+        // Add click event listeners to tab buttons
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+                showTab(targetTab);
+            });
+        });
+
+        // Initialize with first tab active
+        showTab('finance');
+
+        // Modal functions
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+                // Ensure proper z-index and visibility
+                modal.style.zIndex = '9999';
+                modal.style.position = 'fixed';
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }
+        }
+
+        // Server creation modal
+        function showServerModal(serverType, category) {
+            document.getElementById('modal-title').textContent = `Create ${serverType} Server`;
+            document.getElementById('modal-server-name').value = serverType.toLowerCase().replace(/\s+/g, '-') + '-server';
+            document.getElementById('modal-server-description').value = `${serverType} MCP server for ${category} operations`;
+            showModal('server-modal');
+        }
+
+        function createServerFromModal() {
+            const name = document.getElementById('modal-server-name').value;
+            const description = document.getElementById('modal-server-description').value;
+            const language = document.getElementById('modal-language').value;
+            
+            if (!name.trim()) {
+                showNotification('Please enter a server name', 'error');
+                return;
+            }
+
+            // Update current project
+            currentProject.name = name;
+            currentProject.description = description;
+            currentProject.language = language;
+
+            // Update the builder tab
+            document.getElementById('server-name').value = name;
+            document.getElementById('server-description').value = description;
+            document.getElementById('server-language').value = language;
+
+            closeModal('server-modal');
+            showTab('server-builder');
+            
+            // Generate the server code
+            setTimeout(() => {
+                generateServer();
+                showNotification('Server created successfully!', 'success');
+            }, 500);
+        }
+
+        // Tool and resource management
+        function showAddToolModal() {
+            showModal('add-tool-modal');
+        }
+
+        function showAddResourceModal() {
+            showModal('add-resource-modal');
+        }
+
+        function addTool() {
+            const name = document.getElementById('tool-name').value;
+            const description = document.getElementById('tool-description').value;
+            const schema = document.getElementById('tool-schema').value;
+
+            if (!name.trim()) {
+                showNotification('Please enter a tool name', 'error');
+                return;
+            }
+
+            try {
+                if (schema.trim()) {
+                    JSON.parse(schema);
+                }
+            } catch (e) {
+                showNotification('Invalid JSON schema', 'error');
+                return;
+            }
+
+            // Add to project tools
+            if (!currentProject.tools.includes(name)) {
+                currentProject.tools.push(name);
+                updateToolsList();
+                generateServer();
+                showNotification(`Tool "${name}" added successfully!`, 'success');
+            } else {
+                showNotification('Tool already exists', 'warning');
+            }
+
+            closeModal('add-tool-modal');
+            // Clear form
+            document.getElementById('tool-name').value = '';
+            document.getElementById('tool-description').value = '';
+            document.getElementById('tool-schema').value = '';
+        }
+
+        function addResource() {
+            const type = document.getElementById('resource-type').value;
+            const uri = document.getElementById('resource-uri-input').value;
+            const name = document.getElementById('resource-name').value;
+            const mime = document.getElementById('resource-mime').value;
+
+            if (!uri.trim()) {
+                showNotification('Please enter a resource URI', 'error');
+                return;
+            }
+
+            // Add to project resources
+            if (!currentProject.resources.includes(uri)) {
+                currentProject.resources.push(uri);
+                updateResourcesList();
+                generateServer();
+                showNotification(`Resource "${uri}" added successfully!`, 'success');
+            } else {
+                showNotification('Resource already exists', 'warning');
+            }
+
+            closeModal('add-resource-modal');
+            // Clear form
+            document.getElementById('resource-uri-input').value = '';
+            document.getElementById('resource-name').value = '';
+            document.getElementById('resource-mime').value = '';
+        }
+
+        function removeTool(toolName) {
+            const index = currentProject.tools.indexOf(toolName);
+            if (index > -1) {
+                currentProject.tools.splice(index, 1);
+                updateToolsList();
+                generateServer();
+                showNotification(`Tool "${toolName}" removed`, 'info');
+            }
+        }
+
+        function removeResource(resourceUri) {
+            const index = currentProject.resources.indexOf(resourceUri);
+            if (index > -1) {
+                currentProject.resources.splice(index, 1);
+                updateResourcesList();
+                generateServer();
+                showNotification(`Resource "${resourceUri}" removed`, 'info');
+            }
+        }
+
+        function updateToolsList() {
+            const container = document.getElementById('tools-list');
+            container.innerHTML = '';
+            
+            currentProject.tools.forEach(tool => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-2 rounded';
+                div.innerHTML = `
+                    <span class="text-sm">${tool}</span>
+                    <button onclick="removeTool('${tool}')" class="text-red-500 hover:text-red-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Update tool select in testing
+            const toolSelect = document.getElementById('tool-select');
+            toolSelect.innerHTML = '<option value="">Select a tool to test</option>';
+            currentProject.tools.forEach(tool => {
+                const option = document.createElement('option');
+                option.value = tool;
+                option.textContent = tool;
+                toolSelect.appendChild(option);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateResourcesList() {
+            const container = document.getElementById('resources-list');
+            container.innerHTML = '';
+            
+            currentProject.resources.forEach(resource => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-2 rounded';
+                div.innerHTML = `
+                    <span class="text-sm">${resource}</span>
+                    <button onclick="removeResource('${resource}')" class="text-red-500 hover:text-red-700">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+
+            // Update resource select in testing
+            const resourceSelect = document.getElementById('resource-select');
+            resourceSelect.innerHTML = '<option value="">Select a resource to test</option>';
+            currentProject.resources.forEach(resource => {
+                const option = document.createElement('option');
+                option.value = resource;
+                option.textContent = resource;
+                resourceSelect.appendChild(option);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Code generation
+        function generateServer() {
+            // Update project from form
+            currentProject.name = document.getElementById('server-name').value;
+            currentProject.description = document.getElementById('server-description').value;
+            currentProject.version = document.getElementById('server-version').value;
+            currentProject.language = document.getElementById('server-language').value;
+            currentProject.category = document.getElementById('server-category').value;
+
+            const codeTemplates = {
+                python: generatePythonCode,
+                typescript: generateTypeScriptCode,
+                javascript: generateJavaScriptCode,
+                go: generateGoCode
+            };
+
+            const generator = codeTemplates[currentProject.language];
+            if (generator) {
+                const code = generator(currentProject);
+                document.getElementById('generated-code').textContent = code;
+                showNotification('Server code generated!', 'success');
+            }
+        }
+
+        function generatePythonCode(project) {
+            return `#!/usr/bin/env python3
+"""
+${project.name}
+${project.description}
+Generated by ServerMCP
+"""
+
+import asyncio
+import json
+from typing import Any, Sequence
+from mcp import ClientSession, StdioServerParameters
+from mcp.server import NotificationOptions, Server
+from mcp.server.models import InitializationOptions
+import mcp.server.stdio
+import mcp.types as types
+
+# Initialize the MCP server
+server = Server("${project.name}")
+
+@server.list_tools()
+async def handle_list_tools() -> list[types.Tool]:
+    """List available tools."""
+    return [
+${project.tools.map(tool => `        types.Tool(
+            name="${tool}",
+            description="Tool for ${tool} operations",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "input": {
+                        "type": "string",
+                        "description": "Input for ${tool}"
+                    }
+                },
+                "required": ["input"]
+            }
+        )`).join(',\n')}
+    ]
+
+@server.call_tool()
+async def handle_call_tool(
+    name: str, arguments: dict[str, Any] | None
+) -> list[types.TextContent]:
+    """Handle tool calls."""
+${project.tools.map(tool => `    if name == "${tool}":
+        input_data = arguments.get("input", "") if arguments else ""
+        return [
+            types.TextContent(
+                type="text",
+                text=f"${tool} processed: {input_data}"
+            )
+        ]`).join('\n    elif ')}
+    else:
+        raise ValueError(f"Unknown tool: {name}")
+
+@server.list_resources()
+async def handle_list_resources() -> list[types.Resource]:
+    """List available resources."""
+    return [
+${project.resources.map(resource => `        types.Resource(
+            uri="${resource}",
+            name="${resource.split('/').pop() || resource}",
+            mimeType="text/plain"
+        )`).join(',\n')}
+    ]
+
+@server.read_resource()
+async def handle_read_resource(uri: str) -> str:
+    """Read resource content."""
+${project.resources.map(resource => {
+    if (resource.startsWith('file://')) {
+        return `    if uri.startswith("${resource}"):
+        filepath = uri.replace("${resource}", "")
+        try:
+            with open(filepath, "r") as f:
+                return f.read()
+        except FileNotFoundError:
+            raise ValueError(f"File not found: {filepath}")`;
+    } else if (resource.startsWith('http://') || resource.startsWith('https://')) {
+        return `    if uri.startswith("${resource}"):
+        import urllib.request
+        try:
+            with urllib.request.urlopen(uri) as response:
+                return response.read().decode('utf-8')
+        except Exception as e:
+            raise ValueError(f"Failed to fetch resource: {e}")`;
+    } else {
+        return `    if uri == "${resource}":
+        return "Sample content for ${resource}"`;
+    }
+}).join('\n    elif ')}
+    else:
+        raise ValueError(f"Unknown resource: {uri}")
+
+async def main():
+    # Run the server using stdin/stdout streams
+    async with mcp.server.stdio.stdio_server() as (read_stream, write_stream):
+        await server.run(
+            read_stream,
+            write_stream,
+            InitializationOptions(
+                server_name="${project.name}",
+                server_version="${project.version}",
+                capabilities=server.get_capabilities(
+                    notification_options=NotificationOptions(),
+                    experimental_capabilities={},
+                ),
+            ),
+        )
+
+if __name__ == "__main__":
+    asyncio.run(main())`;
+        }
+
+        function generateTypeScriptCode(project) {
+            return `#!/usr/bin/env node
+/**
+ * ${project.name}
+ * ${project.description}
+ * Generated by ServerMCP
+ */
+
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  ListResourcesRequestSchema,
+  ReadResourceRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+
+const server = new Server(
+  {
+    name: "${project.name}",
+    version: "${project.version}",
+  },
+  {
+    capabilities: {
+      tools: {},
+      resources: {},
+    },
+  }
+);
+
+// List tools
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  return {
+    tools: [
+${project.tools.map(tool => `      {
+        name: "${tool}",
+        description: "Tool for ${tool} operations",
+        inputSchema: {
+          type: "object",
+          properties: {
+            input: {
+              type: "string",
+              description: "Input for ${tool}"
+            }
+          },
+          required: ["input"]
+        }
+      }`).join(',\n')}
+    ],
+  };
+});
+
+// Handle tool calls
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+
+  switch (name) {
+${project.tools.map(tool => `    case "${tool}":
+      const input = args?.input || "";
+      return {
+        content: [
+          {
+            type: "text",
+            text: \`${tool} processed: \${input}\`
+          }
+        ]
+      };`).join('\n\n')}
+    
+    default:
+      throw new Error(\`Unknown tool: \${name}\`);
+  }
+});
+
+// List resources
+server.setRequestHandler(ListResourcesRequestSchema, async () => {
+  return {
+    resources: [
+${project.resources.map(resource => `      {
+        uri: "${resource}",
+        name: "${resource.split('/').pop() || resource}",
+        mimeType: "text/plain"
+      }`).join(',\n')}
+    ],
+  };
+});
+
+// Read resources
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  const { uri } = request.params;
+
+${project.resources.map(resource => {
+    if (resource.startsWith('file://')) {
+        return `  if (uri.startsWith("${resource}")) {
+    const fs = await import("fs/promises");
+    const path = uri.replace("${resource}", "");
+    try {
+      return {
+        contents: [
+          {
+            uri: uri,
+            mimeType: "text/plain",
+            text: await fs.readFile(path, "utf-8")
+          }
+        ]
+      };
+    } catch (error) {
+      throw new Error(\`File not found: \${path}\`);
+    }
+  }`;
+    } else {
+        return `  if (uri === "${resource}") {
+    return {
+      contents: [
+        {
+          uri: uri,
+          mimeType: "text/plain",
+          text: "Sample content for ${resource}"
+        }
+      ]
+    };
+  }`;
+    }
+}).join(' else ')}
+  
+  throw new Error(\`Unknown resource: \${uri}\`);
+});
+
+async function main() {
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+main().catch((error) => {
+  console.error("Server error:", error);
+  process.exit(1);
+});`;
+        }
+
+        function generateJavaScriptCode(project) {
+            return generateTypeScriptCode(project).replace('#!/usr/bin/env node', '#!/usr/bin/env node\n// JavaScript version');
+        }
+
+        function generateGoCode(project) {
+            return `package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"os"
+)
+
+// ${project.name}
+// ${project.description}
+// Generated by ServerMCP
+
+type Server struct {
+	name    string
+	version string
+}
+
+type Tool struct {
+	Name        string      \`json:"name"\`
+	Description string      \`json:"description"\`
+	InputSchema interface{} \`json:"inputSchema"\`
+}
+
+type Resource struct {
+	URI      string \`json:"uri"\`
+	Name     string \`json:"name"\`
+	MimeType string \`json:"mimeType"\`
+}
+
+func NewServer() *Server {
+	return &Server{
+		name:    "${project.name}",
+		version: "${project.version}",
+	}
+}
+
+func (s *Server) ListTools(ctx context.Context) ([]Tool, error) {
+	return []Tool{
+${project.tools.map(tool => `		{
+			Name:        "${tool}",
+			Description: "Tool for ${tool} operations",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"input": map[string]interface{}{
+						"type":        "string",
+						"description": "Input for ${tool}",
+					},
+				},
+				"required": []string{"input"},
+			},
+		}`).join(',\n')}
+	}, nil
+}
+
+func (s *Server) CallTool(ctx context.Context, name string, arguments map[string]interface{}) ([]map[string]interface{}, error) {
+	switch name {
+${project.tools.map(tool => `	case "${tool}":
+		input, _ := arguments["input"].(string)
+		return []map[string]interface{}{
+			{
+				"type": "text",
+				"text": fmt.Sprintf("${tool} processed: %s", input),
+			},
+		}, nil`).join('\n')}
+	default:
+		return nil, fmt.Errorf("unknown tool: %s", name)
+	}
+}
+
+func (s *Server) ListResources(ctx context.Context) ([]Resource, error) {
+	return []Resource{
+${project.resources.map(resource => `		{
+			URI:      "${resource}",
+			Name:     "${resource.split('/').pop() || resource}",
+			MimeType: "text/plain",
+		}`).join(',\n')}
+	}, nil
+}
+
+func (s *Server) ReadResource(ctx context.Context, uri string) (string, error) {
+${project.resources.map(resource => {
+    if (resource.startsWith('file://')) {
+        return `	if strings.HasPrefix(uri, "${resource}") {
+		filepath := strings.TrimPrefix(uri, "${resource}")
+		content, err := os.ReadFile(filepath)
+		if err != nil {
+			return "", fmt.Errorf("file not found: %s", filepath)
+		}
+		return string(content), nil
+	}`;
+    } else {
+        return `	if uri == "${resource}" {
+		return "Sample content for ${resource}", nil
+	}`;
+    }
+}).join(' else ')}
+	
+	return "", fmt.Errorf("unknown resource: %s", uri)
+}
+
+func main() {
+	server := NewServer()
+	
+	// Handle MCP protocol over stdin/stdout
+	decoder := json.NewDecoder(os.Stdin)
+	encoder := json.NewEncoder(os.Stdout)
+	
+	for {
+		var request map[string]interface{}
+		if err := decoder.Decode(&request); err != nil {
+			if err == io.EOF {
+				break
+			}
+			log.Printf("Error decoding request: %v", err)
+			continue
+		}
+		
+		// Process request and send response
+		// Implementation details would go here
+		
+		response := map[string]interface{}{
+			"jsonrpc": "2.0",
+			"id":      request["id"],
+			"result":  "OK",
+		}
+		
+		if err := encoder.Encode(response); err != nil {
+			log.Printf("Error encoding response: %v", err)
+		}
+	}
+}`;
+        }
+
+        // Code utility functions
+        function copyCode() {
+            const code = document.getElementById('generated-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showNotification('Code copied to clipboard!', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy code', 'error');
+            });
+        }
+
+        function downloadCode() {
+            const code = document.getElementById('generated-code').textContent;
+            const language = currentProject.language;
+            const extensions = {
+                python: 'py',
+                typescript: 'ts',
+                javascript: 'js',
+                go: 'go'
+            };
+            
+            const filename = `${currentProject.name}.${extensions[language]}`;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification(`Downloaded ${filename}`, 'success');
+        }
+
+        // Testing functions
+        function connectToServer() {
+            const endpoint = document.getElementById('test-endpoint').value;
+            
+            if (!endpoint.trim()) {
+                showNotification('Please enter a server endpoint', 'error');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('connect-btn-text').textContent = 'Connecting...';
+            document.getElementById('connect-spinner').classList.remove('hidden');
+            
+            // Update connection status
+            document.getElementById('connection-indicator').className = 'w-3 h-3 bg-yellow-400 rounded-full pulse-ring';
+            document.getElementById('connection-status').textContent = 'Connecting...';
+
+            // Simulate connection process
+            setTimeout(() => {
+                runTests();
+            }, 1000);
+        }
+
+        function runTests() {
+            const tests = ['init', 'tools', 'resources'];
+            let currentTest = 0;
+
+            function runNextTest() {
+                if (currentTest >= tests.length) {
+                    // All tests complete
+                    document.getElementById('connect-btn-text').textContent = 'Connected';
+                    document.getElementById('connect-spinner').classList.add('hidden');
+                    document.getElementById('connection-indicator').className = 'w-3 h-3 bg-green-500 rounded-full';
+                    document.getElementById('connection-status').textContent = 'Connected to server';
+                    document.getElementById('connection-details').classList.remove('hidden');
+                    
+                    appendToTestLog('✓ All tests completed successfully');
+                    return;
+                }
+
+                const test = tests[currentTest];
+                const statusElement = document.getElementById(`${test}-status`);
+                const progressElement = document.getElementById(`${test}-progress`);
+
+                // Start test
+                statusElement.textContent = 'Running';
+                statusElement.className = 'text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded';
+                progressElement.className = 'progress-bar bg-yellow-500 h-2 rounded-full';
+                progressElement.style.width = '50%';
+
+                appendToTestLog(`Running ${test} test...`);
+
+                // Complete test after delay
+                setTimeout(() => {
+                    statusElement.textContent = 'Passed';
+                    statusElement.className = 'text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded';
+                    progressElement.className = 'progress-bar bg-green-500 h-2 rounded-full';
+                    progressElement.style.width = '100%';
+
+                    appendToTestLog(`✓ ${test} test passed`);
+
+                    currentTest++;
+                    setTimeout(runNextTest, 500);
+                }, 1000 + Math.random() * 1000);
+            }
+
+            runNextTest();
+        }
+
+        function appendToTestLog(message) {
+            const log = document.getElementById('test-log');
+            const timestamp = new Date().toLocaleTimeString();
+            log.textContent += `\n[${timestamp}] ${message}`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function executeTool() {
+            const tool = document.getElementById('tool-select').value;
+            const args = document.getElementById('tool-args').value;
+
+            if (!tool) {
+                showNotification('Please select a tool', 'error');
+                return;
+            }
+
+            try {
+                const parsedArgs = args.trim() ? JSON.parse(args) : {};
+                
+                // Simulate tool execution
+                setTimeout(() => {
+                    const result = `Tool "${tool}" executed successfully with result: "Processed: ${parsedArgs.message || 'default input'}"`;
+                    const resultElement = document.getElementById('tool-result');
+                    resultElement.querySelector('pre').textContent = result;
+                    resultElement.classList.remove('hidden');
+                    
+                    showNotification('Tool executed successfully!', 'success');
+                }, 500);
+
+            } catch (e) {
+                showNotification('Invalid JSON arguments', 'error');
+            }
+        }
+
+        function fetchResource() {
+            const resource = document.getElementById('resource-select').value || document.getElementById('resource-uri').value;
+
+            if (!resource) {
+                showNotification('Please select or enter a resource URI', 'error');
+                return;
+            }
+
+            // Simulate resource fetching
+            setTimeout(() => {
+                const content = `# Sample Resource Content\n\nThis is sample content for resource: ${resource}\n\nGenerated at: ${new Date().toISOString()}`;
+                const resultElement = document.getElementById('resource-result');
+                resultElement.querySelector('pre').textContent = content;
+                resultElement.classList.remove('hidden');
+                
+                showNotification('Resource fetched successfully!', 'success');
+            }, 500);
+        }
+
+        // Template loading
+        function loadTemplate(templateName) {
+            const templates = {
+                'expense-tracker': {
+                    name: 'expense-tracker-server',
+                    description: 'Track and categorize business expenses automatically',
+                    tools: ['add_expense', 'categorize_expense', 'generate_report'],
+                    resources: ['file://expenses/', 'file://categories.json']
+                },
+                'budget-monitor': {
+                    name: 'budget-monitor-server',
+                    description: 'Monitor spending against budget limits',
+                    tools: ['check_budget', 'set_alert', 'generate_forecast'],
+                    resources: ['file://budgets/', 'file://transactions/']
+                },
+                'project-scaffold': {
+                    name: 'project-scaffold-server',
+                    description: 'Generate project structures and boilerplate code',
+                    tools: ['create_project', 'add_component', 'generate_docs'],
+                    resources: ['file://templates/', 'file://config/']
+                }
+                // Add more templates as needed
+            };
+
+            const template = templates[templateName];
+            if (template) {
+                currentProject = { ...currentProject, ...template };
+                
+                // Update form fields
+                document.getElementById('server-name').value = currentProject.name;
+                document.getElementById('server-description').value = currentProject.description;
+                
+                updateToolsList();
+                updateResourcesList();
+                generateServer();
+                
+                showTab('server-builder');
+                showNotification(`Template "${templateName}" loaded!`, 'success');
+            }
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+
+            const icons = {
+                success: 'check',
+                error: 'x',
+                warning: 'alert-triangle',
+                info: 'info'
+            };
+            
+            notification.className = `notification flex items-center space-x-3 ${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg max-w-sm`;
+            notification.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-5 h-5 flex-shrink-0"></i>
+                <span class="text-sm">${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-auto">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            container.appendChild(notification);
+            lucide.createIcons();
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Settings
+        document.getElementById('settings-btn').addEventListener('click', () => {
+            showModal('settings-modal');
+        });
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateToolsList();
+            updateResourcesList();
+            generateServer();
+            
+            // Auto-update code when form changes
+            const formElements = ['server-name', 'server-description', 'server-version', 'server-language', 'server-category'];
+            formElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', generateServer);
+                }
+            });
+
+            // Set up resource type change handler
+            document.getElementById('resource-type').addEventListener('change', function() {
+                const type = this.value;
+                const uriInput = document.getElementById('resource-uri-input');
+                const placeholders = {
+                    file: 'file://path/to/resource',
+                    http: 'https://api.example.com/data',
+                    database: 'database://table/column',
+                    memory: 'memory://cache/key'
+                };
+                uriInput.placeholder = placeholders[type] || 'Resource URI';
+            });
+
+            showNotification('ServerMCP loaded successfully!', 'success');
+        });
+    </script>
+</body>
+</html>

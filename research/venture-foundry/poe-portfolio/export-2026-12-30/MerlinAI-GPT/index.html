@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assimilation Hub - Merlin ERP Integration Console</title>
+    <meta name="description" content="NexusYC x Merlin AI integration console for construction ERP management">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0a0a0f',
+                            darker: '#050508',
+                            blue: '#00d4ff',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            green: '#10b981',
+                            red: '#ef4444',
+                            orange: '#f59e0b'
+                        }
+                    },
+                    fontFamily: {
+                        'cyber': ['Orbitron', 'monospace']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #00d4ff, 0 0 10px #00d4ff, 0 0 15px #00d4ff; }
+            to { box-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 30px #00d4ff; }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse-data {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .cyber-border {
+            position: relative;
+        }
+        .cyber-border::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, #00d4ff, transparent);
+            border-radius: inherit;
+            padding: 1px;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+        }
+        .tab-content {
+            animation: slideIn 0.3s ease-out;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.15);
+        }
+        .loading-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .notification-badge {
+            position: relative;
+        }
+        .notification-badge::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .status-indicator {
+            animation: pulse-data 2s infinite;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #00d4ff, #8b5cf6);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-cyber-darker text-white font-cyber min-h-screen cyber-grid">
+    <!-- Header -->
+    <header class="bg-cyber-dark border-b border-cyber-blue/30 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 bg-gradient-to-r from-cyber-blue to-cyber-purple rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">M</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-cyber-blue to-cyber-purple bg-clip-text text-transparent">
+                        ASSIMILATION HUB
+                    </h1>
+                    <p class="text-gray-400 text-sm">Merlin ERP x NexusYC Integration Console</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <div class="text-sm text-gray-400">System Status</div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-cyber-green rounded-full animate-pulse"></div>
+                        <span class="text-cyber-green text-sm">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex h-screen">
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+            <!-- Tab Navigation -->
+            <div class="mb-6">
+                <nav class="flex space-x-1 bg-cyber-dark/50 p-1 rounded-lg">
+                    <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        Overview
+                    </button>
+                    <button onclick="switchTab('verification')" id="tab-verification" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all bg-cyber-blue/20 text-cyber-blue">
+                        Site Verification
+                    </button>
+                    <button onclick="switchTab('compliance')" id="tab-compliance" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        Compliance
+                    </button>
+                    <button onclick="switchTab('manufacturing')" id="tab-manufacturing" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                        Manufacturing
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="content-overview" class="tab-content hidden">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-blue/30 card-hover cursor-pointer" onclick="switchTab('verification')">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-cyber-blue">Site Progress</h3>
+                            <div class="w-3 h-3 bg-cyber-blue rounded-full status-indicator"></div>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1" id="site-progress">73%</div>
+                        <div class="text-sm text-gray-400">+5% from last week</div>
+                        <div class="mt-3 bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 73%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-green/30 card-hover cursor-pointer" onclick="switchTab('compliance')">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-cyber-green">Compliance Score</h3>
+                            <div class="w-3 h-3 bg-cyber-green rounded-full status-indicator"></div>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1">94%</div>
+                        <div class="text-sm text-gray-400">All systems green</div>
+                        <div class="mt-3 bg-gray-700 rounded-full h-2">
+                            <div class="bg-cyber-green h-2 rounded-full" style="width: 94%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-purple/30 card-hover cursor-pointer" onclick="switchTab('manufacturing')">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-cyber-purple">Manufacturing</h3>
+                            <div class="w-3 h-3 bg-cyber-orange rounded-full status-indicator"></div>
+                        </div>
+                        <div class="text-3xl font-bold text-white mb-1">87%</div>
+                        <div class="text-sm text-gray-400">Efficiency rate</div>
+                        <div class="mt-3 bg-gray-700 rounded-full h-2">
+                            <div class="bg-cyber-purple h-2 rounded-full" style="width: 87%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Alerts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-orange/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-orange">Active Alerts</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 p-3 bg-cyber-darker rounded-lg">
+                                <div class="w-2 h-2 bg-cyber-orange rounded-full animate-pulse"></div>
+                                <div>
+                                    <div class="font-medium text-sm">Material Delivery Delay</div>
+                                    <div class="text-xs text-gray-400">Electrical components - 2hr delay</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-cyber-darker rounded-lg">
+                                <div class="w-2 h-2 bg-cyber-blue rounded-full animate-pulse"></div>
+                                <div>
+                                    <div class="font-medium text-sm">CV Scan Complete</div>
+                                    <div class="text-xs text-gray-400">Area 7B verification successful</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-blue/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-blue">Integration Health</h3>
+                        <canvas id="overviewChart" class="max-h-40"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-cyber-dark/80 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4">System Integration Status</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span>Merlin ERP Core</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-cyber-green rounded-full"></div>
+                                <span class="text-cyber-green">Connected</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Computer Vision Feed</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-cyber-green rounded-full"></div>
+                                <span class="text-cyber-green">Active</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Financial Compliance Module</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-cyber-orange rounded-full"></div>
+                                <span class="text-cyber-orange">Updating</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-verification" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Progress Chart -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-blue/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-blue">Real-Time Progress</h3>
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                    
+                    <!-- 3D Scan Feed -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-blue/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-blue">3D Scan Feed</h3>
+                        <div class="relative bg-black rounded-lg h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-16 h-16 border-4 border-cyber-blue border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                                <div class="text-cyber-blue">Scanning Area 7B...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Milestone Progress -->
+                <div class="bg-cyber-dark/80 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4">Milestone Verification</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-cyber-dark rounded-lg">
+                            <div>
+                                <div class="font-medium">Foundation Complete</div>
+                                <div class="text-sm text-gray-400">Verified via 3D scan</div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-cyber-green rounded-full"></div>
+                                <span class="text-cyber-green">100%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-cyber-dark rounded-lg">
+                            <div>
+                                <div class="font-medium">Framing Progress</div>
+                                <div class="text-sm text-gray-400">Real-time monitoring</div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-cyber-orange rounded-full animate-pulse"></div>
+                                <span class="text-cyber-orange">73%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-cyber-dark rounded-lg">
+                            <div>
+                                <div class="font-medium">Electrical Rough-in</div>
+                                <div class="text-sm text-gray-400">Pending verification</div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-gray-500 rounded-full"></div>
+                                <span class="text-gray-400">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-compliance" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Compliance Heatmap -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-green/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-green">Compliance Heatmap</h3>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">L1</div>
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">L2</div>
+                            <div class="aspect-square bg-cyber-orange/80 rounded flex items-center justify-center text-xs">L3</div>
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">L4</div>
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">I1</div>
+                            <div class="aspect-square bg-cyber-red/80 rounded flex items-center justify-center text-xs">I2</div>
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">I3</div>
+                            <div class="aspect-square bg-cyber-green/80 rounded flex items-center justify-center text-xs">I4</div>
+                        </div>
+                        <div class="mt-4 text-sm">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <div class="w-3 h-3 bg-cyber-green rounded"></div>
+                                <span>Low Risk</span>
+                            </div>
+                            <div class="flex items-center space-x-2 mb-1">
+                                <div class="w-3 h-3 bg-cyber-orange rounded"></div>
+                                <span>Medium Risk</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-cyber-red rounded"></div>
+                                <span>High Risk</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Approvals -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-green/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-green">Payment Pipeline</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-cyber-dark rounded">
+                                <span class="text-sm">Milestone 7 - $45,000</span>
+                                <span class="text-cyber-green text-sm">Approved</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-cyber-dark rounded">
+                                <span class="text-sm">Materials - $23,500</span>
+                                <span class="text-cyber-orange text-sm">Pending</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-cyber-dark rounded">
+                                <span class="text-sm">Labor - $18,200</span>
+                                <span class="text-cyber-green text-sm">Approved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment -->
+                <div class="bg-cyber-dark/80 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4">Risk Assessment Dashboard</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center p-4 bg-cyber-dark rounded-lg">
+                            <div class="text-2xl font-bold text-cyber-green">94%</div>
+                            <div class="text-sm text-gray-400">Lien Compliance</div>
+                        </div>
+                        <div class="text-center p-4 bg-cyber-dark rounded-lg">
+                            <div class="text-2xl font-bold text-cyber-orange">78%</div>
+                            <div class="text-sm text-gray-400">Insurance Coverage</div>
+                        </div>
+                        <div class="text-center p-4 bg-cyber-dark rounded-lg">
+                            <div class="text-2xl font-bold text-cyber-green">100%</div>
+                            <div class="text-sm text-gray-400">Escrow Automation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-manufacturing" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Digital Twin -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-purple/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-purple">Digital Twin Factory</h3>
+                        <div class="relative bg-black rounded-lg h-48 overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-cyber-purple/20 to-cyber-blue/20"></div>
+                            <div class="absolute top-4 left-4">
+                                <div class="text-cyber-purple text-sm">Production Line A</div>
+                                <div class="text-white text-xs">87% Efficiency</div>
+                            </div>
+                            <div class="absolute bottom-4 right-4">
+                                <div class="w-4 h-4 bg-cyber-purple rounded-full animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Control -->
+                    <div class="bg-cyber-dark/80 p-6 rounded-xl border border-cyber-purple/30">
+                        <h3 class="text-xl font-bold mb-4 text-cyber-purple">Inventory Status</h3>
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Production Queue -->
+                <div class="bg-cyber-dark/80 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-xl font-bold mb-4">Production Queue</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-cyber-dark rounded-lg">
+                            <div>
+                                <div class="font-medium">Modular Wall Sections</div>
+                                <div class="text-sm text-gray-400">Batch #MW-2024-001</div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="text-cyber-green">85% Complete</div>
+                                <div class="w-16 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-cyber-green h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-cyber-dark rounded-lg">
+                            <div>
+                                <div class="font-medium">Prefab Bathroom Units</div>
+                                <div class="text-sm text-gray-400">Batch #PB-2024-012</div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="text-cyber-orange">45% Complete</div>
+                                <div class="w-16 bg-gray-700 rounded-full h-2">
+                                    <div class="bg-cyber-orange h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- AI Assistant Sidebar -->
+        <aside class="w-80 bg-cyber-dark/90 border-l border-cyber-blue/30 p-4 flex flex-col">
+            <div class="mb-4">
+                <h3 class="text-lg font-bold text-cyber-blue mb-2">JoyceGPT Assistant</h3>
+                <div class="text-sm text-gray-400">Merlin ERP Integration Support</div>
+            </div>
+
+            <div class="flex-1 bg-cyber-darker/50 rounded-lg p-4 mb-4 overflow-y-auto" id="chatMessages">
+                <div class="space-y-3">
+                    <div class="bg-cyber-blue/20 p-3 rounded-lg">
+                        <div class="text-xs text-cyber-blue mb-1">JoyceGPT</div>
+                        <div class="text-sm">Welcome to Assimilation Hub! I can help explain Merlin ERP integration status and provide decision support. What would you like to know?</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <input 
+                    type="text" 
+                    id="chatInput" 
+                    placeholder="Ask about integration status..."
+                    class="w-full bg-cyber-dark border border-cyber-blue/30 rounded-lg px-4 py-2 text-base focus:outline-none focus:border-cyber-blue"
+                >
+                <button 
+                    onclick="sendMessage()"
+                    class="w-full bg-cyber-blue hover:bg-cyber-blue/80 text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                    Send Message
+                </button>
+                <div class="flex space-x-2" id="quickQueryButtons">
+                    <button onclick="quickQuery('status')" class="flex-1 bg-cyber-purple/20 hover:bg-cyber-purple/30 text-cyber-purple px-3 py-2 rounded text-sm transition-colors">
+                        System Status
+                    </button>
+                    <button onclick="quickQuery('help')" class="flex-1 bg-cyber-green/20 hover:bg-cyber-green/30 text-cyber-green px-3 py-2 rounded text-sm transition-colors">
+                        Help
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update current tab for contextual AI responses
+            currentTab = tabName;
+            
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active styling from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-cyber-blue/20', 'text-cyber-blue');
+                btn.classList.add('text-gray-400', 'hover:text-white');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Add active styling to selected tab
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('bg-cyber-blue/20', 'text-cyber-blue');
+            activeTab.classList.remove('text-gray-400', 'hover:text-white');
+            
+            // Update AI assistant context
+            updateAIContext(tabName);
+        }
+
+        function updateAIContext(tabName) {
+            const contextMessages = {
+                'overview': 'Switched to Overview. I can help with system status, integration health, and cross-vertical insights.',
+                'verification': 'Switched to Site Verification. I can help with progress tracking, 3D scanning, and milestone verification.',
+                'compliance': 'Switched to Compliance. I can help with risk assessment, payment pipelines, and regulatory requirements.',
+                'manufacturing': 'Switched to Manufacturing. I can help with production optimization, inventory management, and digital twin analysis.'
+            };
+            
+            // Show context message if it's not the initial load
+            if (document.getElementById('chatMessages').children.length > 1) {
+                setTimeout(() => {
+                    addMessage('ai', contextMessages[tabName]);
+                }, 300);
+            }
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Overview Chart
+            const overviewCtx = document.getElementById('overviewChart');
+            if (overviewCtx) {
+                new Chart(overviewCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Site Progress', 'Compliance', 'Manufacturing', 'Integration Health', 'Data Quality', 'Response Time'],
+                        datasets: [{
+                            label: 'Current Performance',
+                            data: [73, 94, 87, 98, 96, 91],
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            pointBackgroundColor: '#00d4ff',
+                            pointBorderColor: '#ffffff',
+                            pointHoverBackgroundColor: '#ffffff',
+                            pointHoverBorderColor: '#00d4ff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    color: '#374151'
+                                },
+                                grid: {
+                                    color: '#374151'
+                                },
+                                pointLabels: {
+                                    color: '#ffffff',
+                                    font: {
+                                        size: 11
+                                    }
+                                },
+                                ticks: {
+                                    color: '#ffffff',
+                                    backdropColor: 'transparent'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Progress Chart
+            const progressCtx = document.getElementById('progressChart');
+            if (progressCtx) {
+                new Chart(progressCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                        datasets: [{
+                            label: 'Planned Progress',
+                            data: [10, 25, 40, 55, 70, 85],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'transparent',
+                            tension: 0.4
+                        }, {
+                            label: 'Actual Progress',
+                            data: [8, 23, 42, 58, 73, 73],
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'transparent',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: { color: '#ffffff' },
+                                grid: { color: '#374151' }
+                            },
+                            x: {
+                                ticks: { color: '#ffffff' },
+                                grid: { color: '#374151' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Inventory Chart
+            const inventoryCtx = document.getElementById('inventoryChart');
+            if (inventoryCtx) {
+                new Chart(inventoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['In Stock', 'In Transit', 'Low Stock', 'Out of Stock'],
+                        datasets: [{
+                            data: [65, 20, 10, 5],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ec4899', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Global state
+        let currentTab = 'verification';
+        let systemData = {
+            siteProgress: 73,
+            complianceScore: 94,
+            manufacturingEfficiency: 87,
+            lastUpdate: new Date()
+        };
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Contextual AI response based on current tab and message content
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = generateContextualResponse(message);
+                addMessage('ai', response);
+            }, 1200);
+        }
+
+        function generateContextualResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Context-aware responses based on current tab
+            if (currentTab === 'verification') {
+                if (msg.includes('progress') || msg.includes('site')) {
+                    return `Current site progress is at ${systemData.siteProgress}%. Our computer vision system detected a minor variance in Area 7B framing (2.3mm deviation) but within acceptable tolerances. The next milestone verification is scheduled for tomorrow at 0800 hours.`;
+                } else if (msg.includes('scan') || msg.includes('3d')) {
+                    return "3D scanning system is active with 99.2% accuracy. Latest scan of Area 7B completed successfully. Detected variance: Foundation level within 1mm tolerance, framing alignment nominal. Next automated scan in 4 hours.";
+                }
+            } else if (currentTab === 'compliance') {
+                if (msg.includes('compliance') || msg.includes('risk')) {
+                    return `Compliance score: ${systemData.complianceScore}%. Current risk assessment: L3 zone shows medium risk due to pending electrical inspection. Insurance coverage at 78% - recommend updating policy rider for new equipment. All lien requirements satisfied.`;
+                } else if (msg.includes('payment') || msg.includes('financial')) {
+                    return "Payment pipeline status: $45,000 milestone payment approved and processed. $23,500 materials payment pending final delivery confirmation. Escrow automation functioning nominally with 100% uptime.";
+                }
+            } else if (currentTab === 'manufacturing') {
+                if (msg.includes('manufacturing') || msg.includes('production')) {
+                    return `Manufacturing efficiency: ${systemData.manufacturingEfficiency}%. Production Line A experiencing minor throughput reduction (87% vs target 92%). Recommend maintenance window during next shift change. Digital twin analysis suggests optimizing material flow path B-7.`;
+                } else if (msg.includes('inventory') || msg.includes('stock')) {
+                    return "Inventory status: 65% in stock, 20% in transit, 10% low stock alerts. Critical item: Electrical conduits (3-day supply remaining). Automated reorder triggered for modular wall sections. Production queue optimized for current inventory levels.";
+                }
+            } else if (currentTab === 'overview') {
+                if (msg.includes('status') || msg.includes('overall')) {
+                    return `System overview: Site ${systemData.siteProgress}% complete, Compliance ${systemData.complianceScore}%, Manufacturing ${systemData.manufacturingEfficiency}%. Integration health: All systems nominal. 2 active alerts: material delay (2hr) and CV scan completion. Merlin ERP synchronization running smoothly.`;
+                }
+            }
+            
+            // Fallback responses for general queries
+            const generalResponses = [
+                "The Merlin ERP integration creates real-time data synchronization across all construction verticals. Each module feeds into our central decision engine for optimized resource allocation.",
+                "Our AI-driven approach combines computer vision verification, automated compliance monitoring, and digital twin manufacturing optimization for unprecedented construction management efficiency.",
+                "Current system performance: 99.1% uptime, <50ms latency for critical operations, and 94% overall efficiency rating. All integration points with NexusYC infrastructure are functioning optimally."
+            ];
+            
+            return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'bg-cyber-blue/10 p-3 rounded-lg mr-4';
+            typingDiv.innerHTML = `
+                <div class="text-xs text-cyber-blue mb-1">JoyceGPT</div>
+                <div class="flex items-center space-x-1">
+                    <div class="w-2 h-2 bg-cyber-blue rounded-full animate-pulse"></div>
+                    <div class="w-2 h-2 bg-cyber-blue rounded-full animate-pulse" style="animation-delay: 0.2s"></div>
+                    <div class="w-2 h-2 bg-cyber-blue rounded-full animate-pulse" style="animation-delay: 0.4s"></div>
+                    <span class="text-sm text-gray-400 ml-2">analyzing...</span>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function quickQuery(type) {
+            updateQuickQueryButtons();
+            
+            if (type === 'status') {
+                addMessage('user', 'What\'s the current system status?');
+                showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    addMessage('ai', 'All systems operational. Merlin ERP core: ✅ Active, Computer Vision: ✅ Scanning, Compliance: ⚠️ Updating, Manufacturing: ✅ 87% efficiency');
+                }, 800);
+            } else if (type === 'help') {
+                addMessage('user', 'How does the integration work?');
+                showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    addMessage('ai', 'The integration creates a unified data flow between NexusYC\'s construction management and Merlin\'s ERP backbone. Real-time feeds from site verification, compliance monitoring, and manufacturing optimization all sync through our API layer.');
+                }, 1000);
+            } else if (type === 'context') {
+                // Context-specific queries based on current tab
+                const contextQueries = {
+                    'verification': {
+                        question: 'Show me the latest scan results',
+                        response: 'Latest 3D scan results: Area 7B - 99.2% accuracy, Foundation variance: +0.8mm (within tolerance), Framing alignment: nominal. Next scan scheduled in 3hrs 45min. All verification protocols operational.'
+                    },
+                    'compliance': {
+                        question: 'What are the current risk factors?',
+                        response: 'Risk analysis: L3 zone medium risk (electrical inspection pending), I2 zone high risk (insurance claim unresolved). Recommended actions: Schedule electrical inspection within 48hrs, update insurance rider for new equipment.'
+                    },
+                    'manufacturing': {
+                        question: 'Show production bottlenecks',
+                        response: 'Production analysis: Line A efficiency 87% (target 92%), bottleneck identified at material flow path B-7. Suggested optimization: Reroute path B-7 through station C4. Est. efficiency gain: +8%.'
+                    },
+                    'overview': {
+                        question: 'Run system diagnostics',
+                        response: 'System diagnostics complete. Integration health: 98%, data sync latency: 47ms, uptime: 99.1%. 2 active alerts, 0 critical issues. Performance nominal across all verticals.'
+                    }
+                };
+                
+                const query = contextQueries[currentTab];
+                addMessage('user', query.question);
+                showTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    addMessage('ai', query.response);
+                }, 1200);
+            }
+        }
+
+        function updateQuickQueryButtons() {
+            const buttonsContainer = document.getElementById('quickQueryButtons');
+            const contextLabels = {
+                'verification': 'Scan Results',
+                'compliance': 'Risk Factors',
+                'manufacturing': 'Bottlenecks',
+                'overview': 'Diagnostics'
+            };
+            
+            buttonsContainer.innerHTML = `
+                <button onclick="quickQuery('status')" class="flex-1 bg-cyber-purple/20 hover:bg-cyber-purple/30 text-cyber-purple px-3 py-2 rounded text-sm transition-colors">
+                    System Status
+                </button>
+                <button onclick="quickQuery('context')" class="flex-1 bg-cyber-blue/20 hover:bg-cyber-blue/30 text-cyber-blue px-3 py-2 rounded text-sm transition-colors">
+                    ${contextLabels[currentTab]}
+                </button>
+            `;
+        }
+
+        function addMessage(sender, text) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = 'bg-cyber-purple/20 p-3 rounded-lg ml-4';
+                messageDiv.innerHTML = `
+                    <div class="text-xs text-cyber-purple mb-1">You</div>
+                    <div class="text-sm">${text}</div>
+                `;
+            } else {
+                messageDiv.className = 'bg-cyber-blue/20 p-3 rounded-lg mr-4';
+                messageDiv.innerHTML = `
+                    <div class="text-xs text-cyber-blue mb-1">JoyceGPT</div>
+                    <div class="text-sm">${text}</div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Enter key for chat
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Data simulation for real-time updates
+        function simulateDataUpdates() {
+            // Randomly update system data slightly every 30 seconds
+            setInterval(() => {
+                // Small fluctuations in progress
+                systemData.siteProgress += (Math.random() - 0.5) * 0.5;
+                systemData.siteProgress = Math.max(70, Math.min(75, systemData.siteProgress));
+                
+                systemData.complianceScore += (Math.random() - 0.5) * 0.2;
+                systemData.complianceScore = Math.max(92, Math.min(96, systemData.complianceScore));
+                
+                systemData.manufacturingEfficiency += (Math.random() - 0.5) * 0.3;
+                systemData.manufacturingEfficiency = Math.max(85, Math.min(90, systemData.manufacturingEfficiency));
+                
+                // Update displayed values
+                const siteProgressEl = document.getElementById('site-progress');
+                if (siteProgressEl) {
+                    siteProgressEl.textContent = Math.round(systemData.siteProgress) + '%';
+                }
+                
+                systemData.lastUpdate = new Date();
+            }, 30000);
+        }
+
+        // Mobile responsiveness improvements
+        function handleResize() {
+            const sidebar = document.querySelector('aside');
+            const main = document.querySelector('main');
+            
+            if (window.innerWidth < 1024) {
+                // Could add mobile-specific adjustments here
+                console.log('Mobile view detected');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add loading state
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            // Initialize charts with a small delay to ensure DOM is ready
+            setTimeout(() => {
+                initCharts();
+                switchTab('verification');
+                updateQuickQueryButtons();
+                simulateDataUpdates();
+                
+                // Fade in the app
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            handleResize();
+        });
+    </script>
+</body>
+</html>

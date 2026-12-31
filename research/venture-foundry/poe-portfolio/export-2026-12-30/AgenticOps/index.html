@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" >
+    <title>PlatFormula.One — Agentic AI Directory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#2563eb',
+                        brandDark: '#1e40af',
+                    },
+                    fontFamily: {
+                        display: ['"Outfit"', 'system-ui', 'sans-serif'],
+                        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"Fira Code"', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@500;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* ---------- CSS Variables (Sapphire + Emerald) ---------- */
+        :root {
+            color-scheme: dark light;
+            --bg: #0c0f14;
+            --surface: #151a22;
+            --surface-2: #1b2029;
+            --border: #242b38;
+            --border-strong: #343d4e;
+            --text: #e8e4df;
+            --text-muted: #a39e96;
+            --text-faint: #706b63;
+            --brand: #2563eb;
+            --brandDark: #1e40af;
+            --brand-soft: rgba(37, 99, 235, 0.12);
+            --grid-color: rgba(255, 255, 255, 0.025);
+            --glow: radial-gradient(800px 400px at 20% 0%, rgba(37, 99, 235, 0.16), transparent 60%),
+                    radial-gradient(700px 360px at 85% 5%, rgba(16, 185, 129, 0.10), transparent 65%);
+            --glass-bg: rgba(21, 26, 34, 0.88);
+        }
+        html.light {
+            color-scheme: light;
+            --bg: #f7f5f2;
+            --surface: #ffffff;
+            --surface-2: #f0ece7;
+            --border: #e2ddd5;
+            --border-strong: #d1cbc1;
+            --text: #1a1713;
+            --text-muted: #5a554e;
+            --text-faint: #7a756d;
+            --brand: #2563eb;
+            --brandDark: #1e40af;
+            --brand-soft: rgba(37, 99, 235, 0.10);
+            --grid-color: rgba(0, 0, 0, 0.03);
+            --glow: radial-gradient(800px 400px at 20% 0%, rgba(37, 99, 235, 0.12), transparent 60%),
+                    radial-gradient(700px 360px at 85% 5%, rgba(16, 185, 129, 0.08), transparent 65%);
+            --glass-bg: rgba(255, 255, 255, 0.88);
+        }
+
+        /* ---------- Base ---------- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', system-ui, sans-serif;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 36px 36px;
+            min-height: 100vh;
+            transition: background 0.2s, color 0.2s;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: var(--glow);
+            pointer-events: none;
+            z-index: 0;
+        }
+        #root { position: relative; z-index: 1; }
+        .material-icons-round {
+            font-family: 'Material Icons Round';
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        input, select, textarea, button { font-family: inherit; font-size: 16px; }
+
+        .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-in { animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #2563eb, #10b981, #2563eb);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 6s linear infinite;
+        }
+
+        .card-hover {
+            transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+        .card-hover:hover {
+            border-color: var(--brand) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.25);
+        }
+
+        .tab-btn {
+            position: relative;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            transition: color .15s;
+            white-space: nowrap;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--brand); }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            left: 12px; right: 12px; bottom: 0;
+            height: 2px;
+            background: var(--brand);
+            border-radius: 2px 2px 0 0;
+        }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 6px;
+            font-size: 11px; font-weight: 500;
+            background: var(--surface-2); color: var(--text-muted);
+        }
+        .pill.outline {
+            background: transparent; border: 1px solid var(--border-strong); color: var(--text);
+        }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,.6);
+            backdrop-filter: blur(4px); z-index: 50;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+
+        .input-base {
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: 10px; padding: 10px 12px; color: var(--text); width: 100%;
+            transition: border-color .15s;
+        }
+        .input-base:focus { outline: none; border-color: var(--brand); }
+
+        .btn-primary {
+            background: var(--brand); color: #0b0b10; font-weight: 600;
+            padding: 8px 16px; border-radius: 10px;
+            transition: background .15s, transform .1s;
+            border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+        }
+        .btn-primary:hover { background: var(--brandDark); }
+        .btn-primary:active { transform: scale(.98); }
+
+        .btn-ghost {
+            color: var(--text-muted); padding: 8px 14px; border-radius: 10px;
+            transition: background .15s, color .15s; background: none; border: none; cursor: pointer;
+        }
+        .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+        .glass-bar {
+            background: var(--glass-bg);
+            backdrop-filter: saturate(180%) blur(10px);
+            -webkit-backdrop-filter: saturate(180%) blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-track {
+            height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%; border-radius: 999px; transition: width .5s ease;
+        }
+
+        .chip-input {
+            background: var(--surface-2); color: var(--text);
+            padding: 4px 8px; border-radius: 6px; font-size: 12px;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .chip-input button { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 0 2px; }
+        .chip-input button:hover { color: var(--text); }
+
+        .cat-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 18px 14px; cursor: pointer; text-align: center;
+            transition: border-color .2s, transform .2s, background .2s; width: 100%;
+        }
+        .cat-card:hover {
+            border-color: var(--brand); transform: translateY(-2px);
+            background: linear-gradient(180deg, var(--surface), rgba(37, 99, 235, 0.06));
+        }
+
+        .hero-blob {
+            position: absolute; pointer-events: none; filter: blur(60px);
+            opacity: .6; z-index: 0; border-radius: 50%;
+        }
+
+        ::selection { background: var(--brand); color: var(--bg); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(20px) scale(0.95); }
+        }
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            z-index: 100; padding: 12px 20px; border-radius: 12px;
+            background: var(--surface); border: 1px solid var(--brand);
+            color: var(--text); font-size: 14px; font-weight: 500;
+            box-shadow: 0 8px 32px rgba(0,0,0,.3);
+            animation: toastIn 0.3s ease forwards;
+            display: flex; align-items: center; gap: 8px; white-space: nowrap;
+        }
+        .toast.hiding { animation: toastOut 0.3s ease forwards; }
+
+        @media (max-width: 640px) {
+            .toast { white-space: normal; max-width: 90vw; font-size: 13px; }
+        }
+
+        select.input-base option { background: var(--surface); color: var(--text); }
+        a { text-decoration: none; }
+
+        .modal-scroll {
+            max-height: 70vh; overflow-y: auto; padding-right: 4px;
+        }
+        .modal-scroll::-webkit-scrollbar { width: 4px; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+        .modal-scroll::-webkit-scrollbar-track { background: transparent; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/plain" id="app-source">
+        const { useState, useMemo, useEffect, useCallback } = React;
+
+        const categories = [ /* ... same categories array ... */ 
+            { id: 'general-purpose', name: 'General-Purpose AI Agents', icon: '🤖', audience: 'People' },
+            { id: 'coding', name: 'Coding Agents', icon: '💻', audience: 'People' },
+            { id: 'personal-assistants', name: 'Personal Assistants', icon: '📋', audience: 'People' },
+            { id: 'writing-creativity', name: 'Writing & Creativity', icon: '✍️', audience: 'People' },
+            { id: 'browser-computer', name: 'Browser & Computer Use', icon: '🌐', audience: 'People' },
+            { id: 'research-analysis', name: 'Research & Deep Analysis', icon: '🔬', audience: 'People' },
+            { id: 'learning', name: 'Learning & Education', icon: '🎓', audience: 'People' },
+            { id: 'health', name: 'Health & Wellness', icon: '💚', audience: 'People' },
+            { id: 'finance', name: 'Finance & Planning', icon: '💰', audience: 'People' },
+            { id: 'home-automation', name: 'Home & Automation', icon: '🏠', audience: 'People' },
+            { id: 'music-audio', name: 'Music & Audio Generation', icon: '🎵', audience: 'People' },
+            { id: 'video-media', name: 'Video & Media Production', icon: '🎬', audience: 'People' },
+            { id: 'design', name: 'Design & Visual Creation', icon: '🎨', audience: 'People' },
+            { id: 'translation', name: 'Translation & Localization', icon: '🌍', audience: 'People' },
+            { id: 'sales-marketing', name: 'Sales & Marketing', icon: '📈', audience: 'Teams' },
+            { id: 'customer-support', name: 'Customer Support', icon: '🎧', audience: 'Teams' },
+            { id: 'engineering', name: 'Engineering & DevTools', icon: '⚙️', audience: 'Teams' },
+            { id: 'data-analytics', name: 'Data & Analytics', icon: '📊', audience: 'Teams' },
+            { id: 'workflow', name: 'Workflow Automation', icon: '🔄', audience: 'Teams' },
+            { id: 'agent-frameworks', name: 'Agent Frameworks & Orchestration', icon: '🧩', audience: 'Teams' },
+            { id: 'agent-infra', name: 'Agent Infrastructure', icon: '🏗️', audience: 'Teams' },
+            { id: 'enterprise', name: 'Enterprise Agent Platforms', icon: '🏢', audience: 'Teams' },
+            { id: 'research-intel', name: 'Research & Intelligence', icon: '🧠', audience: 'Teams' },
+            { id: 'hr-ops', name: 'HR & Operations', icon: '👥', audience: 'Teams' },
+            { id: 'legal', name: 'Legal AI', icon: '⚖️', audience: 'Teams' },
+            { id: 'cybersecurity', name: 'Cybersecurity AI', icon: '🛡️', audience: 'Teams' },
+            { id: 'supply-chain', name: 'Supply Chain & Logistics', icon: '🚚', audience: 'Teams' },
+            { id: 'architecture', name: 'Architecture & Building Design', icon: '🏛️', audience: 'Teams' },
+            { id: 'event-planning', name: 'Event Planning & Management', icon: '🎉', audience: 'Teams' },
+            { id: 'voice-phone', name: 'Voice & Phone Agents', icon: '📞', audience: 'Teams' },
+            { id: 'browser-automation', name: 'Browser Automation Agents', icon: '🦾', audience: 'Teams' },
+            { id: 'multi-agent', name: 'Multi-Agent Orchestration', icon: '🕸️', audience: 'Teams' },
+        ];
+
+        const seedTools = [ /* ... same seedTools array ... */ 
+            { id: '1', name: 'Windsurf', category: 'coding', audience: 'People', url: 'https://windsurf.com', pricing: 'Freemium', score: 19, type: 'Domain Specialist', description: "An AI-powered IDE that blends chat, autocomplete, and agentic code actions into the editor itself. Available for Mac, Windows, and Linux.", features: ['Desktop', 'Code Execution', 'B2B'], trending: true },
+            { id: '2', name: 'Cline', category: 'coding', audience: 'People', url: 'https://cline.bot', pricing: 'Open Source', score: 19, type: 'Domain Specialist', description: "An AI coding assistant for VS Code that inspects projects, edits files, runs terminal commands, and uses a browser while asking permission at each step.", features: ['MCP Support', 'Open Source', 'Code Execution'], trending: true },
+            { id: '3', name: 'Wingman by Emergent', category: 'personal-assistants', audience: 'People', url: 'https://emergent.sh', pricing: 'Paid', score: 14, type: 'Adaptive Collaborator', description: "A messaging-first autonomous AI agent that connects to email, calendar, Slack, CRM, and GitHub, handling scheduling, research, and admin tasks via WhatsApp and Telegram.", features: ['iOS', 'API', 'Voice'], trending: true },
+            { id: '4', name: 'Agentic News', category: 'research-analysis', audience: 'People', url: 'https://agentic-news.ai', pricing: 'Paid', score: 14, type: 'Adaptive Collaborator', description: "Monitors thousands of sources for topics you choose, then turns the results into deduplicated briefings and AI answers.", features: ['Desktop', 'Web Browsing'], trending: true },
+            { id: '5', name: 'GitHub Copilot', category: 'coding', audience: 'People', url: 'https://github.com/features/copilot', pricing: 'Paid', score: 17, type: 'Adaptive Collaborator', description: "Helps write, review, and adapt code directly in GitHub, your IDE, and the terminal with inline suggestions and agentic coding workflows.", features: ['Code Execution', 'B2B', 'CLI'], trending: true },
+            { id: '6', name: 'Decomposer', category: 'personal-assistants', audience: 'People', url: 'https://decomposer.io', pricing: 'Freemium', score: 16, type: 'Guided Assistant', description: "Turns an idea into a structured execution plan in about a minute, labeling each step as yours, AI's, or an expert's, then helps you work through it.", features: ['Web', 'File Access'], trending: true },
+            { id: '7', name: 'Claude', category: 'general-purpose', audience: 'People', url: 'https://claude.ai', pricing: 'Freemium', score: 16, type: 'Adaptive Collaborator', description: "Anthropic's AI assistant with dynamic workflows and parallel subagents for long-running coding, research, and analysis tasks.", features: ['Web', 'File Access', 'API'], trending: false },
+            { id: '8', name: 'ChatGPT', category: 'general-purpose', audience: 'People', url: 'https://chat.openai.com', pricing: 'Freemium', score: 16, type: 'Adaptive Collaborator', description: "OpenAI's general-purpose AI assistant with enterprise usage tracking, code execution, web browsing, and image generation capabilities.", features: ['Web', 'Code Execution', 'B2B'], trending: false },
+            { id: '9', name: 'Proof', category: 'cybersecurity', audience: 'Teams', url: 'https://proof.xyz', pricing: 'Paid', score: 17, type: 'Domain Specialist', description: "An x401 agent authorization layer that stops AI agents from acting without explicit permission, with live demos and a CLI available today.", features: ['CLI', 'API', 'B2B'], trending: false },
+            { id: '10', name: 'Cursor', category: 'coding', audience: 'People', url: 'https://cursor.sh', pricing: 'Freemium', score: 20, type: 'Domain Specialist', description: "An AI-first code editor built on VS Code that understands your entire codebase, providing context-aware completions, edits, and agentic refactoring.", features: ['Code Execution', 'Desktop', 'B2B'], trending: false },
+            { id: '11', name: 'Mitiga', category: 'cybersecurity', audience: 'Teams', url: 'https://mitiga.io', pricing: 'Paid', score: 15, type: 'Domain Specialist', description: "Agentic Runtime Security that targets cloud, SaaS, identity, and AI attacks with autonomous detection and response capabilities.", features: ['Cloud', 'API', 'B2B'], trending: false },
+            { id: '12', name: 'Reframed.News', category: 'research-intel', audience: 'Teams', url: 'https://reframed.news', pricing: 'Freemium', score: 9, type: 'Guided Assistant', description: "An AI newsroom whose agents read across the day's coverage of each story, distill the facts both sides accept, and map how the left and right each frame it.", features: ['Web', 'API'], trending: false },
+            { id: '13', name: 'BuddhaUR', category: 'learning', audience: 'People', url: 'https://buddha-ur.com', pricing: 'Freemium', score: 8, type: 'Guided Assistant', description: "Ask anything about early Buddhism and it searches the Pali Canon, grounding every answer in the exact source line, then adapts a daily teaching loop.", features: ['Web'], trending: false },
+            { id: '14', name: 'Cofounder', category: 'personal-assistants', audience: 'People', url: 'https://cofounder.ai', pricing: 'Paid', score: 13, type: 'Adaptive Collaborator', description: "An AI partner for founders that helps ideate, plan, and execute startup tasks — from pitch deck creation to market research and financial modeling.", features: ['Web', 'File Access', 'API'], trending: false },
+            { id: '15', name: 'Devin', category: 'coding', audience: 'People', url: 'https://cognition.ai', pricing: 'Paid', score: 21, type: 'Domain Specialist', description: "An autonomous AI software engineer that plans, codes, tests, and deploys entire features from natural language prompts in its own sandboxed environment.", features: ['Code Execution', 'Web Browsing', 'API'], trending: false },
+            { id: '16', name: 'Perplexity Pro', category: 'research-intel', audience: 'Teams', url: 'https://perplexity.ai', pricing: 'Paid', score: 17, type: 'Adaptive Collaborator', description: "An AI-powered research assistant that searches the web in real time, synthesizes results with citations, and handles deep multi-source analysis.", features: ['Web Browsing', 'API', 'File Access'], trending: false },
+            { id: '17', name: 'Zapier AI', category: 'workflow', audience: 'Teams', url: 'https://zapier.com/ai', pricing: 'Paid', score: 13, type: 'Guided Assistant', description: "Connect 7,000+ apps and automate workflows with AI-powered steps that can summarize, classify, translate, and make decisions between actions.", features: ['API', 'B2B', 'Web'], trending: false },
+            { id: '18', name: 'n8n', category: 'workflow', audience: 'Teams', url: 'https://n8n.io', pricing: 'Open Source', score: 14, type: 'Adaptive Collaborator', description: "A self-hostable workflow automation platform with AI agent nodes that can browse the web, run code, and chain LLM calls into multi-step automations.", features: ['Open Source', 'API', 'CLI'], trending: false },
+            { id: '19', name: 'Midjourney', category: 'design', audience: 'People', url: 'https://midjourney.com', pricing: 'Paid', score: 12, type: 'Domain Specialist', description: "A generative AI image creation tool that produces stunning visuals from text prompts, with style references, character consistency, and iterative refinement.", features: ['Web', 'API'], trending: false },
+            { id: '20', name: 'Suno', category: 'music-audio', audience: 'People', url: 'https://suno.ai', pricing: 'Freemium', score: 11, type: 'Domain Specialist', description: "Create full songs — lyrics, vocals, and instrumentation — from a text prompt or your own lyrics. Covers any genre, style, and mood.", features: ['Web', 'API'], trending: false },
+        ];
+
+        function scoreColor(score) {
+            if (score >= 18) return '#22c55e';
+            if (score >= 13) return '#eab308';
+            return '#ef4444';
+        }
+        function scoreSoft(score) {
+            if (score >= 18) return 'rgba(34, 197, 94, 0.14)';
+            if (score >= 13) return 'rgba(234, 179, 8, 0.14)';
+            return 'rgba(239, 68, 68, 0.14)';
+        }
+
+        function Icon({ name, className = '', style = {} }) {
+            return <span className={`material-icons-round ${className}`} style={style}>{name}</span>;
+        }
+
+        function Toast({ message, onDone }) {
+            const [hiding, setHiding] = useState(false);
+            useEffect(() => {
+                const t1 = setTimeout(() => setHiding(true), 2500);
+                const t2 = setTimeout(() => onDone(), 2800);
+                return () => { clearTimeout(t1); clearTimeout(t2); };
+            }, [onDone]);
+            return (
+                <div className={`toast ${hiding ? 'hiding' : ''}`}>
+                    <Icon name="check_circle" style={{ color: '#22c55e', fontSize: 20 }} />
+                    {message}
+                </div>
+            );
+        }
+
+        function ToolCard({ tool, category, delay = 0 }) {
+            const color = scoreColor(tool.score);
+            const hasUrl = tool.url && tool.url.trim().length > 0;
+            const Wrapper = hasUrl ? 'a' : 'div';
+            const wrapperProps = hasUrl ? { href: tool.url, target: '_blank', rel: 'noopener noreferrer' } : {};
+
+            return (
+                <Wrapper {...wrapperProps} className="card-hover anim-in flex flex-col gap-3 rounded-2xl p-5 h-full no-underline"
+                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', animationDelay: `${delay}ms`, color: 'inherit', cursor: hasUrl ? 'pointer' : 'default' }}>
+                    <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-xl flex-shrink-0">{category?.icon ?? '✨'}</span>
+                            <h3 className="font-display text-[17px] font-semibold truncate" style={{ color: 'var(--text)' }}>{tool.name}</h3>
+                        </div>
+                        <div className="flex items-center gap-1 flex-shrink-0 px-2 py-0.5 rounded-md font-mono" style={{ background: scoreSoft(tool.score), color }}>
+                            <Icon name="bolt" style={{ fontSize: 14 }} />
+                            <span className="text-[13px] font-bold">{tool.score}<span className="font-normal text-[11px] opacity-60">/36</span></span>
+                        </div>
+                    </div>
+                    <p className="text-[13.5px] leading-relaxed flex-1" style={{ color: 'var(--text-muted)' }}>{tool.description}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="pill">{tool.type}</span>
+                        <span className="pill">{tool.pricing}</span>
+                    </div>
+                    <div className="progress-track"><div className="progress-bar" style={{ width: `${(tool.score / 36) * 100}%`, background: color }} /></div>
+                    <div className="flex flex-wrap gap-1.5">{tool.features.map(f => <span key={f} className="pill outline">{f}</span>)}</div>
+                    <div className="flex items-center justify-between mt-auto pt-1">
+                        <span className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{category?.name}</span>
+                        {hasUrl && <span className="text-[11px] flex items-center gap-1" style={{ color: 'var(--brand)' }}>Visit <Icon name="north_east" style={{ fontSize: 13 }} /></span>}
+                    </div>
+                </Wrapper>
+            );
+        }
+
+        function ToolGrid({ tools, categories }) {
+            if (tools.length === 0) {
+                return <div className="text-center py-20"><div className="text-5xl mb-3">🪐</div><p style={{ color: 'var(--text-muted)' }}>No tools found matching your criteria.</p></div>;
+            }
+            return <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{tools.map((tool, i) => <ToolCard key={tool.id} tool={tool} category={categories.find(c => c.id === tool.category)} delay={i * 30} />)}</div>;
+        }
+
+        function CategoryList({ categories, onSelect, getCount, title }) {
+            return (
+                <div>
+                    <h2 className="font-display text-2xl font-bold mb-5">{title || 'Browse by Category'}</h2>
+                    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                        {categories.map((cat, i) => (
+                            <button key={cat.id} onClick={() => onSelect(cat.id)} className="cat-card anim-in" style={{ animationDelay: `${i * 20}ms` }}>
+                                <div className="text-3xl mb-2">{cat.icon}</div>
+                                <div className="text-[13px] font-semibold leading-tight mb-1" style={{ color: 'var(--text)' }}>{cat.name}</div>
+                                <div className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{getCount(cat.id)} tool{getCount(cat.id) !== 1 ? 's' : ''}</div>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function TrendingSection({ tools, categories }) {
+            return (
+                <div>
+                    <div className="flex items-center gap-2 mb-5">
+                        <Icon name="local_fire_department" style={{ color: '#f97316', fontSize: 26 }} />
+                        <h2 className="font-display text-2xl font-bold">Trending This Week</h2>
+                    </div>
+                    <ToolGrid tools={tools} categories={categories} />
+                </div>
+            );
+        }
+
+        function SubmitTool({ categories, onAdd, onClose }) {
+            const [form, setForm] = useState({ name: '', description: '', category: '', pricing: 'Freemium', url: '', features: [], type: 'Guided Assistant' });
+            const [featureInput, setFeatureInput] = useState('');
+            const [error, setError] = useState('');
+
+            const addFeature = () => {
+                const v = featureInput.trim();
+                if (v && !form.features.includes(v)) {
+                    setForm({ ...form, features: [...form.features, v] });
+                    setFeatureInput('');
+                }
+            };
+
+            const handleSubmit = () => {
+                if (!form.name.trim() || !form.description.trim() || !form.category) {
+                    setError('Name, description, and category are required.');
+                    return;
+                }
+                onAdd({ ...form, score: 10, audience: categories.find(c => c.id === form.category)?.audience || 'People' });
+            };
+
+            return (
+                <div className="modal-backdrop" onClick={onClose}>
+                    <div className="anim-in w-full max-w-lg rounded-2xl p-6" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }} onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="font-display text-xl font-bold">Submit a Tool</h2>
+                            <button onClick={onClose} className="btn-ghost p-1"><Icon name="close" /></button>
+                        </div>
+                        <div className="modal-scroll">
+                            <div className="flex flex-col gap-3">
+                                {/* form fields same as before */}
+                                <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Tool Name *</label><input className="input-base" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Aether Agent" /></div>
+                                <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>URL</label><input className="input-base" value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} placeholder="https://..." /></div>
+                                <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Description *</label><textarea className="input-base resize-none" rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="What does it do?" /></div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Category *</label>
+                                        <select className="input-base" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
+                                            <option value="">Choose…</option>{categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
+                                        </select>
+                                    </div>
+                                    <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Pricing</label>
+                                        <select className="input-base" value={form.pricing} onChange={e => setForm({ ...form, pricing: e.target.value })}>
+                                            {['Freemium', 'Paid', 'Open Source', 'Free'].map(p => <option key={p} value={p}>{p}</option>)}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Agent Type</label>
+                                    <select className="input-base" value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>
+                                        {['Adaptive Collaborator', 'Domain Specialist', 'Guided Assistant'].map(t => <option key={t} value={t}>{t}</option>)}
+                                    </select>
+                                </div>
+                                <div><label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--text-muted)' }}>Features</label>
+                                    <div className="flex gap-2">
+                                        <input className="input-base" value={featureInput} onChange={e => setFeatureInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addFeature(); } }} placeholder="e.g. Web, CLI, Open Source" />
+                                        <button onClick={addFeature} className="btn-ghost border" style={{ borderColor: 'var(--border-strong)' }}>Add</button>
+                                    </div>
+                                    {form.features.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{form.features.map(f => <span key={f} className="chip-input">{f}<button onClick={() => setForm({ ...form, features: form.features.filter(x => x !== f) })}><Icon name="close" style={{ fontSize: 13 }} /></button></span>)}</div>}
+                                </div>
+                                {error && <p className="text-sm" style={{ color: '#ef4444' }}>{error}</p>}
+                            </div>
+                        </div>
+                        <div className="flex justify-end gap-2 mt-5 pt-4" style={{ borderTop: '1px solid var(--border)' }}>
+                            <button onClick={onClose} className="btn-ghost">Cancel</button>
+                            <button onClick={handleSubmit} className="btn-primary">Submit Tool</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [tools, setTools] = useState(seedTools);
+            const [search, setSearch] = useState('');
+            const [tab, setTab] = useState(0);
+            const [selectedCategory, setSelectedCategory] = useState(null);
+            const [showSubmit, setShowSubmit] = useState(false);
+            const [sortBy, setSortBy] = useState('score');
+            const [toastMessage, setToastMessage] = useState(null);
+
+            const filtered = useMemo(() => {
+                let result = tools.slice();
+                if (selectedCategory) result = result.filter(t => t.category === selectedCategory);
+                if (search.trim()) {
+                    const q = search.toLowerCase();
+                    result = result.filter(t => t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || t.features.some(f => f.toLowerCase().includes(q)));
+                }
+                if (sortBy === 'score') result.sort((a, b) => b.score - a.score);
+                else if (sortBy === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
+                return result;
+            }, [tools, selectedCategory, search, sortBy]);
+
+            const trending = useMemo(() => tools.filter(t => t.trending), [tools]);
+            const getCount = useCallback(catId => tools.filter(t => t.category === catId).length, [tools]);
+
+            const changeTab = (i) => { setTab(i); setSelectedCategory(null); setSearch(''); };
+            const handleDismissToast = useCallback(() => setToastMessage(null), []);
+
+            const tabs = ['Trending', 'For People', 'For Teams', 'Browse All'];
+            const isShowingTools = !!(selectedCategory || search.trim());
+
+            return (
+                <div className="min-h-screen">
+                    <header className="glass-bar sticky top-0 z-30">
+                        <div className="max-w-[1400px] mx-auto px-4 py-3 flex items-center gap-3 flex-wrap">
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                                <a href="https://platformula.one" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 group no-underline">
+                                    <div className="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105" style={{ background: 'linear-gradient(135deg, #2563eb, #10b981)' }}>
+                                        <Icon name="auto_awesome" style={{ color: '#fff', fontSize: 18 }} />
+                                    </div>
+                                    <span className="font-display text-lg font-bold gradient-text group-hover:opacity-90 transition-opacity">PlatFormula.One</span>
+                                </a>
+                                <span className="hidden md:inline text-xs px-2 py-0.5 rounded-md font-mono" style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>{tools.length} agentic tools</span>
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-1 max-w-2xl rounded-xl px-3 py-1.5" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
+                                <Icon name="search" style={{ color: 'var(--text-faint)', fontSize: 20 }} />
+                                <input type="text" value={search} onChange={e => { setSearch(e.target.value); setSelectedCategory(null); }} placeholder={`Search ${tools.length}+ tools for coding, research, automation…`} className="flex-1 bg-transparent outline-none" style={{ color: 'var(--text)', fontSize: '16px' }} />
+                                {search && <button onClick={() => setSearch('')} className="btn-ghost p-0.5" style={{ color: 'var(--text-faint)' }}><Icon name="close" style={{ fontSize: 16 }} /></button>}
+                            </div>
+
+                            <button onClick={() => setShowSubmit(true)} className="btn-primary flex items-center gap-1 flex-shrink-0">
+                                <Icon name="add" style={{ fontSize: 18 }} /><span className="hidden sm:inline">Submit</span>
+                            </button>
+                        </div>
+
+                        <div className="max-w-[1400px] mx-auto px-4 flex gap-1 overflow-x-auto scrollbar-thin border-t" style={{ borderColor: 'var(--border)' }}>
+                            {tabs.map((t, i) => <button key={t} className={`tab-btn ${tab === i ? 'active' : ''}`} onClick={() => changeTab(i)}>{t}</button>)}
+                        </div>
+                    </header>
+
+                    <main className="max-w-[1400px] mx-auto px-4 py-8 relative">
+                        {!isShowingTools && tab === 0 && (
+                            <section className="mb-10 relative overflow-hidden">
+                                <div className="hero-blob w-72 h-72" style={{ background: '#2563eb', top: -40, left: -40 }} />
+                                <div className="hero-blob w-72 h-72" style={{ background: '#10b981', top: -20, right: -40 }} />
+                                <div className="relative text-center max-w-3xl mx-auto py-6">
+                                    <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-3 leading-tight">The directory for AI <span className="gradient-text">that takes action.</span></h2>
+                                    <p className="text-base sm:text-lg" style={{ color: 'var(--text-muted)' }}>Browse {tools.length}+ tools across {categories.length} categories. Every entry scored on autonomy, decision-making, and real-world action.</p>
+                                </div>
+                            </section>
+                        )}
+
+                        {showSubmit && <SubmitTool categories={categories} onAdd={(tool) => { setTools(prev => [{ ...tool, id: 'u-' + Date.now(), trending: false }, ...prev]); setShowSubmit(false); setToastMessage(`"${tool.name}" added successfully!`); }} onClose={() => setShowSubmit(false)} />}
+
+                        {!isShowingTools && tab === 0 && <TrendingSection tools={trending} categories={categories} />}
+                        {!isShowingTools && tab === 1 && <CategoryList categories={categories.filter(c => c.audience === 'People')} onSelect={setSelectedCategory} getCount={getCount} title="For People" />}
+                        {!isShowingTools && tab === 2 && <CategoryList categories={categories.filter(c => c.audience === 'Teams')} onSelect={setSelectedCategory} getCount={getCount} title="For Teams" />}
+                        {!isShowingTools && tab === 3 && <CategoryList categories={categories} onSelect={setSelectedCategory} getCount={getCount} title="Browse All Categories" />}
+
+                        {isShowingTools && (
+                            <React.Fragment>
+                                <div className="flex items-end justify-between gap-4 mb-5 flex-wrap">
+                                    <div className="flex items-center gap-3 flex-wrap">
+                                        <h2 className="font-display text-2xl font-bold">{selectedCategory ? categories.find(c => c.id === selectedCategory)?.name : `Results for "${search}"`}</h2>
+                                        <span className="pill">{filtered.length} tool{filtered.length !== 1 ? 's' : ''}</span>
+                                        {(selectedCategory || search) && <button onClick={() => { setSelectedCategory(null); setSearch(''); }} className="flex items-center gap-1 text-sm px-2 py-1 rounded-md" style={{ color: 'var(--text-muted)' }}><Icon name="close" style={{ fontSize: 14 }} /> Clear</button>}
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm">
+                                        <span style={{ color: 'var(--text-faint)' }}>Sort:</span>
+                                        <select className="input-base" style={{ padding: '6px 10px', width: 'auto' }} value={sortBy} onChange={e => setSortBy(e.target.value)}>
+                                            <option value="score">Score (highest)</option>
+                                            <option value="name">Name (A–Z)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <ToolGrid tools={filtered} categories={categories} />
+                            </React.Fragment>
+                        )}
+                    </main>
+
+                    <footer className="mt-16 py-8 text-center text-sm border-t" style={{ borderColor: 'var(--border)', color: 'var(--text-faint)' }}>
+                        <p>The curated directory for AI that takes action.</p>
+                        <p className="mt-1 font-mono text-xs">© 2026 PlatFormula.One · Evaluated on autonomy, decision-making, real-world action.</p>
+                    </footer>
+
+                    {toastMessage && <Toast message={toastMessage} onDone={handleDismissToast} />}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+    <script>
+        (function () {
+            const src = document.getElementById('app-source').textContent;
+            try {
+                const out = Babel.transform(src, { presets: [['react', { runtime: 'classic' }]] }).code;
+                const s = document.createElement('script');
+                s.textContent = out;
+                document.body.appendChild(s);
+            } catch (err) {
+                console.error('Babel transform failed:', err);
+            }
+        })();
+    </script>
+</body>
+</html>

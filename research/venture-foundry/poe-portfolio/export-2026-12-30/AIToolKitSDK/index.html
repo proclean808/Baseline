@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Founders' ToolKit SDK - PlatFormula.ONE</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark');}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',event=>{if(event.matches){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}});
+</script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['Playfair Display', 'serif'],
+        body: ['DM Sans', 'sans-serif'],
+      },
+      colors: {
+        brand: {
+          50: '#fdf4ff',
+          100: '#fae8ff',
+          200: '#f5d0fe',
+          300: '#e879f9',
+          400: '#d946ef',
+          500: '#c026d3',
+          600: '#a21caf',
+          700: '#86198f',
+          800: '#701a75',
+          900: '#4a044e',
+        },
+        ink: {
+          50: '#f8f9fc',
+          100: '#eef1f6',
+          200: '#d5dbe6',
+          300: '#a3adc2',
+          400: '#6b7a96',
+          500: '#4a5568',
+          600: '#2d3748',
+          700: '#1a202c',
+          800: '#171923',
+          900: '#0d0f14',
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;margin:0}
+h1,h2,h3,.font-display{font-family:'Playfair Display',serif}
+
+/* Custom scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c026d3;border-radius:3px}
+.dark ::-webkit-scrollbar-thumb{background:#d946ef}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;z-index:1000;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s ease}
+.modal-overlay.show{display:flex;align-items:center;justify-content:center;opacity:1}
+.modal-panel{position:relative;margin:1rem;padding:2.5rem;background:#fff;border-radius:1rem;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);width:90%;max-width:640px;max-height:85vh;overflow-y:auto;transform:scale(0.92) translateY(20px);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.dark .modal-panel{background:#1e1b2e;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6)}
+.modal-overlay.show .modal-panel{transform:scale(1) translateY(0)}
+.modal-close{position:absolute;top:1rem;right:1.25rem;font-size:1.5rem;color:#9ca3af;cursor:pointer;transition:color .2s;background:none;border:none;width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.modal-close:hover{color:#c026d3;background:rgba(192,38,211,0.1)}
+.dark .modal-close:hover{color:#e879f9;background:rgba(233,121,249,0.15)}
+
+/* Filter buttons */
+.filter-pill{padding:.4rem 1rem;font-size:.8125rem;font-weight:500;color:#4a5568;background:#fff;border:1.5px solid #d5dbe6;border-radius:9999px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.filter-pill:hover{border-color:#c026d3;color:#c026d3}
+.dark .filter-pill{background:#1e1b2e;border-color:#3b3556;color:#a3adc2}
+.dark .filter-pill:hover{border-color:#d946ef;color:#d946ef}
+.filter-pill.active{background:linear-gradient(135deg,#c026d3,#7c3aed);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(192,38,211,0.35)}
+.dark .filter-pill.active{background:linear-gradient(135deg,#d946ef,#8b5cf6);box-shadow:0 4px 14px rgba(217,70,239,0.35)}
+
+/* Tool cards */
+.tool-card{background:#fff;border-radius:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);transition:all .35s cubic-bezier(.4,0,.2,1);border:1px solid #eef1f6;overflow:hidden;display:flex;flex-direction:column}
+.tool-card:hover{box-shadow:0 20px 40px -12px rgba(192,38,211,0.2);transform:translateY(-4px);border-color:#e879f9}
+.dark .tool-card{background:#1e1b2e;border-color:#2d2847;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.dark .tool-card:hover{box-shadow:0 20px 40px -12px rgba(217,70,239,0.3);border-color:#7c3aed}
+.tool-card.hidden{display:none}
+
+.tool-icon-area{height:9rem;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tool-icon-area::before{content:'';position:absolute;inset:0;opacity:.06}
+.dark .tool-icon-area::before{opacity:.08}
+
+.tool-icon-badge{width:4.5rem;height:4.5rem;border-radius:1.25rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,0.15);transition:transform .35s cubic-bezier(.4,0,.2,1);position:relative;z-index:1}
+.tool-card:hover .tool-icon-badge{transform:scale(1.1) rotate(-3deg)}
+
+/* Spinner */
+.spinner{width:1.25rem;height:1.25rem;border:2.5px solid #c026d3;border-top-color:transparent;border-radius:9999px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Mic button */
+#voice-assistant-button{width:3rem;height:3rem;border-radius:50%;color:#fff;background:linear-gradient(135deg,#c026d3,#7c3aed);transition:all .25s;box-shadow:0 4px 14px rgba(192,38,211,0.35);display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0}
+#voice-assistant-button:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(192,38,211,0.5)}
+#voice-assistant-button.listening{animation:pulse-mic 1.5s ease-in-out infinite;background:linear-gradient(135deg,#dc2626,#ef4444)}
+@keyframes pulse-mic{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,0.5)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+#voice-assistant-button:disabled{background:#9ca3af;cursor:not-allowed;box-shadow:none}
+.dark #voice-assistant-button:disabled{background:#4b5563}
+
+/* Hero gradient mesh */
+.hero-mesh{background:
+  radial-gradient(ellipse at 20% 50%, rgba(192,38,211,0.25) 0%, transparent 60%),
+  radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.2) 0%, transparent 50%),
+  radial-gradient(ellipse at 50% 80%, rgba(217,70,239,0.15) 0%, transparent 50%),
+  linear-gradient(135deg,#0d0f14 0%,#1a1030 50%,#1e0a2e 100%)}
+
+/* Entry animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .6s ease forwards;opacity:0}
+.fade-up-d1{animation-delay:.1s}
+.fade-up-d2{animation-delay:.2s}
+.fade-up-d3{animation-delay:.3s}
+
+/* AI result area */
+.ai-result-box{margin-top:1rem;padding:1.25rem;background:#f8f9fc;border-radius:.75rem;color:#1a202c;border:1px solid #eef1f6}
+.dark .ai-result-box{background:#16132a;color:#d5dbe6;border-color:#2d2847}
+.ai-result-box ul{list-style-type:disc;list-style-position:inside;margin-top:.5rem}
+.ai-result-box li{margin-bottom:.35rem}
+
+/* Toggle switch */
+.theme-toggle{position:relative;width:2.75rem;height:1.5rem;border-radius:9999px;cursor:pointer;border:none;padding:0;background:#d5dbe6;transition:background .3s}
+.dark .theme-toggle{background:#7c3aed}
+.theme-toggle::after{content:'';position:absolute;left:3px;top:3px;width:1.125rem;height:1.125rem;border-radius:50%;background:#fff;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.dark .theme-toggle::after{transform:translateX(1.25rem)}
+</style>
+</head>
+<body class="bg-ink-50 dark:bg-ink-900 transition-colors duration-300">
+
+<!-- Header -->
+<header class="bg-white/80 dark:bg-ink-800/80 backdrop-blur-md sticky top-0 z-50 border-b border-ink-100 dark:border-ink-700/50">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
+  <div class="flex items-center gap-2">
+    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-md">P1</div>
+    <div>
+      <span class="text-lg font-bold text-ink-700 dark:text-white font-display tracking-tight">PlatFormula</span><span class="text-lg font-bold text-brand-500 dark:text-brand-400 font-display">.ONE</span>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-ink-700 dark:bg-ink-600 rounded-lg">
+      <span class="text-[10px] uppercase tracking-wider text-ink-300">Powered by</span>
+      <span class="text-xs font-semibold text-white">JoyceGPT</span>
+    </div>
+  </div>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6">
+
+<!-- Hero -->
+<section class="hero-mesh rounded-2xl mt-6 mb-10 p-8 sm:p-12 text-white relative overflow-hidden fade-up">
+  <div class="absolute inset-0 opacity-10" style="background-image:url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cpath d=&quot;M0 30h60M30 0v60&quot; stroke=&quot;%23fff&quot; stroke-width=&quot;.5&quot; fill=&quot;none&quot;/%3E%3C/svg%3E');background-size:60px 60px"></div>
+  <div class="relative z-10">
+    <h2 class="text-3xl sm:text-5xl font-display font-extrabold mb-4 leading-tight">Founders'<br>ToolKit <span class="text-brand-300">SDK</span></h2>
+    <p class="text-base sm:text-lg text-white/70 max-w-xl leading-relaxed">A curated set of tools &amp; services for every phase of your startup journey. PlatFormula.ONE accelerator members get exclusive benefits &amp; discounts.</p>
+  </div>
+</section>
+
+<!-- AI Assistant -->
+<section class="mb-10 p-6 sm:p-8 bg-white dark:bg-ink-800 rounded-2xl border border-ink-100 dark:border-ink-700/50 shadow-sm fade-up fade-up-d1">
+  <div class="flex items-start gap-3 mb-4">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white flex-shrink-0 shadow-md">
+      <i class="fas fa-wand-magic-sparkles text-sm"></i>
+    </div>
+    <div>
+      <h3 class="text-xl font-display font-bold text-ink-700 dark:text-white">Founder's Assistant</h3>
+      <p class="text-sm text-ink-400 dark:text-ink-300 mt-0.5" id="voice-assistant-status">Describe your challenge &mdash; or tap the mic to ask by voice.</p>
+    </div>
+  </div>
+  <div class="flex flex-col sm:flex-row gap-3">
+    <input type="text" id="global-startup-challenge" class="flex-1 px-4 py-3 text-base border border-ink-200 dark:border-ink-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 dark:bg-ink-700 dark:text-white dark:placeholder-ink-400 font-body" placeholder="e.g., 'I need to manage my cap table' or 'My user acquisition is slow'">
+    <button id="global-ai-button" class="px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 transition-all shadow-md hover:shadow-lg cursor-pointer border-none font-body text-base whitespace-nowrap">Get Recommendation</button>
+    <button id="voice-assistant-button" title="Ask with your voice" aria-label="Voice input">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+    </button>
+  </div>
+  <div id="global-ai-loading" class="flex items-center gap-3 mt-4 text-ink-400 dark:text-ink-300 hidden">
+    <div class="spinner"></div>
+    <p class="text-sm">JoyceGPT is analyzing the toolkit for you&hellip;</p>
+  </div>
+  <div id="global-ai-result" class="ai-result-box" style="display:none"></div>
+</section>
+
+<!-- Filters & Search -->
+<section class="mb-8 fade-up fade-up-d2">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="w-full md:w-72">
+      <div class="relative">
+        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300 dark:text-ink-400 text-sm"></i>
+        <input type="text" id="search-box" placeholder="Search tools..." class="w-full pl-10 pr-4 py-2.5 text-base border border-ink-200 dark:border-ink-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 bg-white dark:bg-ink-800 dark:text-white dark:placeholder-ink-400 font-body">
+      </div>
+    </div>
+    <div id="filter-controls" class="flex flex-wrap gap-2 justify-start md:justify-end"></div>
+  </div>
+</section>
+
+<!-- Tool Grid -->
+<div id="tool-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12 fade-up fade-up-d3"></div>
+<p id="no-results" class="text-center text-lg text-ink-400 dark:text-ink-300 mt-12 hidden">No tools found matching your criteria.</p>
+
+</main>
+
+<div id="modal-container"></div>
+
+<footer class="bg-ink-800 dark:bg-ink-900 border-t border-ink-700/50 mt-16">
+<div class="max-w-7xl mx-auto px-6 py-6 text-center text-sm text-ink-400">
+  &copy; 2025 PlatFormula.ONE AI Startup Accelerator. All rights reserved.
+</div>
+</footer>
+
+<script>
+ 
+
+// Tool data with inline icon config instead of external images
+const tools=[
+{id:'google-cloud-credits',title:'Google Cloud',icon:'fa-brands fa-google',iconBg:'linear-gradient(135deg,#4285F4,#34A853)',url:'https://cloud.google.com/startup',cat:['cloud'],key:'google cloud infrastructure hosting',desc:'Up to $250k in credits, technical support, dedicated startup managers, and Google Cloud training.'},
+{id:'google-spark',title:'Google Spark',icon:'fa-solid fa-bolt',iconBg:'linear-gradient(135deg,#FBBC04,#EA4335)',url:'https://buildyourfuture.withgoogle.com/programs/spark',cat:['marketing','mentorship'],key:'google spark mentorship marketing',desc:'Googlers mentorship for digital marketing strategies. 3–6 month program with hands-on guidance.'},
+{id:'aws-activate',title:'AWS Activate',icon:'fa-brands fa-aws',iconBg:'linear-gradient(135deg,#FF9900,#EC7211)',url:'https://aws.amazon.com/activate',cat:['cloud'],key:'aws amazon cloud infrastructure',desc:'$1,000 in AWS credits to get started, plus technical support and training resources.'},
+{id:'razorpay',title:'Razorpay',icon:'fa-solid fa-indian-rupee-sign',iconBg:'linear-gradient(135deg,#0D2366,#3395FF)',url:'https://razorpay.com',cat:['payments','finance'],key:'razorpay payments gateway banking',desc:'500 free payouts/month, fee-free payments up to ₹10L, corporate card, and banking dashboard.'},
+{id:'jio-cloud',title:'Jio Cloud',icon:'fa-solid fa-cloud',iconBg:'linear-gradient(135deg,#0A1172,#1E3A8A)',url:'https://www.jiocloud.com',cat:['cloud'],key:'jio cloud storage india',desc:'Up to 40% discount on cloud expenses for 5 years. India-optimized infrastructure.'},
+{id:'zoho-for-startups',title:'Zoho for Startups',icon:'fa-solid fa-z',iconBg:'linear-gradient(135deg,#C8202B,#E8443A)',url:'https://www.zoho.com/startups',cat:['crm','productivity'],key:'zoho crm sales productivity',desc:'Up to 50% off on Zoho products: CRM, email marketing, project management, and more.'},
+{id:'hubspot',title:'HubSpot for Startups',icon:'fa-solid fa-h',iconBg:'linear-gradient(135deg,#FF7A59,#FF5C35)',url:'https://www.hubspot.com/startups',cat:['crm','marketing'],key:'hubspot crm marketing sales',desc:'Up to 90% off year 1, 50% off year 2. HubSpot Academy access and startup community.'},
+{id:'stripe',title:'Stripe',icon:'fa-brands fa-stripe-s',iconBg:'linear-gradient(135deg,#635BFF,#7A73FF)',url:'https://stripe.com',cat:['payments'],key:'stripe payments online transactions',desc:'Global payment processing, multiple methods, developer-friendly APIs, fraud prevention.'},
+{id:'notion',title:'Notion',icon:'fa-solid fa-n',iconBg:'linear-gradient(135deg,#000000,#333333)',url:'https://www.notion.so/startups',cat:['productivity'],key:'notion productivity collaboration',desc:'$1,000 in credits, unlimited blocks, files, advanced permissions for your whole team.'},
+{id:'freshworks',title:'Freshworks',icon:'fa-solid fa-leaf',iconBg:'linear-gradient(135deg,#04AA6D,#059862)',url:'https://www.freshworks.com/partners/startup-program',cat:['crm','support'],key:'freshworks crm customer support',desc:'$10,000 in credits for Freshsales, Freshdesk, Freshmarketer, and more.'},
+{id:'mailchimp',title:'Mailchimp',icon:'fa-brands fa-mailchimp',iconBg:'linear-gradient(135deg,#FFE01B,#F0C808)',url:'https://mailchimp.com',cat:['marketing'],key:'mailchimp email marketing campaigns',desc:'Email campaigns, automation, landing pages, analytics, and audience segmentation.'},
+{id:'quickbooks',title:'QuickBooks',icon:'fa-solid fa-calculator',iconBg:'linear-gradient(135deg,#2CA01C,#108A00)',url:'https://quickbooks.intuit.com',cat:['finance','accounting'],key:'quickbooks accounting finance bookkeeping',desc:'Automated bookkeeping, invoicing, expense tracking, tax support, and reporting.'},
+{id:'carta',title:'Carta',icon:'fa-solid fa-chart-pie',iconBg:'linear-gradient(135deg,#004D6E,#00334A)',url:'https://carta.com',cat:['finance','legal'],key:'carta cap table equity management',desc:'Cap table management, equity planning, 409A valuations, and scenario modeling.'},
+{id:'segment',title:'Segment',icon:'fa-solid fa-diagram-project',iconBg:'linear-gradient(135deg,#52BD95,#3FA57D)',url:'https://segment.com',cat:['analytics','data'],key:'segment analytics data customer',desc:'$50,000 in credits. Collect, clean & send data anywhere in real-time.'},
+{id:'mixpanel',title:'Mixpanel',icon:'fa-solid fa-chart-line',iconBg:'linear-gradient(135deg,#7856FF,#5E3FD1)',url:'https://mixpanel.com',cat:['analytics'],key:'mixpanel analytics product user',desc:'1 year credits. Event tracking, user segmentation, funnels, and retention analysis.'},
+{id:'intercom',title:'Intercom',icon:'fa-solid fa-comments',iconBg:'linear-gradient(135deg,#286EFA,#1B5AD4)',url:'https://www.intercom.com',cat:['support','crm'],key:'intercom customer messaging chat',desc:'Up to 95% off. Live chat, support automation, product tours, and customer engagement.'},
+{id:'zendesk',title:'Zendesk',icon:'fa-solid fa-headset',iconBg:'linear-gradient(135deg,#03363D,#045A4F)',url:'https://www.zendesk.com/startups',cat:['support'],key:'zendesk customer support help desk',desc:'6 months free Suite: ticketing, help center, live chat, and reporting.'},
+{id:'slack',title:'Slack',icon:'fa-brands fa-slack',iconBg:'linear-gradient(135deg,#4A154B,#611F69)',url:'https://slack.com',cat:['productivity','communication'],key:'slack communication team chat',desc:'Team messaging, file sharing, 2000+ integrations, voice/video calls.'},
+{id:'asana',title:'Asana',icon:'fa-solid fa-list-check',iconBg:'linear-gradient(135deg,#F06A6A,#E8544E)',url:'https://asana.com',cat:['productivity','project-management'],key:'asana project management tasks',desc:'Project & task management, timeline, calendar, collaboration, and workflow automation.'},
+{id:'figma',title:'Figma',icon:'fa-brands fa-figma',iconBg:'linear-gradient(135deg,#A259FF,#F24E1E)',url:'https://www.figma.com',cat:['design'],key:'figma design ui ux prototyping',desc:'Real-time collaboration, design & prototyping, design systems, and developer handoff.'},
+{id:'canva',title:'Canva',icon:'fa-solid fa-palette',iconBg:'linear-gradient(135deg,#00C4CC,#7D2AE8)',url:'https://www.canva.com',cat:['design','marketing'],key:'canva design graphics social media',desc:'Drag-and-drop design, templates, brand kit, and team collaboration.'},
+{id:'github',title:'GitHub',icon:'fa-brands fa-github',iconBg:'linear-gradient(135deg,#24292E,#444D56)',url:'https://github.com',cat:['development','productivity'],key:'github code repository version control',desc:'Code hosting, collaboration, CI/CD with Actions, project management, and Copilot.'},
+{id:'mongodb',title:'MongoDB',icon:'fa-solid fa-database',iconBg:'linear-gradient(135deg,#00684A,#00ED64)',url:'https://www.mongodb.com/startups',cat:['database','development'],key:'mongodb database nosql cloud',desc:'$5,000 in Atlas credits, technical support, and MongoDB University access.'},
+{id:'sendgrid',title:'SendGrid',icon:'fa-solid fa-paper-plane',iconBg:'linear-gradient(135deg,#1A82E2,#1565C0)',url:'https://sendgrid.com',cat:['marketing','communication'],key:'sendgrid email delivery api',desc:'$3,000 in credits for email API, SMTP relay, marketing campaigns, and analytics.'},
+{id:'twilio',title:'Twilio',icon:'fa-solid fa-phone',iconBg:'linear-gradient(135deg,#F22F46,#CF1A32)',url:'https://www.twilio.com',cat:['communication','development'],key:'twilio sms voice messaging',desc:'SMS/MMS, voice calls, video, email API, and WhatsApp Business API.'},
+{id:'azure',title:'Microsoft Azure',icon:'fa-brands fa-microsoft',iconBg:'linear-gradient(135deg,#0078D4,#005A9E)',url:'https://azure.microsoft.com/solutions/startups',cat:['cloud'],key:'microsoft azure cloud computing',desc:'Up to $150k in credits, GitHub Enterprise, Microsoft 365, and dedicated support.'},
+{id:'docker',title:'Docker',icon:'fa-brands fa-docker',iconBg:'linear-gradient(135deg,#2496ED,#0DB7ED)',url:'https://www.docker.com',cat:['development','cloud'],key:'docker containers kubernetes',desc:'App containerization, Docker Hub, Docker Desktop, and CI/CD integration.'},
+{id:'airtable',title:'Airtable',icon:'fa-solid fa-table-cells',iconBg:'linear-gradient(135deg,#FCBF49,#18BFFF)',url:'https://www.airtable.com',cat:['productivity','database'],key:'airtable database spreadsheet',desc:'Database-spreadsheet hybrid, multiple views, automation, forms, and API access.'},
+{id:'trello',title:'Trello',icon:'fa-brands fa-trello',iconBg:'linear-gradient(135deg,#0052CC,#0079BF)',url:'https://trello.com',cat:['productivity','project-management'],key:'trello kanban project management',desc:'Boards, lists, cards, drag-and-drop, Power-Ups, and team collaboration.'},
+{id:'linkedin',title:'LinkedIn',icon:'fa-brands fa-linkedin-in',iconBg:'linear-gradient(135deg,#0A66C2,#004182)',url:'https://business.linkedin.com',cat:['marketing','hr'],key:'linkedin recruiting hiring networking',desc:'Professional networking, job posting, company pages, and LinkedIn Ads.'},
+{id:'typeform',title:'Typeform',icon:'fa-solid fa-square-poll-vertical',iconBg:'linear-gradient(135deg,#262627,#8B8B8B)',url:'https://www.typeform.com',cat:['productivity','marketing'],key:'typeform forms surveys feedback',desc:'Beautiful forms, surveys, quizzes, logic jumps, and 500+ integrations.'}
+];
+
+const cats=[...new Set(tools.flatMap(function(t){return t.cat}))];
+let filters=[];
+let search='';
+
+function init(){
+  // Build filter pills
+  const fc=document.getElementById('filter-controls');
+  const allBtn=document.createElement('button');
+  allBtn.className='filter-pill active';
+  allBtn.textContent='All';
+  allBtn.dataset.filter='all';
+  fc.appendChild(allBtn);
+  cats.sort().forEach(function(c){
+    const b=document.createElement('button');
+    b.className='filter-pill';
+    b.textContent=c.charAt(0).toUpperCase()+c.slice(1).replace('-',' ');
+    b.dataset.filter=c;
+    fc.appendChild(b);
+  });
+
+  // Build tool cards
+  const tg=document.getElementById('tool-grid');
+  tools.forEach(function(t,idx){
+    const card=document.createElement('div');
+    card.className='tool-card';
+    card.style.animationDelay=(idx*0.04)+'s';
+    card.dataset.id=t.id;
+    card.dataset.categories=t.cat.join(',');
+    card.dataset.search=t.key.toLowerCase();
+
+    const catTags=t.cat.map(function(c){
+      return '<span class="px-2 py-0.5 text-[11px] font-medium bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 rounded-full">'+c+'</span>';
+    }).join('');
+
+    card.innerHTML=
+      '<div class="tool-icon-area" style="background:'+t.iconBg+'">'+
+        '<div class="tool-icon-badge" style="background:rgba(255,255,255,0.2);backdrop-filter:blur(10px)">'+
+          '<i class="'+t.icon+'"></i>'+
+        '</div>'+
+      '</div>'+
+      '<div class="p-5 flex flex-col flex-1">'+
+        '<h3 class="text-base font-bold mb-2 text-ink-700 dark:text-white font-body">'+t.title+'</h3>'+
+        '<div class="flex flex-wrap gap-1.5 mb-3">'+catTags+'</div>'+
+        '<p class="text-sm text-ink-400 dark:text-ink-300 mb-4 flex-1 leading-relaxed">'+t.desc+'</p>'+
+        '<div class="flex gap-2 mt-auto">'+
+          '<button class="flex-1 px-3 py-2 text-sm font-semibold rounded-lg text-white bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 transition-all cursor-pointer border-none font-body" onclick="openModal(\''+t.id+'\')">Details</button>'+
+          '<a href="'+t.url+'" target="_blank" class="flex-1 px-3 py-2 text-sm font-semibold rounded-lg text-ink-600 dark:text-ink-200 bg-ink-100 dark:bg-ink-700 hover:bg-ink-200 dark:hover:bg-ink-600 transition-colors text-center no-underline">Visit</a>'+
+        '</div>'+
+      '</div>';
+    tg.appendChild(card);
+  });
+
+  // Build modals
+  const mc=document.getElementById('modal-container');
+  tools.forEach(function(t){
+    const m=document.createElement('div');
+    m.id='modal-'+t.id;
+    m.className='modal-overlay';
+    m.innerHTML=
+      '<div class="modal-panel">'+
+        '<button class="modal-close" onclick="closeModal(\''+t.id+'\')" aria-label="Close">&times;</button>'+
+        '<div class="flex items-center gap-4 mb-6">'+
+          '<div class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg" style="background:'+t.iconBg+'"><i class="'+t.icon+'"></i></div>'+
+          '<h2 class="text-2xl font-display font-bold text-ink-700 dark:text-white">'+t.title+'</h2>'+
+        '</div>'+
+        '<div class="text-ink-500 dark:text-ink-300 leading-relaxed mb-6">'+
+          '<p class="mb-4">'+t.desc+'</p>'+
+          '<div class="flex flex-wrap gap-2 mb-4">'+t.cat.map(function(c){return '<span class="px-3 py-1 text-xs font-medium bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 rounded-full">'+c+'</span>';}).join('')+'</div>'+
+        '</div>'+
+        '<a href="'+t.url+'" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 transition-all shadow-md no-underline"><i class="fas fa-external-link-alt text-sm"></i> Visit '+t.title+'</a>'+
+      '</div>';
+    mc.appendChild(m);
+    m.addEventListener('click',function(e){if(e.target===m)closeModal(t.id)});
+  });
+
+  updateVis();
+
+  // Filter clicks
+  document.getElementById('filter-controls').addEventListener('click',function(e){
+    if(!e.target.classList.contains('filter-pill'))return;
+    var f=e.target.dataset.filter;
+    if(f==='all'){
+      filters=[];
+      document.querySelectorAll('.filter-pill').forEach(function(b){b.classList.remove('active')});
+      e.target.classList.add('active');
+    }else{
+      document.querySelector('[data-filter="all"]').classList.remove('active');
+      if(filters.indexOf(f)!==-1){
+        filters=filters.filter(function(x){return x!==f});
+        e.target.classList.remove('active');
+      }else{
+        filters.push(f);
+        e.target.classList.add('active');
+      }
+      if(filters.length===0)document.querySelector('[data-filter="all"]').classList.add('active');
+    }
+    updateVis();
+  });
+
+  document.getElementById('search-box').addEventListener('input',function(e){search=e.target.value;updateVis()});
+  document.getElementById('theme-toggle').addEventListener('click',function(){document.documentElement.classList.toggle('dark')});
+  document.getElementById('global-ai-button').addEventListener('click',handleAI);
+  document.getElementById('global-startup-challenge').addEventListener('keypress',function(e){if(e.key==='Enter')handleAI()});
+  setupVoice();
+}
+
+function updateVis(){
+  var cards=document.querySelectorAll('.tool-card');
+  var vis=0;
+  cards.forEach(function(c){
+    var cardCats=c.dataset.categories.split(',');
+    var txt=c.dataset.search;
+    var fm=filters.length===0||filters.some(function(f){return cardCats.indexOf(f)!==-1});
+    var sm=search===''||txt.indexOf(search.toLowerCase())!==-1;
+    if(fm&&sm){c.classList.remove('hidden');vis++;}else{c.classList.add('hidden');}
+  });
+  document.getElementById('no-results').classList.toggle('hidden',vis>0);
+}
+
+function openModal(id){
+  var m=document.getElementById('modal-'+id);
+  if(m){m.classList.add('show');document.body.style.overflow='hidden';}
+}
+
+function closeModal(id){
+  var m=document.getElementById('modal-'+id);
+  if(m){m.classList.remove('show');document.body.style.overflow='auto';}
+}
+
+function handleAI(){
+  var inp=document.getElementById('global-startup-challenge').value.trim();
+  var load=document.getElementById('global-ai-loading');
+  var res=document.getElementById('global-ai-result');
+  if(!inp){
+    res.style.display='block';
+    res.innerHTML='<p class="text-red-500 dark:text-red-400"><i class="fas fa-exclamation-triangle mr-1"></i> Please describe your challenge first.</p>';
+    return;
+  }
+  load.classList.remove('hidden');
+  res.style.display='none';
+  setTimeout(function(){
+    var recs=getRecs(inp);
+    load.classList.add('hidden');
+    res.style.display='block';
+    res.innerHTML='<h4 class="font-bold text-base mb-3 text-ink-700 dark:text-white"><i class="fas fa-lightbulb text-brand-400 mr-2"></i>Recommended Tools:</h4><ul>'+recs.map(function(r){
+      return '<li class="mb-2"><strong>'+r.title+'</strong> &mdash; '+r.reason+' <button onclick="openModal(\''+r.id+'\')" class="text-brand-500 dark:text-brand-400 underline cursor-pointer bg-transparent border-none font-body text-sm">Details</button></li>';
+    }).join('')+'</ul>';
+  },1500);
+}
+
+function getRecs(q){
+  var lq=q.toLowerCase();
+  var r=[];
+  if(lq.indexOf('cap table')!==-1||lq.indexOf('equity')!==-1)r.push({id:'carta',title:'Carta',reason:'Cap table & equity management'});
+  if(lq.indexOf('marketing')!==-1||lq.indexOf('growth')!==-1||lq.indexOf('acquisition')!==-1){
+    r.push({id:'google-spark',title:'Google Spark',reason:'Expert digital marketing mentorship'});
+    r.push({id:'hubspot',title:'HubSpot',reason:'CRM & marketing automation'});
+  }
+  if(lq.indexOf('payment')!==-1||lq.indexOf('money')!==-1||lq.indexOf('transaction')!==-1){
+    r.push({id:'razorpay',title:'Razorpay',reason:'Payment gateway & banking for India'});
+    r.push({id:'stripe',title:'Stripe',reason:'Global payment processing'});
+  }
+  if(lq.indexOf('cloud')!==-1||lq.indexOf('hosting')!==-1||lq.indexOf('infrastructure')!==-1){
+    r.push({id:'google-cloud-credits',title:'Google Cloud',reason:'Up to $250k credits'});
+    r.push({id:'aws-activate',title:'AWS Activate',reason:'$1k AWS credits'});
+  }
+  if(lq.indexOf('support')!==-1||lq.indexOf('help desk')!==-1){
+    r.push({id:'zendesk',title:'Zendesk',reason:'Professional support ticketing'});
+    r.push({id:'intercom',title:'Intercom',reason:'Customer messaging platform'});
+  }
+  if(lq.indexOf('crm')!==-1||lq.indexOf('sales')!==-1){
+    r.push({id:'hubspot',title:'HubSpot',reason:'All-in-one CRM'});
+    r.push({id:'zoho-for-startups',title:'Zoho',reason:'Affordable CRM suite'});
+  }
+  if(lq.indexOf('accounting')!==-1||lq.indexOf('finance')!==-1||lq.indexOf('bookkeeping')!==-1)r.push({id:'quickbooks',title:'QuickBooks',reason:'Accounting software'});
+  if(lq.indexOf('analytics')!==-1||lq.indexOf('data')!==-1||lq.indexOf('tracking')!==-1){
+    r.push({id:'mixpanel',title:'Mixpanel',reason:'Product analytics'});
+    r.push({id:'segment',title:'Segment',reason:'Customer data platform'});
+  }
+  if(lq.indexOf('design')!==-1||lq.indexOf('ui')!==-1||lq.indexOf('ux')!==-1){
+    r.push({id:'figma',title:'Figma',reason:'Collaborative design tool'});
+    r.push({id:'canva',title:'Canva',reason:'Graphic design platform'});
+  }
+  if(lq.indexOf('project')!==-1||lq.indexOf('task')!==-1||lq.indexOf('productivity')!==-1){
+    r.push({id:'notion',title:'Notion',reason:'All-in-one workspace'});
+    r.push({id:'asana',title:'Asana',reason:'Project management'});
+  }
+  if(r.length===0){
+    r.push({id:'google-cloud-credits',title:'Google Cloud',reason:'Essential cloud infrastructure'});
+    r.push({id:'notion',title:'Notion',reason:'Organize operations'});
+    r.push({id:'hubspot',title:'HubSpot',reason:'Build customer relationships'});
+  }
+  return r.slice(0,5);
+}
+
+function setupVoice(){
+  var vb=document.getElementById('voice-assistant-button');
+  var st=document.getElementById('voice-assistant-status');
+  var inp=document.getElementById('global-startup-challenge');
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){vb.disabled=true;vb.title='Voice not supported in this browser';return;}
+  var rec=new SR();
+  rec.lang='en-US';
+  rec.continuous=false;
+  rec.interimResults=false;
+  var lis=false;
+  vb.addEventListener('click',function(){
+    if(lis){rec.stop();return;}
+    rec.start();
+    lis=true;
+    vb.classList.add('listening');
+    st.textContent='\uD83C\uDF99\uFE0F Listening... Speak now!';
+  });
+  rec.onresult=function(e){
+    var txt=e.results[0][0].transcript;
+    inp.value=txt;
+    st.textContent='Describe your challenge \u2014 or tap the mic to ask by voice.';
+    vb.classList.remove('listening');
+    lis=false;
+    handleAI();
+  };
+  rec.onerror=function(e){
+    console.error('Speech error: '+e.error);
+    st.textContent='Voice error \u2014 please try again or type your question.';
+    vb.classList.remove('listening');
+    lis=false;
+  };
+  rec.onend=function(){vb.classList.remove('listening');lis=false;};
+}
+
+document.addEventListener('DOMContentLoaded',init);
+window.openModal=openModal;
+window.closeModal=closeModal;
+</script>
+</body>
+</html>
+

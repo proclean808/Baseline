@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Web App Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-hover': '#4C4BC9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chat-container {
+            scrollbar-width: thin;
+            scrollbar-color: #CBD5E0 transparent;
+        }
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background-color: #CBD5E0;
+            border-radius: 3px;
+        }
+        .dark .chat-container::-webkit-scrollbar-thumb {
+            background-color: #4A5568;
+        }
+        .typing-indicator {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .message-content pre {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 0.5rem 0;
+        }
+        .dark .message-content pre {
+            background: #2d3748;
+            border-color: #4a5568;
+        }
+        .message-content code {
+            background: #e2e8f0;
+            padding: 0.125rem 0.25rem;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+        }
+        .dark .message-content code {
+            background: #4a5568;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-200">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-primary text-white p-4 shadow-lg">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-2xl font-bold">ChatGPT Web App Builder</h1>
+                <p class="text-primary-100 text-sm mt-1">Ask ChatGPT to help you build web applications, generate code, or solve development problems</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full">
+            <!-- Chat Messages -->
+            <div id="chatContainer" class="flex-1 p-4 chat-container overflow-y-auto">
+                <div id="messagesContainer" class="space-y-4">
+                    <!-- Welcome message -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">
+                                AI
+                            </div>
+                            <div class="flex-1">
+                                <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">ChatGPT</div>
+                                <div class="text-gray-800 dark:text-gray-200">
+                                    Hello! I'm here to help you build web applications. You can ask me to:
+                                    <ul class="list-disc list-inside mt-2 space-y-1">
+                                        <li>Generate HTML, CSS, and JavaScript code</li>
+                                        <li>Create specific components or features</li>
+                                        <li>Solve programming problems</li>
+                                        <li>Explain web development concepts</li>
+                                        <li>Debug or improve existing code</li>
+                                    </ul>
+                                    What would you like me to help you build today?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800">
+                <div class="flex space-x-3">
+                    <div class="flex-1">
+                        <textarea 
+                            id="messageInput" 
+                            rows="3" 
+                            class="w-full text-base px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
+                            placeholder="Ask ChatGPT to help you build something..."
+                        ></textarea>
+                    </div>
+                    <div class="flex flex-col justify-end">
+                        <button 
+                            id="sendButton" 
+                            class="px-6 py-3 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            Send
+                        </button>
+                    </div>
+                </div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    Press Ctrl+Enter to send • Powered by GPT-4o
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        class ChatGPTWebApp {
+            constructor() {
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.messagesContainer = document.getElementById('messagesContainer');
+                this.chatContainer = document.getElementById('chatContainer');
+                
+                this.isLoading = false;
+                this.messageCount = 0;
+                
+                this.initializeEventListeners();
+                this.setupPoeHandler();
+            }
+
+            initializeEventListeners() {
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // Auto-resize textarea
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                    this.messageInput.style.height = this.messageInput.scrollHeight + 'px';
+                });
+            }
+
+            setupPoeHandler() {
+                if (window.Poe && window.Poe.registerHandler) {
+                    window.Poe.registerHandler('chatgpt-handler', (result, context) => {
+                        const messageId = context.messageId;
+                        const msg = result.responses[0];
+                        
+                        if (msg.status === 'error') {
+                            this.updateBotMessage(messageId, 'Error: ' + (msg.statusText || 'Unknown error occurred'), 'error');
+                            this.setLoading(false);
+                        } else if (msg.status === 'incomplete') {
+                            this.updateBotMessage(messageId, msg.content, 'loading');
+                        } else if (msg.status === 'complete') {
+                            this.updateBotMessage(messageId, msg.content, 'complete');
+                            this.setLoading(false);
+                        }
+                    });
+                }
+            }
+
+            async sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message || this.isLoading) return;
+
+                this.setLoading(true);
+                this.addUserMessage(message);
+                this.messageInput.value = '';
+                this.messageInput.style.height = 'auto';
+
+                const messageId = `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                this.addBotMessage('', messageId, 'loading');
+
+                try {
+                    if (window.Poe && window.Poe.sendUserMessage) {
+                        await window.Poe.sendUserMessage(
+                            `@GPT-4o ${message}`,
+                            {
+                                handler: 'chatgpt-handler',
+                                stream: true,
+                                openChat: false,
+                                handlerContext: { messageId }
+                            }
+                        );
+                    } else {
+                        throw new Error('Poe API not available');
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    this.updateBotMessage(messageId, `Error: ${error.message}`, 'error');
+                    this.setLoading(false);
+                }
+            }
+
+            addUserMessage(content) {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'flex justify-end';
+                messageElement.innerHTML = `
+                    <div class="max-w-3xl bg-primary text-white rounded-lg p-4">
+                        <div class="text-sm opacity-75 mb-1">You</div>
+                        <div class="whitespace-pre-wrap">${this.escapeHtml(content)}</div>
+                    </div>
+                `;
+                this.messagesContainer.appendChild(messageElement);
+                this.scrollToBottom();
+            }
+
+            addBotMessage(content, messageId, status) {
+                const messageElement = document.createElement('div');
+                messageElement.id = `message-${messageId}`;
+                messageElement.className = 'flex justify-start';
+                
+                const statusClass = status === 'error' ? 'border-red-200 dark:border-red-800' : 'border-gray-200 dark:border-gray-700';
+                const statusIndicator = status === 'loading' ? '<div class="typing-indicator inline-block w-2 h-2 bg-gray-400 rounded-full mr-1"></div>' : '';
+                
+                messageElement.innerHTML = `
+                    <div class="max-w-3xl bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border ${statusClass}">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                AI
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">ChatGPT</div>
+                            ${statusIndicator}
+                        </div>
+                        <div class="message-content text-gray-800 dark:text-gray-200">${content || 'Thinking...'}</div>
+                    </div>
+                `;
+                this.messagesContainer.appendChild(messageElement);
+                this.scrollToBottom();
+            }
+
+            updateBotMessage(messageId, content, status) {
+                const messageElement = document.getElementById(`message-${messageId}`);
+                if (!messageElement) return;
+
+                const contentElement = messageElement.querySelector('.message-content');
+                const borderElement = messageElement.querySelector('.bg-gray-50, .bg-gray-800');
+                
+                if (status === 'error') {
+                    contentElement.innerHTML = this.escapeHtml(content);
+                    borderElement.className = borderElement.className.replace(/border-gray-\d+/, 'border-red-200').replace(/dark:border-gray-\d+/, 'dark:border-red-800');
+                } else {
+                    // Parse markdown for better formatting
+                    try {
+                        contentElement.innerHTML = marked.parse(content);
+                    } catch (e) {
+                        contentElement.innerHTML = this.escapeHtml(content);
+                    }
+                }
+
+                // Update typing indicator
+                const indicator = messageElement.querySelector('.typing-indicator');
+                if (indicator && status !== 'loading') {
+                    indicator.remove();
+                }
+
+                this.scrollToBottom();
+            }
+
+            setLoading(loading) {
+                this.isLoading = loading;
+                this.sendButton.disabled = loading;
+                this.sendButton.textContent = loading ? 'Sending...' : 'Send';
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.chatContainer.scrollTop = this.chatContainer.scrollHeight;
+                }, 100);
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChatGPTWebApp();
+        });
+    </script>
+</body>
+</html>

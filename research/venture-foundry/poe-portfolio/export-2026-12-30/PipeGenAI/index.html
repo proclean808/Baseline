@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CI/CD Pipeline Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        dark: '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .code-block {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background: #5D5CDE;
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background: #10B981;
+            color: white;
+        }
+        
+        pre[class*="language-"] {
+            margin: 0;
+            border-radius: 0.5rem;
+        }
+        
+        .dark pre[class*="language-"] {
+            background: #1f2937 !important;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-dark text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                CI/CD Pipeline Generator
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
+                Build production-ready deployment pipelines with proper security, automation, and zero-downtime deploys.
+                No SSH hot potato required.
+            </p>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="mb-12">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center space-x-4 w-full">
+                    <div class="step-indicator active flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 text-sm font-semibold" data-step="1">1</div>
+                    <div class="flex-1 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="step-indicator flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 text-sm font-semibold" data-step="2">2</div>
+                    <div class="flex-1 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="step-indicator flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 text-sm font-semibold" data-step="3">3</div>
+                    <div class="flex-1 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                    <div class="step-indicator flex items-center justify-center w-10 h-10 rounded-full border-2 border-gray-300 text-sm font-semibold" data-step="4">4</div>
+                </div>
+            </div>
+            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+                <span>Project Setup</span>
+                <span>Security & Auth</span>
+                <span>CI Configuration</span>
+                <span>Deploy & Monitor</span>
+            </div>
+        </div>
+
+        <!-- Step Content -->
+        <div class="space-y-8">
+            <!-- Step 1: Project Setup -->
+            <div class="step-content" data-step="1">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">1</span>
+                        Project Configuration
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Project Name</label>
+                                <input type="text" id="projectName" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="my-awesome-app">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Tech Stack</label>
+                                <select id="techStack" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="node">Node.js / npm</option>
+                                    <option value="python">Python / pip</option>
+                                    <option value="go">Go</option>
+                                    <option value="rust">Rust / Cargo</option>
+                                    <option value="java">Java / Maven</option>
+                                    <option value="docker">Docker</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Repository</label>
+                                <input type="text" id="repository" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="username/repository">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Branch Strategy</label>
+                                <select id="branchStrategy" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="main">Main branch (main)</option>
+                                    <option value="master">Master branch (master)</option>
+                                    <option value="develop">GitFlow (develop/main)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Environment Strategy</label>
+                                <div class="space-y-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="envStaging" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Staging Environment</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="envProduction" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Production Environment</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="envPreview" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Preview/PR Environments</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Release Strategy</label>
+                                <select id="releaseStrategy" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="semantic">Semantic Release (automated)</option>
+                                    <option value="manual">Manual versioning</option>
+                                    <option value="changesets">Changesets (PR-based)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Security & Auth -->
+            <div class="step-content hidden" data-step="2">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">2</span>
+                        Security & Authentication
+                    </h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div class="p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                                <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-3">GitHub App Setup (Recommended)</h3>
+                                <p class="text-sm text-blue-800 dark:text-blue-200 mb-4">
+                                    GitHub Apps provide better security with scoped permissions and proper audit trails.
+                                </p>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm font-semibold mb-1">Required Permissions</label>
+                                        <div class="space-y-1 text-sm">
+                                            <div class="flex items-center">
+                                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                                Contents (Read/Write)
+                                            </div>
+                                            <div class="flex items-center">
+                                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                                Pull requests (Read/Write)
+                                            </div>
+                                            <div class="flex items-center">
+                                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                                Actions (Read)
+                                            </div>
+                                            <div class="flex items-center">
+                                                <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                                                Workflows (Read/Write)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Authentication Method</label>
+                                <select id="authMethod" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="github-app">GitHub App (Recommended)</option>
+                                    <option value="pat">Personal Access Token</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Required Secrets</label>
+                                <div id="requiredSecrets" class="space-y-2 text-sm">
+                                    <div class="flex items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                        <code class="text-primary">APP_ID</code>
+                                        <span class="ml-2">- GitHub App ID</span>
+                                    </div>
+                                    <div class="flex items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                        <code class="text-primary">APP_PRIVATE_KEY</code>
+                                        <span class="ml-2">- GitHub App private key</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Branch Protection Rules</label>
+                                <div class="space-y-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="requirePR" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Require pull request reviews</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="requireStatusChecks" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Require status checks</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="requireLinearHistory" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Require linear history</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="dismissStaleReviews" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Dismiss stale reviews</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Environment Protection</label>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm mb-1">Production Reviewers</label>
+                                        <input type="text" id="prodReviewers" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" placeholder="team:admins,user1,user2">
+                                    </div>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" id="autoDeployStaging" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                        <span class="ml-2">Auto-deploy to staging</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                                <h4 class="font-semibold text-yellow-900 dark:text-yellow-100 mb-2">Security Checklist</h4>
+                                <div class="space-y-1 text-sm text-yellow-800 dark:text-yellow-200">
+                                    <div>• Enable secret scanning</div>
+                                    <div>• Set up Dependabot alerts</div>
+                                    <div>• Rotate secrets every 90 days</div>
+                                    <div>• Use OIDC for cloud providers</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: CI Configuration -->
+            <div class="step-content hidden" data-step="3">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">3</span>
+                        CI/CD Configuration
+                    </h2>
+
+                    <div class="space-y-8">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">CI Triggers</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="triggerPR" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Pull requests</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="triggerPush" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Push to main</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="triggerSchedule" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Scheduled builds</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Test Configuration</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="unitTests" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Unit tests</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="integrationTests" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Integration tests</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="e2eTests" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">E2E tests</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="securityScans" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Security scans</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Build Artifacts</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="buildArtifacts" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Build artifacts</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="testReports" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Test reports</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="coverageReports" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Coverage reports</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Cache Strategy</label>
+                                    <select id="cacheStrategy" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="dependencies">Dependencies only</option>
+                                        <option value="build">Dependencies + build cache</option>
+                                        <option value="full">Full cache optimization</option>
+                                        <option value="none">No caching</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Matrix Strategy</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="multipleNodeVersions" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Multiple runtime versions</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="multipleOS" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Multiple operating systems</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Generated CI Workflow Preview -->
+                        <div class="border-t pt-8">
+                            <h3 class="text-lg font-semibold mb-4">Generated CI Workflow</h3>
+                            <div class="code-block bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden">
+                                <pre><code class="language-yaml" id="ciWorkflowPreview"># Generated workflow will appear here</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Deploy & Monitor -->
+            <div class="step-content hidden" data-step="4">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center text-sm mr-3">4</span>
+                        Deployment & Monitoring
+                    </h2>
+
+                    <div class="space-y-8">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Deployment Target</label>
+                                    <select id="deploymentTarget" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="vercel">Vercel</option>
+                                        <option value="aws-ecs">AWS ECS Fargate</option>
+                                        <option value="cloudflare">Cloudflare Pages/Workers</option>
+                                        <option value="azure">Azure Container Apps</option>
+                                        <option value="gcp">Google Cloud Run</option>
+                                        <option value="docker">Docker Registry</option>
+                                        <option value="k8s">Kubernetes</option>
+                                    </select>
+                                </div>
+
+                                <div id="deploymentConfig" class="space-y-4">
+                                    <!-- Dynamic deployment configuration will be inserted here -->
+                                </div>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Deployment Strategy</label>
+                                    <select id="deploymentStrategy" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                        <option value="rolling">Rolling deployment</option>
+                                        <option value="blue-green">Blue-green deployment</option>
+                                        <option value="canary">Canary deployment</option>
+                                        <option value="immediate">Immediate replacement</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Health Checks</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="healthCheck" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Application health check</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="smokeTests" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Post-deploy smoke tests</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="rollbackOnFailure" checked class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Auto-rollback on failure</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2">Monitoring & Alerts</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="deploymentNotifications" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Deployment notifications</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="performanceMonitoring" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Performance monitoring</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="errorTracking" class="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary">
+                                            <span class="ml-2">Error tracking</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Generated Deploy Workflow Preview -->
+                        <div class="border-t pt-8">
+                            <h3 class="text-lg font-semibold mb-4">Generated Deployment Workflow</h3>
+                            <div class="code-block bg-gray-900 dark:bg-gray-950 rounded-lg overflow-hidden">
+                                <pre><code class="language-yaml" id="deployWorkflowPreview"># Generated deployment workflow will appear here</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation & Actions -->
+        <div class="flex justify-between items-center mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+            <button id="prevStep" class="px-6 py-3 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                ← Previous
+            </button>
+            
+            <div class="flex space-x-4">
+                <button id="generateFiles" class="px-8 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-purple-600 transition-colors hidden">
+                    Generate All Files
+                </button>
+                <button id="nextStep" class="px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-purple-600 transition-colors">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- Generated Files Modal -->
+        <div id="filesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <h3 class="text-2xl font-bold">Generated Pipeline Files</h3>
+                    <button id="closeModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                    <div id="generatedFiles" class="space-y-6">
+                        <!-- Generated files will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        // Step navigation
+        const prevBtn = document.getElementById('prevStep');
+        const nextBtn = document.getElementById('nextStep');
+        const generateBtn = document.getElementById('generateFiles');
+
+        function updateStepIndicators() {
+            document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                const step = index + 1;
+                indicator.classList.remove('active', 'completed');
+                
+                if (step < currentStep) {
+                    indicator.classList.add('completed');
+                } else if (step === currentStep) {
+                    indicator.classList.add('active');
+                }
+            });
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            document.querySelector(`[data-step="${step}"]`).classList.remove('hidden');
+            
+            prevBtn.disabled = step === 1;
+            
+            if (step === totalSteps) {
+                nextBtn.classList.add('hidden');
+                generateBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                generateBtn.classList.add('hidden');
+            }
+            
+            updateStepIndicators();
+            updateWorkflowPreviews();
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        });
+
+        // Update required secrets based on auth method
+        document.getElementById('authMethod').addEventListener('change', (e) => {
+            const secretsContainer = document.getElementById('requiredSecrets');
+            const method = e.target.value;
+            
+            if (method === 'github-app') {
+                secretsContainer.innerHTML = `
+                    <div class="flex items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                        <code class="text-primary">APP_ID</code>
+                        <span class="ml-2">- GitHub App ID</span>
+                    </div>
+                    <div class="flex items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                        <code class="text-primary">APP_PRIVATE_KEY</code>
+                        <span class="ml-2">- GitHub App private key</span>
+                    </div>
+                `;
+            } else {
+                secretsContainer.innerHTML = `
+                    <div class="flex items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                        <code class="text-primary">GH_PAT</code>
+                        <span class="ml-2">- Personal Access Token</span>
+                    </div>
+                `;
+            }
+        });
+
+        // Update deployment config based on target
+        document.getElementById('deploymentTarget').addEventListener('change', (e) => {
+            const target = e.target.value;
+            const configContainer = document.getElementById('deploymentConfig');
+            
+            const configs = {
+                'vercel': `
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Vercel Token</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: VERCEL_TOKEN</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Organization ID</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: VERCEL_ORG_ID</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Project ID</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: VERCEL_PROJECT_ID</code>
+                    </div>
+                `,
+                'aws-ecs': `
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">AWS Role ARN (OIDC)</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: AWS_ROLE_ARN</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">AWS Region</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: AWS_REGION</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">ECS Cluster</label>
+                        <input type="text" id="ecsCluster" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" placeholder="my-cluster">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">ECS Service</label>
+                        <input type="text" id="ecsService" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" placeholder="my-service">
+                    </div>
+                `,
+                'cloudflare': `
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">API Token</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: CLOUDFLARE_API_TOKEN</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Account ID</label>
+                        <code class="text-xs text-gray-600 dark:text-gray-400">Secret: CLOUDFLARE_ACCOUNT_ID</code>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Project Name</label>
+                        <input type="text" id="cfProject" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" placeholder="my-project">
+                    </div>
+                `
+            };
+            
+            configContainer.innerHTML = configs[target] || '<p class="text-gray-500">Configuration options for this target will be added here.</p>';
+        });
+
+        // Generate workflow previews
+        function updateWorkflowPreviews() {
+            if (currentStep >= 3) {
+                updateCIWorkflow();
+            }
+            if (currentStep >= 4) {
+                updateDeployWorkflow();
+            }
+        }
+
+        function updateCIWorkflow() {
+            const techStack = document.getElementById('techStack').value;
+            const projectName = document.getElementById('projectName').value || 'my-app';
+            const authMethod = document.getElementById('authMethod').value;
+            
+            const setupCommands = {
+                'node': 'npm ci',
+                'python': 'pip install -r requirements.txt',
+                'go': 'go mod download',
+                'rust': 'cargo build --release',
+                'java': 'mvn install',
+                'docker': 'docker build -t app .'
+            };
+            
+            const testCommands = {
+                'node': 'npm test -- --ci',
+                'python': 'pytest',
+                'go': 'go test ./...',
+                'rust': 'cargo test',
+                'java': 'mvn test',
+                'docker': 'docker run --rm app npm test'
+            };
+            
+            const buildCommands = {
+                'node': 'npm run build',
+                'python': 'python setup.py build',
+                'go': 'go build -o app',
+                'rust': 'cargo build --release',
+                'java': 'mvn package',
+                'docker': 'docker build -t app:latest .'
+            };
+
+            const authSetup = authMethod === 'github-app' ? `
+      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: \${{ secrets.APP_ID }}
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}` : '';
+
+            const workflow = `name: CI
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4${authSetup}
+      - uses: actions/setup-node@v4
+        with: 
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: ${setupCommands[techStack]}
+      
+      - name: Run tests
+        run: ${testCommands[techStack]}
+      
+      - name: Build
+        run: ${buildCommands[techStack]}
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${projectName}
+          path: |
+            dist
+            package.json`;
+
+            document.getElementById('ciWorkflowPreview').textContent = workflow;
+            Prism.highlightElement(document.getElementById('ciWorkflowPreview'));
+        }
+
+        function updateDeployWorkflow() {
+            const target = document.getElementById('deploymentTarget').value;
+            const projectName = document.getElementById('projectName').value || 'my-app';
+            const authMethod = document.getElementById('authMethod').value;
+            
+            const authSetup = authMethod === 'github-app' ? `
+      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: \${{ secrets.APP_ID }}
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}` : '';
+
+            const workflows = {
+                'vercel': `name: Deploy Vercel
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+environment:
+  name: production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4${authSetup}
+      - uses: actions/setup-node@v4
+        with: 
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci && npm run build
+      
+      - uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: \${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: \${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: \${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: .
+          prod: true`,
+
+                'aws-ecs': `name: Deploy AWS ECS
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  id-token: write
+  contents: read
+
+environment:
+  name: production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4${authSetup}
+      
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: \${{ secrets.AWS_ROLE_ARN }}
+          aws-region: \${{ secrets.AWS_REGION }}
+      
+      - uses: docker/setup-buildx-action@v3
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      
+      - run: |
+          IMAGE="\${{ steps.ecr.outputs.registry }}/${projectName}:\${GITHUB_SHA}"
+          docker build -t "\$IMAGE" .
+          docker push "\$IMAGE"
+          echo "image=\$IMAGE" >> \$GITHUB_OUTPUT
+        id: img
+      
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \\
+            --cluster \${{ vars.ECS_CLUSTER }} \\
+            --service \${{ vars.ECS_SERVICE }} \\
+            --force-new-deployment`,
+
+                'cloudflare': `name: Deploy Cloudflare
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+environment:
+  name: production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4${authSetup}
+      - uses: actions/setup-node@v4
+        with: 
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci && npm run build
+      
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name ${projectName}`
+            };
+
+            const workflow = workflows[target] || '# Deployment workflow will be generated based on your selection';
+            
+            document.getElementById('deployWorkflowPreview').textContent = workflow;
+            Prism.highlightElement(document.getElementById('deployWorkflowPreview'));
+        }
+
+        // Generate all files
+        generateBtn.addEventListener('click', () => {
+            generateAllFiles();
+            document.getElementById('filesModal').classList.remove('hidden');
+            document.getElementById('filesModal').classList.add('flex');
+        });
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('filesModal').classList.add('hidden');
+            document.getElementById('filesModal').classList.remove('flex');
+        });
+
+        function generateAllFiles() {
+            const container = document.getElementById('generatedFiles');
+            const projectName = document.getElementById('projectName').value || 'my-app';
+            
+            // Generate all workflow files
+            const files = [
+                {
+                    name: '.github/workflows/ci.yml',
+                    content: document.getElementById('ciWorkflowPreview').textContent,
+                    language: 'yaml'
+                },
+                {
+                    name: '.github/workflows/deploy.yml', 
+                    content: document.getElementById('deployWorkflowPreview').textContent,
+                    language: 'yaml'
+                },
+                {
+                    name: '.github/workflows/release.yml',
+                    content: generateReleaseWorkflow(),
+                    language: 'yaml'
+                },
+                {
+                    name: 'README-PIPELINE.md',
+                    content: generateReadme(),
+                    language: 'markdown'
+                }
+            ];
+
+            container.innerHTML = files.map(file => `
+                <div class="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+                    <div class="bg-gray-50 dark:bg-gray-700 px-4 py-2 border-b border-gray-200 dark:border-gray-600 flex items-center justify-between">
+                        <span class="font-mono text-sm">${file.name}</span>
+                        <button onclick="copyToClipboard('${file.name.replace(/[^a-zA-Z0-9]/g, '_')}')" class="text-xs px-2 py-1 bg-primary text-white rounded hover:bg-purple-600">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="code-block bg-gray-900 dark:bg-gray-950">
+                        <pre><code class="language-${file.language}" id="${file.name.replace(/[^a-zA-Z0-9]/g, '_')}">${file.content}</code></pre>
+                    </div>
+                </div>
+            `).join('');
+
+            // Highlight all code blocks
+            Prism.highlightAll();
+        }
+
+        function generateReleaseWorkflow() {
+            const authMethod = document.getElementById('authMethod').value;
+            const releaseStrategy = document.getElementById('releaseStrategy').value;
+            
+            const authSetup = authMethod === 'github-app' ? `
+      - uses: actions/create-github-app-token@v1
+        id: app
+        with:
+          app-id: \${{ secrets.APP_ID }}
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}` : '';
+
+            if (releaseStrategy === 'semantic') {
+                return `name: Release
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: 
+          persist-credentials: false${authSetup}
+      
+      - uses: actions/setup-node@v4
+        with: 
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci
+      - run: npx semantic-release
+        env:
+          GITHUB_TOKEN: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}`;
+            }
+
+            return `name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4${authSetup}
+      - name: Create Release
+        uses: actions/create-release@v1
+        with:
+          tag_name: v\${{ github.event.inputs.version }}
+          release_name: Release v\${{ github.event.inputs.version }}
+        env:
+          GITHUB_TOKEN: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}`;
+        }
+
+        function generateReadme() {
+            const projectName = document.getElementById('projectName').value || 'my-app';
+            const deployTarget = document.getElementById('deploymentTarget').value;
+            const authMethod = document.getElementById('authMethod').value;
+            
+            return `# ${projectName} - CI/CD Pipeline
+
+This project uses automated CI/CD pipelines for testing, building, and deploying applications.
+
+## Pipeline Overview
+
+- **CI Pipeline**: Runs on every PR and push to main
+- **Deployment**: Automated deployment to ${deployTarget}
+- **Releases**: Automated versioning and changelog generation
+- **Security**: Branch protection and environment controls
+
+## Setup Instructions
+
+### 1. Authentication Setup
+
+${authMethod === 'github-app' ? `
+Create a GitHub App with the following permissions:
+- Contents: Read/Write
+- Pull requests: Read/Write  
+- Actions: Read
+- Workflows: Read/Write
+
+Add these secrets to your repository:
+- \`APP_ID\`: Your GitHub App ID
+- \`APP_PRIVATE_KEY\`: Your GitHub App private key
+` : `
+Create a Personal Access Token with repo and workflow permissions.
+Add this secret to your repository:
+- \`GH_PAT\`: Your Personal Access Token
+`}
+
+### 2. Branch Protection
+
+Enable branch protection on your main branch:
+- Require pull request reviews
+- Require status checks
+- Require linear history
+- Dismiss stale reviews
+
+### 3. Environment Setup
+
+Create the following environments:
+- \`staging\`: Auto-deploy enabled
+- \`production\`: Require reviewers
+
+### 4. Deployment Secrets
+
+Add the required secrets for ${deployTarget} deployment.
+
+## Workflow Files
+
+- \`.github/workflows/ci.yml\`: Continuous integration
+- \`.github/workflows/deploy.yml\`: Deployment pipeline  
+- \`.github/workflows/release.yml\`: Release automation
+
+## Security Best Practices
+
+- Rotate secrets every 90 days
+- Use OIDC for cloud providers when possible
+- Enable secret scanning and Dependabot
+- Monitor deployment notifications
+
+## Monitoring
+
+The pipeline includes:
+- Automated testing on every change
+- Build artifact preservation
+- Deployment health checks
+- Rollback capabilities
+
+For questions or issues, refer to the pipeline documentation or contact the DevOps team.`;
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                // Show feedback
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('bg-green-500');
+                button.classList.remove('bg-primary');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('bg-green-500');
+                    button.classList.add('bg-primary');
+                }, 2000);
+            });
+        }
+
+        // Initialize
+        showStep(1);
+        updateWorkflowPreviews();
+    </script>
+</body>
+</html>

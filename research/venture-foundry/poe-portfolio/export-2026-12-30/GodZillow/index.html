@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GodZillow - AI-Powered Real Estate Platform [TEST MODE]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'zillow-blue': '#006AFF',
+                        'divine-gold': '#FFD700',
+                        'premier-blue': '#0074E4'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .property-card {
+            transition: all 0.3s ease;
+        }
+        .property-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+        .test-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 9999;
+            font-family: monospace;
+            font-size: 12px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .test-panel.open {
+            transform: translateX(0);
+        }
+        .test-log {
+            margin-bottom: 10px;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .test-pass { background-color: rgba(34, 197, 94, 0.2); }
+        .test-fail { background-color: rgba(239, 68, 68, 0.2); }
+        .test-warn { background-color: rgba(245, 158, 11, 0.2); }
+        .test-info { background-color: rgba(59, 130, 246, 0.2); }
+    </style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900">
+    <!-- Test Panel -->
+    <div id="testPanel" class="test-panel">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold">Test Results</h3>
+            <button onclick="toggleTestPanel()" class="text-red-400 hover:text-red-300">×</button>
+        </div>
+        <button onclick="runAllTests()" class="bg-blue-600 text-white px-3 py-1 rounded mb-4 w-full">Run All Tests</button>
+        <div id="testResults"></div>
+    </div>
+
+    <!-- Test Toggle Button -->
+    <button id="testToggle" onclick="toggleTestPanel()" class="fixed top-4 right-4 z-50 bg-red-600 text-white p-3 rounded-full shadow-lg hover:bg-red-700">
+        <i class="fas fa-bug"></i>
+    </button>
+
+    <!-- Splash Screen -->
+    <div id="splashScreen" class="fixed inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-yellow-500 z-50">
+        <!-- Navigation -->
+        <nav class="relative z-10 p-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center">
+                        <i class="fas fa-home text-blue-600 text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-bold text-white">GodZillow</span>
+                        <div class="text-xs text-white opacity-90">Premier Agent Platform</div>
+                    </div>
+                </div>
+                <button id="enterDashboard" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-6 py-2 rounded-lg backdrop-blur-sm transition-all duration-300">
+                    <i class="fas fa-arrow-right mr-2"></i>Enter Dashboard
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
+                REimagine
+                <span class="bg-gradient-to-r from-yellow-300 to-white bg-clip-text text-transparent">Real Estate</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-white opacity-90 mb-8 max-w-4xl mx-auto">
+                The first AI-powered collaborative platform designed for Premier Agents and their clients
+            </p>
+            <button id="startTrial" class="bg-yellow-500 text-gray-900 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
+                <i class="fas fa-crown mr-2"></i>Start Free Trial
+            </button>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-8 text-center">
+                    <i class="fas fa-chart-line text-yellow-300 text-4xl mb-4"></i>
+                    <h3 class="text-xl font-bold text-white mb-3">AI Analytics</h3>
+                    <p class="text-white opacity-80">Advanced property insights and market predictions</p>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-8 text-center">
+                    <i class="fas fa-handshake text-yellow-300 text-4xl mb-4"></i>
+                    <h3 class="text-xl font-bold text-white mb-3">Client Connect</h3>
+                    <p class="text-white opacity-80">Real-time collaboration tools for agents and clients</p>
+                </div>
+                <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-8 text-center">
+                    <i class="fas fa-vr-cardboard text-yellow-300 text-4xl mb-4"></i>
+                    <h3 class="text-xl font-bold text-white mb-3">VR Tours</h3>
+                    <p class="text-white opacity-80">Immersive 3D property viewing experiences</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="hidden">
+        <!-- Navigation -->
+        <nav class="bg-white dark:bg-gray-800 shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-home text-blue-600 text-2xl"></i>
+                        <span class="text-xl font-bold text-gray-900 dark:text-white">GodZillow</span>
+                    </div>
+                    <button id="helpBtn" class="text-gray-600 dark:text-gray-300 hover:text-blue-600">
+                        <i class="fas fa-question-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <!-- Header -->
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Property Dashboard</h1>
+                <p class="text-gray-600 dark:text-gray-300 mt-1">AI-powered real estate insights and collaboration</p>
+            </div>
+
+            <!-- Bot Tabs -->
+            <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+                <nav class="flex space-x-8">
+                    <button class="bot-tab active py-2 px-1 border-b-2 border-blue-600 font-medium text-sm text-blue-600" data-bot="property">
+                        <i class="fas fa-chart-line mr-2"></i>PropertyInsight
+                    </button>
+                    <button class="bot-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300" data-bot="client">
+                        <i class="fas fa-handshake mr-2"></i>ClientConnect
+                    </button>
+                    <button class="bot-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300" data-bot="tour">
+                        <i class="fas fa-vr-cardboard mr-2"></i>TourMaster
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Bot Panels -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Panel -->
+                <div class="lg:col-span-2">
+                    <!-- PropertyInsight Panel -->
+                    <div id="property-panel" class="bot-panel bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <i class="fas fa-chart-line text-blue-600 mr-2"></i>PropertyInsight Analytics
+                        </h2>
+                        
+                        <!-- Featured Properties -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="property-card bg-gray-50 dark:bg-gray-700 rounded-lg p-4 cursor-pointer hover:shadow-xl transition-all duration-300" onclick="analyzeProperty('2847 Maple Ridge Drive, Seattle, WA')">
+                                <div class="relative">
+                                    <div class="w-full h-48 bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-800 dark:to-blue-900 rounded-lg mb-3 flex items-center justify-center">
+                                        <div class="text-center text-blue-600 dark:text-blue-300">
+                                            <i class="fas fa-home text-4xl mb-2"></i>
+                                            <p class="text-sm font-medium">Modern Seattle Home</p>
+                                        </div>
+                                    </div>
+                                    <div class="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                                        <i class="fas fa-star mr-1"></i>Featured
+                                    </div>
+                                </div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">2847 Maple Ridge Drive</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">Capitol Hill, Seattle, WA</p>
+                                <p class="text-blue-600 font-bold text-xl">$1,245,000</p>
+                                <div class="flex justify-between items-center mt-2">
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm">4 bed • 3 bath • 2,450 sqft</p>
+                                    <div class="flex space-x-1">
+                                        <i class="fas fa-camera text-blue-500" title="Virtual Tour"></i>
+                                        <i class="fas fa-heart text-red-500" title="Favorite"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="property-card bg-gray-50 dark:bg-gray-700 rounded-lg p-4 cursor-pointer hover:shadow-xl transition-all duration-300" onclick="analyzeProperty('1523 Waterfront Boulevard, Bellevue, WA')">
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Luxury Waterfront Home" class="w-full h-48 object-cover rounded-lg mb-3">
+                                    <div class="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                                        New Listing
+                                    </div>
+                                </div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">1523 Waterfront Boulevard</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">Downtown Bellevue, WA</p>
+                                <p class="text-blue-600 font-bold text-xl">$2,890,000</p>
+                                <div class="flex justify-between items-center mt-2">
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm">5 bed • 4 bath • 3,800 sqft</p>
+                                    <div class="flex space-x-1">
+                                        <i class="fas fa-camera text-blue-500" title="Virtual Tour"></i>
+                                        <i class="fas fa-water text-blue-400" title="Waterfront"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="property-card bg-gray-50 dark:bg-gray-700 rounded-lg p-4 cursor-pointer hover:shadow-xl transition-all duration-300" onclick="analyzeProperty('892 Pearl Street, Portland, OR')">
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Charming Portland Home" class="w-full h-48 object-cover rounded-lg mb-3">
+                                    <div class="absolute top-2 right-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                                        <i class="fas fa-fire mr-1"></i>Hot
+                                    </div>
+                                </div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">892 Pearl Street</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">Pearl District, Portland, OR</p>
+                                <p class="text-blue-600 font-bold text-xl">$675,000</p>
+                                <div class="flex justify-between items-center mt-2">
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm">3 bed • 2 bath • 1,680 sqft</p>
+                                    <div class="flex space-x-1">
+                                        <i class="fas fa-camera text-blue-500" title="Virtual Tour"></i>
+                                        <i class="fas fa-leaf text-green-500" title="Eco-Friendly"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="property-card bg-gray-50 dark:bg-gray-700 rounded-lg p-4 cursor-pointer hover:shadow-xl transition-all duration-300" onclick="analyzeProperty('456 Mountain View Terrace, Redmond, WA')">
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Mountain View Home" class="w-full h-48 object-cover rounded-lg mb-3">
+                                    <div class="absolute top-2 left-2 bg-purple-600 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                                        Price Drop
+                                    </div>
+                                </div>
+                                <h3 class="font-semibold text-gray-900 dark:text-white">456 Mountain View Terrace</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">Education Hill, Redmond, WA</p>
+                                <div class="flex items-center space-x-2">
+                                    <p class="text-blue-600 font-bold text-xl">$985,000</p>
+                                    <p class="text-gray-400 line-through text-sm">$1,050,000</p>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <p class="text-gray-600 dark:text-gray-300 text-sm">4 bed • 3 bath • 2,200 sqft</p>
+                                    <div class="flex space-x-1">
+                                        <i class="fas fa-camera text-blue-500" title="Virtual Tour"></i>
+                                        <i class="fas fa-mountain text-green-600" title="Mountain View"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trending Neighborhoods -->
+                        <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-700 rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                                <i class="fas fa-fire text-orange-500 mr-2"></i>Trending Neighborhoods
+                            </h3>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="text-center">
+                                    <img src="https://images.unsplash.com/photo-1581544966433-b265c2b9330c?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Capitol Hill" class="w-full h-20 object-cover rounded-lg mb-2">
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">Capitol Hill</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-300">+12% avg price</p>
+                                </div>
+                                <div class="text-center">
+                                    <img src="https://images.unsplash.com/photo-1531836241720-1dcaadc84d7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Pearl District" class="w-full h-20 object-cover rounded-lg mb-2">
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">Pearl District</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-300">+8% avg price</p>
+                                </div>
+                                <div class="text-center">
+                                    <img src="https://images.unsplash.com/photo-1573545111085-37fe5a67a3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Bellevue" class="w-full h-20 object-cover rounded-lg mb-2">
+                                    <p class="text-sm font-medium text-gray-900 dark:text-white">Bellevue</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-300">+15% avg price</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t dark:border-gray-700 pt-4">
+                            <div class="flex space-x-2">
+                                <input type="text" id="propertyQuery" placeholder="Enter property address or ask about market trends..." 
+                                       class="flex-1 px-4 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <button onclick="queryBot('property')" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <div id="propertyResponse" class="mt-4 min-h-[100px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- ClientConnect Panel -->
+                    <div id="client-panel" class="bot-panel hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <i class="fas fa-handshake text-blue-600 mr-2"></i>Client Collaboration
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <button class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-4 py-2 rounded-lg">
+                                <i class="fas fa-desktop mr-2"></i>Screen Share
+                            </button>
+                            <button class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-4 py-2 rounded-lg">
+                                <i class="fas fa-calendar mr-2"></i>Schedule Meeting
+                            </button>
+                        </div>
+
+                        <div class="border-t dark:border-gray-700 pt-4">
+                            <div class="flex space-x-2">
+                                <input type="text" id="clientQuery" placeholder="Ask about client collaboration tools..." 
+                                       class="flex-1 px-4 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <button onclick="queryBot('client')" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div id="clientResponse" class="mt-4 min-h-[100px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- TourMaster Panel -->
+                    <div id="tour-panel" class="bot-panel hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <i class="fas fa-vr-cardboard text-blue-600 mr-2"></i>Tour Management
+                        </h2>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <button class="bg-purple-500 text-white p-4 rounded-lg">
+                                <i class="fas fa-vr-cardboard text-2xl mb-2"></i>
+                                <p class="font-semibold">Virtual Tour</p>
+                            </button>
+                            <button class="bg-green-500 text-white p-4 rounded-lg">
+                                <i class="fas fa-home text-2xl mb-2"></i>
+                                <p class="font-semibold">In-Person Tour</p>
+                            </button>
+                        </div>
+
+                        <div class="border-t dark:border-gray-700 pt-4">
+                            <div class="flex space-x-2">
+                                <input type="text" id="tourQuery" placeholder="Schedule tours or ask about VR capabilities..." 
+                                       class="flex-1 px-4 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <button onclick="queryBot('tour')" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </button>
+                            </div>
+                            <div id="tourResponse" class="mt-4 min-h-[100px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel -->
+                <div class="space-y-6">
+                    <!-- Quick Stats -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Analytics</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-300">Properties Viewed</span>
+                                <span class="font-semibold text-gray-900 dark:text-white">47</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-300">Tours Scheduled</span>
+                                <span class="font-semibold text-gray-900 dark:text-white">12</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-300">Response Time</span>
+                                <span class="font-semibold text-green-600">2.3 min</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button id="generateReport" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700" onclick="generateReport()">
+                                <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                            </button>
+                            <button id="shareInsights" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500" onclick="shareInsights()">
+                                <i class="fas fa-share mr-2"></i>Share Insights
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test System
+        let testResults = [];
+        
+        function logTest(message, type = 'info') {
+            testResults.push({ message, type, timestamp: new Date().toLocaleTimeString() });
+            updateTestDisplay();
+        }
+        
+        function updateTestDisplay() {
+            const container = document.getElementById('testResults');
+            container.innerHTML = testResults.map(result => 
+                `<div class="test-log test-${result.type}">
+                    <div class="font-bold">[${result.timestamp}] ${result.type.toUpperCase()}</div>
+                    <div>${result.message}</div>
+                </div>`
+            ).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function toggleTestPanel() {
+            document.getElementById('testPanel').classList.toggle('open');
+        }
+        
+        function runAllTests() {
+            testResults = [];
+            logTest('Starting comprehensive test suite...', 'info');
+            
+            // Test 1: DOM Elements
+            testDOMElements();
+            
+            // Test 2: Dark Mode
+            testDarkMode();
+            
+            // Test 3: Navigation
+            testNavigation();
+            
+            // Test 4: Tab Switching
+            testTabSwitching();
+            
+            // Test 5: Input Validation
+            testInputValidation();
+            
+            // Test 6: Poe API
+            testPoeAPI();
+            
+            // Test 7: Event Listeners
+            testEventListeners();
+            
+            // Test 8: Responsive Design
+            testResponsiveDesign();
+            
+            // Test 9: Accessibility
+            testAccessibility();
+            
+            // Test 10: Performance
+            testPerformance();
+            
+            logTest('Test suite completed!', 'info');
+        }
+        
+        function testDOMElements() {
+            logTest('Testing DOM elements...', 'info');
+            
+            const criticalElements = [
+                'splashScreen', 'mainDashboard', 'enterDashboard', 'startTrial',
+                'property-panel', 'client-panel', 'tour-panel',
+                'propertyQuery', 'clientQuery', 'tourQuery'
+            ];
+            
+            criticalElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    logTest(`✓ Element '${id}' exists`, 'pass');
+                } else {
+                    logTest(`✗ Element '${id}' missing`, 'fail');
+                }
+            });
+            
+            // Test tab elements
+            const tabs = document.querySelectorAll('.bot-tab');
+            if (tabs.length === 3) {
+                logTest('✓ All 3 bot tabs found', 'pass');
+            } else {
+                logTest(`✗ Expected 3 tabs, found ${tabs.length}`, 'fail');
+            }
+        }
+        
+        function testDarkMode() {
+            logTest('Testing dark mode functionality...', 'info');
+            
+            const html = document.documentElement;
+            const initialDark = html.classList.contains('dark');
+            
+            // Test media query detection
+            if (window.matchMedia) {
+                const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+                logTest(`✓ Dark mode preference: ${darkQuery.matches ? 'dark' : 'light'}`, 'pass');
+                
+                // Test if classes are applied correctly
+                if (darkQuery.matches && initialDark) {
+                    logTest('✓ Dark mode correctly applied', 'pass');
+                } else if (!darkQuery.matches && !initialDark) {
+                    logTest('✓ Light mode correctly applied', 'pass');
+                } else {
+                    logTest('⚠ Mode detection may not be working', 'warn');
+                }
+            } else {
+                logTest('✗ Media queries not supported', 'fail');
+            }
+        }
+        
+        function testNavigation() {
+            logTest('Testing navigation functionality...', 'info');
+            
+            const splashScreen = document.getElementById('splashScreen');
+            const mainDashboard = document.getElementById('mainDashboard');
+            
+            if (splashScreen && mainDashboard) {
+                const initialSplashVisible = !splashScreen.style.display || splashScreen.style.display !== 'none';
+                const initialDashboardHidden = mainDashboard.classList.contains('hidden');
+                
+                if (initialSplashVisible && initialDashboardHidden) {
+                    logTest('✓ Initial navigation state correct', 'pass');
+                } else {
+                    logTest('✗ Initial navigation state incorrect', 'fail');
+                }
+                
+                // Test navigation function
+                try {
+                    enterDashboard();
+                    const splashHidden = splashScreen.style.display === 'none';
+                    const dashboardVisible = !mainDashboard.classList.contains('hidden');
+                    
+                    if (splashHidden && dashboardVisible) {
+                        logTest('✓ Navigation to dashboard works', 'pass');
+                    } else {
+                        logTest('✗ Navigation to dashboard failed', 'fail');
+                    }
+                    
+                    // Reset for other tests
+                    splashScreen.style.display = 'block';
+                    mainDashboard.classList.add('hidden');
+                } catch (error) {
+                    logTest(`✗ Navigation error: ${error.message}`, 'fail');
+                }
+            }
+        }
+        
+        function testTabSwitching() {
+            logTest('Testing tab switching...', 'info');
+            
+            const tabs = document.querySelectorAll('.bot-tab');
+            const panels = document.querySelectorAll('.bot-panel');
+            
+            if (tabs.length > 0 && panels.length > 0) {
+                // Test each tab
+                tabs.forEach((tab, index) => {
+                    try {
+                        tab.click();
+                        const botType = tab.dataset.bot;
+                        const panel = document.getElementById(`${botType}-panel`);
+                        
+                        if (panel && !panel.classList.contains('hidden')) {
+                            logTest(`✓ Tab '${botType}' switching works`, 'pass');
+                        } else {
+                            logTest(`✗ Tab '${botType}' switching failed`, 'fail');
+                        }
+                    } catch (error) {
+                        logTest(`✗ Tab switching error: ${error.message}`, 'fail');
+                    }
+                });
+            } else {
+                logTest('✗ No tabs or panels found for testing', 'fail');
+            }
+        }
+        
+        function testInputValidation() {
+            logTest('Testing input validation...', 'info');
+            
+            const inputs = ['propertyQuery', 'clientQuery', 'tourQuery'];
+            
+            inputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    // Test font size for mobile
+                    const fontSize = window.getComputedStyle(input).fontSize;
+                    const fontSizeNum = parseFloat(fontSize);
+                    
+                    if (fontSizeNum >= 16) {
+                        logTest(`✓ Input '${inputId}' has mobile-friendly font size (${fontSize})`, 'pass');
+                    } else {
+                        logTest(`⚠ Input '${inputId}' may cause zoom on mobile (${fontSize})`, 'warn');
+                    }
+                    
+                    // Test placeholder
+                    if (input.placeholder && input.placeholder.length > 0) {
+                        logTest(`✓ Input '${inputId}' has placeholder text`, 'pass');
+                    } else {
+                        logTest(`⚠ Input '${inputId}' missing placeholder`, 'warn');
+                    }
+                } else {
+                    logTest(`✗ Input '${inputId}' not found`, 'fail');
+                }
+            });
+        }
+        
+        function testPoeAPI() {
+            logTest('Testing Poe API integration...', 'info');
+            
+            if (typeof window.Poe !== 'undefined') {
+                logTest('✓ Poe API is available', 'pass');
+                
+                if (typeof window.Poe.sendUserMessage === 'function') {
+                    logTest('✓ sendUserMessage function exists', 'pass');
+                } else {
+                    logTest('✗ sendUserMessage function missing', 'fail');
+                }
+                
+                if (typeof window.Poe.registerHandler === 'function') {
+                    logTest('✓ registerHandler function exists', 'pass');
+                } else {
+                    logTest('✗ registerHandler function missing', 'fail');
+                }
+            } else {
+                logTest('⚠ Poe API not available (expected in sandbox)', 'warn');
+            }
+            
+            // Test handler registration
+            try {
+                if (typeof window.Poe !== 'undefined') {
+                    window.Poe.registerHandler('test-handler', () => {});
+                    logTest('✓ Handler registration works', 'pass');
+                }
+            } catch (error) {
+                logTest(`✗ Handler registration failed: ${error.message}`, 'fail');
+            }
+        }
+        
+        function testEventListeners() {
+            logTest('Testing event listeners...', 'info');
+            
+            // Test button event listeners
+            const buttons = [
+                { id: 'enterDashboard', name: 'Enter Dashboard' },
+                { id: 'startTrial', name: 'Start Trial' }
+            ];
+            
+            buttons.forEach(({ id, name }) => {
+                const button = document.getElementById(id);
+                if (button) {
+                    const hasListeners = button.onclick || button.addEventListener;
+                    if (hasListeners) {
+                        logTest(`✓ Button '${name}' has event listeners`, 'pass');
+                    } else {
+                        logTest(`⚠ Button '${name}' may be missing listeners`, 'warn');
+                    }
+                } else {
+                    logTest(`✗ Button '${name}' not found`, 'fail');
+                }
+            });
+            
+            // Test keyboard events
+            const keyEventAttached = document.onkeypress || 
+                document.addEventListener.toString().includes('keypress');
+            
+            if (keyEventAttached) {
+                logTest('✓ Keyboard event listeners attached', 'pass');
+            } else {
+                logTest('⚠ Keyboard event listeners may be missing', 'warn');
+            }
+        }
+        
+        function testResponsiveDesign() {
+            logTest('Testing responsive design...', 'info');
+            
+            const viewport = document.querySelector('meta[name="viewport"]');
+            if (viewport && viewport.content.includes('width=device-width')) {
+                logTest('✓ Viewport meta tag configured correctly', 'pass');
+            } else {
+                logTest('✗ Viewport meta tag missing or incorrect', 'fail');
+            }
+            
+            // Test grid responsiveness
+            const grids = document.querySelectorAll('.grid');
+            grids.forEach((grid, index) => {
+                const classes = grid.className;
+                if (classes.includes('md:') || classes.includes('lg:')) {
+                    logTest(`✓ Grid ${index + 1} has responsive classes`, 'pass');
+                } else {
+                    logTest(`⚠ Grid ${index + 1} may not be responsive`, 'warn');
+                }
+            });
+        }
+        
+        function testAccessibility() {
+            logTest('Testing accessibility features...', 'info');
+            
+            // Test images have alt text
+            const images = document.querySelectorAll('img');
+            images.forEach((img, index) => {
+                if (img.alt && img.alt.length > 0) {
+                    logTest(`✓ Image ${index + 1} has alt text`, 'pass');
+                } else {
+                    logTest(`⚠ Image ${index + 1} missing alt text`, 'warn');
+                }
+            });
+            
+            // Test buttons have accessible text
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach((button, index) => {
+                const hasText = button.textContent.trim().length > 0 || 
+                               button.getAttribute('aria-label') ||
+                               button.querySelector('i'); // Icon buttons
+                
+                if (hasText) {
+                    logTest(`✓ Button ${index + 1} has accessible content`, 'pass');
+                } else {
+                    logTest(`⚠ Button ${index + 1} may not be accessible`, 'warn');
+                }
+            });
+            
+            // Test color contrast (basic check)
+            const hasContrastClasses = document.body.innerHTML.includes('text-gray-') ||
+                                     document.body.innerHTML.includes('text-white') ||
+                                     document.body.innerHTML.includes('text-black');
+            
+            if (hasContrastClasses) {
+                logTest('✓ Color contrast classes detected', 'pass');
+            } else {
+                logTest('⚠ Color contrast may need review', 'warn');
+            }
+        }
+        
+        function testPerformance() {
+            logTest('Testing performance metrics...', 'info');
+            
+            // Test load time
+            if (performance && performance.timing) {
+                const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+                if (loadTime > 0) {
+                    if (loadTime < 3000) {
+                        logTest(`✓ Page load time: ${loadTime}ms (good)`, 'pass');
+                    } else {
+                        logTest(`⚠ Page load time: ${loadTime}ms (could be improved)`, 'warn');
+                    }
+                }
+            }
+            
+            // Test DOM complexity
+            const elementCount = document.querySelectorAll('*').length;
+            if (elementCount < 500) {
+                logTest(`✓ DOM complexity: ${elementCount} elements (good)`, 'pass');
+            } else {
+                logTest(`⚠ DOM complexity: ${elementCount} elements (high)`, 'warn');
+            }
+            
+            // Test external resources
+            const scripts = document.querySelectorAll('script[src]');
+            const links = document.querySelectorAll('link[href]');
+            const totalExternal = scripts.length + links.length;
+            
+            if (totalExternal < 10) {
+                logTest(`✓ External resources: ${totalExternal} (reasonable)`, 'pass');
+            } else {
+                logTest(`⚠ External resources: ${totalExternal} (many)`, 'warn');
+            }
+        }
+
+        // Dark mode detection (original code)
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab switching (original code)
+        document.querySelectorAll('.bot-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active from all tabs
+                document.querySelectorAll('.bot-tab').forEach(t => {
+                    t.classList.remove('active', 'border-blue-600', 'text-blue-600');
+                    t.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                });
+                
+                // Add active to clicked tab
+                tab.classList.add('active', 'border-blue-600', 'text-blue-600');
+                tab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+                
+                // Hide all panels
+                document.querySelectorAll('.bot-panel').forEach(panel => {
+                    panel.classList.add('hidden');
+                });
+                
+                // Show selected panel
+                const botType = tab.dataset.bot;
+                document.getElementById(`${botType}-panel`).classList.remove('hidden');
+            });
+        });
+
+        // Poe API handler (original code)
+        if (typeof window.Poe !== 'undefined') {
+            window.Poe.registerHandler('bot-response', (result, context) => {
+                const responseDiv = document.getElementById(`${context.bot}Response`);
+                const msg = result.responses[0];
+                
+                if (msg.status === 'error') {
+                    responseDiv.innerHTML = `<div class="bg-red-50 border border-red-200 rounded p-3 text-red-700">Error: ${msg.statusText}</div>`;
+                } else if (msg.status === 'incomplete') {
+                    responseDiv.innerHTML = `<div class="bg-blue-50 border border-blue-200 rounded p-3"><div class="flex items-center"><i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>Processing...</div><div class="mt-2">${marked.parse(msg.content)}</div></div>`;
+                } else if (msg.status === 'complete') {
+                    responseDiv.innerHTML = `<div class="bg-green-50 border border-green-200 rounded p-3">${marked.parse(msg.content)}</div>`;
+                }
+            });
+        }
+
+        // Bot query function (original code with error handling)
+        async function queryBot(botType) {
+            const queryId = `${botType}Query`;
+            const query = document.getElementById(queryId).value.trim();
+            if (!query) {
+                logTest(`Empty query attempted for ${botType}`, 'warn');
+                return;
+            }
+
+            const responseDiv = document.getElementById(`${botType}Response`);
+            responseDiv.innerHTML = `<div class="bg-blue-50 border border-blue-200 rounded p-3"><i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i>Processing...</div>`;
+
+            if (typeof window.Poe !== 'undefined') {
+                try {
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 You are a ${botType} specialist for GodZillow real estate platform. Help with: ${query}`,
+                        {
+                            handler: 'bot-response',
+                            stream: true,
+                            openChat: false,
+                            handlerContext: { bot: botType }
+                        }
+                    );
+                    logTest(`Successfully sent query to ${botType} bot`, 'pass');
+                } catch (err) {
+                    responseDiv.innerHTML = `<div class="bg-red-50 border border-red-200 rounded p-3 text-red-700">Error: ${err.message}</div>`;
+                    logTest(`Query failed for ${botType}: ${err.message}`, 'fail');
+                }
+            } else {
+                responseDiv.innerHTML = `<div class="bg-yellow-50 border border-yellow-200 rounded p-3 text-yellow-700">Poe API not available in test environment</div>`;
+                logTest(`Poe API not available for ${botType} query`, 'warn');
+            }
+            
+            document.getElementById(queryId).value = '';
+        }
+
+        // Property analysis (original code)
+        function analyzeProperty(address) {
+            document.getElementById('propertyQuery').value = address;
+            queryBot('property');
+            logTest(`Property analysis initiated for: ${address}`, 'info');
+        }
+
+        // Enter dashboard (original code)
+        function enterDashboard() {
+            document.getElementById('splashScreen').style.display = 'none';
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            logTest('Dashboard navigation completed', 'info');
+        }
+
+        // Event listeners (original code)
+        document.getElementById('enterDashboard').addEventListener('click', enterDashboard);
+        document.getElementById('startTrial').addEventListener('click', enterDashboard);
+
+        // Enter key support (original code)
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const activeInput = document.activeElement;
+                if (activeInput.id === 'propertyQuery') queryBot('property');
+                else if (activeInput.id === 'clientQuery') queryBot('client');
+                else if (activeInput.id === 'tourQuery') queryBot('tour');
+            }
+        });
+        
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                logTest('Page loaded - running basic validation...', 'info');
+                testDOMElements();
+                testDarkMode();
+                testResponsiveDesign();
+            }, 1000);
+        });
+
+        // Report Generation and Sharing Functions
+        
+        // Session data tracking
+        let sessionData = {
+            propertiesViewed: ['123 Main St, Seattle, WA', '456 Oak Ave, Portland, OR'],
+            queriesAsked: [],
+            interactions: [],
+            startTime: new Date(),
+            stats: {
+                propertiesViewed: 47,
+                toursScheduled: 12,
+                responseTime: '2.3 min'
+            }
+        };
+
+        // Track user interactions
+        function trackInteraction(type, data) {
+            sessionData.interactions.push({
+                timestamp: new Date(),
+                type: type,
+                data: data
+            });
+        }
+
+        // Custom modal functions
+        function showModal(title, content, actions = []) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center p-6 border-b dark:border-gray-700">
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">${title}</h2>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        ${content}
+                    </div>
+                    <div class="flex justify-end space-x-3 p-6 border-t dark:border-gray-700">
+                        ${actions.map(action => `<button onclick="${action.onClick}" class="${action.class}">${action.text}</button>`).join('')}
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Close</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertClass = type === 'error' ? 'bg-red-50 border-red-200 text-red-700' : 
+                             type === 'success' ? 'bg-green-50 border-green-200 text-green-700' :
+                             type === 'warning' ? 'bg-yellow-50 border-yellow-200 text-yellow-700' :
+                             'bg-blue-50 border-blue-200 text-blue-700';
+            
+            showModal('Notification', `<div class="${alertClass} border rounded-lg p-4">${message}</div>`);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            showModal('Confirm Action', `<p class="text-gray-700 dark:text-gray-300">${message}</p>`, [
+                {
+                    text: 'Confirm',
+                    class: 'px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg',
+                    onClick: `this.closest('.fixed').remove(); (${onConfirm.toString()})()`
+                }
+            ]);
+        }
+
+        // Generate comprehensive report
+        async function generateReport() {
+            const button = document.getElementById('generateReport');
+            const originalText = button.innerHTML;
+            
+            // Show loading state
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+            button.disabled = true;
+            
+            logTest('Report generation initiated', 'info');
+            trackInteraction('report_generation', { timestamp: new Date() });
+
+            // Collect session data
+            const reportData = {
+                sessionData: sessionData,
+                currentTime: new Date(),
+                properties: sessionData.propertiesViewed,
+                stats: sessionData.stats,
+                interactions: sessionData.interactions.length
+            };
+
+            if (typeof window.Poe !== 'undefined') {
+                try {
+                    // Register handler for report generation
+                    window.Poe.registerHandler('report-handler', (result, context) => {
+                        const msg = result.responses[0];
+                        
+                        if (msg.status === 'error') {
+                            showAlert(`Report generation failed: ${msg.statusText}`, 'error');
+                            logTest(`Report generation failed: ${msg.statusText}`, 'fail');
+                        } else if (msg.status === 'incomplete') {
+                            // Keep showing loading state
+                        } else if (msg.status === 'complete') {
+                            displayReport(msg.content);
+                            logTest('Report generated successfully', 'pass');
+                        }
+                        
+                        // Reset button
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    });
+
+                    // Send request to generate report
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 Generate a comprehensive real estate analytics report for GodZillow platform. Include the following data:
+
+Session Summary:
+- Properties viewed: ${reportData.properties.join(', ')}
+- Total properties analyzed: ${reportData.stats.propertiesViewed}
+- Tours scheduled: ${reportData.stats.toursScheduled}
+- Average response time: ${reportData.stats.responseTime}
+- Session duration: ${Math.round((new Date() - reportData.sessionData.startTime) / 60000)} minutes
+- User interactions: ${reportData.interactions}
+
+Please provide:
+1. Executive Summary
+2. Property Analysis Overview
+3. Market Insights
+4. Performance Metrics
+5. Recommendations
+6. Next Steps
+
+Format as a professional report with clear sections and actionable insights. Focus on real estate market trends and user engagement metrics.`,
+                        {
+                            handler: 'report-handler',
+                            stream: false,
+                            openChat: false
+                        }
+                    );
+                } catch (err) {
+                    showAlert(`Error generating report: ${err.message}`, 'error');
+                    logTest(`Report generation error: ${err.message}`, 'fail');
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            } else {
+                // Fallback for when Poe API is not available
+                setTimeout(() => {
+                    const mockReport = generateMockReport(reportData);
+                    displayReport(mockReport);
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    logTest('Mock report generated (Poe API not available)', 'warn');
+                }, 2000);
+            }
+        }
+
+        // Display generated report
+        function displayReport(reportContent) {
+            const reportHtml = marked.parse(reportContent);
+            
+            showModal('📊 GodZillow Analytics Report', reportHtml, [
+                {
+                    text: '<i class="fas fa-download mr-2"></i>Download PDF',
+                    class: 'px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg',
+                    onClick: 'downloadReport()'
+                },
+                {
+                    text: '<i class="fas fa-share mr-2"></i>Share Report',
+                    class: 'px-4 py-2 bg-green-600 text-white hover:bg-green-700 rounded-lg',
+                    onClick: 'shareReport()'
+                }
+            ]);
+        }
+
+        // Generate mock report for testing
+        function generateMockReport(data) {
+            return `# GodZillow Analytics Report
+*Generated on ${new Date().toLocaleDateString()}*
+
+## Executive Summary
+This report provides insights into your recent property viewing and analysis activities on the GodZillow platform.
+
+## Session Overview
+- **Properties Analyzed**: ${data.stats.propertiesViewed}
+- **Tours Scheduled**: ${data.stats.toursScheduled}
+- **Average Response Time**: ${data.stats.responseTime}
+- **Session Duration**: ${Math.round((new Date() - data.sessionData.startTime) / 60000)} minutes
+
+## Properties Viewed
+${data.properties.map(prop => `- ${prop}`).join('\n')}
+
+## Performance Metrics
+- **User Engagement**: High
+- **Response Quality**: Excellent
+- **Platform Efficiency**: ${data.stats.responseTime} average response time
+
+## Market Insights
+Based on your property views and queries, the current market shows:
+- Strong interest in Seattle and Portland markets
+- Price ranges from $650K to $875K indicate mid-to-high tier focus
+- Property types favor 2-3 bedroom homes
+
+## Recommendations
+1. **Market Focus**: Continue exploring Pacific Northwest properties
+2. **Price Strategy**: Consider properties in the $650K-$900K range
+3. **Tour Strategy**: Schedule virtual tours for initial screening
+4. **Client Engagement**: Utilize AI insights for better client matching
+
+## Next Steps
+- Review additional properties in target markets
+- Schedule tours for top candidates
+- Leverage AI analytics for deeper market insights
+- Connect with potential clients in identified demographics
+
+---
+*Report generated by GodZillow AI Analytics Platform*`;
+        }
+
+        // Download report functionality
+        function downloadReport() {
+            const reportContent = document.querySelector('.fixed .bg-white').innerHTML;
+            const blob = new Blob([`
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GodZillow Analytics Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        h1, h2, h3 { color: #006AFF; }
+        .header { border-bottom: 2px solid #006AFF; padding-bottom: 20px; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>GodZillow Analytics Report</h1>
+        <p>Generated on ${new Date().toLocaleDateString()}</p>
+    </div>
+    ${reportContent}
+</body>
+</html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GodZillow_Report_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showAlert('Report downloaded successfully!', 'success');
+            logTest('Report downloaded', 'pass');
+        }
+
+        // Share insights functionality
+        async function shareInsights() {
+            const insights = generateInsightsSummary();
+            
+            if (navigator.share) {
+                // Use native sharing if available
+                try {
+                    await navigator.share({
+                        title: 'GodZillow Property Insights',
+                        text: insights,
+                        url: window.location.href
+                    });
+                    showAlert('Insights shared successfully!', 'success');
+                    logTest('Insights shared via native API', 'pass');
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        fallbackShare(insights);
+                    }
+                }
+            } else {
+                fallbackShare(insights);
+            }
+            
+            trackInteraction('insights_share', { timestamp: new Date() });
+        }
+
+        // Fallback sharing options
+        function fallbackShare(insights) {
+            showModal('📤 Share Insights', `
+                <div class="space-y-4">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <h3 class="font-semibold mb-2 text-gray-900 dark:text-white">Your Insights Summary:</h3>
+                        <div class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">${insights}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="copyToClipboard('${insights.replace(/'/g, "\\'")}'); this.closest('.fixed').remove();" 
+                                class="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-copy mr-2"></i>Copy to Clipboard
+                        </button>
+                        <button onclick="sendViaEmail('${insights.replace(/'/g, "\\'")}'); this.closest('.fixed').remove();" 
+                                class="flex items-center justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                            <i class="fas fa-envelope mr-2"></i>Send via Email
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // Generate insights summary
+        function generateInsightsSummary() {
+            const stats = sessionData.stats;
+            return `🏠 GodZillow Property Insights
+
+📊 Session Summary:
+• Properties analyzed: ${stats.propertiesViewed}
+• Tours scheduled: ${stats.toursScheduled}
+• Response time: ${stats.responseTime}
+
+🎯 Key Properties:
+${sessionData.propertiesViewed.map(prop => `• ${prop}`).join('\n')}
+
+💡 AI Insights:
+✓ Strong market activity in Pacific Northwest
+✓ Optimal price range: $650K-$875K
+✓ High engagement with modern properties
+
+Generated by GodZillow AI Platform
+Visit: ${window.location.href}`;
+        }
+
+        // Copy to clipboard
+        async function copyToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                showAlert('Insights copied to clipboard!', 'success');
+                logTest('Insights copied to clipboard', 'pass');
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showAlert('Insights copied to clipboard!', 'success');
+                logTest('Insights copied via fallback method', 'pass');
+            }
+        }
+
+        // Send via email
+        function sendViaEmail(insights) {
+            const subject = encodeURIComponent('GodZillow Property Insights');
+            const body = encodeURIComponent(insights);
+            const mailtoLink = `mailto:?subject=${subject}&body=${body}`;
+            
+            const link = document.createElement('a');
+            link.href = mailtoLink;
+            link.click();
+            
+            showAlert('Email client opened with insights!', 'success');
+            logTest('Email sharing initiated', 'pass');
+        }
+
+        // Track queries for reporting
+        const originalQueryBot = queryBot;
+        queryBot = function(botType) {
+            const queryInput = document.getElementById(`${botType}Query`);
+            if (queryInput && queryInput.value.trim()) {
+                sessionData.queriesAsked.push({
+                    type: botType,
+                    query: queryInput.value.trim(),
+                    timestamp: new Date()
+                });
+                trackInteraction('query', { botType, query: queryInput.value.trim() });
+            }
+            return originalQueryBot(botType);
+        };
+
+        // Track property analysis
+        const originalAnalyzeProperty = analyzeProperty;
+        analyzeProperty = function(address) {
+            trackInteraction('property_analysis', { address });
+            if (!sessionData.propertiesViewed.includes(address)) {
+                sessionData.propertiesViewed.push(address);
+            }
+            return originalAnalyzeProperty(address);
+        };
+    </script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Code Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .monaco-editor { border-radius: 8px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #5D5CDE;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 min-h-screen transition-colors duration-200">
+    <!-- Navigation Menu -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex space-x-8">
+                        <button data-tab="builder" class="nav-tab inline-flex items-center px-1 pt-1 border-b-2 border-primary text-sm font-medium text-primary transition-colors duration-200">
+                            Code Builder
+                        </button>
+                        <button data-tab="templates" class="nav-tab inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
+                            Templates
+                        </button>
+                        <button data-tab="ai-generate" class="nav-tab inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
+                            AI Generate
+                        </button>
+                        <a href="https://poe.com/AcceleratorYC" class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-200">
+                            Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="languageSelect" class="text-base bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md px-3 py-1 text-sm text-gray-700 dark:text-gray-300">
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="json">JSON</option>
+                    </select>
+                    <button id="exportBtn" class="bg-primary text-white px-4 py-1 rounded-md text-sm hover:bg-primary/90 transition-colors">
+                        Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Code Builder Tab -->
+        <div id="builder-tab" class="tab-content active">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Code Editor -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Code Editor</h2>
+                        <div class="flex items-center space-x-4 mt-2">
+                            <button id="runCode" class="bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600 transition-colors">
+                                Run Code
+                            </button>
+                            <button id="clearCode" class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600 transition-colors">
+                                Clear
+                            </button>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">Auto-save enabled</span>
+                        </div>
+                    </div>
+                    <div id="codeEditor" class="h-96"></div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Live Preview</h2>
+                    </div>
+                    <div class="p-4">
+                        <iframe id="previewFrame" class="w-full h-96 border rounded bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Console -->
+            <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Console Output</h2>
+                    <button id="clearConsole" class="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">Clear</button>
+                </div>
+                <div id="consoleOutput" class="p-4 h-32 overflow-y-auto bg-gray-50 dark:bg-gray-900 font-mono text-sm text-gray-800 dark:text-gray-200"></div>
+            </div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div id="templates-tab" class="tab-content">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Code Templates</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="html-basic">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Basic HTML Page</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Simple HTML template with basic structure</p>
+                    </div>
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="css-grid">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">CSS Grid Layout</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Modern CSS Grid layout template</p>
+                    </div>
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="js-calculator">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">JavaScript Calculator</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Simple calculator with basic operations</p>
+                    </div>
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="python-api">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Python API</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Flask API with basic endpoints</p>
+                    </div>
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="react-component">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">React Component</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Functional React component template</p>
+                    </div>
+                    <div class="template-card border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" data-template="json-config">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-2">JSON Config</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm">Configuration file template</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Generate Tab -->
+        <div id="ai-generate-tab" class="tab-content">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">AI Code Generator</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Describe what you want to build:</label>
+                        <textarea id="aiPrompt" class="w-full text-base border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" rows="3" placeholder="e.g., Create a responsive navbar with dropdown menu using HTML and CSS"></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Language/Framework:</label>
+                            <select id="aiLanguage" class="w-full text-base border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="html/css">HTML/CSS</option>
+                                <option value="javascript">JavaScript</option>
+                                <option value="react">React</option>
+                                <option value="python">Python</option>
+                                <option value="node.js">Node.js</option>
+                                <option value="vue">Vue.js</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Complexity:</label>
+                            <select id="aiComplexity" class="w-full text-base border border-gray-300 dark:border-gray-600 rounded-md px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="simple">Simple</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button id="generateCode" class="bg-primary text-white px-6 py-2 rounded-md hover:bg-primary/90 transition-colors">
+                        <span id="generateText">Generate Code</span>
+                        <div id="generateSpinner" class="loading-spinner ml-2 hidden inline-block"></div>
+                    </button>
+                </div>
+                
+                <div id="aiResponse" class="mt-6 hidden">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">Generated Code:</h3>
+                    <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                        <pre id="generatedCode" class="text-sm text-gray-800 dark:text-gray-200"></pre>
+                    </div>
+                    <div class="mt-4 space-x-3">
+                        <button id="useGeneratedCode" class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600 transition-colors">
+                            Use This Code
+                        </button>
+                        <button id="refineCode" class="bg-blue-500 text-white px-4 py-2 rounded text-sm hover:bg-blue-600 transition-colors">
+                            Refine Further
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection and handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global variables
+        let editor;
+        let currentLanguage = 'html';
+
+        // Initialize Monaco Editor
+        require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' } });
+        require(['vs/editor/editor.main'], function () {
+            editor = monaco.editor.create(document.getElementById('codeEditor'), {
+                value: '<!DOCTYPE html>\n<html>\n<head>\n    <title>My App</title>\n</head>\n<body>\n    <h1>Hello, World!</h1>\n</body>\n</html>',
+                language: 'html',
+                theme: document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs',
+                automaticLayout: true,
+                fontSize: 14,
+                wordWrap: 'on'
+            });
+
+            // Auto-save functionality
+            editor.onDidChangeModelContent(function () {
+                localStorage.setItem('dynamicCodeBuilder_code', editor.getValue());
+                if (currentLanguage === 'html') {
+                    updatePreview();
+                }
+            });
+
+            // Load saved code
+            const savedCode = localStorage.getItem('dynamicCodeBuilder_code');
+            if (savedCode) {
+                editor.setValue(savedCode);
+            }
+        });
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const targetTab = this.dataset.tab;
+                
+                // Update tab styles
+                document.querySelectorAll('.nav-tab').forEach(t => {
+                    t.classList.remove('border-primary', 'text-primary');
+                    t.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+                });
+                this.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+                this.classList.add('border-primary', 'text-primary');
+                
+                // Show target tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(targetTab + '-tab').classList.add('active');
+            });
+        });
+
+        // Language selection
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            currentLanguage = this.value;
+            if (editor) {
+                monaco.editor.setModelLanguage(editor.getModel(), this.value);
+                if (this.value === 'html') {
+                    updatePreview();
+                } else {
+                    document.getElementById('previewFrame').style.display = 'none';
+                }
+            }
+        });
+
+        // Code execution
+        document.getElementById('runCode').addEventListener('click', function() {
+            if (currentLanguage === 'html') {
+                updatePreview();
+            } else if (currentLanguage === 'javascript') {
+                runJavaScript();
+            } else {
+                logToConsole('Code execution for ' + currentLanguage + ' is not supported in browser environment.');
+            }
+        });
+
+        // Clear code
+        document.getElementById('clearCode').addEventListener('click', function() {
+            if (editor) {
+                editor.setValue('');
+                document.getElementById('previewFrame').srcdoc = '';
+                document.getElementById('consoleOutput').innerHTML = '';
+            }
+        });
+
+        // Clear console
+        document.getElementById('clearConsole').addEventListener('click', function() {
+            document.getElementById('consoleOutput').innerHTML = '';
+        });
+
+        // Update preview
+        function updatePreview() {
+            if (editor && currentLanguage === 'html') {
+                const code = editor.getValue();
+                document.getElementById('previewFrame').srcdoc = code;
+                document.getElementById('previewFrame').style.display = 'block';
+            }
+        }
+
+        // Run JavaScript
+        function runJavaScript() {
+            try {
+                const code = editor.getValue();
+                const originalLog = console.log;
+                console.log = function(...args) {
+                    logToConsole(args.join(' '));
+                    originalLog.apply(console, args);
+                };
+                
+                eval(code);
+                console.log = originalLog;
+            } catch (error) {
+                logToConsole('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Log to console
+        function logToConsole(message, type = 'log') {
+            const console = document.getElementById('consoleOutput');
+            const div = document.createElement('div');
+            div.className = type === 'error' ? 'text-red-500' : 'text-gray-800 dark:text-gray-200';
+            div.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            console.appendChild(div);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        // Templates
+        const templates = {
+            'html-basic': `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Web Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to My Website</h1>
+        <p>This is a basic HTML template.</p>
+    </div>
+</body>
+</html>`,
+            'css-grid': `.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.grid-item {
+    background: #f0f0f0;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.grid-item:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}`,
+            'js-calculator': `function calculator() {
+    const display = document.getElementById('display');
+    
+    function appendToDisplay(value) {
+        display.value += value;
+    }
+    
+    function clearDisplay() {
+        display.value = '';
+    }
+    
+    function calculate() {
+        try {
+            display.value = eval(display.value);
+        } catch (error) {
+            display.value = 'Error';
+        }
+    }
+}
+
+// HTML for calculator
+/*
+<div class="calculator">
+    <input type="text" id="display" readonly>
+    <div class="buttons">
+        <button onclick="clearDisplay()">C</button>
+        <button onclick="appendToDisplay('7')">7</button>
+        <button onclick="appendToDisplay('8')">8</button>
+        <button onclick="appendToDisplay('9')">9</button>
+        <button onclick="appendToDisplay('+')">+</button>
+        <!-- Add more buttons as needed -->
+        <button onclick="calculate()">=</button>
+    </div>
+</div>
+*/`,
+            'python-api': `from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+# Sample data
+users = [
+    {"id": 1, "name": "John Doe", "email": "john@example.com"},
+    {"id": 2, "name": "Jane Smith", "email": "jane@example.com"}
+]
+
+@app.route('/api/users', methods=['GET'])
+def get_users():
+    return jsonify(users)
+
+@app.route('/api/users', methods=['POST'])
+def create_user():
+    new_user = request.json
+    new_user['id'] = len(users) + 1
+    users.append(new_user)
+    return jsonify(new_user), 201
+
+@app.route('/api/users/<int:user_id>', methods=['GET'])
+def get_user(user_id):
+    user = next((u for u in users if u['id'] == user_id), None)
+    if user:
+        return jsonify(user)
+    return jsonify({"error": "User not found"}), 404
+
+if __name__ == '__main__':
+    app.run(debug=True)`,
+            'react-component': `import React, { useState } from 'react';
+
+const MyComponent = () => {
+    const [count, setCount] = useState(0);
+
+    const increment = () => {
+        setCount(count + 1);
+    };
+
+    const decrement = () => {
+        setCount(count - 1);
+    };
+
+    return (
+        <div className="component">
+            <h2>Counter: {count}</h2>
+            <div>
+                <button onClick={increment}>+</button>
+                <button onClick={decrement}>-</button>
+            </div>
+        </div>
+    );
+};
+
+export default MyComponent;`,
+            'json-config': `{
+    "name": "my-project",
+    "version": "1.0.0",
+    "description": "A sample project configuration",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js",
+        "dev": "nodemon index.js",
+        "test": "jest"
+    },
+    "dependencies": {
+        "express": "^4.18.0",
+        "cors": "^2.8.5"
+    },
+    "devDependencies": {
+        "nodemon": "^2.0.20",
+        "jest": "^28.1.3"
+    },
+    "keywords": ["javascript", "node", "api"],
+    "author": "Your Name",
+    "license": "MIT"
+}`
+        };
+
+        // Template selection
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const templateKey = this.dataset.template;
+                const templateCode = templates[templateKey];
+                if (editor && templateCode) {
+                    editor.setValue(templateCode);
+                    
+                    // Set appropriate language
+                    if (templateKey.includes('html')) {
+                        document.getElementById('languageSelect').value = 'html';
+                        currentLanguage = 'html';
+                        monaco.editor.setModelLanguage(editor.getModel(), 'html');
+                    } else if (templateKey.includes('css')) {
+                        document.getElementById('languageSelect').value = 'css';
+                        currentLanguage = 'css';
+                        monaco.editor.setModelLanguage(editor.getModel(), 'css');
+                    } else if (templateKey.includes('js') || templateKey.includes('react')) {
+                        document.getElementById('languageSelect').value = 'javascript';
+                        currentLanguage = 'javascript';
+                        monaco.editor.setModelLanguage(editor.getModel(), 'javascript');
+                    } else if (templateKey.includes('python')) {
+                        document.getElementById('languageSelect').value = 'python';
+                        currentLanguage = 'python';
+                        monaco.editor.setModelLanguage(editor.getModel(), 'python');
+                    } else if (templateKey.includes('json')) {
+                        document.getElementById('languageSelect').value = 'json';
+                        currentLanguage = 'json';
+                        monaco.editor.setModelLanguage(editor.getModel(), 'json');
+                    }
+                    
+                    // Switch to builder tab
+                    document.querySelector('[data-tab="builder"]').click();
+                }
+            });
+        });
+
+        // AI Code Generation
+        window.Poe.registerHandler("code-generator", (result) => {
+            const msg = result.responses[0];
+            const generateBtn = document.getElementById('generateCode');
+            const generateText = document.getElementById('generateText');
+            const generateSpinner = document.getElementById('generateSpinner');
+            const aiResponse = document.getElementById('aiResponse');
+            const generatedCode = document.getElementById('generatedCode');
+
+            if (msg.status === "error") {
+                generateText.textContent = "Generate Code";
+                generateSpinner.classList.add('hidden');
+                generateBtn.disabled = false;
+                logToConsole("AI Generation Error: " + msg.statusText, 'error');
+            } else if (msg.status === "incomplete") {
+                generatedCode.textContent = msg.content;
+                aiResponse.classList.remove('hidden');
+            } else if (msg.status === "complete") {
+                generateText.textContent = "Generate Code";
+                generateSpinner.classList.add('hidden');
+                generateBtn.disabled = false;
+                generatedCode.textContent = msg.content;
+                aiResponse.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('generateCode').addEventListener('click', async function() {
+            const prompt = document.getElementById('aiPrompt').value.trim();
+            if (!prompt) {
+                logToConsole("Please enter a description of what you want to build.", 'error');
+                return;
+            }
+
+            const language = document.getElementById('aiLanguage').value;
+            const complexity = document.getElementById('aiComplexity').value;
+            
+            const generateText = document.getElementById('generateText');
+            const generateSpinner = document.getElementById('generateSpinner');
+            
+            generateText.textContent = "Generating...";
+            generateSpinner.classList.remove('hidden');
+            this.disabled = true;
+
+            const fullPrompt = `Create ${complexity} ${language} code for: ${prompt}. 
+
+Please provide ONLY the code with minimal comments. For web technologies, include complete, runnable code. For APIs, include necessary imports and basic structure.`;
+
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4 ${fullPrompt}`,
+                    {
+                        handler: "code-generator",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                generateText.textContent = "Generate Code";
+                generateSpinner.classList.add('hidden');
+                this.disabled = false;
+                logToConsole("Error: " + err.message, 'error');
+            }
+        });
+
+        // Use generated code
+        document.getElementById('useGeneratedCode').addEventListener('click', function() {
+            const generatedCode = document.getElementById('generatedCode').textContent;
+            if (editor && generatedCode) {
+                editor.setValue(generatedCode);
+                
+                // Switch to builder tab
+                document.querySelector('[data-tab="builder"]').click();
+                
+                logToConsole("Generated code loaded into editor.");
+            }
+        });
+
+        // Refine code
+        document.getElementById('refineCode').addEventListener('click', function() {
+            const currentPrompt = document.getElementById('aiPrompt').value;
+            const newPrompt = prompt('How would you like to refine the code?');
+            if (newPrompt) {
+                document.getElementById('aiPrompt').value = currentPrompt + ' Additionally: ' + newPrompt;
+                document.getElementById('generateCode').click();
+            }
+        });
+
+        // Export functionality
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            if (!editor) return;
+            
+            const code = editor.getValue();
+            const language = document.getElementById('languageSelect').value;
+            const extension = {
+                'html': 'html',
+                'css': 'css',
+                'javascript': 'js',
+                'python': 'py',
+                'json': 'json'
+            }[language] || 'txt';
+            
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `generated-code.${extension}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            logToConsole(`Code exported as generated-code.${extension}`);
+        });
+
+        // Custom modal functions
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded" onclick="this.closest('.fixed').remove(); (${onConfirm})()">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+    </script>
+</body>
+</html>

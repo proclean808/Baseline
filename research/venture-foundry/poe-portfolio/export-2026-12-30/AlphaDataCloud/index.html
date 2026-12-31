@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlphaDataCloud | Real-Time DBaaS Companion v2.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <meta name="nexusyc-module" content="alphadatacloud">
+  <meta name="nexusyc-version" content="2.1.0">
+  <meta name="nexusyc-health-endpoint" content="/health">
+  <meta name="nexusyc-error-handler" content="auto-heal">
+  <meta name="docker-ready" content="true">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#38bdf8',
+            background: '#0f172a',
+            joyce: {
+              purple: '#8b5cf6',
+              cyan: '#06b6d4',
+              green: '#10b981'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-white font-sans min-h-screen">
+  <!-- Navigation -->
+  <nav class="bg-gray-900 border-b border-gray-700 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <h1 class="text-2xl font-bold text-joyce-purple">AlphaDataCloud</h1>
+        <span id="versionBadge" class="text-xs bg-joyce-green px-2 py-1 rounded-full">v2.1</span>
+        <div id="healthIndicator" class="w-3 h-3 rounded-full bg-green-500" title="System Health: Operational"></div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button id="systemStatusBtn" class="text-gray-300 hover:text-white px-3 py-1 rounded-md text-sm">🔧 Status</button>
+        <button id="helpBtn" class="text-gray-300 hover:text-white px-3 py-1 rounded-md text-sm">/help</button>
+        <button id="toggleView" class="bg-joyce-cyan px-4 py-2 rounded-md text-sm font-medium hover:bg-cyan-600 transition">Dashboard</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-4 py-6">
+    <!-- Welcome Section -->
+    <div id="welcomeSection" class="mb-8">
+      <div class="text-center space-y-6">
+        <p class="text-lg text-gray-300">Real-Time Multimodal DBaaS Companion</p>
+        <div class="bg-gray-800 rounded-xl p-6 shadow-xl space-y-4 text-left max-w-4xl mx-auto">
+          <p class="text-white">🚀 Ask me to:</p>
+          <ul class="list-disc list-inside text-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
+            <li>Spin up ultra-fast NoSQL, SQL, Graph, or Edge databases</li>
+            <li>Compare Aerospike, Redis, Fauna, Neon, SingleStore, etc.</li>
+            <li>Generate Terraform, API configs, and connection strings</li>
+            <li>Match a DB to your AI agent, PropTech or EdTech needs</li>
+            <li>Get affiliate & white-label partner links</li>
+            <li>Use NexusFlash™ DBX, QuarkCache™, or FaunIQ™ instantly</li>
+          </ul>
+        </div>
+        <p class="text-md text-gray-400">Supports JoyceGPT, MetaCoLabXR & Crucible integration.<br/>Type <code class="bg-gray-700 px-2 py-1 rounded">/help</code> or share your use case to begin.</p>
+      </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="hidden">
+      <!-- Database Selection Module -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="lg:col-span-2">
+          <div class="bg-gray-800 rounded-xl p-6 shadow-xl">
+            <h2 class="text-xl font-bold text-joyce-purple mb-4">Database Selection & Configuration</h2>
+            
+            <!-- Database Type Selection -->
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Database Type</label>
+              <select id="dbType" class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white text-base focus:ring-2 focus:ring-joyce-purple focus:border-transparent">
+                <option value="">Select Database Type</option>
+                <option value="nosql">NoSQL (Document/Key-Value)</option>
+                <option value="sql">SQL (Relational)</option>
+                <option value="graph">Graph Database</option>
+                <option value="edge">Edge Computing</option>
+                <option value="cache">In-Memory Cache</option>
+                <option value="timeseries">Time Series</option>
+              </select>
+            </div>
+
+            <!-- Database Provider Selection -->
+            <div class="mb-6" id="providerSection" style="display: none;">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Database Provider</label>
+              <select id="dbProvider" class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white text-base focus:ring-2 focus:ring-joyce-purple focus:border-transparent">
+                <option value="">Select Provider</option>
+              </select>
+            </div>
+
+            <!-- Use Case Selection -->
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Primary Use Case</label>
+              <select id="useCase" class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white text-base focus:ring-2 focus:ring-joyce-purple focus:border-transparent">
+                <option value="">Select Use Case</option>
+                <option value="ai-agent">AI Agent Backend</option>
+                <option value="proptech">PropTech Application</option>
+                <option value="edtech">EdTech Platform</option>
+                <option value="realtime">Real-time Analytics</option>
+                <option value="iot">IoT Data Collection</option>
+                <option value="gaming">Gaming Backend</option>
+                <option value="ecommerce">E-commerce</option>
+                <option value="fintech">FinTech</option>
+                <option value="social">Social Media</option>
+                <option value="content">Content Management</option>
+              </select>
+            </div>
+
+            <!-- Scale Requirements -->
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Expected Scale</label>
+              <select id="scale" class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white text-base focus:ring-2 focus:ring-joyce-purple focus:border-transparent">
+                <option value="">Select Scale</option>
+                <option value="startup">Startup (< 1K users)</option>
+                <option value="small">Small Business (1K - 10K users)</option>
+                <option value="medium">Medium Business (10K - 100K users)</option>
+                <option value="large">Large Enterprise (100K+ users)</option>
+                <option value="massive">Massive Scale (Millions of users)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="generateConfig" class="bg-joyce-purple hover:bg-purple-700 px-6 py-2 rounded-md font-medium transition">Generate Configuration</button>
+              <button id="compareDB" class="bg-joyce-cyan hover:bg-cyan-700 px-6 py-2 rounded-md font-medium transition">Compare Options</button>
+              <button id="consultJoyce" class="bg-joyce-green hover:bg-green-700 px-6 py-2 rounded-md font-medium transition">Consult JoyceGPT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="space-y-6">
+          <div class="bg-gray-800 rounded-xl p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-joyce-cyan mb-4">NexusYC Tools</h3>
+            <div class="space-y-3">
+              <button id="nexusFlash" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-4 py-3 rounded-md font-medium transition text-sm">
+                NexusFlash™ DBX
+              </button>
+              <button id="quarkCache" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 px-4 py-3 rounded-md font-medium transition text-sm">
+                QuarkCache™
+              </button>
+              <button id="fauniq" class="w-full bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 px-4 py-3 rounded-md font-medium transition text-sm">
+                FaunIQ™
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-gray-800 rounded-xl p-6 shadow-xl">
+            <h3 class="text-lg font-bold text-joyce-green mb-4">Quick Deploy</h3>
+            <div class="space-y-3">
+              <button id="quickRedis" class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md font-medium transition text-sm">Deploy Redis</button>
+              <button id="quickMongo" class="w-full bg-green-600 hover:bg-green-700 px-4 py-2 rounded-md font-medium transition text-sm">Deploy MongoDB</button>
+              <button id="quickPostgres" class="w-full bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-md font-medium transition text-sm">Deploy PostgreSQL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="resultsSection" class="space-y-6">
+        <!-- Configuration Output -->
+        <div id="configOutput" class="bg-gray-800 rounded-xl p-6 shadow-xl hidden">
+          <h3 class="text-lg font-bold text-joyce-purple mb-4">Generated Configuration</h3>
+          <div id="configContent" class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+            <pre id="configCode" class="text-green-400 text-sm"></pre>
+          </div>
+          <div class="mt-4 flex gap-3">
+            <button id="downloadConfig" class="bg-joyce-cyan hover:bg-cyan-700 px-4 py-2 rounded-md font-medium transition text-sm">Download Config</button>
+            <button id="copyConfig" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-md font-medium transition text-sm">Copy to Clipboard</button>
+          </div>
+        </div>
+
+        <!-- Comparison Results -->
+        <div id="comparisonOutput" class="bg-gray-800 rounded-xl p-6 shadow-xl hidden">
+          <h3 class="text-lg font-bold text-joyce-cyan mb-4">Database Comparison</h3>
+          <div id="comparisonContent" class="space-y-4"></div>
+        </div>
+
+        <!-- JoyceGPT Response -->
+        <div id="joyceOutput" class="bg-gray-800 rounded-xl p-6 shadow-xl hidden">
+          <h3 class="text-lg font-bold text-joyce-green mb-4">JoyceGPT Recommendation</h3>
+          <div id="joyceContent" class="prose prose-invert max-w-none"></div>
+          <div id="joyceLoading" class="hidden">
+            <div class="flex items-center space-x-2">
+              <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-joyce-green"></div>
+              <span class="text-gray-300">Consulting JoyceGPT...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Interface -->
+  <div id="chatInterface" class="fixed bottom-6 right-6 w-80 max-w-[calc(100vw-3rem)] bg-gray-800 rounded-xl shadow-2xl border border-gray-700 hidden">
+    <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+      <h4 class="font-medium text-joyce-purple">Quick Chat</h4>
+      <button id="closeChatBtn" class="text-gray-400 hover:text-white text-xl">×</button>
+    </div>
+    <div class="p-4">
+      <textarea id="chatInput" placeholder="Ask about databases, use cases, or configurations..." 
+                class="w-full bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white text-base resize-none focus:ring-2 focus:ring-joyce-purple focus:border-transparent" 
+                rows="3"></textarea>
+      <button id="sendChat" class="w-full mt-3 bg-joyce-purple hover:bg-purple-700 px-4 py-2 rounded-md font-medium transition">Send to JoyceGPT</button>
+    </div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button id="floatingChat" class="fixed bottom-6 right-6 w-14 h-14 bg-joyce-purple hover:bg-purple-700 rounded-full shadow-lg flex items-center justify-center transition">
+    <span class="text-xl">💬</span>
+  </button>
+
+  <!-- Error Detection & Healing Status Panel -->
+  <div id="systemStatusPanel" class="fixed top-20 right-6 w-80 max-w-[calc(100vw-3rem)] bg-gray-800 rounded-xl shadow-2xl border border-gray-700 hidden z-50">
+    <div class="p-4 border-b border-gray-700 flex items-center justify-between">
+      <h4 class="font-medium text-joyce-purple">System Health Monitor</h4>
+      <button id="closeStatusPanel" class="text-gray-400 hover:text-white text-xl">×</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-300">Core Systems</span>
+        <div id="coreSystemsStatus" class="w-3 h-3 rounded-full bg-green-500" title="All critical components operational"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-300">JoyceGPT Connection</span>
+        <div id="joyceStatus" class="w-3 h-3 rounded-full bg-red-500" title="JoyceGPT connection status"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-300">NexusYC Integration</span>
+        <div id="nexusStatus" class="w-3 h-3 rounded-full bg-green-500" title="Module registered with NexusYC"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-300">Auto-Healing</span>
+        <div id="healingStatus" class="w-3 h-3 rounded-full bg-green-500" title="Auto-healing system active"></div>
+      </div>
+      <div class="border-t border-gray-700 pt-3">
+        <button id="manualHealBtn" class="w-full bg-joyce-purple hover:bg-purple-700 px-3 py-2 rounded-md text-sm font-medium transition">
+          Manual Health Check
+        </button>
+      </div>
+      <div id="errorLog" class="hidden bg-gray-900 rounded-lg p-3 mt-3 max-h-40 overflow-y-auto">
+        <div class="text-sm text-red-400 mb-2">Recent Issues:</div>
+        <div id="errorList" class="text-xs text-gray-300 space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // System Health & Error Detection Framework
+    const HealthMonitor = {
+      version: '2.1.0',
+      errors: [],
+      healingAttempts: 0,
+      maxHealingAttempts: 3,
+      healthChecks: {
+        coreSystem: true,
+        joyceGPT: false,
+        nexusYC: true,
+        autoHeal: true
+      },
+
+      init() {
+        this.startHealthChecks();
+        this.setupErrorHandlers();
+        this.registerNexusYCModule();
+        console.log('[AlphaDataCloud] Health Monitor v2.1.0 initialized');
+      },
+
+      startHealthChecks() {
+        setInterval(() => {
+          this.performHealthCheck();
+        }, 30000); // Check every 30 seconds
+        
+        // Initial check
+        setTimeout(() => {
+          this.performHealthCheck();
+        }, 2000);
+      },
+
+      performHealthCheck() {
+        // Core system check
+        this.healthChecks.coreSystem = this.checkCoreSystem();
+        
+        // JoyceGPT connection check
+        this.healthChecks.joyceGPT = this.checkJoyceGPTConnection();
+        
+        // NexusYC integration check
+        this.healthChecks.nexusYC = this.checkNexusYCIntegration();
+        
+        this.updateHealthIndicators();
+      },
+
+      checkCoreSystem() {
+        try {
+          // Check DOM elements
+          const criticalElements = ['toggleView', 'dbType', 'generateConfig'];
+          return criticalElements.every(id => document.getElementById(id) !== null);
+        } catch (error) {
+          this.logError('Core System', error.message);
+          return false;
+        }
+      },
+
+      checkJoyceGPTConnection() {
+        return typeof window.Poe !== 'undefined' && window.Poe.sendUserMessage;
+      },
+
+      checkNexusYCIntegration() {
+        // Check for NexusYC module readiness
+        return document.querySelector('meta[name="nexusyc-module"]') !== null;
+      },
+
+      updateHealthIndicators() {
+        const indicators = {
+          coreSystemsStatus: this.healthChecks.coreSystem,
+          joyceStatus: this.healthChecks.joyceGPT,
+          nexusStatus: this.healthChecks.nexusYC,
+          healingStatus: this.healthChecks.autoHeal
+        };
+
+        Object.entries(indicators).forEach(([id, status]) => {
+          const element = document.getElementById(id);
+          if (element) {
+            element.className = `w-3 h-3 rounded-full ${status ? 'bg-green-500' : 'bg-red-500'}`;
+            element.title = status ? 'Operational' : 'Issue Detected';
+          }
+        });
+
+        // Update main health indicator
+        const mainHealth = document.getElementById('healthIndicator');
+        const overallHealth = Object.values(this.healthChecks).every(status => status);
+        if (mainHealth) {
+          mainHealth.className = `w-3 h-3 rounded-full ${overallHealth ? 'bg-green-500' : 'bg-red-500'}`;
+          mainHealth.title = overallHealth ? 'System Health: Operational' : 'System Health: Issues Detected';
+        }
+      },
+
+      logError(component, message) {
+        const error = {
+          timestamp: new Date().toISOString(),
+          component,
+          message,
+          id: Date.now()
+        };
+        
+        this.errors.unshift(error);
+        this.errors = this.errors.slice(0, 10); // Keep last 10 errors
+        
+        console.error(`[AlphaDataCloud] ${component}: ${message}`);
+        this.updateErrorDisplay();
+        this.attemptAutoHeal(component, message);
+      },
+
+      updateErrorDisplay() {
+        const errorLog = document.getElementById('errorLog');
+        const errorList = document.getElementById('errorList');
+        
+        if (this.errors.length > 0) {
+          errorLog.classList.remove('hidden');
+          errorList.innerHTML = this.errors.map(error => 
+            `<div class="border-l-2 border-red-500 pl-2">
+              <div class="font-medium">${error.component}</div>
+              <div class="text-gray-400">${error.message}</div>
+              <div class="text-xs text-gray-500">${new Date(error.timestamp).toLocaleTimeString()}</div>
+            </div>`
+          ).join('');
+        } else {
+          errorLog.classList.add('hidden');
+        }
+      },
+
+      async attemptAutoHeal(component, message) {
+        if (this.healingAttempts >= this.maxHealingAttempts) {
+          console.warn('[AlphaDataCloud] Max healing attempts reached');
+          return;
+        }
+
+        this.healingAttempts++;
+        console.log(`[AlphaDataCloud] Attempting auto-heal ${this.healingAttempts}/${this.maxHealingAttempts} for ${component}`);
+
+        try {
+          switch (component) {
+            case 'Core System':
+              await this.healCoreSystem();
+              break;
+            case 'JoyceGPT':
+              await this.healJoyceGPTConnection();
+              break;
+            case 'NexusYC':
+              await this.healNexusYCIntegration();
+              break;
+            default:
+              await this.healGeneric(component, message);
+          }
+          
+          // Reset healing attempts on successful heal
+          this.healingAttempts = 0;
+          console.log(`[AlphaDataCloud] Auto-heal successful for ${component}`);
+          
+        } catch (healError) {
+          console.error(`[AlphaDataCloud] Auto-heal failed for ${component}:`, healError);
+          
+          if (this.healingAttempts >= this.maxHealingAttempts) {
+            await this.escalateToJoyceGPT(component, message, healError);
+          }
+        }
+      },
+
+      async healCoreSystem() {
+        // Reinitialize critical DOM event listeners
+        this.reinitializeEventListeners();
+        
+        // Clear any stuck UI states
+        this.resetUIState();
+        
+        // Refresh health check
+        setTimeout(() => this.performHealthCheck(), 1000);
+      },
+
+      async healJoyceGPTConnection() {
+        // Attempt to re-register handlers
+        if (window.Poe && window.Poe.registerHandler) {
+          try {
+            window.Poe.registerHandler("joyce-handler", (result, context) => {
+              const msg = result.responses[0];
+              const elements = this.getElements();
+              
+              if (msg.status === "error") {
+                elements.joyceContent.innerHTML = `<p class="text-red-400">Error: ${msg.statusText}</p>`;
+                elements.joyceLoading.classList.add('hidden');
+              } else if (msg.status === "incomplete") {
+                elements.joyceContent.innerHTML = marked.parse(msg.content);
+                elements.joyceLoading.classList.add('hidden');
+              } else if (msg.status === "complete") {
+                elements.joyceContent.innerHTML = marked.parse(msg.content);
+                elements.joyceLoading.classList.add('hidden');
+              }
+            });
+          } catch (error) {
+            throw new Error('Failed to re-register JoyceGPT handler');
+          }
+        }
+      },
+
+      async healNexusYCIntegration() {
+        // Refresh NexusYC module registration
+        this.registerNexusYCModule();
+        
+        // Validate Docker readiness
+        this.validateDockerReadiness();
+      },
+
+      async healGeneric(component, message) {
+        // Generic healing: reload critical functions
+        console.log(`[AlphaDataCloud] Applying generic healing to ${component}`);
+        
+        // Clear any error states
+        this.clearErrorStates();
+        
+        // Re-run initialization
+        this.reinitializeCore();
+      },
+
+      async escalateToJoyceGPT(component, message, healError) {
+        console.log('[AlphaDataCloud] Escalating to JoyceGPT for advanced diagnostics');
+        
+        if (window.Poe && window.Poe.sendUserMessage) {
+          try {
+            const diagnosticPrompt = `@JoyceGPT URGENT: AlphaDataCloud v${this.version} experiencing critical error in ${component}. 
+            Error: ${message}
+            Auto-heal failed: ${healError.message}
+            Please provide immediate diagnostic analysis and healing instructions for NexusYC ecosystem.`;
+            
+            await window.Poe.sendUserMessage(diagnosticPrompt, {
+              openChat: false,
+              handler: "emergency-heal-handler"
+            });
+          } catch (escalationError) {
+            console.error('[AlphaDataCloud] Failed to escalate to JoyceGPT:', escalationError);
+          }
+        }
+      },
+
+      setupErrorHandlers() {
+        // Global error handler
+        window.addEventListener('error', (event) => {
+          this.logError('Global', `${event.error?.name}: ${event.error?.message}`);
+        });
+
+        // Promise rejection handler
+        window.addEventListener('unhandledrejection', (event) => {
+          this.logError('Promise', event.reason?.toString() || 'Unhandled promise rejection');
+        });
+
+        // Network error detection
+        window.addEventListener('offline', () => {
+          this.logError('Network', 'Connection lost');
+        });
+
+        window.addEventListener('online', () => {
+          console.log('[AlphaDataCloud] Connection restored');
+        });
+      },
+
+      registerNexusYCModule() {
+        // Register with NexusYC orchestration layer
+        if (typeof window.NexusYC === 'undefined') {
+          window.NexusYC = {
+            modules: {},
+            orchestrator: {}
+          };
+        }
+
+        window.NexusYC.modules.alphadatacloud = {
+          version: this.version,
+          status: 'active',
+          health: () => this.healthChecks,
+          heal: (component) => this.attemptAutoHeal(component, 'Manual healing request'),
+          api: this.getModuleAPI(),
+          dockerConfig: this.getDockerConfig()
+        };
+
+        console.log('[AlphaDataCloud] Registered with NexusYC orchestration layer');
+      },
+
+      getModuleAPI() {
+        return {
+          generateConfig: (dbType, provider, useCase, scale) => {
+            return generateConfiguration(dbType, provider, useCase, scale);
+          },
+          deployDatabase: (type) => {
+            return generateQuickConfig(type);
+          },
+          consultJoyceGPT: (query) => {
+            return this.consultJoyceGPT(query);
+          },
+          getHealth: () => this.healthChecks,
+          getErrors: () => this.errors
+        };
+      },
+
+      getDockerConfig() {
+        return {
+          image: 'nexusyc/alphadatacloud:2.1.0',
+          ports: ['3000:3000'],
+          environment: {
+            'NEXUSYC_MODULE': 'alphadatacloud',
+            'NEXUSYC_VERSION': '2.1.0',
+            'AUTO_HEAL': 'true',
+            'JOYCE_GPT_ENABLED': 'true'
+          },
+          healthcheck: {
+            test: ['CMD', 'curl', '-f', 'http://localhost:3000/health'],
+            interval: '30s',
+            timeout: '10s',
+            retries: 3
+          },
+          labels: {
+            'nexusyc.module': 'alphadatacloud',
+            'nexusyc.version': '2.1.0',
+            'nexusyc.category': 'database'
+          }
+        };
+      },
+
+      validateDockerReadiness() {
+        const dockerMeta = document.querySelector('meta[content="true"][name="docker-ready"]');
+        if (!dockerMeta) {
+          this.logError('Docker', 'Docker readiness validation failed');
+          return false;
+        }
+        return true;
+      },
+
+      getElements() {
+        return {
+          toggleView: document.getElementById('toggleView'),
+          welcomeSection: document.getElementById('welcomeSection'),
+          dashboardSection: document.getElementById('dashboardSection'),
+          dbType: document.getElementById('dbType'),
+          dbProvider: document.getElementById('dbProvider'),
+          joyceContent: document.getElementById('joyceContent'),
+          joyceLoading: document.getElementById('joyceLoading'),
+          configCode: document.getElementById('configCode')
+        };
+      },
+
+      reinitializeEventListeners() {
+        try {
+          const elements = this.getElements();
+          
+          // Re-attach critical event listeners
+          if (elements.toggleView) {
+            elements.toggleView.replaceWith(elements.toggleView.cloneNode(true));
+            document.getElementById('toggleView').addEventListener('click', this.handleViewToggle.bind(this));
+          }
+          
+        } catch (error) {
+          throw new Error('Failed to reinitialize event listeners');
+        }
+      },
+
+      handleViewToggle() {
+        const elements = this.getElements();
+        const isWelcome = !elements.welcomeSection.classList.contains('hidden');
+        if (isWelcome) {
+          elements.welcomeSection.classList.add('hidden');
+          elements.dashboardSection.classList.remove('hidden');
+          elements.toggleView.textContent = 'Welcome';
+        } else {
+          elements.welcomeSection.classList.remove('hidden');
+          elements.dashboardSection.classList.add('hidden');
+          elements.toggleView.textContent = 'Dashboard';
+        }
+      },
+
+      resetUIState() {
+        // Reset any stuck loading states
+        const loadingElements = document.querySelectorAll('.animate-spin');
+        loadingElements.forEach(el => el.classList.add('hidden'));
+        
+        // Clear any error messages
+        this.clearErrorStates();
+      },
+
+      clearErrorStates() {
+        const errorElements = document.querySelectorAll('.text-red-400');
+        errorElements.forEach(el => {
+          if (el.textContent.includes('Error:')) {
+            el.innerHTML = '';
+          }
+        });
+      },
+
+      reinitializeCore() {
+        // Reinitialize core functionality
+        this.performHealthCheck();
+        this.registerNexusYCModule();
+      },
+
+      async consultJoyceGPT(query) {
+        if (!this.healthChecks.joyceGPT) {
+          throw new Error('JoyceGPT connection not available');
+        }
+        
+        try {
+          return await window.Poe.sendUserMessage(`@JoyceGPT ${query}`, {
+            openChat: false,
+            stream: false
+          });
+        } catch (error) {
+          this.logError('JoyceGPT', `Consultation failed: ${error.message}`);
+          throw error;
+        }
+      }
+    };
+
+    // Version iteration management
+    const VersionManager = {
+      current: '2.1.0',
+      previous: '2.0.0',
+      
+      checkForUpdates() {
+        // Simulate version check (in real implementation, this would check a remote service)
+        setTimeout(() => {
+          console.log('[AlphaDataCloud] Version check completed - up to date');
+        }, 5000);
+      },
+
+      rollback() {
+        console.log(`[AlphaDataCloud] Rolling back from ${this.current} to ${this.previous}`);
+        // Implementation would restore previous version
+      },
+
+      upgrade(newVersion) {
+        console.log(`[AlphaDataCloud] Upgrading from ${this.current} to ${newVersion}`);
+        this.previous = this.current;
+        this.current = newVersion;
+        document.getElementById('versionBadge').textContent = `v${newVersion}`;
+      }
+    };
+
+    // Emergency Joyce GPT handler for critical healing
+    if (window.Poe) {
+      window.Poe.registerHandler("emergency-heal-handler", (result, context) => {
+        const msg = result.responses[0];
+        if (msg.status === "complete") {
+          console.log('[AlphaDataCloud] Received JoyceGPT healing instructions:', msg.content);
+          // Parse and execute healing instructions
+          HealthMonitor.executeHealingInstructions(msg.content);
+        }
+      });
+    }
+
+    // Dark mode support
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+        if (event.matches) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    });
+
+    // Initialize health monitoring system
+    document.addEventListener('DOMContentLoaded', () => {
+      HealthMonitor.init();
+      VersionManager.checkForUpdates();
+    });
+
+    // Expose health monitor to window for debugging
+    window.AlphaDataCloudHealth = HealthMonitor;
+
+    // Database providers by type
+    const dbProviders = {
+      nosql: ['MongoDB Atlas', 'Amazon DynamoDB', 'Azure Cosmos DB', 'FaunaDB', 'Firebase Firestore', 'Couchbase'],
+      sql: ['PostgreSQL (Neon)', 'MySQL (PlanetScale)', 'SingleStore', 'CockroachDB', 'Amazon RDS', 'Azure SQL'],
+      graph: ['Neo4j', 'Amazon Neptune', 'ArangoDB', 'TigerGraph', 'Azure Cosmos DB (Gremlin)'],
+      edge: ['EdgeDB', 'LiteFS', 'Turso', 'Fly.io Edge', 'Cloudflare D1'],
+      cache: ['Redis', 'Aerospike', 'Amazon ElastiCache', 'Memcached', 'Hazelcast'],
+      timeseries: ['InfluxDB', 'TimescaleDB', 'Amazon Timestream', 'ClickHouse', 'QuestDB']
+    };
+
+    // DOM elements
+    const elements = {
+      toggleView: document.getElementById('toggleView'),
+      welcomeSection: document.getElementById('welcomeSection'),
+      dashboardSection: document.getElementById('dashboardSection'),
+      dbType: document.getElementById('dbType'),
+      dbProvider: document.getElementById('dbProvider'),
+      providerSection: document.getElementById('providerSection'),
+      useCase: document.getElementById('useCase'),
+      scale: document.getElementById('scale'),
+      generateConfig: document.getElementById('generateConfig'),
+      compareDB: document.getElementById('compareDB'),
+      consultJoyce: document.getElementById('consultJoyce'),
+      configOutput: document.getElementById('configOutput'),
+      configCode: document.getElementById('configCode'),
+      comparisonOutput: document.getElementById('comparisonOutput'),
+      comparisonContent: document.getElementById('comparisonContent'),
+      joyceOutput: document.getElementById('joyceOutput'),
+      joyceContent: document.getElementById('joyceContent'),
+      joyceLoading: document.getElementById('joyceLoading'),
+      floatingChat: document.getElementById('floatingChat'),
+      chatInterface: document.getElementById('chatInterface'),
+      closeChatBtn: document.getElementById('closeChatBtn'),
+      chatInput: document.getElementById('chatInput'),
+      sendChat: document.getElementById('sendChat'),
+      helpBtn: document.getElementById('helpBtn'),
+      downloadConfig: document.getElementById('downloadConfig'),
+      copyConfig: document.getElementById('copyConfig')
+    };
+
+    // View toggle
+    elements.toggleView.addEventListener('click', () => {
+      const isWelcome = !elements.welcomeSection.classList.contains('hidden');
+      if (isWelcome) {
+        elements.welcomeSection.classList.add('hidden');
+        elements.dashboardSection.classList.remove('hidden');
+        elements.toggleView.textContent = 'Welcome';
+      } else {
+        elements.welcomeSection.classList.remove('hidden');
+        elements.dashboardSection.classList.add('hidden');
+        elements.toggleView.textContent = 'Dashboard';
+      }
+    });
+
+    // Database type change
+    elements.dbType.addEventListener('change', () => {
+      const selectedType = elements.dbType.value;
+      if (selectedType && dbProviders[selectedType]) {
+        elements.providerSection.style.display = 'block';
+        elements.dbProvider.innerHTML = '<option value="">Select Provider</option>';
+        dbProviders[selectedType].forEach(provider => {
+          const option = document.createElement('option');
+          option.value = provider.toLowerCase().replace(/\s+/g, '-');
+          option.textContent = provider;
+          elements.dbProvider.appendChild(option);
+        });
+      } else {
+        elements.providerSection.style.display = 'none';
+      }
+    });
+
+    // Register JoyceGPT handler
+    if (window.Poe) {
+      window.Poe.registerHandler("joyce-handler", (result, context) => {
+        const msg = result.responses[0];
+        
+        if (msg.status === "error") {
+          elements.joyceContent.innerHTML = `<p class="text-red-400">Error: ${msg.statusText}</p>`;
+          elements.joyceLoading.classList.add('hidden');
+        } else if (msg.status === "incomplete") {
+          elements.joyceContent.innerHTML = marked.parse(msg.content);
+          elements.joyceLoading.classList.add('hidden');
+        } else if (msg.status === "complete") {
+          elements.joyceContent.innerHTML = marked.parse(msg.content);
+          elements.joyceLoading.classList.add('hidden');
+        }
+      });
+    }
+
+    // Generate Configuration
+    elements.generateConfig.addEventListener('click', () => {
+      const dbType = elements.dbType.value;
+      const provider = elements.dbProvider.value;
+      const useCase = elements.useCase.value;
+      const scale = elements.scale.value;
+
+      if (!dbType || !provider) {
+        alert('Please select database type and provider');
+        return;
+      }
+
+      const config = generateConfiguration(dbType, provider, useCase, scale);
+      elements.configCode.textContent = config;
+      elements.configOutput.classList.remove('hidden');
+      elements.configOutput.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Compare Databases
+    elements.compareDB.addEventListener('click', () => {
+      const dbType = elements.dbType.value;
+      const useCase = elements.useCase.value;
+      
+      if (!dbType) {
+        alert('Please select a database type first');
+        return;
+      }
+
+      const comparison = generateComparison(dbType, useCase);
+      elements.comparisonContent.innerHTML = comparison;
+      elements.comparisonOutput.classList.remove('hidden');
+      elements.comparisonOutput.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Consult JoyceGPT
+    elements.consultJoyce.addEventListener('click', async () => {
+      const dbType = elements.dbType.value;
+      const provider = elements.dbProvider.value;
+      const useCase = elements.useCase.value;
+      const scale = elements.scale.value;
+
+      let prompt = "@JoyceGPT I need database architecture advice for AlphaDataCloud. ";
+      
+      if (dbType) prompt += `Database type: ${dbType}. `;
+      if (provider) prompt += `Preferred provider: ${provider}. `;
+      if (useCase) prompt += `Use case: ${useCase}. `;
+      if (scale) prompt += `Scale requirements: ${scale}. `;
+      
+      prompt += "Please provide detailed recommendations including configuration, best practices, and integration considerations for NexusYC ecosystem.";
+
+      elements.joyceOutput.classList.remove('hidden');
+      elements.joyceLoading.classList.remove('hidden');
+      elements.joyceContent.innerHTML = '';
+      elements.joyceOutput.scrollIntoView({ behavior: 'smooth' });
+
+      if (window.Poe) {
+        try {
+          await window.Poe.sendUserMessage(prompt, {
+            handler: "joyce-handler",
+            stream: true,
+            openChat: false
+          });
+        } catch (err) {
+          elements.joyceContent.innerHTML = `<p class="text-red-400">Error: ${err.message}</p>`;
+          elements.joyceLoading.classList.add('hidden');
+        }
+      } else {
+        elements.joyceContent.innerHTML = '<p class="text-yellow-400">Poe integration not available. Please use the chat interface or visit the Poe platform directly.</p>';
+        elements.joyceLoading.classList.add('hidden');
+      }
+    });
+
+    // NexusYC Tools
+    document.getElementById('nexusFlash').addEventListener('click', () => {
+      alert('NexusFlash™ DBX: Ultra-fast database provisioning system activated!');
+    });
+
+    document.getElementById('quarkCache').addEventListener('click', () => {
+      alert('QuarkCache™: Quantum-inspired caching layer initialized!');
+    });
+
+    document.getElementById('fauniq').addEventListener('click', () => {
+      alert('FaunIQ™: AI-powered database optimization engine engaged!');
+    });
+
+    // Quick Deploy buttons
+    document.getElementById('quickRedis').addEventListener('click', () => {
+      const redisConfig = generateQuickConfig('redis');
+      elements.configCode.textContent = redisConfig;
+      elements.configOutput.classList.remove('hidden');
+      elements.configOutput.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('quickMongo').addEventListener('click', () => {
+      const mongoConfig = generateQuickConfig('mongodb');
+      elements.configCode.textContent = mongoConfig;
+      elements.configOutput.classList.remove('hidden');
+      elements.configOutput.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('quickPostgres').addEventListener('click', () => {
+      const pgConfig = generateQuickConfig('postgresql');
+      elements.configCode.textContent = pgConfig;
+      elements.configOutput.classList.remove('hidden');
+      elements.configOutput.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Chat functionality
+    elements.floatingChat.addEventListener('click', () => {
+      elements.chatInterface.classList.toggle('hidden');
+      elements.floatingChat.classList.toggle('hidden');
+    });
+
+    elements.closeChatBtn.addEventListener('click', () => {
+      elements.chatInterface.classList.add('hidden');
+      elements.floatingChat.classList.remove('hidden');
+    });
+
+    elements.sendChat.addEventListener('click', async () => {
+      const message = elements.chatInput.value.trim();
+      if (!message) return;
+
+      const prompt = `@JoyceGPT ${message}`;
+      elements.chatInput.value = '';
+
+      if (window.Poe) {
+        try {
+          await window.Poe.sendUserMessage(prompt, {
+            openChat: true
+          });
+        } catch (err) {
+          console.error('Chat error:', err);
+        }
+      } else {
+        alert('Poe integration not available');
+      }
+    });
+
+    // Help functionality
+    elements.helpBtn.addEventListener('click', () => {
+      alert(`AlphaDataCloud Help:
+
+🔧 Database Selection: Choose type, provider, and use case
+📊 Configuration: Generate Terraform, Docker, and API configs  
+🔍 Comparison: Compare database options side-by-side
+🤖 JoyceGPT: Get AI-powered recommendations
+⚡ Quick Deploy: One-click database provisioning
+💬 Chat: Direct line to JoyceGPT for assistance
+
+Commands:
+/help - Show this help
+/compare [db1] [db2] - Compare databases
+/config [type] - Generate configuration
+/deploy [database] - Quick deployment
+
+NexusYC Integration Ready!`);
+    });
+
+    // System Status Panel Toggle
+    document.getElementById('systemStatusBtn').addEventListener('click', () => {
+      const statusPanel = document.getElementById('systemStatusPanel');
+      statusPanel.classList.toggle('hidden');
+    });
+
+    // Close Status Panel
+    document.getElementById('closeStatusPanel').addEventListener('click', () => {
+      const statusPanel = document.getElementById('systemStatusPanel');
+      statusPanel.classList.add('hidden');
+    });
+
+    // Manual Health Check
+    document.getElementById('manualHealBtn').addEventListener('click', () => {
+      console.log('[AlphaDataCloud] Manual health check triggered');
+      HealthMonitor.performHealthCheck();
+      HealthMonitor.healingAttempts = 0; // Reset healing attempts
+      
+      // Visual feedback
+      const btn = document.getElementById('manualHealBtn');
+      const originalText = btn.textContent;
+      btn.textContent = 'Checking...';
+      btn.disabled = true;
+      
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 2000);
+    });
+
+    // Download and copy functionality
+    elements.downloadConfig.addEventListener('click', () => {
+      const config = elements.configCode.textContent;
+      const blob = new Blob([config], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'database-config.tf';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    elements.copyConfig.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(elements.configCode.textContent);
+        elements.copyConfig.textContent = 'Copied!';
+        setTimeout(() => {
+          elements.copyConfig.textContent = 'Copy to Clipboard';
+        }, 2000);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    });
+
+    // Configuration generation functions
+    function generateConfiguration(dbType, provider, useCase, scale) {
+      const configs = {
+        'mongodb-atlas': `# MongoDB Atlas Configuration
+resource "mongodbatlas_project" "project" {
+  name   = "nexusyc-${useCase || 'app'}"
+  org_id = var.mongodb_org_id
+}
+
+resource "mongodbatlas_cluster" "cluster" {
+  project_id = mongodbatlas_project.project.id
+  name       = "${useCase || 'app'}-cluster"
+  
+  cluster_type      = "REPLICASET"
+  replication_specs {
+    num_shards = 1
+    regions_config {
+      region_name     = "US_EAST_1"
+      electable_nodes = 3
+      priority        = 7
+      read_only_nodes = 0
+    }
+  }
+
+  cloud_backup = true
+  auto_scaling_disk_gb_enabled = true
+  mongo_db_major_version       = "7.0"
+  
+  provider_name               = "AWS"
+  disk_size_gb                = ${scale === 'massive' ? '100' : '20'}
+  provider_instance_size_name = "${getInstanceSize(scale)}"
+}
+
+# Connection String: mongodb+srv://<username>:<password>@${useCase || 'app'}-cluster.xxxxx.mongodb.net/`,
+
+        'redis': `# Redis Configuration
+resource "aws_elasticache_subnet_group" "redis" {
+  name       = "nexusyc-redis-${useCase || 'app'}"
+  subnet_ids = var.subnet_ids
+}
+
+resource "aws_elasticache_replication_group" "redis" {
+  replication_group_id       = "nexusyc-${useCase || 'app'}"
+  description                = "Redis cluster for ${useCase || 'application'}"
+  
+  node_type                  = "${getRedisInstanceSize(scale)}"
+  port                       = 6379
+  parameter_group_name       = "default.redis7"
+  
+  num_cache_clusters         = ${scale === 'massive' ? '3' : '2'}
+  automatic_failover_enabled = true
+  multi_az_enabled          = true
+  
+  subnet_group_name = aws_elasticache_subnet_group.redis.name
+  security_group_ids = [aws_security_group.redis.id]
+  
+  at_rest_encryption_enabled = true
+  transit_encryption_enabled = true
+}
+
+# Connection: ${useCase || 'app'}.xxxxx.cache.amazonaws.com:6379`,
+
+        'postgresql-neon': `# Neon PostgreSQL Configuration
+# Install Neon CLI: npm install -g @neondatabase/cli
+
+# Create project
+neon projects create --name "nexusyc-${useCase || 'app'}"
+
+# Database configuration
+resource "neon_project" "main" {
+  name = "nexusyc-${useCase || 'app'}"
+  region = "us-east-1"
+  
+  default_endpoint_settings = {
+    autoscaling_limit_min_cu = ${scale === 'startup' ? '0.25' : '1'}
+    autoscaling_limit_max_cu = ${getMaxCU(scale)}
+    suspend_timeout_seconds  = 600
+  }
+}
+
+resource "neon_database" "main" {
+  project_id = neon_project.main.id
+  name       = "${useCase || 'app'}_db"
+  owner_name = neon_project.main.database_user
+}
+
+# Connection String: postgresql://[user]:[password]@[endpoint]/[database]?sslmode=require`
+      };
+
+      const key = `${provider}`;
+      return configs[key] || `# Configuration for ${provider} (${dbType})
+# Custom configuration would be generated here based on:
+# - Database Type: ${dbType}
+# - Provider: ${provider} 
+# - Use Case: ${useCase || 'general'}
+# - Scale: ${scale || 'medium'}
+
+# This is a placeholder - specific configuration would be generated
+# based on the selected parameters and best practices.`;
+    }
+
+    function generateQuickConfig(dbType) {
+      const quickConfigs = {
+        redis: `# Quick Redis Deployment (Docker)
+version: '3.8'
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass yourpassword
+    environment:
+      - REDIS_PASSWORD=yourpassword
+
+volumes:
+  redis_data:
+
+# Connection: redis://localhost:6379`,
+
+        mongodb: `# Quick MongoDB Deployment (Docker)
+version: '3.8'
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: nexusyc
+    volumes:
+      - mongodb_data:/data/db
+
+volumes:
+  mongodb_data:
+
+# Connection: mongodb://admin:password123@localhost:27017/nexusyc`,
+
+        postgresql: `# Quick PostgreSQL Deployment (Docker)
+version: '3.8'
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: nexusyc
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+# Connection: postgresql://admin:password123@localhost:5432/nexusyc`
+      };
+
+      return quickConfigs[dbType] || '# Configuration not available';
+    }
+
+    function generateComparison(dbType, useCase) {
+      const comparisons = {
+        nosql: `
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-600">
+                  <th class="text-left py-2 px-4">Provider</th>
+                  <th class="text-left py-2 px-4">Pros</th>
+                  <th class="text-left py-2 px-4">Cons</th>
+                  <th class="text-left py-2 px-4">Best For</th>
+                  <th class="text-left py-2 px-4">Pricing</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-300">
+                <tr class="border-b border-gray-700">
+                  <td class="py-3 px-4 font-medium">MongoDB Atlas</td>
+                  <td class="py-3 px-4">Full-featured, great tooling, strong community</td>
+                  <td class="py-3 px-4">Can be expensive, learning curve</td>
+                  <td class="py-3 px-4">Complex applications, rapid development</td>
+                  <td class="py-3 px-4">Free tier, then $0.08-2.50/hr</td>
+                </tr>
+                <tr class="border-b border-gray-700">
+                  <td class="py-3 px-4 font-medium">FaunaDB</td>
+                  <td class="py-3 px-4">Serverless, ACID transactions, global</td>
+                  <td class="py-3 px-4">Query language learning curve</td>
+                  <td class="py-3 px-4">Serverless apps, real-time features</td>
+                  <td class="py-3 px-4">Pay-per-operation</td>
+                </tr>
+                <tr class="border-b border-gray-700">
+                  <td class="py-3 px-4 font-medium">DynamoDB</td>
+                  <td class="py-3 px-4">AWS native, extremely scalable</td>
+                  <td class="py-3 px-4">AWS lock-in, complex pricing</td>
+                  <td class="py-3 px-4">AWS ecosystem, high-scale apps</td>
+                  <td class="py-3 px-4">On-demand or provisioned</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        sql: `
+          <div class="space-y-4">
+            <div class="bg-gray-900 rounded-lg p-4">
+              <h4 class="font-medium text-joyce-purple mb-2">PostgreSQL (Neon)</h4>
+              <p class="text-sm text-gray-300 mb-2"><strong>Best for:</strong> Full-featured apps, complex queries, JSON support</p>
+              <p class="text-sm text-gray-300"><strong>Pricing:</strong> Generous free tier, scales with usage</p>
+            </div>
+            <div class="bg-gray-900 rounded-lg p-4">
+              <h4 class="font-medium text-joyce-cyan mb-2">SingleStore</h4>
+              <p class="text-sm text-gray-300 mb-2"><strong>Best for:</strong> Real-time analytics, high performance</p>
+              <p class="text-sm text-gray-300"><strong>Pricing:</strong> Compute-based pricing model</p>
+            </div>
+            <div class="bg-gray-900 rounded-lg p-4">
+              <h4 class="font-medium text-joyce-green mb-2">PlanetScale</h4>
+              <p class="text-sm text-gray-300 mb-2"><strong>Best for:</strong> MySQL workloads, branching workflows</p>
+              <p class="text-sm text-gray-300"><strong>Pricing:</strong> Free hobby tier, then $29+/month</p>
+            </div>
+          </div>
+        `,
+        cache: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-900 rounded-lg p-4">
+              <h4 class="font-medium text-red-400 mb-2">Redis</h4>
+              <ul class="text-sm text-gray-300 space-y-1">
+                <li>✅ Rich data types</li>
+                <li>✅ Pub/Sub, streams</li>
+                <li>✅ Excellent ecosystem</li>
+                <li>❌ Memory-only (with persistence)</li>
+              </ul>
+            </div>
+            <div class="bg-gray-900 rounded-lg p-4">
+              <h4 class="font-medium text-blue-400 mb-2">Aerospike</h4>
+              <ul class="text-sm text-gray-300 space-y-1">
+                <li>✅ Sub-millisecond latency</li>
+                <li>✅ Hybrid memory/SSD</li>
+                <li>✅ Massive scale</li>
+                <li>❌ Complex setup</li>
+              </ul>
+            </div>
+          </div>
+        `
+      };
+
+      return comparisons[dbType] || '<p class="text-gray-400">Comparison data not available for this database type.</p>';
+    }
+
+    function getInstanceSize(scale) {
+      const sizes = {
+        startup: 'M2',
+        small: 'M5',
+        medium: 'M10',
+        large: 'M30',
+        massive: 'M50'
+      };
+      return sizes[scale] || 'M5';
+    }
+
+    function getRedisInstanceSize(scale) {
+      const sizes = {
+        startup: 'cache.t3.micro',
+        small: 'cache.t3.small',
+        medium: 'cache.r6g.large',
+        large: 'cache.r6g.xlarge',
+        massive: 'cache.r6g.2xlarge'
+      };
+      return sizes[scale] || 'cache.t3.small';
+    }
+
+    function getMaxCU(scale) {
+      const sizes = {
+        startup: '2',
+        small: '4',
+        medium: '8',
+        large: '16',
+        massive: '32'
+      };
+      return sizes[scale] || '4';
+    }
+  </script>
+</body>
+</html>

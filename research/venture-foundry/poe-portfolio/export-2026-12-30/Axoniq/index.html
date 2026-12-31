@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axoniq DCB — Beyond Legacy Databases</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #161e2e;
+    --bg-card-hover: #1c2640;
+    --text-primary: #e8ecf4;
+    --text-secondary: #8b97b0;
+    --text-muted: #5a6578;
+    --accent-orange: #f97316;
+    --accent-orange-glow: rgba(249, 115, 22, 0.25);
+    --accent-blue: #3b82f6;
+    --accent-blue-glow: rgba(59, 130, 246, 0.2);
+    --accent-purple: #a855f7;
+    --accent-green: #10b981;
+    --accent-cyan: #06b6d4;
+    --border-color: rgba(139, 151, 176, 0.12);
+    --border-accent: rgba(249, 115, 22, 0.3);
+    --gradient-hero: linear-gradient(135deg, #0a0e17 0%, #111827 40%, #1a1040 100%);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --shadow-glow: 0 0 40px rgba(249, 115, 22, 0.1);
+  }
+
+  html.light {
+    --bg-primary: #f8f9fc;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-accent: rgba(249, 115, 22, 0.25);
+    --gradient-hero: linear-gradient(135deg, #f8f9fc 0%, #e8ecf4 40%, #ede9fe 100%);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.08);
+    --shadow-glow: 0 0 40px rgba(249, 115, 22, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    position: relative;
+    background: var(--gradient-hero);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, var(--accent-orange-glow) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, var(--accent-blue-glow) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.4;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid var(--border-accent);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-orange);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeSlideUp 0.8s ease-out 0.2s both;
+  }
+
+  .hero-badge .pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-orange);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.8s ease-out 0.4s both;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--accent-orange) 0%, #fb923c 50%, var(--accent-cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    color: var(--text-secondary);
+    max-width: 640px;
+    margin: 0 auto 2.5rem;
+    font-style: italic;
+    animation: fadeSlideUp 0.8s ease-out 0.6s both;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    animation: fadeSlideUp 0.8s ease-out 0.8s both;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta span { display: flex; align-items: center; gap: 0.4rem; }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    animation: fadeSlideUp 0.8s ease-out 1s both;
+  }
+
+  .scroll-indicator .arrow {
+    width: 20px;
+    height: 30px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 10px;
+    position: relative;
+  }
+
+  .scroll-indicator .arrow::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 3px;
+    height: 8px;
+    background: var(--accent-orange);
+    border-radius: 2px;
+    transform: translateX(-50%);
+    animation: scrollDot 2s ease-in-out infinite;
+  }
+
+  /* ===== NAVIGATION DOTS ===== */
+  .nav-dots {
+    position: fixed;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    opacity: 0.3;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    padding: 0;
+  }
+
+  .nav-dot.active {
+    opacity: 1;
+    background: var(--accent-orange);
+    box-shadow: 0 0 12px var(--accent-orange-glow);
+    transform: scale(1.3);
+  }
+
+  .nav-dot:hover { opacity: 0.7; }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    padding: 6rem 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-orange);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent-orange);
+  }
+
+  .section h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.2rem;
+  }
+
+  .section-intro {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin-bottom: 3rem;
+  }
+
+  /* ===== PROBLEM SECTION ===== */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .problem-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.8rem;
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ef4444, #f97316);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .problem-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .problem-card:hover::before { opacity: 1; }
+
+  .problem-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    font-size: 1.1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .problem-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .problem-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== DCB SOLUTION ===== */
+  .dcb-features {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .dcb-feature {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1.2rem;
+    align-items: start;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 2rem;
+    transition: all 0.35s ease;
+    cursor: default;
+  }
+
+  .dcb-feature:hover {
+    border-color: var(--border-accent);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .dcb-num {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.05));
+    color: var(--accent-orange);
+    border: 1px solid rgba(249, 115, 22, 0.2);
+  }
+
+  .dcb-feature h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .dcb-feature p {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  /* ===== ANIMATED DIAGRAM ===== */
+  .diagram-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    margin: 3rem 0;
+    overflow: hidden;
+  }
+
+  .diagram-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .event-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding: 1rem 0;
+  }
+
+  .event-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    min-width: 90px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.4s ease;
+  }
+
+  .event-node.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .event-node.command {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    color: var(--accent-blue);
+  }
+
+  .event-node.event {
+    background: rgba(249, 115, 22, 0.12);
+    border: 1px solid rgba(249, 115, 22, 0.25);
+    color: var(--accent-orange);
+  }
+
+  .event-node.query {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: var(--accent-green);
+  }
+
+  .event-node.external {
+    background: rgba(168, 85, 247, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    color: var(--accent-purple);
+  }
+
+  .event-node .node-icon {
+    font-size: 1.2rem;
+  }
+
+  .flow-arrow {
+    color: var(--text-muted);
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .flow-arrow.visible { opacity: 0.6; }
+
+  /* ===== TAGS VISUALIZATION ===== */
+  .tags-demo {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    margin: 2rem 0;
+  }
+
+  .tag-event {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    border: 1px solid var(--border-color);
+    transition: border-color 0.3s ease;
+  }
+
+  .tag-event:hover {
+    border-color: var(--border-accent);
+  }
+
+  .tag-event-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-orange);
+    min-width: 140px;
+  }
+
+  .tag-pills {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .tag-pill {
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.3s ease;
+  }
+
+  .tag-pill.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .tag-pill.customer {
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--accent-blue);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+
+  .tag-pill.order {
+    background: rgba(249, 115, 22, 0.12);
+    color: var(--accent-orange);
+    border: 1px solid rgba(249, 115, 22, 0.2);
+  }
+
+  .tag-pill.product {
+    background: rgba(16, 185, 129, 0.12);
+    color: var(--accent-green);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  .tag-pill.region {
+    background: rgba(168, 85, 247, 0.12);
+    color: var(--accent-purple);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+  }
+
+  /* ===== TRANSFORMATION CARDS ===== */
+  .transform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .transform-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+
+  .transform-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .transform-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-orange), var(--accent-cyan));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .transform-card:hover::after { opacity: 1; }
+
+  .transform-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-orange);
+    margin-bottom: 1rem;
+  }
+
+  .transform-card h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .transform-card .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .transform-card .feature-list li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .transform-card .feature-list li i {
+    color: var(--accent-orange);
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* ===== PERFORMANCE METRICS ===== */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem;
+    margin: 2rem 0;
+  }
+
+  .metric {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.8rem;
+    text-align: center;
+    transition: all 0.35s ease;
+  }
+
+  .metric:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+  }
+
+  .metric-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-orange), var(--accent-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+
+  .metric-label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ===== REACTIVE SECTION ===== */
+  .reactive-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .reactive-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.8rem;
+    transition: all 0.35s ease;
+  }
+
+  .reactive-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+  }
+
+  .reactive-card .card-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  .reactive-card .card-icon.green {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-green);
+  }
+
+  .reactive-card .card-icon.blue {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-blue);
+  }
+
+  .reactive-card .card-icon.purple {
+    background: rgba(168, 85, 247, 0.1);
+    color: var(--accent-purple);
+  }
+
+  .reactive-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .reactive-card p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ===== CTA SECTION ===== */
+  .cta-section {
+    text-align: center;
+    padding: 5rem 1.5rem 6rem;
+    position: relative;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, var(--accent-orange-glow) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .cta-section p {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    position: relative;
+  }
+
+  .cta-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: linear-gradient(135deg, var(--accent-orange), #ea580c);
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(249, 115, 22, 0.35);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent-orange);
+    background: rgba(249, 115, 22, 0.05);
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ===== REVEAL ANIMATIONS ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ===== KEYFRAMES ===== */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  @keyframes scrollDot {
+    0%, 100% { top: 6px; opacity: 1; }
+    50% { top: 16px; opacity: 0.3; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .section { padding: 4rem 1.2rem; }
+    .dcb-feature { grid-template-columns: 1fr; gap: 0.8rem; }
+    .dcb-num { width: 44px; height: 44px; font-size: 1rem; border-radius: 10px; }
+    .nav-dots { display: none; }
+    .event-flow { gap: 0.4rem; }
+    .event-node { min-width: 72px; padding: 0.7rem 0.8rem; font-size: 0.65rem; }
+    .tag-event-name { min-width: auto; width: 100%; }
+    .transform-grid { grid-template-columns: 1fr; }
+    .hero { min-height: auto; padding: 4rem 1.2rem 3rem; }
+  }
+
+  /* ===== DIVIDER ===== */
+  .section-divider {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+  }
+
+  /* ===== COMPARISON BLOCK ===== */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  @media (max-width: 640px) {
+    .comparison { grid-template-columns: 1fr; }
+  }
+
+  .comparison-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 1.8rem;
+  }
+
+  .comparison-col.before { border-top: 3px solid #ef4444; }
+  .comparison-col.after { border-top: 3px solid var(--accent-green); }
+
+  .comparison-col h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .comparison-col.before h4 { color: #ef4444; }
+  .comparison-col.after h4 { color: var(--accent-green); }
+
+  .comparison-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .comparison-col ul li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .comparison-col ul li i {
+    margin-top: 0.2rem;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  .comparison-col.before ul li i { color: #ef4444; }
+  .comparison-col.after ul li i { color: var(--accent-green); }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION DOTS -->
+<nav class="nav-dots" id="navDots" aria-label="Section navigation">
+  <button class="nav-dot active" data-section="hero" title="Top"></button>
+  <button class="nav-dot" data-section="problem" title="The Problem"></button>
+  <button class="nav-dot" data-section="dcb" title="DCB Solution"></button>
+  <button class="nav-dot" data-section="tagging" title="Event Tagging"></button>
+  <button class="nav-dot" data-section="transforms" title="Transformations"></button>
+  <button class="nav-dot" data-section="reactive" title="Reactive"></button>
+  <button class="nav-dot" data-section="cta" title="Get Started"></button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse"></span>
+      Axoniq Framework 5.0
+    </div>
+    <h1>
+      Beyond Legacy Databases:<br>
+      <span class="highlight">Dynamic Consistency Boundaries</span>
+    </h1>
+    <p class="hero-subtitle">
+      How DCB future-proofs AI systems with event sourcing—eliminating snapshots,
+      reducing architectural drag, and enabling adaptive, agent-driven architectures.
+    </p>
+    <div class="hero-meta">
+      <span><i class="fa-regular fa-calendar"></i> Dec 10, 2025</span>
+      <span><i class="fa-regular fa-clock"></i> 8 min read</span>
+      <span><i class="fa-solid fa-tag"></i> Event Sourcing</span>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="arrow"></div>
+    Scroll
+  </div>
+</header>
+
+<!-- PROBLEM SECTION -->
+<div class="section-divider"></div>
+<section class="section" id="problem">
+  <div class="reveal">
+    <div class="section-label">The Problem</div>
+    <h2>Architectural Drag Is Killing Your Velocity</h2>
+    <p class="section-intro">
+      Traditional distributed architectures collapse under their own rigidity.
+      Predicting every future use case before writing code creates analysis paralysis.
+    </p>
+  </div>
+
+  <div class="problem-grid">
+    <div class="problem-card reveal reveal-delay-1">
+      <div class="problem-icon"><i class="fa-solid fa-lock"></i></div>
+      <h3>Version Lock-In</h3>
+      <p>Data persisted in previous versions breaks future iterations, creating an ever-growing maintenance burden.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-2">
+      <div class="problem-icon"><i class="fa-solid fa-brain"></i></div>
+      <h3>Analysis Paralysis</h3>
+      <p>Teams must predict every conceivable future use case before writing a single line of code. Projects stall for months.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-3">
+      <div class="problem-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+      <h3>Snapshot Hell</h3>
+      <p>"Without snapshots, our repository times out. With them, load times still exceed 60 seconds."</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-4">
+      <div class="problem-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+      <h3>Runaway TCO</h3>
+      <p>Architectural complexity becomes a direct tax on your Total Cost of Ownership, developer velocity, and system performance.</p>
+    </div>
+  </div>
+
+  <div class="comparison reveal" style="margin-top: 2.5rem;">
+    <div class="comparison-col before">
+      <h4><i class="fa-solid fa-xmark"></i> Traditional Architecture</h4>
+      <ul>
+        <li><i class="fa-solid fa-xmark"></i> Rigid aggregate boundaries set in stone</li>
+        <li><i class="fa-solid fa-xmark"></i> Snapshots required for acceptable performance</li>
+        <li><i class="fa-solid fa-xmark"></i> Re-architecture needed when models change</li>
+        <li><i class="fa-solid fa-xmark"></i> Months of upfront design analysis</li>
+      </ul>
+    </div>
+    <div class="comparison-col after">
+      <h4><i class="fa-solid fa-check"></i> With DCB</h4>
+      <ul>
+        <li><i class="fa-solid fa-check"></i> Dynamic scoping per operation</li>
+        <li><i class="fa-solid fa-check"></i> No snapshots needed</li>
+        <li><i class="fa-solid fa-check"></i> Add new perspectives without migration</li>
+        <li><i class="fa-solid fa-check"></i> Start with good-enough, refine later</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- DCB SOLUTION -->
+<div class="section-divider"></div>
+<section class="section" id="dcb">
+  <div class="reveal">
+    <div class="section-label">The Solution</div>
+    <h2>Dynamic Consistency Boundaries</h2>
+    <p class="section-intro">
+      Introduced in Axoniq Framework 5.0, DCB is a new architectural paradigm
+      that brings true flexibility to event-sourced applications.
+    </p>
+  </div>
+
+  <div class="dcb-features">
+    <div class="dcb-feature reveal reveal-delay-1">
+      <div class="dcb-num">01</div>
+      <div>
+        <h3>Temporary Consistency Scope</h3>
+        <p>Define transactional consistency scope on a per-operation basis. DCB creates a "temporary consistency bubble" encapsulating only the data needed at the moment.</p>
+      </div>
+    </div>
+    <div class="dcb-feature reveal reveal-delay-2">
+      <div class="dcb-num">02</div>
+      <div>
+        <h3>Snapshots Are History</h3>
+        <p>By eliminating the core problem with traditional databases, DCB removes the root cause preventing data architectures from adapting. The entire category of snapshotting workarounds is gone.</p>
+      </div>
+    </div>
+    <div class="dcb-feature reveal reveal-delay-3">
+      <div class="dcb-num">03</div>
+      <div>
+        <h3>Optimized Performance</h3>
+        <p>Dynamic scoping ensures data correctness without the performance cost of oversized consistency scopes. No trade-off between correctness and speed.</p>
+      </div>
+    </div>
+    <div class="dcb-feature reveal reveal-delay-4">
+      <div class="dcb-num">04</div>
+      <div>
+        <h3>Adaptable Architecture</h3>
+        <p>Begin with "good-enough boundaries" and refine as domain understanding deepens. Architecture evolves in lockstep with agile development.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated Diagram -->
+  <div class="diagram-container reveal">
+    <div class="diagram-title">Event Flow with CQRS Pattern</div>
+    <div class="event-flow" id="eventFlow">
+      <div class="event-node command" data-delay="0">
+        <span class="node-icon"><i class="fa-solid fa-terminal"></i></span>
+        Command
+      </div>
+      <span class="flow-arrow" data-delay="200"><i class="fa-solid fa-arrow-right"></i></span>
+      <div class="event-node event" data-delay="400">
+        <span class="node-icon"><i class="fa-solid fa-bolt"></i></span>
+        Event
+      </div>
+      <span class="flow-arrow" data-delay="600"><i class="fa-solid fa-arrow-right"></i></span>
+      <div class="event-node event" data-delay="800">
+        <span class="node-icon"><i class="fa-solid fa-tags"></i></span>
+        Tagged
+      </div>
+      <span class="flow-arrow" data-delay="1000"><i class="fa-solid fa-arrow-right"></i></span>
+      <div class="event-node query" data-delay="1200">
+        <span class="node-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+        Query
+      </div>
+      <span class="flow-arrow" data-delay="1400"><i class="fa-solid fa-arrow-right"></i></span>
+      <div class="event-node external" data-delay="1600">
+        <span class="node-icon"><i class="fa-solid fa-robot"></i></span>
+        AI Agent
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENT TAGGING -->
+<div class="section-divider"></div>
+<section class="section" id="tagging">
+  <div class="reveal">
+    <div class="section-label">Foundation</div>
+    <h2>Event Tagging: Multi-Dimensional Context</h2>
+    <p class="section-intro">
+      Each event carries multiple semantic labels, making your entire event history
+      instantly queryable from any perspective—without re-architecture.
+    </p>
+  </div>
+
+  <div class="tags-demo reveal">
+    <div class="diagram-title">Event Tags Visualization</div>
+
+    <div class="tag-event" id="tagEvent1">
+      <span class="tag-event-name">OrderPlaced</span>
+      <div class="tag-pills">
+        <span class="tag-pill customer" data-delay="0">customer:C-4821</span>
+        <span class="tag-pill order" data-delay="150">order:ORD-9930</span>
+        <span class="tag-pill product" data-delay="300">product:electronics</span>
+        <span class="tag-pill region" data-delay="450">region:EU-west</span>
+      </div>
+    </div>
+
+    <div class="tag-event" id="tagEvent2">
+      <span class="tag-event-name">PaymentReceived</span>
+      <div class="tag-pills">
+        <span class="tag-pill customer" data-delay="100">customer:C-4821</span>
+        <span class="tag-pill order" data-delay="250">order:ORD-9930</span>
+        <span class="tag-pill region" data-delay="400">region:EU-west</span>
+      </div>
+    </div>
+
+    <div class="tag-event" id="tagEvent3">
+      <span class="tag-event-name">ItemShipped</span>
+      <div class="tag-pills">
+        <span class="tag-pill order" data-delay="200">order:ORD-9930</span>
+        <span class="tag-pill product" data-delay="350">product:electronics</span>
+        <span class="tag-pill region" data-delay="500">region:EU-west</span>
+      </div>
+    </div>
+
+    <div class="tag-event" id="tagEvent4">
+      <span class="tag-event-name">AccountMigrated</span>
+      <div class="tag-pills">
+        <span class="tag-pill customer" data-delay="300">customer:C-4821</span>
+        <span class="tag-pill order" data-delay="450">account:ACC-700</span>
+        <span class="tag-pill region" data-delay="600">region:EU-west</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" style="margin-top: 1.5rem;">
+    <p style="font-size: 0.92rem; color: var(--text-secondary); max-width: 680px; line-height: 1.7;">
+      <strong style="color: var(--text-primary);">Future-proof adaptability:</strong>
+      If the business shifts from a "customer" model to an "account-based" model,
+      new labels are simply added. The full event history becomes instantly queryable
+      from the new perspective—no complex migrations, no lost data.
+    </p>
+  </div>
+</section>
+
+<!-- TRANSFORMATIONS -->
+<div class="section-divider"></div>
+<section class="section" id="transforms">
+  <div class="reveal">
+    <div class="section-label">Impact</div>
+    <h2>Two Transformative Capabilities</h2>
+    <p class="section-intro">
+      DCB doesn't just fix plumbing—it unlocks entirely new ways of building
+      and analyzing event-sourced systems.
+    </p>
+  </div>
+
+  <div class="transform-grid">
+    <div class="transform-card reveal reveal-delay-1">
+      <div class="transform-number">Transformation 01</div>
+      <h3>AI-Driven Development</h3>
+      <ul class="feature-list">
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Architecture-Aware Generation</strong> — The AI Dev Agent understands event modeling, user journeys, and CQRS patterns natively.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>DCB-Aligned Code</strong> — Generated components represent actual consistency boundaries, not arbitrary modules.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Human-in-the-Loop</strong> — AI breaks specs into user journeys. Developers approve, refine terminology, and cooperate on flows.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Accessible Entry Point</strong> — Gain event-sourcing benefits without deep specialized expertise.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="transform-card reveal reveal-delay-2">
+      <div class="transform-number">Transformation 02</div>
+      <h3>High-Performance Analytics</h3>
+      <ul class="feature-list">
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Performance Isolation</strong> — Analytics run on a read-only node tailing the primary cluster with zero production impact.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Democratized Access</strong> — Natural language queries are converted to SQL/CQL. Domain knowledge matters more than SQL mastery.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Business Ontology</strong> — Define domain concepts (e.g., "Very Important Bike") for richer, contextualized analytics.</span>
+        </li>
+        <li>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span><strong>Tagged Data Foundation</strong> — DCB's rich tagging enables deep contextualization for more relevant results.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- REACTIVE & PERFORMANCE -->
+<div class="section-divider"></div>
+<section class="section" id="reactive">
+  <div class="reveal">
+    <div class="section-label">Performance</div>
+    <h2>Reactive Processing &amp; Cost Reduction</h2>
+    <p class="section-intro">
+      Axoniq Framework 5.0 introduces architectural changes with
+      demonstrable cost and performance benefits for agent-driven systems.
+    </p>
+  </div>
+
+  <div class="metrics-row reveal">
+    <div class="metric">
+      <div class="metric-value" data-target="0" id="metricSnap">0</div>
+      <div class="metric-label">Snapshots Needed</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value">Async</div>
+      <div class="metric-label">Native API</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value">∞</div>
+      <div class="metric-label">Boundary Flexibility</div>
+    </div>
+    <div class="metric">
+      <div class="metric-value">↓ TCO</div>
+      <div class="metric-label">Cost Reduction</div>
+    </div>
+  </div>
+
+  <div class="reactive-features reveal">
+    <div class="reactive-card">
+      <div class="card-icon green"><i class="fa-solid fa-bolt"></i></div>
+      <h3>Reactive Efficiency</h3>
+      <p>Truly reactive event processing via async-native API. Non-blocking operations eliminate bottlenecks under high-load conditions.</p>
+    </div>
+    <div class="reactive-card">
+      <div class="card-icon blue"><i class="fa-solid fa-server"></i></div>
+      <h3>Resource Optimization</h3>
+      <p>Handle substantially more concurrent operations with the same compute. Direct cost reduction on cloud infrastructure.</p>
+    </div>
+    <div class="reactive-card">
+      <div class="card-icon purple"><i class="fa-solid fa-puzzle-piece"></i></div>
+      <h3>Aggregate-Less Approach</h3>
+      <p>Adapt consistency boundaries as business evolves—without complex migrations or losing historical data.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="section-divider"></div>
+<section class="cta-section" id="cta">
+  <h2 class="reveal">Build the Future on an<br>Adaptive Foundation</h2>
+  <p class="reveal reveal-delay-1">
+    DCB replaces rigid aggregates and costly snapshots with dynamic boundaries.
+    Your early design decisions are no longer set in stone.
+  </p>
+  <div class="cta-buttons reveal reveal-delay-2">
+    <a href="https://www.axoniq.io" target="_blank" rel="noopener" class="btn-primary">
+      <i class="fa-solid fa-rocket"></i> Start Building with Axoniq
+    </a>
+    <a href="https://discuss.axoniq.io" target="_blank" rel="noopener" class="btn-secondary">
+      <i class="fa-brands fa-discourse"></i> Join the Discussion
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Axoniq — The Backend Platform for the Agentic Era &nbsp;·&nbsp; axoniq.io</p>
+</footer>
+
+<script>
+(function() {
+  // ===== Dark/Light Mode Detection =====
+  function applyTheme() {
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.remove('light');
+    } else {
+      document.documentElement.classList.add('light');
+    }
+  }
+  applyTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+  // ===== Scroll Reveal =====
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  revealEls.forEach(function(el) { revealObserver.observe(el); });
+
+  // ===== Navigation Dots =====
+  const sections = ['hero', 'problem', 'dcb', 'tagging', 'transforms', 'reactive', 'cta'];
+  const dots = document.querySelectorAll('.nav-dot');
+
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      var target = document.getElementById(this.dataset.section);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  var sectionEls = sections.map(function(id) { return document.getElementById(id); });
+  var sectionObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var idx = sections.indexOf(entry.target.id);
+        dots.forEach(function(d, i) {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sectionEls.forEach(function(el) { if (el) sectionObserver.observe(el); });
+
+  // ===== Event Flow Animation =====
+  var flowObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var nodes = entry.target.querySelectorAll('.event-node, .flow-arrow');
+        nodes.forEach(function(node) {
+          var delay = parseInt(node.dataset.delay || 0, 10);
+          setTimeout(function() { node.classList.add('visible'); }, delay);
+        });
+        flowObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  var eventFlowEl = document.getElementById('eventFlow');
+  if (eventFlowEl) flowObserver.observe(eventFlowEl);
+
+  // ===== Tag Pills Animation =====
+  var tagContainer = document.querySelector('.tags-demo');
+  var tagObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var pills = entry.target.querySelectorAll('.tag-pill');
+        pills.forEach(function(pill) {
+          var delay = parseInt(pill.dataset.delay || 0, 10);
+          setTimeout(function() { pill.classList.add('visible'); }, delay);
+        });
+        tagObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  if (tagContainer) tagObserver.observe(tagContainer);
+})();
+</script>
+</body>
+</html>
+
+

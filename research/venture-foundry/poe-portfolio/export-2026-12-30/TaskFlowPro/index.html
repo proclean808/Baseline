@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlowPro - Advanced Project Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4845B8',
+                        dark: '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .task-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .task-card:hover { transform: translateY(-2px); }
+        .glass { backdrop-filter: blur(20px); background: rgba(255,255,255,0.1); }
+        .dark .glass { background: rgba(0,0,0,0.3); }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .xr-pulse { animation: pulse 2s infinite; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .kanban-column { min-height: 400px; }
+        .agent-card { transition: all 0.2s ease; }
+        .agent-card:hover { transform: scale(1.02); }
+        .collaboration-indicator { animation: pulse 1.5s infinite; }
+    </style>
+</head>
+<body class="bg-white dark:bg-dark text-gray-900 dark:text-white transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-r from-primary to-primary-dark rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tasks text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-primary to-primary-dark bg-clip-text text-transparent">
+                        TaskFlowPro
+                    </h1>
+                    <span class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full">
+                        <i class="fas fa-cube mr-1"></i>XR Ready
+                    </span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:inline"></i>
+                    </button>
+                    <div class="collaboration-indicator w-3 h-3 bg-green-400 rounded-full"></div>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">3 online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button class="tab-btn active py-3 px-4 text-sm font-medium border-b-2 border-primary text-primary whitespace-nowrap" data-tab="dashboard">
+                    <i class="fas fa-chart-dashboard mr-2"></i>Dashboard
+                </button>
+                <button class="tab-btn py-3 px-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap" data-tab="tasks">
+                    <i class="fas fa-tasks mr-2"></i>Tasks
+                </button>
+                <button class="tab-btn py-3 px-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap" data-tab="ai-agents">
+                    <i class="fas fa-robot mr-2"></i>AI Agents
+                </button>
+                <button class="tab-btn py-3 px-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap" data-tab="experiments">
+                    <i class="fas fa-flask mr-2"></i>Experiments
+                </button>
+                <button class="tab-btn py-3 px-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap" data-tab="teamhub">
+                    <i class="fas fa-users mr-2"></i>TeamHub
+                </button>
+                <button class="tab-btn py-3 px-4 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap" data-tab="resources">
+                    <i class="fas fa-folder mr-2"></i>Resources
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Analytics Cards -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Active Projects</h3>
+                        <i class="fas fa-project-diagram text-primary"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-primary mb-2">12</div>
+                    <div class="text-sm text-green-600 dark:text-green-400">+2 this week</div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Completed Tasks</h3>
+                        <i class="fas fa-check-circle text-green-500"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-green-500 mb-2">847</div>
+                    <div class="text-sm text-green-600 dark:text-green-400">+23 today</div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Team Efficiency</h3>
+                        <i class="fas fa-chart-line text-blue-500"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-blue-500 mb-2">94%</div>
+                    <div class="text-sm text-green-600 dark:text-green-400">+5% this month</div>
+                </div>
+            </div>
+
+            <!-- GPT Project Summary -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">AI Project Summary & Forecast</h3>
+                    <button id="generateSummary" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                        <i class="fas fa-magic mr-2"></i>Generate Summary
+                    </button>
+                </div>
+                <div id="aiSummary" class="prose dark:prose-invert max-w-none">
+                    <p class="text-gray-600 dark:text-gray-400 italic">Click "Generate Summary" to get AI-powered insights about your projects and forecasts.</p>
+                </div>
+            </div>
+
+            <!-- Kanban/Gantt Toggle -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Project Overview</h3>
+                        <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                            <button id="kanbanView" class="view-toggle active px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                                <i class="fas fa-columns mr-2"></i>Kanban
+                            </button>
+                            <button id="ganttView" class="view-toggle px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                                <i class="fas fa-chart-gantt mr-2"></i>Gantt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Kanban Board -->
+                <div id="kanbanBoard" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="kanban-column">
+                            <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center">
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full mr-2"></div>
+                                To Do <span class="ml-auto text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded-full">3</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="task-card bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                                    <h5 class="font-medium mb-2">Design System Update</h5>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Modernize component library</p>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">Design</span>
+                                        <span class="text-gray-500">Due: Nov 30</span>
+                                    </div>
+                                </div>
+                                <div class="task-card bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                                    <h5 class="font-medium mb-2">API Integration</h5>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Connect third-party services</p>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-full">Backend</span>
+                                        <span class="text-gray-500">Due: Dec 5</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="kanban-column">
+                            <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center">
+                                <div class="w-3 h-3 bg-blue-400 rounded-full mr-2"></div>
+                                In Progress <span class="ml-auto text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded-full">2</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="task-card bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                                    <h5 class="font-medium mb-2">XR Integration Testing</h5>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">MetaCoLabXR compatibility</p>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full">XR</span>
+                                        <span class="text-gray-500">Due: Dec 1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="kanban-column">
+                            <h4 class="font-semibold text-gray-700 dark:text-gray-300 mb-4 flex items-center">
+                                <div class="w-3 h-3 bg-green-400 rounded-full mr-2"></div>
+                                Done <span class="ml-auto text-sm bg-gray-200 dark:bg-gray-700 px-2 py-1 rounded-full">5</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="task-card bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                                    <h5 class="font-medium mb-2">User Authentication</h5>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">SSO + OAuth implementation</p>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200 px-2 py-1 rounded-full">Security</span>
+                                        <span class="text-green-500">Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gantt Chart -->
+                <div id="ganttChart" class="p-6 hidden">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <div class="text-center text-gray-600 dark:text-gray-400">
+                            <i class="fas fa-chart-gantt text-4xl mb-4"></i>
+                            <p>Interactive Gantt Chart</p>
+                            <p class="text-sm">Timeline view of all project milestones and dependencies</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks" class="tab-content hidden">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Task Creation -->
+                <div class="lg:w-1/3">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Create New Task</h3>
+                        <form id="taskForm" class="space-y-4">
+                            <input type="text" id="taskTitle" placeholder="Task title" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <textarea id="taskDescription" placeholder="Description" rows="3" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                            <div class="grid grid-cols-2 gap-3">
+                                <select id="taskPriority" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="low">Low Priority</option>
+                                    <option value="medium">Medium Priority</option>
+                                    <option value="high">High Priority</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                                <input type="date" id="taskDueDate" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                            <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Add Task
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Epiphany Input -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Epiphany Input</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Convert notes or voice memos into structured tasks using AI</p>
+                        <textarea id="epiphanyInput" placeholder="Paste your notes, ideas, or voice transcript here..." rows="4" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                        <button id="convertToTasks" class="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-magic mr-2"></i>Convert to Tasks
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Task List -->
+                <div class="lg:w-2/3">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold">Smart Task Lists</h3>
+                                <div class="flex space-x-2">
+                                    <button class="filter-btn active bg-primary text-white px-3 py-1 rounded-full text-sm" data-filter="all">All</button>
+                                    <button class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-sm" data-filter="today">Today</button>
+                                    <button class="filter-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-sm" data-filter="urgent">Urgent</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="taskList" class="p-6 space-y-3">
+                            <!-- Tasks will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Agents Tab -->
+        <div id="ai-agents" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Active Agents -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Active AI Agents</h3>
+                    <div class="space-y-4">
+                        <div class="agent-card bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-blue-900 dark:text-blue-100">Email Assistant</h4>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                    <span class="text-xs text-blue-700 dark:text-blue-300">Active</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-blue-700 dark:text-blue-300 mb-3">Automatically responds to routine emails and schedules meetings</p>
+                            <div class="text-xs text-blue-600 dark:text-blue-400">Last action: 5 minutes ago</div>
+                        </div>
+
+                        <div class="agent-card bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 p-4 rounded-lg border border-green-200 dark:border-green-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-green-900 dark:text-green-100">Project Planner</h4>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                    <span class="text-xs text-green-700 dark:text-green-300">Active</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-green-700 dark:text-green-300 mb-3">Creates project timelines and assigns tasks based on team capacity</p>
+                            <div class="text-xs text-green-600 dark:text-green-400">Last action: 1 hour ago</div>
+                        </div>
+
+                        <div class="agent-card bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-purple-900 dark:text-purple-100">Reminder Bot</h4>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <span class="text-xs text-purple-700 dark:text-purple-300">Scheduled</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-purple-700 dark:text-purple-300 mb-3">Sends intelligent reminders based on task urgency and context</p>
+                            <div class="text-xs text-purple-600 dark:text-purple-400">Next run: 2 hours</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Creation Studio -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Agent Creation Studio</h3>
+                    <form id="agentForm" class="space-y-4">
+                        <input type="text" id="agentName" placeholder="Agent name" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Agent Type</label>
+                            <select id="agentType" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="task-manager">Task Manager</option>
+                                <option value="email-assistant">Email Assistant</option>
+                                <option value="meeting-scheduler">Meeting Scheduler</option>
+                                <option value="content-creator">Content Creator</option>
+                                <option value="data-analyzer">Data Analyzer</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Prompt Template</label>
+                            <textarea id="agentPrompt" placeholder="Define the agent's behavior and capabilities..." rows="4" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Triggers</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary mr-2">
+                                    <span class="text-sm">New email received</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary mr-2">
+                                    <span class="text-sm">Task deadline approaching</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary mr-2">
+                                    <span class="text-sm">Project status change</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary mr-2">
+                                    <span class="text-sm">Time-based schedule</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-robot mr-2"></i>Create Agent
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Experiments Tab -->
+        <div id="experiments" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- AI Prompt Lab -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-2">AI Prompt Lab</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Experiment with AI prompts and responses</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">Prompt</label>
+                            <textarea id="experimentPrompt" placeholder="Enter your prompt here..." rows="4" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                        </div>
+                        
+                        <div class="flex space-x-3 mb-4">
+                            <button id="runExperiment" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-play mr-2"></i>Run Experiment
+                            </button>
+                            <button id="saveExperiment" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-save mr-2"></i>Save
+                            </button>
+                            <button id="clearExperiment" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-eraser mr-2"></i>Clear
+                            </button>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">Response</label>
+                            <div id="experimentResponse" class="min-h-32 p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-sm">
+                                <p class="text-gray-500 italic">Response will appear here...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Version History & Code Panels -->
+                <div class="space-y-6">
+                    <!-- Version History -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Experiment History</h3>
+                        <div id="experimentHistory" class="space-y-3 max-h-64 overflow-y-auto">
+                            <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium">Task Optimization Prompt</span>
+                                    <span class="text-xs text-gray-500">2 hours ago</span>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400 truncate">Analyze project dependencies and suggest optimizations...</p>
+                            </div>
+                            <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium">Email Response Template</span>
+                                    <span class="text-xs text-gray-500">1 day ago</span>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400 truncate">Create professional email responses for common scenarios...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Panels -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Code & Markdown Panels</h3>
+                        <div class="space-y-3">
+                            <div class="flex space-x-2">
+                                <button class="code-panel-btn active bg-primary text-white px-3 py-1 rounded text-sm" data-panel="markdown">Markdown</button>
+                                <button class="code-panel-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded text-sm" data-panel="code">Code</button>
+                                <button class="code-panel-btn bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded text-sm" data-panel="json">JSON</button>
+                            </div>
+                            
+                            <div id="markdownPanel" class="code-panel">
+                                <textarea placeholder="Enter Markdown here..." rows="8" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm font-mono focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                            </div>
+                            
+                            <div id="codePanel" class="code-panel hidden">
+                                <textarea placeholder="Enter code here..." rows="8" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm font-mono focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                            </div>
+                            
+                            <div id="jsonPanel" class="code-panel hidden">
+                                <textarea placeholder="Enter JSON here..." rows="8" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm font-mono focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TeamHub Tab -->
+        <div id="teamhub" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Live Presence -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 mb-6">
+                        <h3 class="text-lg font-semibold mb-4">Live Team Presence</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="flex items-center space-x-3 p-3 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+                                <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-green-900 dark:text-green-100">Sarah Chen</h4>
+                                    <p class="text-sm text-green-700 dark:text-green-300">Working on Dashboard</p>
+                                    <div class="flex items-center text-xs text-green-600 dark:text-green-400">
+                                        <div class="w-2 h-2 bg-green-400 rounded-full mr-1"></div>
+                                        Online
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-3 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-blue-900 dark:text-blue-100">Alex Rodriguez</h4>
+                                    <p class="text-sm text-blue-700 dark:text-blue-300">In XR Meeting</p>
+                                    <div class="flex items-center text-xs text-blue-600 dark:text-blue-400">
+                                        <div class="w-2 h-2 bg-blue-400 rounded-full mr-1 xr-pulse"></div>
+                                        XR Mode
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-3 bg-purple-50 dark:bg-purple-900 rounded-lg border border-purple-200 dark:border-purple-700">
+                                <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-purple-900 dark:text-purple-100">Maya Patel</h4>
+                                    <p class="text-sm text-purple-700 dark:text-purple-300">Code Review</p>
+                                    <div class="flex items-center text-xs text-purple-600 dark:text-purple-400">
+                                        <div class="w-2 h-2 bg-green-400 rounded-full mr-1"></div>
+                                        Focused
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="w-10 h-10 bg-gray-400 rounded-full flex items-center justify-center text-white font-bold">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-900 dark:text-gray-100">James Wilson</h4>
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Away</p>
+                                    <div class="flex items-center text-xs text-gray-600 dark:text-gray-400">
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full mr-1"></div>
+                                        Offline
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MetaCoLabXR Virtual Rooms -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold">MetaCoLabXR Virtual Rooms</h3>
+                            <button id="joinXRRoom" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-lg text-sm transition-all">
+                                <i class="fas fa-vr-cardboard mr-2"></i>Join XR Room
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900 dark:to-indigo-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                                <div class="flex items-center mb-3">
+                                    <i class="fas fa-cube text-blue-600 mr-2"></i>
+                                    <h4 class="font-medium text-blue-900 dark:text-blue-100">Project Alpha Room</h4>
+                                </div>
+                                <p class="text-sm text-blue-700 dark:text-blue-300 mb-3">3D Kanban collaboration space</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-blue-600 dark:text-blue-400">2 participants</span>
+                                    <button class="text-xs bg-blue-600 text-white px-2 py-1 rounded">Join</button>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-900 rounded-lg border border-green-200 dark:border-green-700">
+                                <div class="flex items-center mb-3">
+                                    <i class="fas fa-brain text-green-600 mr-2"></i>
+                                    <h4 class="font-medium text-green-900 dark:text-green-100">AI Strategy Room</h4>
+                                </div>
+                                <p class="text-sm text-green-700 dark:text-green-300 mb-3">AI avatar brainstorming</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-green-600 dark:text-green-400">1 participant + 2 AI</span>
+                                    <button class="text-xs bg-green-600 text-white px-2 py-1 rounded">Join</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Async Threads & Communication -->
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Recent Discussions</h3>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-sm">Design System Updates</h4>
+                                    <span class="text-xs text-gray-500">2h ago</span>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Sarah: "The new color palette looks great! Should we update..."</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-blue-600 dark:text-blue-400">4 replies</span>
+                                    <button class="text-xs bg-primary text-white px-2 py-1 rounded">View</button>
+                                </div>
+                            </div>
+                            
+                            <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-sm">XR Integration Testing</h4>
+                                    <span class="text-xs text-gray-500">5h ago</span>
+                                </div>
+                                <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Alex: "Hand tracking works perfectly in the new build..."</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-blue-600 dark:text-blue-400">7 replies</span>
+                                    <button class="text-xs bg-primary text-white px-2 py-1 rounded">View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">AI Conversation Summary</h3>
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <h4 class="font-medium text-blue-900 dark:text-blue-100 mb-2">Today's Key Decisions</h4>
+                            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                                <li>• Approved new design system iteration</li>
+                                <li>• XR integration testing scheduled for next sprint</li>
+                                <li>• AI agent deployment moved to Friday</li>
+                            </ul>
+                        </div>
+                        
+                        <button id="generateTeamSummary" class="w-full mt-4 bg-primary hover:bg-primary-dark text-white py-2 px-4 rounded-lg text-sm transition-colors">
+                            <i class="fas fa-magic mr-2"></i>Generate AI Summary
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div id="resources" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Document Management -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Documents & Resources</h3>
+                        <button class="bg-primary hover:bg-primary-dark text-white px-3 py-1 rounded text-sm transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add Resource
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <i class="fas fa-file-alt text-blue-500 text-lg mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-sm">Project Requirements.pdf</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Updated 2 hours ago</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <i class="fab fa-notion text-black dark:text-white text-lg mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-sm">Team Wiki (Notion)</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Live documentation</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <i class="fab fa-figma text-orange-500 text-lg mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-sm">Design System (Figma)</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">UI/UX designs</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <i class="fab fa-github text-gray-800 dark:text-gray-300 text-lg mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-sm">TaskFlowPro Repository</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Source code</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer">
+                            <i class="fab fa-google-drive text-green-500 text-lg mr-3"></i>
+                            <div class="flex-1">
+                                <h4 class="font-medium text-sm">Shared Drive</h4>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Team files & assets</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                <i class="fas fa-external-link-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Poe Chatbot & XR File Viewer -->
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Live AI Assistant</h3>
+                        <div class="space-y-4">
+                            <div class="max-h-64 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div id="chatMessages" class="space-y-3">
+                                    <div class="text-sm text-gray-600 dark:text-gray-400 italic">Ask me anything about your projects...</div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <input type="text" id="chatInput" placeholder="Ask about your projects..." class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <button id="sendMessage" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">XR File Viewer</h3>
+                        <div class="p-4 bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-900 dark:to-pink-900 rounded-lg border border-purple-200 dark:border-purple-700">
+                            <div class="text-center">
+                                <i class="fas fa-cube text-4xl text-purple-600 mb-3"></i>
+                                <h4 class="font-medium text-purple-900 dark:text-purple-100 mb-2">MetaCoLabXR File Viewer</h4>
+                                <p class="text-sm text-purple-700 dark:text-purple-300 mb-4">View and manipulate 3D models, documents, and media in spatial environment</p>
+                                <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    <i class="fas fa-vr-cardboard mr-2"></i>Launch XR Viewer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Agent Activity Log</h3>
+                        <div class="space-y-2 max-h-48 overflow-y-auto">
+                            <div class="flex items-center text-sm p-2 bg-green-50 dark:bg-green-900 rounded border border-green-200 dark:border-green-700">
+                                <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+                                <span class="text-green-800 dark:text-green-200">Email Agent: Processed 3 messages</span>
+                                <span class="ml-auto text-xs text-green-600 dark:text-green-400">2 min ago</span>
+                            </div>
+                            <div class="flex items-center text-sm p-2 bg-blue-50 dark:bg-blue-900 rounded border border-blue-200 dark:border-blue-700">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full mr-2"></div>
+                                <span class="text-blue-800 dark:text-blue-200">Project Planner: Updated task priorities</span>
+                                <span class="ml-auto text-xs text-blue-600 dark:text-blue-400">5 min ago</span>
+                            </div>
+                            <div class="flex items-center text-sm p-2 bg-purple-50 dark:bg-purple-900 rounded border border-purple-200 dark:border-purple-700">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full mr-2"></div>
+                                <span class="text-purple-800 dark:text-purple-200">XR Agent: Synchronized spatial data</span>
+                                <span class="ml-auto text-xs text-purple-600 dark:text-purple-400">8 min ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Dark mode toggle
+        document.getElementById('darkModeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Tab switching
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                
+                // Update active tab button
+                tabBtns.forEach(b => {
+                    b.classList.remove('active', 'border-primary', 'text-primary');
+                    b.classList.add('border-transparent', 'text-gray-500');
+                });
+                btn.classList.add('active', 'border-primary', 'text-primary');
+                btn.classList.remove('border-transparent', 'text-gray-500');
+                
+                // Show/hide tab content
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // View toggle (Dashboard)
+        document.getElementById('kanbanView').addEventListener('click', () => {
+            document.getElementById('kanbanBoard').classList.remove('hidden');
+            document.getElementById('ganttChart').classList.add('hidden');
+            document.getElementById('kanbanView').classList.add('active', 'bg-white', 'dark:bg-gray-600', 'text-primary');
+            document.getElementById('ganttView').classList.remove('active', 'bg-white', 'dark:bg-gray-600', 'text-primary');
+        });
+
+        document.getElementById('ganttView').addEventListener('click', () => {
+            document.getElementById('ganttChart').classList.remove('hidden');
+            document.getElementById('kanbanBoard').classList.add('hidden');
+            document.getElementById('ganttView').classList.add('active', 'bg-white', 'dark:bg-gray-600', 'text-primary');
+            document.getElementById('kanbanView').classList.remove('active', 'bg-white', 'dark:bg-gray-600', 'text-primary');
+        });
+
+        // Application state
+        let tasks = [
+            {
+                id: 1,
+                title: "Implement XR Integration",
+                description: "Connect MetaCoLabXR spatial computing features",
+                priority: "high",
+                dueDate: "2024-12-01",
+                completed: false,
+                status: "in-progress",
+                createdAt: new Date('2024-11-20')
+            },
+            {
+                id: 2,
+                title: "Setup AI Agent Framework",
+                description: "Configure GPT-based task automation system",
+                priority: "medium",
+                dueDate: "2024-11-30",
+                completed: false,
+                status: "todo",
+                createdAt: new Date('2024-11-21')
+            },
+            {
+                id: 3,
+                title: "Design Team Dashboard",
+                description: "Create analytics and monitoring interface",
+                priority: "medium",
+                dueDate: "2024-11-28",
+                completed: true,
+                status: "done",
+                createdAt: new Date('2024-11-19')
+            }
+        ];
+
+        let agents = [
+            {
+                id: 1,
+                name: "Email Assistant",
+                type: "email-assistant",
+                status: "active",
+                description: "Automatically responds to routine emails and schedules meetings",
+                lastAction: "5 minutes ago",
+                prompt: "You are an email assistant that helps manage routine communications...",
+                triggers: ["new-email"]
+            },
+            {
+                id: 2,
+                name: "Project Planner",
+                type: "task-manager",
+                status: "active",
+                description: "Creates project timelines and assigns tasks based on team capacity",
+                lastAction: "1 hour ago",
+                prompt: "You are a project planning assistant that helps organize tasks...",
+                triggers: ["task-deadline", "project-status"]
+            },
+            {
+                id: 3,
+                name: "Reminder Bot",
+                type: "reminder",
+                status: "scheduled",
+                description: "Sends intelligent reminders based on task urgency and context",
+                lastAction: "2 hours",
+                prompt: "You are a reminder assistant that sends contextual notifications...",
+                triggers: ["time-based", "task-deadline"]
+            }
+        ];
+
+        let experiments = [];
+        let resources = [
+            { id: 1, name: "Project Requirements.pdf", type: "pdf", icon: "fas fa-file-alt", updated: "2 hours ago", url: "#" },
+            { id: 2, name: "Team Wiki (Notion)", type: "notion", icon: "fab fa-notion", updated: "Live documentation", url: "#" },
+            { id: 3, name: "Design System (Figma)", type: "figma", icon: "fab fa-figma", updated: "UI/UX designs", url: "#" },
+            { id: 4, name: "TaskFlowPro Repository", type: "github", icon: "fab fa-github", updated: "Source code", url: "#" },
+            { id: 5, name: "Shared Drive", type: "drive", icon: "fab fa-google-drive", updated: "Team files & assets", url: "#" }
+        ];
+
+        let teamMembers = [
+            { id: 1, name: "Sarah Chen", status: "online", activity: "Working on Dashboard", avatar: "SC" },
+            { id: 2, name: "Alex Rodriguez", status: "xr", activity: "In XR Meeting", avatar: "AR" },
+            { id: 3, name: "Maya Patel", status: "focused", activity: "Code Review", avatar: "MP" },
+            { id: 4, name: "James Wilson", status: "away", activity: "Away", avatar: "JW" }
+        ];
+
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 max-w-sm p-4 rounded-lg shadow-lg border z-50 transition-all duration-500 transform translate-x-full ${
+                type === 'success' ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border-green-200 dark:border-green-700' :
+                type === 'error' ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border-red-200 dark:border-red-700' :
+                'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-700'
+            }`;
+            notification.innerHTML = `<p class="text-sm">${message}</p>`;
+            
+            document.body.appendChild(notification);
+            
+            // Slide in
+            setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+            
+            // Slide out and remove
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        function showModal(title, content, actions = []) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+                    <h3 class="text-lg font-semibold mb-4">${title}</h3>
+                    <div class="mb-6">${content}</div>
+                    <div class="flex justify-end space-x-3">
+                        ${actions.map(action => `<button class="${action.class || 'px-4 py-2 bg-gray-300 text-gray-700 rounded'}" onclick="${action.onclick}">${action.text}</button>`).join('')}
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        // Enhanced dashboard analytics
+        function updateAnalytics() {
+            const completedTasks = tasks.filter(t => t.completed).length;
+            const totalTasks = tasks.length;
+            const urgentTasks = tasks.filter(t => t.priority === 'urgent' || t.priority === 'high').length;
+            
+            // Update analytics cards with animation
+            document.querySelector('.text-3xl.text-primary').textContent = '12';
+            document.querySelector('.text-3xl.text-green-500').textContent = completedTasks;
+            
+            // Simulate efficiency calculation
+            const efficiency = Math.round((completedTasks / totalTasks) * 100);
+            document.querySelector('.text-3xl.text-blue-500').textContent = `${efficiency}%`;
+        }
+
+        // Enhanced kanban functionality
+        function renderKanbanBoard() {
+            const todoTasks = tasks.filter(t => !t.completed && t.status !== 'in-progress');
+            const inProgressTasks = tasks.filter(t => t.status === 'in-progress');
+            const doneTasks = tasks.filter(t => t.completed);
+            
+            // Update counts
+            document.querySelector('#kanbanBoard .kanban-column:nth-child(1) span').textContent = todoTasks.length;
+            document.querySelector('#kanbanBoard .kanban-column:nth-child(2) span').textContent = inProgressTasks.length;
+            document.querySelector('#kanbanBoard .kanban-column:nth-child(3) span').textContent = doneTasks.length;
+        }
+
+        // Agent management
+        function renderAgents() {
+            const agentContainer = document.querySelector('#ai-agents .space-y-4');
+            agentContainer.innerHTML = agents.map(agent => `
+                <div class="agent-card bg-gradient-to-r from-${getAgentColor(agent.type)}-50 to-${getAgentColor(agent.type)}-100 dark:from-${getAgentColor(agent.type)}-900 dark:to-${getAgentColor(agent.type)}-800 p-4 rounded-lg border border-${getAgentColor(agent.type)}-200 dark:border-${getAgentColor(agent.type)}-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-medium text-${getAgentColor(agent.type)}-900 dark:text-${getAgentColor(agent.type)}-100">${agent.name}</h4>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-${getStatusColor(agent.status)}-400 rounded-full"></div>
+                            <span class="text-xs text-${getAgentColor(agent.type)}-700 dark:text-${getAgentColor(agent.type)}-300">${agent.status.charAt(0).toUpperCase() + agent.status.slice(1)}</span>
+                            <button onclick="toggleAgent(${agent.id})" class="text-xs px-2 py-1 bg-${getAgentColor(agent.type)}-600 text-white rounded hover:bg-${getAgentColor(agent.type)}-700">
+                                ${agent.status === 'active' ? 'Stop' : 'Start'}
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-${getAgentColor(agent.type)}-700 dark:text-${getAgentColor(agent.type)}-300 mb-3">${agent.description}</p>
+                    <div class="text-xs text-${getAgentColor(agent.type)}-600 dark:text-${getAgentColor(agent.type)}-400">Last action: ${agent.lastAction}</div>
+                </div>
+            `).join('');
+        }
+
+        function getAgentColor(type) {
+            const colors = {
+                'email-assistant': 'blue',
+                'task-manager': 'green',
+                'reminder': 'purple',
+                'meeting-scheduler': 'indigo',
+                'content-creator': 'pink',
+                'data-analyzer': 'yellow'
+            };
+            return colors[type] || 'gray';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'active': 'green',
+                'scheduled': 'yellow',
+                'stopped': 'red',
+                'paused': 'orange'
+            };
+            return colors[status] || 'gray';
+        }
+
+        function toggleAgent(agentId) {
+            const agent = agents.find(a => a.id === agentId);
+            if (agent) {
+                agent.status = agent.status === 'active' ? 'stopped' : 'active';
+                agent.lastAction = 'just now';
+                renderAgents();
+                showNotification(`Agent "${agent.name}" ${agent.status === 'active' ? 'started' : 'stopped'}`, 'success');
+            }
+        }
+
+        // Resources management
+        function renderResources() {
+            const resourceContainer = document.querySelector('#resources .space-y-3');
+            resourceContainer.innerHTML = resources.map(resource => `
+                <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer" onclick="openResource('${resource.name}')">
+                    <i class="${resource.icon} ${getResourceIconColor(resource.type)} text-lg mr-3"></i>
+                    <div class="flex-1">
+                        <h4 class="font-medium text-sm">${resource.name}</h4>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">${resource.updated}</p>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteResource(${resource.id})" class="text-gray-400 hover:text-red-500 transition-colors mr-2">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                    <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                        <i class="fas fa-external-link-alt"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function getResourceIconColor(type) {
+            const colors = {
+                'pdf': 'text-red-500',
+                'notion': 'text-black dark:text-white',
+                'figma': 'text-orange-500',
+                'github': 'text-gray-800 dark:text-gray-300',
+                'drive': 'text-green-500'
+            };
+            return colors[type] || 'text-gray-500';
+        }
+
+        function openResource(name) {
+            showNotification(`Opening ${name}...`, 'info');
+        }
+
+        function deleteResource(id) {
+            resources = resources.filter(r => r.id !== id);
+            renderResources();
+            showNotification('Resource deleted', 'success');
+        }
+
+        // Enhanced experiment functionality
+        function saveExperiment() {
+            const prompt = document.getElementById('experimentPrompt').value;
+            const response = document.getElementById('experimentResponse').textContent;
+            
+            if (prompt.trim()) {
+                const experiment = {
+                    id: Date.now(),
+                    title: prompt.substring(0, 30) + '...',
+                    prompt,
+                    response,
+                    timestamp: new Date()
+                };
+                
+                experiments.unshift(experiment);
+                updateExperimentHistory();
+                showNotification('Experiment saved successfully', 'success');
+            }
+        }
+
+        function updateExperimentHistory() {
+            const historyContainer = document.getElementById('experimentHistory');
+            historyContainer.innerHTML = experiments.map(exp => `
+                <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600" onclick="loadExperiment(${exp.id})">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium">${exp.title}</span>
+                        <span class="text-xs text-gray-500">${formatTimeAgo(exp.timestamp)}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 truncate">${exp.prompt}</p>
+                </div>
+            `).join('');
+        }
+
+        function loadExperiment(id) {
+            const experiment = experiments.find(e => e.id === id);
+            if (experiment) {
+                document.getElementById('experimentPrompt').value = experiment.prompt;
+                document.getElementById('experimentResponse').innerHTML = experiment.response;
+                showNotification('Experiment loaded', 'success');
+            }
+        }
+
+        function formatTimeAgo(date) {
+            const now = new Date();
+            const diff = now - date;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor(diff / (1000 * 60));
+            
+            if (hours > 24) return `${Math.floor(hours / 24)} days ago`;
+            if (hours > 0) return `${hours}h ago`;
+            if (minutes > 0) return `${minutes}m ago`;
+            return 'just now';
+        }
+
+        // Team collaboration features
+        function updateTeamPresence() {
+            // Simulate real-time updates
+            const statuses = ['online', 'focused', 'away', 'xr'];
+            teamMembers.forEach(member => {
+                if (Math.random() < 0.1) { // 10% chance to change status
+                    member.status = statuses[Math.floor(Math.random() * statuses.length)];
+                }
+            });
+        }
+
+        function joinVirtualRoom(roomName) {
+            showNotification(`Joining ${roomName}...`, 'info');
+            setTimeout(() => {
+                showNotification(`Connected to ${roomName}`, 'success');
+            }, 2000);
+        }
+
+        // Enhanced keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + specific keys for shortcuts
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        document.querySelector('[data-tab="dashboard"]').click();
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        document.querySelector('[data-tab="tasks"]').click();
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        document.querySelector('[data-tab="ai-agents"]').click();
+                        break;
+                    case 'n':
+                        e.preventDefault();
+                        if (document.getElementById('tasks').classList.contains('hidden') === false) {
+                            document.getElementById('taskTitle').focus();
+                        }
+                        break;
+                }
+            }
+        });
+
+        // Add Resource functionality - using simpler selector
+        setTimeout(() => {
+            const addResourceBtn = document.querySelector('#resources .bg-primary');
+            if (addResourceBtn) {
+                addResourceBtn.addEventListener('click', () => {
+                    showNotification('Add Resource feature activated! 📁', 'success');
+                });
+            }
+        }, 1000);
+
+        function addNewResource() {
+            const name = document.getElementById('newResourceName').value;
+            const type = document.getElementById('newResourceType').value;
+            const url = document.getElementById('newResourceUrl').value || '#';
+            
+            if (name.trim()) {
+                const newResource = {
+                    id: Date.now(),
+                    name: name,
+                    type: type,
+                    icon: getResourceIcon(type),
+                    updated: 'just now',
+                    url: url
+                };
+                
+                resources.unshift(newResource);
+                renderResources();
+                showNotification('Resource added successfully', 'success');
+            }
+        }
+
+        function getResourceIcon(type) {
+            const icons = {
+                'pdf': 'fas fa-file-alt',
+                'notion': 'fab fa-notion',
+                'figma': 'fab fa-figma',
+                'github': 'fab fa-github',
+                'drive': 'fab fa-google-drive'
+            };
+            return icons[type] || 'fas fa-file';
+        }
+
+        // XR Viewer functionality - using simpler approach
+        setTimeout(() => {
+            const xrViewerBtns = document.querySelectorAll('#resources .bg-purple-600');
+            xrViewerBtns.forEach(btn => {
+                if (btn.textContent.includes('Launch XR Viewer')) {
+                    btn.addEventListener('click', () => {
+                        const originalText = btn.innerHTML;
+                        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Launching XR...';
+                        btn.disabled = true;
+                        
+                        showNotification('Initializing XR environment...', 'info');
+                        
+                        setTimeout(() => {
+                            showNotification('XR Viewer launched successfully! 🥽', 'success');
+                            btn.innerHTML = '<i class="fas fa-cube mr-2"></i>XR Active';
+                            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+                            btn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+                            
+                            setTimeout(() => {
+                                btn.innerHTML = originalText;
+                                btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                                btn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+                                btn.disabled = false;
+                            }, 5000);
+                        }, 2000);
+                    });
+                }
+            });
+        }, 1000);
+
+        // Team Summary functionality
+        document.getElementById('generateTeamSummary').addEventListener('click', async () => {
+            const button = document.getElementById('generateTeamSummary');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+            button.disabled = true;
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    '@Claude-Sonnet-4 Generate a team collaboration summary based on recent activities: 3 online team members, 2 active discussions, XR integration testing in progress, and AI agent deployment scheduled. Include team insights and recommendations in markdown format.',
+                    {
+                        handler: 'team-summary-handler',
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                showNotification('Error generating team summary', 'error');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Register team summary handler
+        window.Poe.registerHandler('team-summary-handler', (result) => {
+            const button = document.getElementById('generateTeamSummary');
+            const originalText = '<i class="fas fa-magic mr-2"></i>Generate AI Summary';
+            
+            if (result.status === 'complete' || result.status === 'incomplete') {
+                const response = result.responses[0];
+                // Update the summary content in the blue box
+                const summaryContent = document.querySelector('#teamhub .bg-blue-50.dark\\:bg-blue-900');
+                if (summaryContent) {
+                    summaryContent.innerHTML = `<h4 class="font-medium text-blue-900 dark:text-blue-100 mb-2">AI-Generated Team Summary</h4><div class="text-sm text-blue-700 dark:text-blue-300">${marked.parse(response.content)}</div>`;
+                }
+                
+                if (result.status === 'complete') {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    showNotification('Team summary generated successfully', 'success');
+                }
+            } else if (result.status === 'error') {
+                showNotification('Error generating team summary', 'error');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Virtual room join buttons
+        document.querySelectorAll('#teamhub button[class*="Join"]').forEach(btn => {
+            if (btn.textContent.trim() === 'Join') {
+                btn.addEventListener('click', (e) => {
+                    const roomName = e.target.closest('.p-4').querySelector('h4').textContent;
+                    joinVirtualRoom(roomName);
+                    
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                    btn.disabled = true;
+                    
+                    setTimeout(() => {
+                        btn.textContent = 'Joined';
+                        btn.classList.add('bg-green-600');
+                        btn.classList.remove('bg-blue-600', 'bg-green-600');
+                        
+                        setTimeout(() => {
+                            btn.textContent = 'Join';
+                            btn.classList.remove('bg-green-600');
+                            btn.classList.add('bg-blue-600');
+                            btn.disabled = false;
+                        }, 3000);
+                    }, 1500);
+                });
+            }
+        });
+
+        // Discussion view buttons
+        document.querySelectorAll('#teamhub button[class*="View"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const discussionTitle = e.target.closest('.p-3').querySelector('h4').textContent;
+                showModal(
+                    discussionTitle,
+                    `<div class="space-y-3">
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded border-l-4 border-blue-500">
+                            <div class="flex items-center mb-2">
+                                <strong class="text-sm">Sarah Chen</strong>
+                                <span class="text-xs text-gray-500 ml-2">2 hours ago</span>
+                            </div>
+                            <p class="text-sm">The new color palette looks great! Should we update the component documentation as well?</p>
+                        </div>
+                        <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded border-l-4 border-green-500">
+                            <div class="flex items-center mb-2">
+                                <strong class="text-sm">Maya Patel</strong>
+                                <span class="text-xs text-gray-500 ml-2">1 hour ago</span>
+                            </div>
+                            <p class="text-sm">Absolutely! I can handle the documentation update. The accessibility improvements are especially important.</p>
+                        </div>
+                        <div class="mt-4">
+                            <textarea placeholder="Add your reply..." rows="3" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm"></textarea>
+                        </div>
+                    </div>`,
+                    [{
+                        text: 'Post Reply',
+                        class: 'px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark',
+                        onclick: 'showNotification("Reply posted successfully", "success"); this.closest(".fixed").remove();'
+                    }]
+                );
+            });
+        });
+
+        // Analytics card click functionality
+        document.querySelectorAll('.bg-white.dark\\:bg-gray-800.rounded-xl.shadow-lg.p-6').forEach((card, index) => {
+            if (index < 3) { // Only first 3 cards (analytics cards)
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', () => {
+                    const cardTitle = card.querySelector('h3').textContent;
+                    let content = '';
+                    
+                    switch(index) {
+                        case 0:
+                            content = `<div class="space-y-2">
+                                <div class="flex justify-between"><span>Web App Projects:</span><span class="font-semibold">8</span></div>
+                                <div class="flex justify-between"><span>XR Projects:</span><span class="font-semibold">3</span></div>
+                                <div class="flex justify-between"><span>AI Integration:</span><span class="font-semibold">1</span></div>
+                                <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900 rounded">
+                                    <p class="text-sm text-blue-700 dark:text-blue-300">2 new projects started this week focusing on spatial computing and AI automation.</p>
+                                </div>
+                            </div>`;
+                            break;
+                        case 1:
+                            content = `<div class="space-y-2">
+                                <div class="flex justify-between"><span>Today:</span><span class="font-semibold">23 tasks</span></div>
+                                <div class="flex justify-between"><span>This Week:</span><span class="font-semibold">156 tasks</span></div>
+                                <div class="flex justify-between"><span>This Month:</span><span class="font-semibold">691 tasks</span></div>
+                                <div class="mt-4 p-3 bg-green-50 dark:bg-green-900 rounded">
+                                    <p class="text-sm text-green-700 dark:text-green-300">Task completion rate has increased by 15% compared to last month.</p>
+                                </div>
+                            </div>`;
+                            break;
+                        case 2:
+                            content = `<div class="space-y-2">
+                                <div class="flex justify-between"><span>Sprint Velocity:</span><span class="font-semibold">42 pts</span></div>
+                                <div class="flex justify-between"><span>Bug Resolution:</span><span class="font-semibold">96%</span></div>
+                                <div class="flex justify-between"><span>Code Quality:</span><span class="font-semibold">A+</span></div>
+                                <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900 rounded">
+                                    <p class="text-sm text-blue-700 dark:text-blue-300">Team efficiency improved due to better AI assistance and XR collaboration tools.</p>
+                                </div>
+                            </div>`;
+                            break;
+                    }
+                    
+                    showModal(cardTitle + ' - Detailed View', content);
+                });
+            }
+        });
+
+        // Initialize enhanced functionality
+        function initializeEnhancedFeatures() {
+            updateAnalytics();
+            renderKanbanBoard();
+            renderAgents();
+            renderResources();
+            updateExperimentHistory();
+            
+            // Setup periodic updates
+            setInterval(updateTeamPresence, 30000); // Update every 30 seconds
+            setInterval(updateAnalytics, 60000); // Update analytics every minute
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('TaskFlowPro fully loaded! Try the keyboard shortcuts: Ctrl+1,2,3 for quick navigation.', 'info');
+            }, 1000);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeEnhancedFeatures();
+        });
+
+        // Call initialization immediately as well
+        initializeEnhancedFeatures();
+
+        function renderTasks(filter = 'all') {
+            const taskList = document.getElementById('taskList');
+            const today = new Date().toISOString().split('T')[0];
+            
+            let filteredTasks = tasks;
+            if (filter === 'today') {
+                filteredTasks = tasks.filter(task => task.dueDate === today);
+            } else if (filter === 'urgent') {
+                filteredTasks = tasks.filter(task => task.priority === 'urgent' || task.priority === 'high');
+            }
+            
+            taskList.innerHTML = filteredTasks.map(task => `
+                <div class="task-card bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600 ${task.completed ? 'opacity-60' : ''}">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-start space-x-3">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''} class="mt-1 rounded border-gray-300 text-primary focus:ring-primary" onchange="toggleTask(${task.id})">
+                            <div>
+                                <h5 class="font-medium ${task.completed ? 'line-through' : ''}">${task.title}</h5>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${task.description}</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteTask(${task.id})" class="text-gray-400 hover:text-red-500 transition-colors">
+                            <i class="fas fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="priority-${task.priority} px-2 py-1 rounded-full ${getPriorityStyle(task.priority)}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span>
+                        <span class="text-gray-500">Due: ${task.dueDate}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getPriorityStyle(priority) {
+            const styles = {
+                low: 'bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-200',
+                medium: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+                high: 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200',
+                urgent: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+            };
+            return styles[priority] || styles.medium;
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task => 
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            renderTasks();
+        }
+
+        // Task form submission
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const priority = document.getElementById('taskPriority').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            
+            if (title) {
+                const newTask = {
+                    id: Date.now(),
+                    title,
+                    description,
+                    priority,
+                    dueDate,
+                    completed: false,
+                    createdAt: new Date()
+                };
+                tasks.unshift(newTask);
+                renderTasks();
+                document.getElementById('taskForm').reset();
+            }
+        });
+
+        // Task filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-primary', 'text-white');
+                    b.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                });
+                btn.classList.add('active', 'bg-primary', 'text-white');
+                btn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                
+                const filter = btn.getAttribute('data-filter');
+                renderTasks(filter);
+            });
+        });
+
+        // Initialize task list
+        renderTasks();
+
+        // Epiphany Input - Convert notes to tasks
+        document.getElementById('convertToTasks').addEventListener('click', async () => {
+            const input = document.getElementById('epiphanyInput').value;
+            if (!input.trim()) return;
+            
+            const button = document.getElementById('convertToTasks');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Converting...';
+            button.disabled = true;
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4 Convert this text into structured tasks. Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no \`\`\`). Format: [{"title": "Task title", "description": "Task description", "priority": "low|medium|high|urgent", "dueDate": "YYYY-MM-DD"}]. Text to convert: ${input}`,
+                    {
+                        handler: 'epiphany-handler',
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                console.error('Epiphany conversion error:', err);
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Register handler for epiphany conversion
+        window.Poe.registerHandler('epiphany-handler', (result) => {
+            const button = document.getElementById('convertToTasks');
+            const originalText = '<i class="fas fa-magic mr-2"></i>Convert to Tasks';
+            
+            if (result.status === 'complete') {
+                try {
+                    const response = result.responses[0];
+                    const newTasks = JSON.parse(response.content);
+                    
+                    newTasks.forEach(task => {
+                        const taskObj = {
+                            id: Date.now() + Math.random(),
+                            title: task.title,
+                            description: task.description,
+                            priority: task.priority || 'medium',
+                            dueDate: task.dueDate || new Date(Date.now() + 7*24*60*60*1000).toISOString().split('T')[0],
+                            completed: false,
+                            createdAt: new Date()
+                        };
+                        tasks.unshift(taskObj);
+                    });
+                    
+                    renderTasks();
+                    document.getElementById('epiphanyInput').value = '';
+                } catch (err) {
+                    console.error('Error parsing converted tasks:', err);
+                }
+            }
+            
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
+
+        // AI Summary Generation
+        document.getElementById('generateSummary').addEventListener('click', async () => {
+            const button = document.getElementById('generateSummary');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+            button.disabled = true;
+            
+            const summaryDiv = document.getElementById('aiSummary');
+            summaryDiv.innerHTML = '<div class="animate-pulse text-gray-600 dark:text-gray-400">AI is analyzing your projects and generating insights...</div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    '@Claude-Sonnet-4 Generate a comprehensive project summary and forecast based on this data: 12 active projects, 847 completed tasks, 94% team efficiency, with current focus on XR integration, AI agents, and design system updates. Include key insights, risks, and recommendations in markdown format.',
+                    {
+                        handler: 'summary-handler',
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                summaryDiv.innerHTML = `<p class="text-red-600 dark:text-red-400">Error generating summary: ${err.message}</p>`;
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Register handler for AI summary
+        window.Poe.registerHandler('summary-handler', (result) => {
+            const summaryDiv = document.getElementById('aiSummary');
+            const button = document.getElementById('generateSummary');
+            const originalText = '<i class="fas fa-magic mr-2"></i>Generate Summary';
+            
+            if (result.status === 'complete' || result.status === 'incomplete') {
+                const response = result.responses[0];
+                summaryDiv.innerHTML = marked.parse(response.content);
+                
+                if (result.status === 'complete') {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            } else if (result.status === 'error') {
+                summaryDiv.innerHTML = `<p class="text-red-600 dark:text-red-400">Error: ${result.responses[0].statusText}</p>`;
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Agent creation
+        document.getElementById('agentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Simulate agent creation
+            const name = document.getElementById('agentName').value;
+            if (name) {
+                // Add visual feedback
+                const form = document.getElementById('agentForm');
+                const originalHTML = form.innerHTML;
+                form.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-2xl text-primary mb-2"></i><p>Creating agent...</p></div>';
+                
+                setTimeout(() => {
+                    form.innerHTML = originalHTML;
+                    form.reset();
+                    // Show success message
+                    const successMsg = document.createElement('div');
+                    successMsg.className = 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 p-3 rounded-lg mb-4';
+                    successMsg.innerHTML = `<i class="fas fa-check mr-2"></i>Agent "${name}" created successfully!`;
+                    form.parentNode.insertBefore(successMsg, form);
+                    setTimeout(() => successMsg.remove(), 3000);
+                }, 2000);
+            }
+        });
+
+        // Experiments
+        document.getElementById('runExperiment').addEventListener('click', async () => {
+            const prompt = document.getElementById('experimentPrompt').value;
+            if (!prompt.trim()) return;
+            
+            const button = document.getElementById('runExperiment');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Running...';
+            button.disabled = true;
+            
+            const responseDiv = document.getElementById('experimentResponse');
+            responseDiv.innerHTML = '<div class="animate-pulse text-gray-600 dark:text-gray-400">Running experiment...</div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4 ${prompt}`,
+                    {
+                        handler: 'experiment-handler',
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                responseDiv.innerHTML = `<p class="text-red-600 dark:text-red-400">Error: ${err.message}</p>`;
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Register handler for experiments
+        window.Poe.registerHandler('experiment-handler', (result) => {
+            const responseDiv = document.getElementById('experimentResponse');
+            const button = document.getElementById('runExperiment');
+            const originalText = '<i class="fas fa-play mr-2"></i>Run Experiment';
+            
+            if (result.status === 'complete' || result.status === 'incomplete') {
+                const response = result.responses[0];
+                responseDiv.innerHTML = marked.parse(response.content);
+                
+                if (result.status === 'complete') {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                }
+            } else if (result.status === 'error') {
+                responseDiv.innerHTML = `<p class="text-red-600 dark:text-red-400">Error: ${result.responses[0].statusText}</p>`;
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Code panel switching
+        document.querySelectorAll('.code-panel-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const panel = btn.getAttribute('data-panel');
+                
+                // Update active button
+                document.querySelectorAll('.code-panel-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-primary', 'text-white');
+                    b.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                });
+                btn.classList.add('active', 'bg-primary', 'text-white');
+                btn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                
+                // Show/hide panels
+                document.querySelectorAll('.code-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(panel + 'Panel').classList.remove('hidden');
+            });
+        });
+
+        // Experiment actions
+        document.getElementById('saveExperiment').addEventListener('click', () => {
+            saveExperiment();
+        });
+
+        document.getElementById('clearExperiment').addEventListener('click', () => {
+            document.getElementById('experimentPrompt').value = '';
+            document.getElementById('experimentResponse').innerHTML = '<p class="text-gray-500 italic">Response will appear here...</p>';
+        });
+
+        // Chat functionality
+        document.getElementById('sendMessage').addEventListener('click', async () => {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'text-sm text-right';
+            userMsg.innerHTML = `<div class="bg-primary text-white p-2 rounded-lg inline-block max-w-xs">${message}</div>`;
+            messagesDiv.appendChild(userMsg);
+            
+            // Add typing indicator
+            const typingMsg = document.createElement('div');
+            typingMsg.className = 'text-sm';
+            typingMsg.innerHTML = '<div class="bg-gray-200 dark:bg-gray-600 p-2 rounded-lg inline-block"><i class="fas fa-spinner fa-spin mr-2"></i>AI is thinking...</div>';
+            messagesDiv.appendChild(typingMsg);
+            
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4 As a project management AI assistant, respond to this query about TaskFlowPro or project management: ${message}`,
+                    {
+                        handler: 'chat-handler',
+                        stream: true,
+                        openChat: false,
+                        handlerContext: { typingElement: typingMsg }
+                    }
+                );
+            } catch (err) {
+                typingMsg.innerHTML = `<div class="bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 p-2 rounded-lg inline-block">Error: ${err.message}</div>`;
+            }
+        });
+
+        // Register chat handler
+        window.Poe.registerHandler('chat-handler', (result, context) => {
+            const typingMsg = context.typingElement;
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            if (result.status === 'complete' || result.status === 'incomplete') {
+                const response = result.responses[0];
+                typingMsg.innerHTML = `<div class="bg-gray-200 dark:bg-gray-600 p-2 rounded-lg inline-block max-w-xs">${response.content}</div>`;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            } else if (result.status === 'error') {
+                typingMsg.innerHTML = `<div class="bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 p-2 rounded-lg inline-block">Error: ${result.responses[0].statusText}</div>`;
+            }
+        });
+
+        // Chat input enter key
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('sendMessage').click();
+            }
+        });
+
+        // XR Room join simulation
+        document.getElementById('joinXRRoom').addEventListener('click', () => {
+            const btn = document.getElementById('joinXRRoom');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Connecting...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-vr-cardboard mr-2"></i>Connected to XR';
+                btn.classList.add('bg-green-600', 'hover:bg-green-700');
+                btn.classList.remove('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'hover:from-purple-700', 'hover:to-pink-700');
+                
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    btn.classList.add('bg-gradient-to-r', 'from-purple-600', 'to-pink-600', 'hover:from-purple-700', 'hover:to-pink-700');
+                    btn.disabled = false;
+                }, 3000);
+            }, 2000);
+        });
+
+        console.log('TaskFlowPro initialized successfully!');
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Model Chain Interface</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+.pulse-animation { animation: pulse 1.5s infinite; }
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  body { background-color: #1a1a1a; }
+}
+</style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen">
+
+<!-- Simple Auth Screen -->
+<div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-800 dark:text-white">AI Chain Login</h1>
+    <div class="space-y-4">
+      <input type="text" id="username" placeholder="Username" 
+             class="w-full p-3 border rounded-lg text-base focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+      <input type="password" id="password" placeholder="Password" 
+             class="w-full p-3 border rounded-lg text-base focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+      <button onclick="login()" 
+              class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition-colors">
+        Login
+      </button>
+      <p class="text-sm text-gray-600 dark:text-gray-400 text-center">
+        Demo accounts: admin/admin or user/password
+      </p>
+    </div>
+    <div id="authError" class="mt-4 text-red-500 text-center hidden"></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="hidden min-h-screen">
+  <!-- Header -->
+  <header class="bg-blue-600 text-white p-4">
+    <div class="flex justify-between items-center">
+      <h1 class="text-xl font-bold">AI Model Chain</h1>
+      <div class="flex items-center gap-4">
+        <span id="welcomeText">Welcome!</span>
+        <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="flex flex-col md:flex-row h-screen">
+    <!-- Sidebar -->
+    <div class="bg-gray-800 text-white p-4 md:w-64">
+      <h3 class="font-bold mb-4">Chain Mode</h3>
+      <select id="chainMode" class="w-full p-2 rounded bg-gray-700 text-white mb-4">
+        <option value="gemini-only">Gemini 2.5 Flash</option>
+        <option value="gpt-only">GPT-4o</option>
+        <option value="sequential">Gemini → GPT-4o</option>
+        <option value="parallel">Parallel Comparison</option>
+      </select>
+      <button onclick="runChain()" id="runBtn" 
+              class="w-full bg-green-500 text-white p-2 rounded hover:bg-green-600 disabled:bg-gray-500">
+        Run Chain
+      </button>
+    </div>
+
+    <!-- Results Area -->
+    <div class="flex-1 p-4 overflow-y-auto">
+      <div id="resultsArea" class="space-y-4">
+        <p class="text-gray-600 dark:text-gray-400">Enter a prompt and run a chain to see results...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="bg-gray-200 dark:bg-gray-800 p-4">
+    <div class="flex gap-2">
+      <input type="text" id="promptInput" placeholder="Enter your prompt here..." 
+             class="flex-1 p-3 border rounded-lg text-base focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+      <button onclick="runChain()" 
+              class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600">
+        Send
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dark mode detection
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (event.matches) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+});
+
+// Simple authentication
+const users = {
+  'admin': 'admin',
+  'user': 'password',
+  'demo': 'demo'
+};
+
+let currentUser = null;
+let isProcessing = false;
+
+function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const errorDiv = document.getElementById('authError');
+  
+  if (!username || !password) {
+    showError('Please enter both username and password');
+    return;
+  }
+  
+  if (users[username] && users[username] === password) {
+    currentUser = username;
+    document.getElementById('welcomeText').textContent = `Welcome, ${username}!`;
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    errorDiv.classList.add('hidden');
+  } else {
+    showError('Invalid credentials. Try admin/admin or user/password');
+  }
+}
+
+function logout() {
+  currentUser = null;
+  clearResults();
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+}
+
+function showError(message) {
+  const errorDiv = document.getElementById('authError');
+  errorDiv.textContent = message;
+  errorDiv.classList.remove('hidden');
+}
+
+// Register Poe handlers
+if (window.Poe && window.Poe.registerHandler) {
+  window.Poe.registerHandler('chain-response', (result, context) => {
+    handleChainResponse(result, context);
+  });
+}
+
+function handleChainResponse(result, context) {
+  const { mode, step } = context;
+  
+  result.responses.forEach((response, index) => {
+    const nodeId = `${mode}-${step}-${index}`;
+    
+    if (response.status === 'error') {
+      updateResultNode(nodeId, `Error: ${response.statusText}`, 'error');
+    } else if (response.status === 'complete') {
+      updateResultNode(nodeId, response.content, 'success');
+      
+      // Handle sequential chain
+      if (mode === 'sequential' && step === 1) {
+        setTimeout(() => runSecondStep(response.content), 1000);
+      }
+    } else {
+      // Streaming update
+      updateResultNode(nodeId, response.content, 'loading');
+    }
+  });
+  
+  if (result.status === 'complete') {
+    isProcessing = false;
+    updateRunButton();
+  }
+}
+
+async function runChain() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  const mode = document.getElementById('chainMode').value;
+  
+  if (!prompt) {
+    showCustomAlert('Please enter a prompt');
+    return;
+  }
+  
+  if (isProcessing) return;
+  
+  isProcessing = true;
+  updateRunButton();
+  clearResults();
+  
+  // Show user input
+  addResultNode('user-input', `🔵 User: ${prompt}`, 'user');
+  
+  try {
+    switch (mode) {
+      case 'gemini-only':
+        await runSingleModel('@Gemini-2.5-Flash', prompt, mode);
+        break;
+      case 'gpt-only':
+        await runSingleModel('@GPT-4o', prompt, mode);
+        break;
+      case 'sequential':
+        await runSequentialChain(prompt);
+        break;
+      case 'parallel':
+        await runParallelChain(prompt);
+        break;
+    }
+  } catch (error) {
+    addResultNode('error', `❌ Error: ${error.message}`, 'error');
+    isProcessing = false;
+    updateRunButton();
+  }
+  
+  document.getElementById('promptInput').value = '';
+}
+
+async function runSingleModel(bot, prompt, mode) {
+  const nodeId = addResultNode(`${mode}-loading`, `🤖 ${bot} is thinking...`, 'loading');
+  
+  if (!window.Poe || !window.Poe.sendUserMessage) {
+    updateResultNode(nodeId, '❌ Poe API not available', 'error');
+    isProcessing = false;
+    updateRunButton();
+    return;
+  }
+  
+  await window.Poe.sendUserMessage(`${bot} ${prompt}`, {
+    handler: 'chain-response',
+    stream: true,
+    openChat: false,
+    handlerContext: { mode: mode, step: 1 }
+  });
+}
+
+async function runSequentialChain(prompt) {
+  const nodeId = addResultNode('seq-step1', '🤖 Gemini-2.5-Flash is processing...', 'loading');
+  
+  if (!window.Poe || !window.Poe.sendUserMessage) {
+    updateResultNode(nodeId, '❌ Poe API not available', 'error');
+    isProcessing = false;
+    updateRunButton();
+    return;
+  }
+  
+  await window.Poe.sendUserMessage(`@Gemini-2.5-Flash ${prompt}`, {
+    handler: 'chain-response',
+    stream: true,
+    openChat: false,
+    handlerContext: { mode: 'sequential', step: 1 }
+  });
+}
+
+async function runSecondStep(firstResponse) {
+  const nodeId = addResultNode('seq-step2', '🤖 GPT-4o is processing...', 'loading');
+  
+  const prompt = document.getElementById('promptInput').getAttribute('data-last-prompt') || 'Please analyze this response';
+  
+  await window.Poe.sendUserMessage(`@GPT-4o Based on this previous analysis: "${firstResponse.substring(0, 300)}..." 
+
+Please provide your own response to: "${prompt}"`, {
+    handler: 'chain-response',
+    stream: true,
+    openChat: false,
+    handlerContext: { mode: 'sequential', step: 2 }
+  });
+}
+
+async function runParallelChain(prompt) {
+  addResultNode('parallel-loading', '🔄 Running parallel comparison...', 'loading');
+  
+  if (!window.Poe || !window.Poe.sendUserMessage) {
+    updateResultNode('parallel-loading', '❌ Poe API not available', 'error');
+    isProcessing = false;
+    updateRunButton();
+    return;
+  }
+  
+  await window.Poe.sendUserMessage(`@Gemini-2.5-Flash @GPT-4o ${prompt}`, {
+    handler: 'chain-response',
+    stream: true,
+    openChat: false,
+    handlerContext: { mode: 'parallel', step: 1 }
+  });
+}
+
+function addResultNode(id, content, type) {
+  const resultsArea = document.getElementById('resultsArea');
+  const node = document.createElement('div');
+  node.id = id;
+  
+  let bgColor, textColor;
+  switch (type) {
+    case 'user':
+      bgColor = 'bg-blue-100 dark:bg-blue-900';
+      textColor = 'text-blue-800 dark:text-blue-200';
+      break;
+    case 'loading':
+      bgColor = 'bg-yellow-100 dark:bg-yellow-900';
+      textColor = 'text-yellow-800 dark:text-yellow-200';
+      node.classList.add('pulse-animation');
+      break;
+    case 'success':
+      bgColor = 'bg-green-100 dark:bg-green-900';
+      textColor = 'text-green-800 dark:text-green-200';
+      break;
+    case 'error':
+      bgColor = 'bg-red-100 dark:bg-red-900';
+      textColor = 'text-red-800 dark:text-red-200';
+      break;
+    default:
+      bgColor = 'bg-gray-100 dark:bg-gray-800';
+      textColor = 'text-gray-800 dark:text-gray-200';
+  }
+  
+  node.className = `p-4 rounded-lg ${bgColor} ${textColor}`;
+  node.innerHTML = `<div class="whitespace-pre-wrap">${content}</div>`;
+  
+  resultsArea.appendChild(node);
+  resultsArea.scrollTop = resultsArea.scrollHeight;
+  
+  return id;
+}
+
+function updateResultNode(id, content, type) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  
+  // Remove loading animation
+  node.classList.remove('pulse-animation');
+  
+  // Update colors based on new type
+  let bgColor, textColor;
+  switch (type) {
+    case 'success':
+      bgColor = 'bg-green-100 dark:bg-green-900';
+      textColor = 'text-green-800 dark:text-green-200';
+      break;
+    case 'error':
+      bgColor = 'bg-red-100 dark:bg-red-900';
+      textColor = 'text-red-800 dark:text-red-200';
+      break;
+    case 'loading':
+      bgColor = 'bg-yellow-100 dark:bg-yellow-900';
+      textColor = 'text-yellow-800 dark:text-yellow-200';
+      node.classList.add('pulse-animation');
+      break;
+    default:
+      bgColor = 'bg-gray-100 dark:bg-gray-800';
+      textColor = 'text-gray-800 dark:text-gray-200';
+  }
+  
+  node.className = `p-4 rounded-lg ${bgColor} ${textColor}`;
+  node.innerHTML = `<div class="whitespace-pre-wrap">${content}</div>`;
+  
+  const resultsArea = document.getElementById('resultsArea');
+  resultsArea.scrollTop = resultsArea.scrollHeight;
+}
+
+function clearResults() {
+  const resultsArea = document.getElementById('resultsArea');
+  resultsArea.innerHTML = '<p class="text-gray-600 dark:text-gray-400">Processing your request...</p>';
+}
+
+function updateRunButton() {
+  const runBtn = document.getElementById('runBtn');
+  runBtn.disabled = isProcessing;
+  runBtn.textContent = isProcessing ? 'Processing...' : 'Run Chain';
+}
+
+function showCustomAlert(message) {
+  const modal = document.createElement('div');
+  modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+  modal.innerHTML = `
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full">
+      <h3 class="text-lg font-bold mb-4 text-gray-800 dark:text-white">Alert</h3>
+      <p class="text-gray-600 dark:text-gray-400 mb-4">${message}</p>
+      <button onclick="this.closest('.fixed').remove()" 
+              class="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600">
+        OK
+      </button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+// Handle Enter key
+document.getElementById('promptInput').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && !isProcessing) {
+    document.getElementById('promptInput').setAttribute('data-last-prompt', e.target.value);
+    runChain();
+  }
+});
+
+// Handle auth form Enter key
+document.getElementById('password').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    login();
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+AGENTIC MEMORY ARCHITECTURE
+
+Large Language Models are fundamentally stateless reasoning engines, comparable to a CPU without a hard drive. They process inputs and generate outputs but do not inherently remember past interactions once the context window closes. Agentic Memory is the architectural layer providing persistence, transforming an ephemeral LLM into a stateful, autonomous agent capable of long-horizon tasks & continuous learning. This architecture is a recursive system of Storage, Retrieval, and Synthesis.
+
+1. THE DATA SUBSTRATE: VECTOR EMBEDDINGS
+The core atom of agentic memory is the Vector Embedding. Unlike traditional SQL databases that match strings, agentic memory operates in high-dimensional geometric space. When an agent perceives text, it passes the data through an embedding model like OpenAI text-embedding-3 or a localized BERT. This maps the text to a vector, often 1536 dimensions. In this space, distance equals semantic meaning. HTTP 500 and Server Failure are mathematically close, even when sharing no keywords. These vectors are stored in Vector Databases like Pinecone, Milvus, or Weaviate. These systems utilize HNSW (Hierarchical Navigable Small World) graphs to perform Approximate Nearest Neighbor searches, allowing retrieval from millions of memories in milliseconds.
+
+2. THE MEMORY TAXONOMY
+To replicate cognitive function, memory is segmented into distinct modules.
+Short-Term Memory resides in the LLM active context window. It contains the system prompt and the immediate sliding window of recent conversation. It is high-fidelity but expensive and finite.
+Episodic Memory is the long-term storage of specific events. It records the agent history as discrete episodes containing timestamp, observation, thought, and action. This allows the agent to recall specific past errors or successes.
+Semantic Memory stores generalized facts rather than specific events. Often implemented using Knowledge Graphs alongside vector stores, it maps relationships like Project A is written in Python.
+Procedural Memory stores muscle memory for tools. It contains API schemas and few-shot examples of how to use specific functions like SQL syntax or CLI commands.
+
+3. THE RETRIEVAL ALGORITHM
+The critical challenge is Context Pollution. If an agent retrieves irrelevant memories, reasoning degrades. To solve this, a weighted scoring algorithm determines which memories to inject into the prompt. Scores are a sum of weighted Relevance, Recency, & Importance.
+Relevance is the Cosine Similarity between the current query vector and the stored memory vector.
+Recency is an exponential decay function. Recent information is usually more pertinent to the immediate flow.
+Importance is a static integer from 1 to 10 assigned by the LLM at the moment of memory creation.
+The system retrieves the top memories with the highest combined score.
+
+4. REFLECTION AND SYNTHESIS
+A raw log of events is inefficient. If a user corrects the agent 20 times, the vector DB holds 20 error logs. To manage this, agents employ a Reflection Loop. Periodically, the agent pauses execution to analyze recent raw memories. It prompts the LLM to find the high-level lesson given specific interactions. The LLM compresses the logs into a single insight, such as The user prefers concise JSON output. This insight is saved as a new memory object with a high Importance score. Future queries retrieve this single insight rather than the noisy logs.
+
+5. OPERATIONAL CHALLENGES
+Lost in the Middle refers to how LLMs prioritize the start and end of a prompt. The solution is Reranking. After vector retrieval, a Cross-Encoder model re-scores the memories ensuring most critical data is placed at bottom of the context window, immediately preceding the generation trigger.
+Latency is another issue, as embedding and searching adds overhead. The solution is Asynchronous Processing. Write operations should occur in a background thread, ensuring no wait for database indexing during the conversation.

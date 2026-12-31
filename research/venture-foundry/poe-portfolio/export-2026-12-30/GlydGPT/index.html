@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlydGPT Terminal Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'mono': ['JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', 'monospace']
+                    },
+                    colors: {
+                        terminal: {
+                            bg: '#0f172a',
+                            text: '#e2e8f0',
+                            green: '#22c55e',
+                            blue: '#3b82f6',
+                            yellow: '#eab308',
+                            red: '#ef4444',
+                            purple: '#8b5cf6',
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-subtle': 'bounceSubtle 0.6s ease-in-out',
+                        'typing': 'typing 3.5s steps(40, end), blink-caret .75s step-end infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        bounceSubtle: {
+                            '0%, 20%, 53%, 80%, 100%': { transform: 'translate3d(0,0,0)' },
+                            '40%, 43%': { transform: 'translate3d(0, -8px, 0)' },
+                            '70%': { transform: 'translate3d(0, -4px, 0)' },
+                            '90%': { transform: 'translate3d(0, -2px, 0)' }
+                        },
+                        typing: {
+                            'from': { width: '0' },
+                            'to': { width: '100%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen font-mono">
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-4 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300">
+        <div class="bg-white dark:bg-gray-800 border-l-4 border-terminal-green rounded-lg shadow-lg p-4 max-w-sm">
+            <div class="flex items-center">
+                <i class="fas fa-check-circle text-terminal-green mr-3"></i>
+                <div>
+                    <div class="font-medium text-gray-800 dark:text-white text-sm" id="notificationTitle">Success!</div>
+                    <div class="text-gray-600 dark:text-gray-300 text-xs" id="notificationMessage">Command generated successfully</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header with Stats -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="mb-4 md:mb-0">
+                    <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2 animate-fade-in">
+                        <i class="fas fa-terminal text-terminal-green mr-3 animate-pulse-slow"></i>
+                        GlydGPT Terminal Pro
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm animate-fade-in">
+                        Advanced CLI deployment assistant with intelligent command generation
+                    </p>
+                </div>
+                <div class="flex space-x-4 text-center animate-slide-up">
+                    <div class="bg-gradient-to-r from-terminal-blue to-terminal-purple text-white px-4 py-2 rounded-lg">
+                        <div class="text-lg font-bold" id="commandCount">0</div>
+                        <div class="text-xs">Commands Generated</div>
+                    </div>
+                    <div class="bg-gradient-to-r from-terminal-green to-terminal-cyan text-white px-4 py-2 rounded-lg">
+                        <div class="text-lg font-bold" id="successRate">100%</div>
+                        <div class="text-xs">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action Bar -->
+        <div class="mb-6 animate-fade-in">
+            <div class="bg-gradient-to-r from-terminal-blue to-terminal-purple rounded-lg p-4 text-white">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold">Quick Actions</h3>
+                    <button id="favoriteBtn" class="text-terminal-yellow hover:text-yellow-300 transition-colors">
+                        <i class="fas fa-star mr-1"></i>Save as Favorite
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button class="quick-action bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg p-3 text-center transition-all transform hover:scale-105" data-action="deploy" data-provider="vercel">
+                        <i class="fab fa-vercel text-xl mb-1"></i>
+                        <div class="text-xs">Deploy to Vercel</div>
+                    </button>
+                    <button class="quick-action bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg p-3 text-center transition-all transform hover:scale-105" data-action="deploy" data-provider="netlify">
+                        <i class="fas fa-globe text-xl mb-1"></i>
+                        <div class="text-xs">Deploy to Netlify</div>
+                    </button>
+                    <button class="quick-action bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg p-3 text-center transition-all transform hover:scale-105" data-action="migrate" data-provider="aws">
+                        <i class="fab fa-aws text-xl mb-1"></i>
+                        <div class="text-xs">Migrate to AWS</div>
+                    </button>
+                    <button class="quick-action bg-white bg-opacity-20 hover:bg-opacity-30 rounded-lg p-3 text-center transition-all transform hover:scale-105" data-action="dev">
+                        <i class="fas fa-code text-xl mb-1"></i>
+                        <div class="text-xs">Start Dev Server</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Command Builder -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">
+                    <i class="fas fa-cogs text-terminal-blue mr-2"></i>
+                    Command Builder
+                </h2>
+                
+                <form id="commandForm" class="space-y-4">
+                    <!-- Action Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Action
+                        </label>
+                        <select id="action" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-terminal-blue focus:border-terminal-blue">
+                            <option value="deploy">Deploy</option>
+                            <option value="migrate">Migrate</option>
+                            <option value="init">Initialize Project</option>
+                            <option value="dev">Start Dev Server</option>
+                            <option value="sites">List Sites</option>
+                        </select>
+                    </div>
+
+                    <!-- Directory -->
+                    <div id="directoryField">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Directory
+                        </label>
+                        <input type="text" id="directory" placeholder="./dist" 
+                               class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-terminal-blue focus:border-terminal-blue">
+                    </div>
+
+                    <!-- Provider -->
+                    <div id="providerField">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Provider
+                        </label>
+                        <select id="provider" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-terminal-blue focus:border-terminal-blue">
+                            <option value="netlify">Netlify</option>
+                            <option value="vercel">Vercel</option>
+                            <option value="aws">AWS S3</option>
+                            <option value="digitalocean">DigitalOcean</option>
+                            <option value="azure">Azure</option>
+                        </select>
+                    </div>
+
+                    <!-- Special Features -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Special Features
+                        </label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="versioning" class="rounded border-gray-300 text-terminal-blue focus:ring-terminal-blue">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Enable versioning</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="webhooks" class="rounded border-gray-300 text-terminal-blue focus:ring-terminal-blue">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Webhooks (Netlify only)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" id="serverless" class="rounded border-gray-300 text-terminal-blue focus:ring-terminal-blue">
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Serverless functions</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-terminal-green hover:bg-green-600 text-white py-2 px-4 rounded-md transition-colors">
+                        <i class="fas fa-play mr-2"></i>
+                        Generate Command
+                    </button>
+                </form>
+            </div>
+
+            <!-- Terminal Output -->
+            <div class="bg-terminal-bg rounded-lg shadow-lg p-6 text-terminal-text">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-terminal-green">
+                        <i class="fas fa-terminal mr-2"></i>
+                        Terminal Output
+                    </h2>
+                    <button id="copyBtn" class="bg-terminal-blue hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                        <i class="fas fa-copy mr-1"></i>
+                        Copy
+                    </button>
+                </div>
+                
+                <div id="terminalOutput" class="bg-black rounded p-4 min-h-64 font-mono text-sm overflow-x-auto">
+                    <div class="text-terminal-green mb-2">$ # GlydGPT ready - build your command above</div>
+                    <div class="text-gray-500"># Commands will appear here...</div>
+                </div>
+                
+                <div id="explanation" class="mt-4 p-3 bg-gray-800 rounded border-l-4 border-terminal-yellow">
+                    <div class="text-terminal-yellow text-sm font-semibold mb-1">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Explanation
+                    </div>
+                    <div class="text-gray-300 text-sm" id="explanationText">
+                        Select options above to generate glide commands.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabbed Interface -->
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-gray-200 dark:border-gray-700">
+                <button class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-terminal-blue text-terminal-blue bg-blue-50 dark:bg-blue-900 dark:bg-opacity-20" data-tab="chat">
+                    <i class="fas fa-comments mr-2"></i>Chat Interface
+                </button>
+                <button class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-tab="history">
+                    <i class="fas fa-history mr-2"></i>Command History
+                </button>
+                <button class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-tab="templates">
+                    <i class="fas fa-save mr-2"></i>Templates
+                </button>
+                <button class="tab-btn flex-1 px-4 py-3 text-sm font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-tab="ai">
+                    <i class="fas fa-robot mr-2"></i>AI Assistant
+                </button>
+            </div>
+
+            <!-- Chat Tab -->
+            <div id="chat-tab" class="tab-content p-6">
+                <div class="flex gap-4 mb-4">
+                    <div class="flex-1 relative">
+                        <input type="text" id="chatInput" placeholder="e.g., 'Deploy ./build to Vercel' or 'Migrate to AWS'"
+                               class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-terminal-blue focus:border-terminal-blue pr-10">
+                        <div id="inputSuggestions" class="absolute top-full left-0 right-0 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-b-md shadow-lg z-10 hidden max-h-40 overflow-y-auto"></div>
+                    </div>
+                    <button id="chatSubmit" class="bg-terminal-blue hover:bg-blue-600 text-white px-4 py-2 rounded-md transition-all transform hover:scale-105 active:scale-95">
+                        <i class="fas fa-paper-plane mr-1"></i>
+                        Ask GlydGPT
+                    </button>
+                    <button id="voiceInput" class="bg-terminal-purple hover:bg-purple-600 text-white px-3 py-2 rounded-md transition-colors">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+                
+                <div id="chatHistory" class="space-y-3 max-h-80 overflow-y-auto">
+                    <div class="bg-gray-100 dark:bg-gray-700 p-3 rounded animate-fade-in">
+                        <div class="text-sm font-medium text-terminal-green mb-1">GlydGPT:</div>
+                        <div class="text-sm text-gray-700 dark:text-gray-300">
+                            GlydGPT online. Tell me what you're deploying, migrating, or testing and I'll hand you exact glide commands.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history-tab" class="tab-content p-6 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Command History</h3>
+                    <button id="clearHistory" class="text-red-500 hover:text-red-700 text-sm">
+                        <i class="fas fa-trash mr-1"></i>Clear All
+                    </button>
+                </div>
+                <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto">
+                    <div class="text-gray-500 dark:text-gray-400 text-center py-8">
+                        No commands generated yet. Start building commands to see them here.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div id="templates-tab" class="tab-content p-6 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Project Templates</h3>
+                    <button id="saveTemplate" class="bg-terminal-green hover:bg-green-600 text-white px-3 py-2 rounded text-sm">
+                        <i class="fas fa-plus mr-1"></i>Save Current
+                    </button>
+                </div>
+                <div id="templateList" class="grid gap-4">
+                    <!-- Predefined templates -->
+                    <div class="template-item bg-gray-100 dark:bg-gray-700 p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer transition-colors">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-medium text-gray-800 dark:text-white">React App to Vercel</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Deploy React build to Vercel with auto-deployment</p>
+                                <code class="text-xs text-terminal-blue mt-2 block">glide deploy ./build --provider vercel</code>
+                            </div>
+                            <button class="text-terminal-blue hover:text-blue-600 ml-4">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="template-item bg-gray-100 dark:bg-gray-700 p-4 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer transition-colors">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-medium text-gray-800 dark:text-white">Static Site to Netlify</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Deploy static site with Netlify Functions</p>
+                                <code class="text-xs text-terminal-blue mt-2 block">glide deploy ./dist --provider netlify</code>
+                            </div>
+                            <button class="text-terminal-blue hover:text-blue-600 ml-4">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Tab -->
+            <div id="ai-tab" class="tab-content p-6 hidden">
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2">
+                        <i class="fas fa-robot text-terminal-purple mr-2"></i>
+                        Gemini CLI Assistant
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Powered by Google Gemini AI for intelligent deployment analysis and optimization.</p>
+                </div>
+                
+                <!-- Gemini Chat Interface -->
+                <div class="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900 dark:to-blue-900 dark:bg-opacity-20 rounded-lg p-4 mb-6">
+                    <h4 class="font-medium text-gray-800 dark:text-white mb-3 flex items-center">
+                        <i class="fas fa-comments text-terminal-purple mr-2"></i>
+                        Chat with Gemini
+                    </h4>
+                    <div class="flex gap-2 mb-3">
+                        <input type="text" id="geminiInput" placeholder="Ask Gemini about deployments, optimizations, or project analysis..."
+                               class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-terminal-purple focus:border-terminal-purple">
+                        <button id="geminiSubmit" class="bg-gradient-to-r from-terminal-purple to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white px-4 py-2 rounded-md transition-all">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div id="geminiChat" class="max-h-60 overflow-y-auto space-y-2">
+                        <div class="text-sm text-gray-600 dark:text-gray-400 italic">
+                            Gemini is ready to help with deployment strategies, performance optimization, and project analysis.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Analysis Tools -->
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <button id="analyzeProject" class="bg-gradient-to-r from-terminal-purple to-terminal-blue text-white p-4 rounded-lg hover:from-purple-600 hover:to-blue-600 transition-all transform hover:scale-105">
+                        <i class="fas fa-brain mr-2"></i>
+                        <div class="font-medium">Smart Project Analysis</div>
+                        <div class="text-xs opacity-90 mt-1">AI-powered configuration analysis</div>
+                    </button>
+                    
+                    <button id="suggestOptimizations" class="bg-gradient-to-r from-terminal-green to-terminal-cyan text-white p-4 rounded-lg hover:from-green-600 hover:to-cyan-600 transition-all transform hover:scale-105">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        <div class="font-medium">Optimization Suggestions</div>
+                        <div class="text-xs opacity-90 mt-1">Performance and security improvements</div>
+                    </button>
+                    
+                    <button id="codeReview" class="bg-gradient-to-r from-terminal-orange to-red-500 text-white p-4 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all transform hover:scale-105">
+                        <i class="fas fa-code mr-2"></i>
+                        <div class="font-medium">Code Review</div>
+                        <div class="text-xs opacity-90 mt-1">Analyze build scripts and configs</div>
+                    </button>
+                    
+                    <button id="deploymentStrategy" class="bg-gradient-to-r from-terminal-yellow to-orange-500 text-white p-4 rounded-lg hover:from-yellow-600 hover:to-orange-600 transition-all transform hover:scale-105">
+                        <i class="fas fa-rocket mr-2"></i>
+                        <div class="font-medium">Deployment Strategy</div>
+                        <div class="text-xs opacity-90 mt-1">Optimal deployment recommendations</div>
+                    </button>
+                </div>
+
+                <!-- File Upload for Analysis -->
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4 mb-6">
+                    <h4 class="font-medium text-gray-800 dark:text-white mb-3 flex items-center">
+                        <i class="fas fa-upload text-terminal-blue mr-2"></i>
+                        Upload Project Files for Analysis
+                    </h4>
+                    <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center">
+                        <input type="file" id="fileUpload" multiple accept=".json,.js,.ts,.yml,.yaml,.md" class="hidden">
+                        <button onclick="document.getElementById('fileUpload').click()" class="bg-terminal-blue hover:bg-blue-600 text-white px-4 py-2 rounded-md transition-colors">
+                            <i class="fas fa-file-upload mr-2"></i>
+                            Select Files
+                        </button>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                            Upload package.json, config files, or documentation for intelligent analysis
+                        </p>
+                        <div id="fileList" class="mt-3 text-sm"></div>
+                    </div>
+                </div>
+                
+                <!-- AI Insights Display -->
+                <div id="aiInsights" class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-medium text-gray-800 dark:text-white flex items-center">
+                            <i class="fas fa-brain text-terminal-purple mr-2"></i>
+                            Gemini Analysis Results
+                        </h4>
+                        <button id="exportInsights" class="text-terminal-blue hover:text-blue-600 text-sm">
+                            <i class="fas fa-download mr-1"></i>Export
+                        </button>
+                    </div>
+                    <div id="insightsContent" class="text-sm text-gray-600 dark:text-gray-400"></div>
+                    <div id="loadingSpinner" class="hidden text-center py-4">
+                        <i class="fas fa-spinner fa-spin text-terminal-purple text-xl"></i>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Gemini is analyzing your project...</p>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-6">
+                    <button class="gemini-quick bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-3 py-2 rounded text-sm hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors" data-prompt="What's the best deployment strategy for a React app?">
+                        React Deploy
+                    </button>
+                    <button class="gemini-quick bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-2 rounded text-sm hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors" data-prompt="How can I optimize my build process for faster deployments?">
+                        Build Optimization
+                    </button>
+                    <button class="gemini-quick bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-3 py-2 rounded text-sm hover:bg-green-200 dark:hover:bg-green-800 transition-colors" data-prompt="What are the security best practices for static site deployment?">
+                        Security Tips
+                    </button>
+                    <button class="gemini-quick bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-3 py-2 rounded text-sm hover:bg-yellow-200 dark:hover:bg-yellow-800 transition-colors" data-prompt="Compare AWS, Vercel, and Netlify for my use case">
+                        Provider Compare
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Examples -->
+        <div class="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">
+                <i class="fas fa-bolt text-terminal-yellow mr-2"></i>
+                Quick Examples
+            </h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button class="example-btn text-left p-3 bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                    <div class="font-medium text-sm text-gray-800 dark:text-white">Deploy to Vercel</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">./dist → Vercel</div>
+                </button>
+                
+                <button class="example-btn text-left p-3 bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                    <div class="font-medium text-sm text-gray-800 dark:text-white">Migrate to AWS</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Config → AWS S3</div>
+                </button>
+                
+                <button class="example-btn text-left p-3 bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                    <div class="font-medium text-sm text-gray-800 dark:text-white">Start Dev Server</div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Local serverless</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // GlydGPT Pair-Chain Architecture Implementation
+        class GlydGPT {
+            static synthesizer(input) {
+                // Stage A: Parse input into components
+                const goal = input.action || 'deploy';
+                const dir = input.directory || '.';
+                const provider = input.provider || 'netlify';
+                const features = {
+                    versioning: input.versioning || false,
+                    webhooks: input.webhooks || false,
+                    serverless: input.serverless || false
+                };
+                
+                return { goal, dir, provider, features };
+            }
+            
+            static verifier(synthesis) {
+                // Stage B: Validate and generate commands
+                const { goal, dir, provider, features } = synthesis;
+                let commands = [];
+                let explanation = '';
+                let warnings = [];
+                
+                // Validate provider constraints
+                if (features.webhooks && provider !== 'netlify') {
+                    warnings.push('Webhooks only supported on Netlify');
+                }
+                
+                switch (goal) {
+                    case 'deploy':
+                        if (features.versioning) {
+                            commands.push('glide init');
+                            explanation = 'Initialize config with versioning: true, then deploy to ' + provider;
+                            commands.push(`glide deploy ${dir} --provider ${provider}`);
+                        } else {
+                            commands.push(`glide deploy ${dir} --provider ${provider}`);
+                            explanation = `Deploy ${dir} to ${provider} using current Glide config and auth`;
+                        }
+                        break;
+                        
+                    case 'migrate':
+                        commands.push(`glide migrate --to ${provider}`);
+                        explanation = `Convert current Glide configuration to ${provider}-compatible hosting`;
+                        break;
+                        
+                    case 'init':
+                        commands.push('glide init');
+                        explanation = 'Create basic Glide config file';
+                        if (features.versioning) {
+                            explanation += ' (set versioning: true in config)';
+                        }
+                        break;
+                        
+                    case 'dev':
+                        commands.push('glide dev');
+                        explanation = 'Start local serverless environment for rapid function testing';
+                        break;
+                        
+                    case 'sites':
+                        commands.push('glide sites');
+                        explanation = 'List all your deployed sites and their status';
+                        break;
+                }
+                
+                return { commands, explanation, warnings };
+            }
+            
+            static process(input) {
+                const synthesis = this.synthesizer(input);
+                return this.verifier(synthesis);
+            }
+            
+            static parseNaturalLanguage(text) {
+                const lower = text.toLowerCase();
+                let action = 'deploy';
+                let provider = 'netlify';
+                let directory = './dist';
+                let features = {};
+                
+                // Parse action
+                if (lower.includes('migrate')) action = 'migrate';
+                else if (lower.includes('init')) action = 'init';
+                else if (lower.includes('dev') || lower.includes('local')) action = 'dev';
+                else if (lower.includes('sites') || lower.includes('list')) action = 'sites';
+                
+                // Parse provider
+                if (lower.includes('vercel')) provider = 'vercel';
+                else if (lower.includes('aws')) provider = 'aws';
+                else if (lower.includes('digitalocean')) provider = 'digitalocean';
+                else if (lower.includes('azure')) provider = 'azure';
+                
+                // Parse directory
+                const dirMatch = text.match(/(?:\.\/)?[\w\-\.\/]+/);
+                if (dirMatch && (dirMatch[0].includes('/') || dirMatch[0].includes('.'))) {
+                    directory = dirMatch[0];
+                }
+                
+                // Parse features
+                if (lower.includes('version')) features.versioning = true;
+                if (lower.includes('webhook')) features.webhooks = true;
+                if (lower.includes('serverless') || lower.includes('function')) features.serverless = true;
+                
+                return { action, provider, directory, ...features };
+            }
+        }
+
+        // DOM Elements
+        const form = document.getElementById('commandForm');
+        const actionSelect = document.getElementById('action');
+        const directoryField = document.getElementById('directoryField');
+        const providerField = document.getElementById('providerField');
+        const terminalOutput = document.getElementById('terminalOutput');
+        const explanation = document.getElementById('explanationText');
+        const copyBtn = document.getElementById('copyBtn');
+        const chatInput = document.getElementById('chatInput');
+        const chatSubmit = document.getElementById('chatSubmit');
+        const chatHistory = document.getElementById('chatHistory');
+
+        // Show/hide fields based on action
+        function updateFieldVisibility() {
+            const action = actionSelect.value;
+            
+            directoryField.style.display = 
+                ['deploy', 'init'].includes(action) ? 'block' : 'none';
+            providerField.style.display = 
+                ['deploy', 'migrate'].includes(action) ? 'block' : 'none';
+        }
+
+        // Generate and display commands
+        function generateCommands() {
+            const formData = new FormData(form);
+            const input = {
+                action: actionSelect.value,
+                directory: document.getElementById('directory').value || './dist',
+                provider: document.getElementById('provider').value,
+                versioning: document.getElementById('versioning').checked,
+                webhooks: document.getElementById('webhooks').checked,
+                serverless: document.getElementById('serverless').checked
+            };
+            
+            const result = GlydGPT.process(input);
+            displayCommands(result);
+        }
+
+        function displayCommands(result) {
+            const { commands, explanation: exp, warnings } = result;
+            
+            let output = '<div class="text-terminal-green">$ # Generated commands:</div>\n';
+            
+            commands.forEach((cmd, index) => {
+                output += `<div class="text-terminal-text mt-2">${cmd}</div>\n`;
+                if (index < commands.length - 1) {
+                    output += '<div class="text-gray-500"># then run:</div>\n';
+                }
+            });
+            
+            if (warnings.length > 0) {
+                output += '\n<div class="text-terminal-yellow mt-3"># Warning:</div>\n';
+                warnings.forEach(warning => {
+                    output += `<div class="text-terminal-yellow"># ${warning}</div>\n`;
+                });
+            }
+            
+            terminalOutput.innerHTML = output;
+            explanation.textContent = exp;
+        }
+
+        // Copy to clipboard
+        async function copyToClipboard() {
+            const commands = Array.from(terminalOutput.querySelectorAll('.text-terminal-text'))
+                .map(el => el.textContent).join('\n');
+            
+            try {
+                await navigator.clipboard.writeText(commands);
+                copyBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy mr-1"></i>Copy';
+                }, 2000);
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+        }
+
+        // Chat interface
+        function handleChatSubmit() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addChatMessage('You', message, 'user');
+            
+            // Process with GlydGPT
+            const parsed = GlydGPT.parseNaturalLanguage(message);
+            const result = GlydGPT.process(parsed);
+            
+            // Format response
+            let response = result.commands.join('\n\n');
+            response += '\n\n' + result.explanation;
+            
+            if (result.warnings.length > 0) {
+                response += '\n\nNote: ' + result.warnings.join(', ');
+            }
+            
+            addChatMessage('GlydGPT', response, 'bot');
+            chatInput.value = '';
+        }
+
+        function addChatMessage(sender, message, type) {
+            const div = document.createElement('div');
+            div.className = `p-3 rounded ${type === 'user' ? 'bg-terminal-blue bg-opacity-20' : 'bg-gray-100 dark:bg-gray-700'}`;
+            
+            div.innerHTML = `
+                <div class="text-sm font-medium ${type === 'user' ? 'text-terminal-blue' : 'text-terminal-green'} mb-1">
+                    ${sender}:
+                </div>
+                <div class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap font-mono">
+                    ${message}
+                </div>
+            `;
+            
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Event listeners
+        actionSelect.addEventListener('change', updateFieldVisibility);
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            generateCommands();
+        });
+        copyBtn.addEventListener('click', copyToClipboard);
+        chatSubmit.addEventListener('click', handleChatSubmit);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChatSubmit();
+        });
+
+        // Enhanced functionality and engagement features
+        let commandHistory = [];
+        let favorites = [];
+        let commandCount = 0;
+        let successCount = 0;
+        
+        // Notification system
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notificationTitle');
+            const messageEl = document.getElementById('notificationMessage');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            // Update colors based on type
+            const borderColor = type === 'success' ? 'border-terminal-green' : 
+                               type === 'warning' ? 'border-terminal-yellow' : 'border-terminal-red';
+            notification.querySelector('.border-l-4').className = `border-l-4 ${borderColor} rounded-lg shadow-lg p-4 max-w-sm`;
+            
+            // Show notification
+            notification.classList.remove('translate-x-full', 'opacity-0');
+            notification.classList.add('translate-x-0', 'opacity-100');
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full', 'opacity-0');
+                notification.classList.remove('translate-x-0', 'opacity-100');
+            }, 3000);
+        }
+        
+        // Update stats
+        function updateStats() {
+            document.getElementById('commandCount').textContent = commandCount;
+            const rate = commandCount > 0 ? Math.round((successCount / commandCount) * 100) : 100;
+            document.getElementById('successRate').textContent = rate + '%';
+        }
+        
+        // Enhanced command generation with tracking
+        function generateCommandsEnhanced() {
+            const input = {
+                action: actionSelect.value,
+                directory: document.getElementById('directory').value || './dist',
+                provider: document.getElementById('provider').value,
+                versioning: document.getElementById('versioning').checked,
+                webhooks: document.getElementById('webhooks').checked,
+                serverless: document.getElementById('serverless').checked
+            };
+            
+            const result = GlydGPT.process(input);
+            displayCommands(result);
+            
+            // Track command generation
+            commandCount++;
+            successCount++;
+            updateStats();
+            
+            // Add to history
+            addToHistory(result, input);
+            
+            // Show success notification
+            showNotification('Command Generated!', `Successfully created ${result.commands.length} command(s)`);
+        }
+        
+        // Add command to history
+        function addToHistory(result, input) {
+            const historyItem = {
+                timestamp: new Date(),
+                commands: result.commands,
+                explanation: result.explanation,
+                input: input,
+                id: Date.now()
+            };
+            
+            commandHistory.unshift(historyItem);
+            if (commandHistory.length > 50) commandHistory.pop(); // Keep last 50
+            
+            updateHistoryDisplay();
+        }
+        
+        // Update history display
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (commandHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="text-gray-500 dark:text-gray-400 text-center py-8">
+                        No commands generated yet. Start building commands to see them here.
+                    </div>
+                `;
+                return;
+            }
+            
+            historyList.innerHTML = commandHistory.map(item => `
+                <div class="history-item bg-gray-100 dark:bg-gray-700 p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors cursor-pointer" data-id="${item.id}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="font-mono text-sm text-terminal-blue">${item.commands.join(' && ')}</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">${item.explanation}</div>
+                            <div class="text-xs text-gray-500 mt-1">${item.timestamp.toLocaleString()}</div>
+                        </div>
+                        <div class="flex space-x-2 ml-4">
+                            <button class="repeat-command text-terminal-green hover:text-green-600" data-id="${item.id}">
+                                <i class="fas fa-redo text-sm"></i>
+                            </button>
+                            <button class="copy-command text-terminal-blue hover:text-blue-600" data-commands='${JSON.stringify(item.commands)}'>
+                                <i class="fas fa-copy text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-terminal-blue', 'text-terminal-blue', 'bg-blue-50', 'dark:bg-blue-900', 'dark:bg-opacity-20');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.remove('border-transparent', 'text-gray-500');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('border-terminal-blue', 'text-terminal-blue', 'bg-blue-50', 'dark:bg-blue-900', 'dark:bg-opacity-20');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+        }
+        
+        // Voice input simulation (placeholder)
+        function handleVoiceInput() {
+            showNotification('Voice Input', 'Voice input feature coming soon!', 'warning');
+        }
+        
+        // Auto-suggestions for chat input
+        const suggestions = [
+            'Deploy ./build to Vercel',
+            'Deploy ./dist to Netlify', 
+            'Migrate to AWS S3',
+            'Initialize new project with versioning',
+            'Start development server',
+            'List all my sites',
+            'Deploy with webhooks enabled',
+            'Migrate from Netlify to Vercel'
+        ];
+        
+        function showSuggestions(query) {
+            const suggestionsDiv = document.getElementById('inputSuggestions');
+            if (!query) {
+                suggestionsDiv.classList.add('hidden');
+                return;
+            }
+            
+            const filtered = suggestions.filter(s => 
+                s.toLowerCase().includes(query.toLowerCase())
+            ).slice(0, 5);
+            
+            if (filtered.length === 0) {
+                suggestionsDiv.classList.add('hidden');
+                return;
+            }
+            
+            suggestionsDiv.innerHTML = filtered.map(suggestion => `
+                <div class="suggestion-item px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer text-sm">
+                    ${suggestion}
+                </div>
+            `).join('');
+            
+            suggestionsDiv.classList.remove('hidden');
+        }
+        
+        // Gemini CLI Integration
+        class GeminiCLI {
+            static async sendMessage(prompt, context = {}) {
+                if (!window.Poe) {
+                    showNotification('Error', 'Poe Embed API not available', 'error');
+                    return null;
+                }
+
+                try {
+                    const contextInfo = Object.keys(context).length > 0 ? 
+                        `\n\nCurrent Configuration Context:\n${JSON.stringify(context, null, 2)}` : '';
+                    
+                    const result = await window.Poe.sendUserMessage(
+                        `@Gemini-2.0-Flash ${prompt}${contextInfo}`,
+                        {
+                            handler: 'gemini-handler',
+                            stream: true,
+                            openChat: false,
+                            handlerContext: { originalPrompt: prompt, context }
+                        }
+                    );
+                    return result;
+                } catch (error) {
+                    console.error('Gemini API Error:', error);
+                    showNotification('Gemini Error', error.message || 'Failed to connect to Gemini', 'error');
+                    return null;
+                }
+            }
+
+            static getCurrentProjectContext() {
+                return {
+                    action: actionSelect.value,
+                    provider: document.getElementById('provider').value,
+                    directory: document.getElementById('directory').value || './dist',
+                    features: {
+                        versioning: document.getElementById('versioning').checked,
+                        webhooks: document.getElementById('webhooks').checked,
+                        serverless: document.getElementById('serverless').checked
+                    },
+                    lastCommand: commandHistory[0]?.commands || [],
+                    timestamp: new Date().toISOString()
+                };
+            }
+        }
+
+        // Register Gemini response handler
+        if (window.Poe && window.Poe.registerHandler) {
+            window.Poe.registerHandler('gemini-handler', (result, context) => {
+                const geminiChat = document.getElementById('geminiChat');
+                const loadingSpinner = document.getElementById('loadingSpinner');
+                
+                if (result.responses.length > 0) {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === 'error') {
+                        loadingSpinner.classList.add('hidden');
+                        showNotification('Gemini Error', msg.statusText, 'error');
+                        addGeminiMessage('Error: ' + msg.statusText, 'error');
+                    } else if (msg.status === 'incomplete') {
+                        loadingSpinner.classList.add('hidden');
+                        updateGeminiMessage(msg.content, false);
+                    } else if (msg.status === 'complete') {
+                        loadingSpinner.classList.add('hidden');
+                        updateGeminiMessage(msg.content, true);
+                        
+                        if (context.originalPrompt.includes('analyz') || context.originalPrompt.includes('suggest') || context.originalPrompt.includes('review')) {
+                            showGeminiInsights(msg.content, context.originalPrompt);
+                        }
+                    }
+                }
+            });
+        }
+
+        let currentGeminiMessageId = null;
+
+        function addGeminiMessage(content, type = 'assistant') {
+            const geminiChat = document.getElementById('geminiChat');
+            const messageDiv = document.createElement('div');
+            currentGeminiMessageId = Date.now();
+            
+            messageDiv.id = `gemini-msg-${currentGeminiMessageId}`;
+            messageDiv.className = `p-3 rounded-lg ${
+                type === 'user' ? 'bg-purple-100 dark:bg-purple-900 ml-8' : 
+                type === 'error' ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200' :
+                'bg-gray-100 dark:bg-gray-700'
+            }`;
+            
+            messageDiv.innerHTML = `
+                <div class="flex items-start">
+                    <i class="fas fa-${type === 'user' ? 'user' : type === 'error' ? 'exclamation-triangle' : 'robot'} text-terminal-purple mr-2 mt-1"></i>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-800 dark:text-white mb-1">
+                            ${type === 'user' ? 'You' : type === 'error' ? 'Error' : 'Gemini'}
+                        </div>
+                        <div class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${content}</div>
+                    </div>
+                </div>
+            `;
+            
+            geminiChat.appendChild(messageDiv);
+            geminiChat.scrollTop = geminiChat.scrollHeight;
+            return currentGeminiMessageId;
+        }
+
+        function updateGeminiMessage(content, isComplete) {
+            if (!currentGeminiMessageId) return;
+            
+            const messageDiv = document.getElementById(`gemini-msg-${currentGeminiMessageId}`);
+            if (!messageDiv) return;
+            
+            const contentDiv = messageDiv.querySelector('.whitespace-pre-wrap');
+            if (contentDiv) {
+                contentDiv.textContent = content;
+                if (!isComplete) {
+                    contentDiv.innerHTML += '<span class="animate-pulse">|</span>';
+                }
+            }
+            
+            document.getElementById('geminiChat').scrollTop = document.getElementById('geminiChat').scrollHeight;
+        }
+
+        function showGeminiInsights(content, prompt) {
+            const aiInsights = document.getElementById('aiInsights');
+            const insightsContent = document.getElementById('insightsContent');
+            
+            aiInsights.classList.remove('hidden');
+            insightsContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center text-terminal-purple mb-3">
+                        <i class="fas fa-brain mr-2"></i>
+                        <span class="font-medium">Gemini Analysis: ${prompt.split(' ').slice(0, 3).join(' ')}...</span>
+                    </div>
+                    <div class="prose dark:prose-invert max-w-none">
+                        <div class="text-sm whitespace-pre-wrap">${content}</div>
+                    </div>
+                    <div class="flex justify-end mt-4">
+                        <button onclick="applyGeminiSuggestions()" class="bg-terminal-purple hover:bg-purple-600 text-white px-3 py-1 rounded text-sm mr-2">
+                            <i class="fas fa-check mr-1"></i>Apply Suggestions
+                        </button>
+                        <button onclick="exportGeminiInsights()" class="bg-terminal-blue hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">
+                            <i class="fas fa-download mr-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function applyGeminiSuggestions() {
+            showNotification('Applied!', 'Gemini suggestions have been noted for your next deployment', 'success');
+        }
+
+        function exportGeminiInsights() {
+            const content = document.getElementById('insightsContent').innerText;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gemini-insights-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Exported!', 'Insights saved to file', 'success');
+        }
+
+        // Enhanced AI Assistant functions with Gemini integration
+        async function analyzeProject() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const aiInsights = document.getElementById('aiInsights');
+            
+            aiInsights.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            const context = GeminiCLI.getCurrentProjectContext();
+            const prompt = `Analyze this deployment configuration and provide detailed insights:
+
+Project Configuration:
+- Action: ${context.action}
+- Provider: ${context.provider}
+- Directory: ${context.directory}
+- Features: ${JSON.stringify(context.features)}
+
+Please provide:
+1. Configuration assessment
+2. Potential issues or improvements
+3. Security considerations
+4. Performance optimization suggestions
+5. Best practices recommendations
+
+Format your response in a clear, actionable manner.`;
+
+            await GeminiCLI.sendMessage(prompt, context);
+        }
+
+        async function suggestOptimizations() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const aiInsights = document.getElementById('aiInsights');
+            
+            aiInsights.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            const context = GeminiCLI.getCurrentProjectContext();
+            const prompt = `Provide optimization suggestions for this deployment setup:
+
+Current Setup:
+- Provider: ${context.provider}
+- Directory: ${context.directory}
+- Action: ${context.action}
+
+Focus on:
+1. Build process optimization
+2. Deployment speed improvements
+3. Cost optimization strategies
+4. Performance enhancements
+5. Security hardening
+
+Provide specific, actionable recommendations with priority levels.`;
+
+            await GeminiCLI.sendMessage(prompt, context);
+        }
+
+        async function performCodeReview() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const aiInsights = document.getElementById('aiInsights');
+            
+            aiInsights.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            const context = GeminiCLI.getCurrentProjectContext();
+            const prompt = `Perform a code review analysis for deployment configuration:
+
+Configuration:
+${JSON.stringify(context, null, 2)}
+
+Review focus areas:
+1. Build script optimization
+2. Environment variable security
+3. Dependency management
+4. CI/CD pipeline improvements
+5. Infrastructure as Code best practices
+
+Provide detailed feedback with severity levels (High, Medium, Low) and specific fixes.`;
+
+            await GeminiCLI.sendMessage(prompt, context);
+        }
+
+        async function getDeploymentStrategy() {
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const aiInsights = document.getElementById('aiInsights');
+            
+            aiInsights.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            
+            const context = GeminiCLI.getCurrentProjectContext();
+            const prompt = `Recommend the optimal deployment strategy:
+
+Current preferences: ${context.provider}
+Directory structure: ${context.directory}
+Required features: ${JSON.stringify(context.features)}
+
+Compare and recommend:
+1. Best provider for this use case
+2. Deployment workflow optimization
+3. Rollback strategies
+4. Monitoring and alerting setup
+5. Cost vs performance trade-offs
+
+Provide a comprehensive deployment strategy with step-by-step implementation.`;
+
+            await GeminiCLI.sendMessage(prompt, context);
+        }
+
+        // Gemini chat functionality
+        async function handleGeminiSubmit() {
+            const geminiInput = document.getElementById('geminiInput');
+            const message = geminiInput.value.trim();
+            
+            if (!message) return;
+            
+            addGeminiMessage(message, 'user');
+            geminiInput.value = '';
+            
+            currentGeminiMessageId = addGeminiMessage('Thinking...', 'assistant');
+            
+            const context = GeminiCLI.getCurrentProjectContext();
+            await GeminiCLI.sendMessage(message, context);
+        }
+
+        // File upload handling
+        function handleFileUpload() {
+            const fileUpload = document.getElementById('fileUpload');
+            const fileList = document.getElementById('fileList');
+            
+            fileUpload.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files);
+                
+                if (files.length === 0) return;
+                
+                fileList.innerHTML = files.map(file => `
+                    <div class="flex items-center justify-between bg-white dark:bg-gray-600 p-2 rounded mt-2">
+                        <span class="text-sm">${file.name}</span>
+                        <i class="fas fa-check text-green-500"></i>
+                    </div>
+                `).join('');
+                
+                for (const file of files) {
+                    if (file.size > 1024 * 1024) {
+                        showNotification('File Too Large', `${file.name} is too large. Max size: 1MB`, 'warning');
+                        continue;
+                    }
+                    
+                    try {
+                        const content = await file.text();
+                        const prompt = `Analyze this project file (${file.name}):
+
+\`\`\`
+${content.slice(0, 3000)} ${content.length > 3000 ? '...(truncated)' : ''}
+\`\`\`
+
+Provide insights on:
+1. Configuration optimization
+2. Security vulnerabilities
+3. Performance improvements
+4. Best practices compliance
+5. Deployment considerations`;
+
+                        await GeminiCLI.sendMessage(prompt);
+                        showNotification('File Analyzed', `${file.name} sent to Gemini for analysis`, 'success');
+                    } catch (error) {
+                        showNotification('File Error', `Could not read ${file.name}`, 'error');
+                    }
+                }
+            });
+        }
+        
+        // Event Listeners
+        
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tabName = e.currentTarget.dataset.tab;
+                switchTab(tabName);
+            });
+        });
+        
+        // Quick actions
+        document.querySelectorAll('.quick-action').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const action = e.currentTarget.dataset.action;
+                const provider = e.currentTarget.dataset.provider;
+                
+                // Update form fields
+                actionSelect.value = action;
+                if (provider) {
+                    document.getElementById('provider').value = provider;
+                }
+                
+                updateFieldVisibility();
+                generateCommandsEnhanced();
+                
+                // Add bounce animation
+                e.currentTarget.classList.add('animate-bounce-subtle');
+                setTimeout(() => {
+                    e.currentTarget.classList.remove('animate-bounce-subtle');
+                }, 600);
+            });
+        });
+        
+        // Enhanced form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            generateCommandsEnhanced();
+        });
+        
+        // Chat input suggestions
+        chatInput.addEventListener('input', (e) => {
+            showSuggestions(e.target.value);
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#chatInput') && !e.target.closest('#inputSuggestions')) {
+                document.getElementById('inputSuggestions').classList.add('hidden');
+            }
+        });
+        
+        // Suggestion click handling
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.suggestion-item')) {
+                chatInput.value = e.target.textContent.trim();
+                document.getElementById('inputSuggestions').classList.add('hidden');
+                handleChatSubmit();
+            }
+        });
+        
+        // Voice input
+        document.getElementById('voiceInput').addEventListener('click', handleVoiceInput);
+        
+        // History interactions
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.repeat-command')) {
+                const id = parseInt(e.target.closest('.repeat-command').dataset.id);
+                const item = commandHistory.find(h => h.id === id);
+                if (item) {
+                    // Restore form values
+                    actionSelect.value = item.input.action;
+                    document.getElementById('directory').value = item.input.directory;
+                    document.getElementById('provider').value = item.input.provider;
+                    document.getElementById('versioning').checked = item.input.versioning;
+                    document.getElementById('webhooks').checked = item.input.webhooks;
+                    document.getElementById('serverless').checked = item.input.serverless;
+                    
+                    updateFieldVisibility();
+                    generateCommandsEnhanced();
+                    showNotification('Command Restored', 'Previous configuration loaded');
+                }
+            }
+            
+            if (e.target.closest('.copy-command')) {
+                const commands = JSON.parse(e.target.closest('.copy-command').dataset.commands);
+                navigator.clipboard.writeText(commands.join('\n'));
+                showNotification('Copied!', 'Commands copied to clipboard');
+            }
+        });
+        
+        // Clear history
+        document.getElementById('clearHistory').addEventListener('click', () => {
+            commandHistory = [];
+            updateHistoryDisplay();
+            showNotification('History Cleared', 'All command history has been cleared');
+        });
+        
+        // Template interactions
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.template-item')) {
+                const template = e.target.closest('.template-item');
+                const isReact = template.textContent.includes('React');
+                
+                // Apply template
+                actionSelect.value = 'deploy';
+                document.getElementById('directory').value = isReact ? './build' : './dist';
+                document.getElementById('provider').value = isReact ? 'vercel' : 'netlify';
+                
+                updateFieldVisibility();
+                generateCommandsEnhanced();
+                switchTab('chat');
+                showNotification('Template Applied', 'Configuration loaded from template');
+            }
+        });
+        
+        // AI Assistant buttons with Gemini integration
+        document.getElementById('analyzeProject').addEventListener('click', analyzeProject);
+        document.getElementById('suggestOptimizations').addEventListener('click', suggestOptimizations);
+        document.getElementById('codeReview').addEventListener('click', performCodeReview);
+        document.getElementById('deploymentStrategy').addEventListener('click', getDeploymentStrategy);
+
+        // Gemini chat events
+        document.getElementById('geminiSubmit').addEventListener('click', handleGeminiSubmit);
+        document.getElementById('geminiInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleGeminiSubmit();
+        });
+
+        // Quick action buttons for Gemini
+        document.querySelectorAll('.gemini-quick').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const prompt = e.target.dataset.prompt;
+                document.getElementById('geminiInput').value = prompt;
+                await handleGeminiSubmit();
+            });
+        });
+
+        // Initialize file upload handling
+        handleFileUpload();
+        
+        // Example buttons
+        document.querySelectorAll('.example-btn').forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                const examples = [
+                    'Deploy ./dist to Vercel',
+                    'Migrate to AWS',
+                    'Start dev server'
+                ];
+                chatInput.value = examples[index];
+                handleChatSubmit();
+                
+                // Switch to chat tab
+                switchTab('chat');
+            });
+        });
+
+        // Copy button enhancement
+        copyBtn.addEventListener('click', async () => {
+            await copyToClipboard();
+            showNotification('Copied!', 'Commands copied for Termux');
+        });
+
+        // Initialize
+        actionSelect.addEventListener('change', updateFieldVisibility);
+        chatSubmit.addEventListener('click', handleChatSubmit);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleChatSubmit();
+        });
+        
+        updateFieldVisibility();
+        generateCommands();
+        updateStats();
+    </script>
+</body>
+</html>

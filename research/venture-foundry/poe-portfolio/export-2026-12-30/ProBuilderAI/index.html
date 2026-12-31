@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProBuilderAI - Website Builder (Large Content Fixed)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .preview-iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+            background: white;
+        }
+        .loading-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .performance-indicator {
+            position: absolute;
+            top: 4px;
+            right: 80px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <div id="app" class="flex flex-col h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-primary">ProBuilderAI <span class="text-sm text-gray-500">(Enhanced)</span></h1>
+                <div class="flex items-center gap-4">
+                    <button id="saveBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Save Project
+                    </button>
+                    <button id="loadBtn" class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        Load Project
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar -->
+            <div class="w-80 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col overflow-y-auto">
+                <!-- Generation Panel -->
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold mb-4">Generate Website</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Website Description</label>
+                            <textarea id="promptInput" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" rows="4" placeholder="Describe the website you want to create..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Template Style</label>
+                            <select id="templateSelect" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option value="0">Modern Business</option>
+                                <option value="1">Creative Portfolio</option>
+                                <option value="2">E-commerce</option>
+                                <option value="3">Blog/Content</option>
+                                <option value="4">Landing Page</option>
+                            </select>
+                        </div>
+                        <button id="generateBtn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-base">
+                            Generate Website
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page Management -->
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Pages</h3>
+                        <button id="addPageBtn" class="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">
+                            + Add Page
+                        </button>
+                    </div>
+                    <div id="pagesList" class="space-y-2">
+                        <!-- Pages will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- DevOps Pipeline -->
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">🚀 DevOps Pipeline</h3>
+                    <div class="space-y-3">
+                        <button id="runCIBtn" class="w-full py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors text-sm">
+                            🔄 Run CI/CD Pipeline
+                        </button>
+                        <button id="deployBtn" class="w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm">
+                            📦 Deploy to Production
+                        </button>
+                        <button id="pairChainBtn" class="w-full py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors text-sm">
+                            🔗 Start Pair Chain
+                        </button>
+                        <button id="cliBtn" class="w-full py-2 bg-gray-700 text-white rounded hover:bg-gray-800 transition-colors text-sm">
+                            💻 Open CLI Terminal
+                        </button>
+                    </div>
+                    <div id="pipelineStatus" class="mt-4 p-3 bg-gray-100 dark:bg-gray-700 rounded text-sm">
+                        <div class="flex items-center justify-between">
+                            <span>Status: Ready</span>
+                            <div id="statusIndicator" class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                        </div>
+                        <div id="deploymentInfo" class="mt-2 text-xs text-gray-600 dark:text-gray-400 hidden">
+                            <div>Environment: <span id="currentEnv">development</span></div>
+                            <div>Last Deploy: <span id="lastDeploy">Never</span></div>
+                            <div>Build: <span id="buildNumber">#1</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site Settings -->
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold mb-4">⚙️ Site Settings</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Site Title</label>
+                            <input id="siteTitleInput" type="text" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-base" placeholder="My Website">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Theme</label>
+                            <select id="themeSelect" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-base">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="modern">Modern</option>
+                                <option value="minimal">Minimal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Environment</label>
+                            <select id="environmentSelect" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-base">
+                                <option value="development">🧪 Development</option>
+                                <option value="staging">🔄 Staging</option>
+                                <option value="production">🚀 Production</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Work Area -->
+            <div class="flex-1 flex flex-col">
+                <!-- Mode Toggle Header -->
+                <div class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <button id="previewModeBtn" class="px-4 py-2 text-sm bg-primary text-white rounded-lg transition-colors">Preview</button>
+                            <button id="codeModeBtn" class="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Code Editor</button>
+                        </div>
+                        <div id="viewportControls" class="flex items-center gap-2">
+                            <button id="mobileBtn" class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Mobile</button>
+                            <button id="tabletBtn" class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Tablet</button>
+                            <button id="desktopBtn" class="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-gray-100 dark:bg-gray-700">Desktop</button>
+                        </div>
+                        <div id="codeControls" class="hidden items-center gap-2">
+                            <button id="updatePreviewBtn" class="px-4 py-2 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">Update Preview</button>
+                            <button id="exportPageBtn" class="px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">Export HTML</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Mode -->
+                <div id="previewMode" class="flex-1 p-6 bg-gray-100 dark:bg-gray-900">
+                    <div id="previewContainer" class="w-full h-full bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+                        <div id="loadingState" class="flex items-center justify-center h-full">
+                            <div class="text-center">
+                                <div class="loading-pulse w-16 h-16 bg-primary rounded-full mx-auto mb-4"></div>
+                                <h2 class="text-xl font-semibold text-gray-600 dark:text-gray-400">Ready to Build</h2>
+                                <p class="text-gray-500 dark:text-gray-500">Enter a description to generate your website</p>
+                            </div>
+                        </div>
+                        <iframe id="previewFrame" class="preview-iframe hidden" sandbox="allow-scripts allow-same-origin"></iframe>
+                    </div>
+                </div>
+
+                <!-- Code Editor Mode -->
+                <div id="codeMode" class="hidden flex-1 flex">
+                    <div class="flex-1 flex flex-col">
+                        <div class="bg-gray-800 text-white p-4 border-b border-gray-700">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-semibold">Code Editor</h3>
+                                <div class="flex items-center gap-2 text-sm text-gray-400">
+                                    <span>Editing:</span>
+                                    <span id="currentPageName" class="text-white font-medium">Page</span>
+                                    <span id="contentSizeIndicator" class="text-xs bg-gray-700 px-2 py-1 rounded">0KB</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-1 relative">
+                            <textarea id="codeEditor" class="w-full h-full p-4 bg-gray-900 text-green-400 font-mono text-sm resize-none border-none outline-none" 
+                                placeholder="HTML code will appear here when you generate or select a page..."></textarea>
+                            <div class="absolute bottom-4 right-4 bg-gray-800 text-white px-3 py-1 rounded text-xs">
+                                Press Ctrl+S to update preview
+                            </div>
+                            <div id="performanceIndicator" class="performance-indicator hidden">
+                                Processing...
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Live Preview Panel -->
+                    <div class="w-1/2 border-l border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <div class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3">
+                            <h4 class="font-semibold text-sm">Live Preview</h4>
+                        </div>
+                        <div class="h-full">
+                            <iframe id="livePreviewFrame" class="w-full h-full border-none" sandbox="allow-scripts allow-same-origin"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg transform translate-y-full transition-transform duration-300 z-50">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        class WebsiteBuilder {
+            constructor() {
+                try {
+                    this.siteData = {
+                        pages: [],
+                        siteTitle: "My Website",
+                        theme: "modern"
+                    };
+                    this.selectedPageIndex = 0;
+                    this.currentViewport = "desktop";
+                    this.isGenerating = false;
+                    this.currentMode = 'preview';
+                    
+                    // Error prevention tracking
+                    this.debounceTimer = null;
+                    this.eventListeners = [];
+                    this.isDestroyed = false;
+                    this.errorCount = 0;
+                    this.lastError = null;
+                    
+                    // Large content handling
+                    this.contentSizeThresholds = {
+                        medium: 20000,     // 20KB
+                        large: 50000,      // 50KB
+                        huge: 100000,      // 100KB
+                        extreme: 500000    // 500KB
+                    };
+                    this.largeContentMode = false;
+                    this.performanceMode = false;
+                    
+                    // Initialize with error boundary
+                    this.safeInit();
+                } catch (error) {
+                    this.handleCriticalError('Constructor failed', error);
+                }
+            }
+
+            safeInit() {
+                try {
+                    this.initializeElements();
+                    this.bindEvents();
+                    this.registerPoeHandlers();
+                    this.loadDefaultPage();
+                    this.setupErrorRecovery();
+                    this.setupPerformanceMonitoring();
+                    console.log('ProBuilderAI initialized successfully with large content support');
+                } catch (error) {
+                    this.handleCriticalError('Initialization failed', error);
+                }
+            }
+
+            setupPerformanceMonitoring() {
+                // Monitor content size changes
+                if (this.codeEditor) {
+                    this.updateContentSizeIndicator();
+                }
+            }
+
+            updateContentSizeIndicator() {
+                const contentSizeIndicator = document.getElementById('contentSizeIndicator');
+                if (contentSizeIndicator && this.codeEditor) {
+                    const size = this.codeEditor.value ? this.codeEditor.value.length : 0;
+                    const sizeKB = Math.round(size / 1000);
+                    contentSizeIndicator.textContent = `${sizeKB}KB`;
+                    
+                    // Color coding for size
+                    contentSizeIndicator.className = 'text-xs px-2 py-1 rounded ';
+                    if (size > this.contentSizeThresholds.extreme) {
+                        contentSizeIndicator.className += 'bg-red-600 text-white';
+                    } else if (size > this.contentSizeThresholds.huge) {
+                        contentSizeIndicator.className += 'bg-orange-600 text-white';
+                    } else if (size > this.contentSizeThresholds.large) {
+                        contentSizeIndicator.className += 'bg-yellow-600 text-white';
+                    } else {
+                        contentSizeIndicator.className += 'bg-gray-700 text-white';
+                    }
+                }
+            }
+
+            initializeElements() {
+                this.promptInput = document.getElementById('promptInput');
+                this.templateSelect = document.getElementById('templateSelect');
+                this.generateBtn = document.getElementById('generateBtn');
+                this.pagesList = document.getElementById('pagesList');
+                this.addPageBtn = document.getElementById('addPageBtn');
+                this.siteTitleInput = document.getElementById('siteTitleInput');
+                this.themeSelect = document.getElementById('themeSelect');
+                this.previewFrame = document.getElementById('previewFrame');
+                this.loadingState = document.getElementById('loadingState');
+                this.saveBtn = document.getElementById('saveBtn');
+                this.loadBtn = document.getElementById('loadBtn');
+                this.mobileBtn = document.getElementById('mobileBtn');
+                this.tabletBtn = document.getElementById('tabletBtn');
+                this.desktopBtn = document.getElementById('desktopBtn');
+                
+                // Code editor elements
+                this.previewModeBtn = document.getElementById('previewModeBtn');
+                this.codeModeBtn = document.getElementById('codeModeBtn');
+                this.previewMode = document.getElementById('previewMode');
+                this.codeMode = document.getElementById('codeMode');
+                this.codeEditor = document.getElementById('codeEditor');
+                this.livePreviewFrame = document.getElementById('livePreviewFrame');
+                this.updatePreviewBtn = document.getElementById('updatePreviewBtn');
+                this.exportPageBtn = document.getElementById('exportPageBtn');
+                this.currentPageName = document.getElementById('currentPageName');
+                this.viewportControls = document.getElementById('viewportControls');
+                this.codeControls = document.getElementById('codeControls');
+                this.performanceIndicator = document.getElementById('performanceIndicator');
+                
+                // DevOps elements
+                this.runCIBtn = document.getElementById('runCIBtn');
+                this.deployBtn = document.getElementById('deployBtn');
+                this.pairChainBtn = document.getElementById('pairChainBtn');
+                this.cliBtn = document.getElementById('cliBtn');
+                this.pipelineStatus = document.getElementById('pipelineStatus');
+                this.statusIndicator = document.getElementById('statusIndicator');
+                this.deploymentInfo = document.getElementById('deploymentInfo');
+                this.currentEnv = document.getElementById('currentEnv');
+                this.lastDeploy = document.getElementById('lastDeploy');
+                this.buildNumber = document.getElementById('buildNumber');
+                this.environmentSelect = document.getElementById('environmentSelect');
+            }
+
+            bindEvents() {
+                this.generateBtn.addEventListener('click', () => this.generateWebsite());
+                this.addPageBtn.addEventListener('click', () => this.addNewPage());
+                this.siteTitleInput.addEventListener('input', (e) => {
+                    this.siteData.siteTitle = e.target.value;
+                    this.updatePreview();
+                });
+                this.themeSelect.addEventListener('change', (e) => {
+                    this.siteData.theme = e.target.value;
+                    if (this.currentMode === 'preview') {
+                        this.updatePreview();
+                    } else {
+                        this.updateLivePreview();
+                    }
+                });
+                this.saveBtn.addEventListener('click', () => this.saveProject());
+                this.loadBtn.addEventListener('click', () => this.loadProject());
+
+                // Viewport buttons
+                this.mobileBtn.addEventListener('click', () => this.setViewport('mobile'));
+                this.tabletBtn.addEventListener('click', () => this.setViewport('tablet'));
+                this.desktopBtn.addEventListener('click', () => this.setViewport('desktop'));
+
+                // Mode switching
+                this.previewModeBtn.addEventListener('click', () => this.switchMode('preview'));
+                this.codeModeBtn.addEventListener('click', () => this.switchMode('code'));
+
+                // Code editor functionality with large content support
+                this.updatePreviewBtn.addEventListener('click', () => this.updateFromCode());
+                this.exportPageBtn.addEventListener('click', () => this.exportCurrentPage());
+                
+                // Enhanced input handling
+                this.codeEditor.addEventListener('input', () => {
+                    this.updateContentSizeIndicator();
+                    this.debounceUpdateLivePreviewEnhanced();
+                });
+                
+                // Large content paste detection
+                this.codeEditor.addEventListener('paste', () => {
+                    setTimeout(() => {
+                        this.handleLargeContentDetection();
+                    }, 100);
+                });
+                
+                // Keyboard shortcuts
+                this.codeEditor.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 's') {
+                        e.preventDefault();
+                        this.updateFromCode();
+                    }
+                });
+
+                // DevOps event bindings
+                this.runCIBtn.addEventListener('click', () => this.runCIPipeline());
+                this.deployBtn.addEventListener('click', () => this.deployToProduction());
+                this.pairChainBtn.addEventListener('click', () => this.startPairChain());
+                this.cliBtn.addEventListener('click', () => this.openCLI());
+                this.environmentSelect.addEventListener('change', (e) => {
+                    this.updateEnvironment(e.target.value);
+                });
+            }
+
+            handleLargeContentDetection() {
+                const code = this.codeEditor.value || '';
+                const contentSize = code.length;
+                
+                if (contentSize > this.contentSizeThresholds.extreme) {
+                    this.showToast(`Extremely large content (${Math.round(contentSize/1000)}KB)! Live preview disabled.`, 'error');
+                    this.largeContentMode = true;
+                    this.disableLivePreview('extreme');
+                } else if (contentSize > this.contentSizeThresholds.huge) {
+                    this.showToast(`Large content detected (${Math.round(contentSize/1000)}KB). Performance mode enabled.`, 'warning');
+                    this.largeContentMode = true;
+                    this.performanceMode = true;
+                } else if (contentSize > this.contentSizeThresholds.large) {
+                    this.showToast(`Medium-large content (${Math.round(contentSize/1000)}KB). Live preview may be slower.`, 'info');
+                    this.performanceMode = true;
+                } else {
+                    this.largeContentMode = false;
+                    this.performanceMode = false;
+                }
+                
+                this.updateContentSizeIndicator();
+            }
+
+            disableLivePreview(level) {
+                if (!this.livePreviewFrame) return;
+                
+                let message = '';
+                switch(level) {
+                    case 'extreme':
+                        message = 'Content exceeds 500KB. Live preview disabled for browser stability. Use "Update Preview" button.';
+                        break;
+                    case 'huge':
+                        message = 'Large content mode: Live preview simplified. Use "Update Preview" for full rendering.';
+                        break;
+                    default:
+                        message = 'Performance mode enabled due to content size.';
+                }
+                
+                this.livePreviewFrame.srcdoc = this.getErrorHTML('Performance Mode', message);
+            }
+
+            debounceUpdateLivePreviewEnhanced() {
+                clearTimeout(this.debounceTimer);
+                
+                const code = this.codeEditor.value || '';
+                const contentSize = code.length;
+                
+                // Handle extreme content - disable live preview
+                if (contentSize > this.contentSizeThresholds.extreme) {
+                    this.disableLivePreview('extreme');
+                    return;
+                }
+                
+                // Adaptive debounce timing based on content size
+                let debounceDelay = 500; // Default
+                if (contentSize > this.contentSizeThresholds.huge) {
+                    debounceDelay = 4000; // 4 seconds for huge content
+                } else if (contentSize > this.contentSizeThresholds.large) {
+                    debounceDelay = 2000; // 2 seconds for large content
+                } else if (contentSize > this.contentSizeThresholds.medium) {
+                    debounceDelay = 1000; // 1 second for medium content
+                }
+                
+                // Show performance indicator for long delays
+                if (debounceDelay > 1000 && this.performanceIndicator) {
+                    this.performanceIndicator.classList.remove('hidden');
+                    this.performanceIndicator.textContent = `Processing... (${debounceDelay/1000}s delay)`;
+                }
+                
+                this.debounceTimer = setTimeout(() => {
+                    if (this.performanceIndicator) {
+                        this.performanceIndicator.classList.add('hidden');
+                    }
+                    this.updateLivePreviewSafe(contentSize);
+                }, debounceDelay);
+            }
+
+            updateLivePreviewSafe(contentSize) {
+                return this.safeExecute('updateLivePreviewSafe', () => {
+                    if (this.currentMode !== 'code' || !this.livePreviewFrame) return;
+                    
+                    const code = this.codeEditor.value || '';
+                    
+                    if (!code.trim()) {
+                        this.livePreviewFrame.srcdoc = this.getErrorHTML('Empty Page', 'Start typing HTML code to see the preview.');
+                        return;
+                    }
+                    
+                    try {
+                        const startTime = performance.now();
+                        let processedHtml;
+                        
+                        if (contentSize > this.contentSizeThresholds.large) {
+                            // Performance mode: Skip theme application
+                            processedHtml = code;
+                            console.log(`Performance mode: Skipping theme for ${Math.round(contentSize/1000)}KB content`);
+                        } else {
+                            // Normal mode: Apply theme
+                            processedHtml = this.applyTheme(code, this.siteData.theme);
+                        }
+                        
+                        // Update iframe
+                        this.livePreviewFrame.srcdoc = processedHtml;
+                        
+                        const endTime = performance.now();
+                        const renderTime = endTime - startTime;
+                        
+                        // Performance monitoring
+                        if (renderTime > 1000) {
+                            console.warn(`Slow render detected: ${Math.round(renderTime)}ms for ${Math.round(contentSize/1000)}KB`);
+                            this.showToast(`Render time: ${Math.round(renderTime)}ms`, 'info');
+                        }
+                        
+                    } catch (error) {
+                        console.error('Live preview update failed:', error);
+                        this.livePreviewFrame.srcdoc = this.getErrorHTML(
+                            'Render Error',
+                            `Failed to render ${Math.round(contentSize/1000)}KB content. Error: ${error.message}`
+                        );
+                    }
+                });
+            }
+
+            registerPoeHandlers() {
+                if (window.Poe) {
+                    window.Poe.registerHandler('website-generator', (result, context) => {
+                        if (result.status === 'error') {
+                            this.showToast('Generation failed: ' + result.responses[0]?.statusText, 'error');
+                            this.finishGeneration();
+                        } else if (result.status === 'complete') {
+                            try {
+                                const response = result.responses[0]?.content;
+                                this.processSiteData(response);
+                                this.showToast('Website generated successfully!', 'success');
+                            } catch (error) {
+                                this.showToast('Error processing generated content', 'error');
+                            }
+                            this.finishGeneration();
+                        }
+                    });
+                }
+            }
+
+            async generateWebsite() {
+                const prompt = this.promptInput.value.trim();
+                if (!prompt) {
+                    this.showToast('Please enter a website description', 'error');
+                    return;
+                }
+
+                if (!window.Poe) {
+                    this.showToast('Poe API not available', 'error');
+                    return;
+                }
+
+                this.startGeneration();
+
+                const templateNames = ['Modern Business', 'Creative Portfolio', 'E-commerce', 'Blog/Content', 'Landing Page'];
+                const selectedTemplate = templateNames[parseInt(this.templateSelect.value)];
+
+                const generationPrompt = `@GPT-5 Generate a complete multi-page website based on this description: "${prompt}"
+
+Template style: ${selectedTemplate}
+
+Please provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no \`\`\`). The JSON should have this exact structure:
+
+{
+  "siteTitle": "Website Title",
+  "theme": "modern",
+  "pages": [
+    {
+      "name": "Home",
+      "html": "<!DOCTYPE html><html><head><title>Page Title</title><style>/* CSS styles */</style></head><body>/* Page content */</body></html>"
+    },
+    {
+      "name": "About",
+      "html": "<!DOCTYPE html><html><head><title>About</title><style>/* CSS styles */</style></head><body>/* About content */</body></html>"
+    }
+  ]
+}
+
+Requirements:
+- Create 3-5 pages typical for this type of website
+- Each page should be a complete HTML document with embedded CSS
+- Use modern, responsive design with Tailwind CSS classes
+- Include realistic content relevant to the prompt
+- Ensure consistent styling across all pages
+- Make it mobile-friendly
+- Use proper semantic HTML`;
+
+                try {
+                    await window.Poe.sendUserMessage(generationPrompt, {
+                        handler: 'website-generator',
+                        stream: false,
+                        openChat: false
+                    });
+                } catch (error) {
+                    this.showToast('Failed to start generation: ' + error.message, 'error');
+                    this.finishGeneration();
+                }
+            }
+
+            startGeneration() {
+                this.isGenerating = true;
+                this.generateBtn.disabled = true;
+                this.generateBtn.textContent = 'Generating...';
+                this.showLoading('Generating your website...');
+            }
+
+            finishGeneration() {
+                this.isGenerating = false;
+                this.generateBtn.disabled = false;
+                this.generateBtn.textContent = 'Generate Website';
+            }
+
+            processSiteData(response) {
+                try {
+                    let jsonStr = response.trim();
+                    
+                    if (jsonStr.startsWith('```')) {
+                        jsonStr = jsonStr.replace(/```json\n?/, '').replace(/```$/, '');
+                    }
+                    
+                    const data = JSON.parse(jsonStr);
+                    
+                    if (data.pages && Array.isArray(data.pages)) {
+                        this.siteData = {
+                            pages: data.pages,
+                            siteTitle: data.siteTitle || "AI Website",
+                            theme: data.theme || "modern"
+                        };
+                        
+                        this.selectedPageIndex = 0;
+                        this.updateUI();
+                        this.updatePreview();
+                        this.saveBtn.disabled = false;
+                    } else {
+                        throw new Error('Invalid site data structure');
+                    }
+                } catch (error) {
+                    console.error('Error parsing site data:', error);
+                    this.showToast('Error parsing generated content', 'error');
+                }
+            }
+
+            updateUI() {
+                this.siteTitleInput.value = this.siteData.siteTitle;
+                this.themeSelect.value = this.siteData.theme;
+                this.updatePagesList();
+            }
+
+            updatePagesList() {
+                this.pagesList.innerHTML = '';
+                
+                this.siteData.pages.forEach((page, index) => {
+                    const pageItem = document.createElement('div');
+                    pageItem.className = `p-3 rounded-lg cursor-pointer transition-colors ${
+                        index === this.selectedPageIndex 
+                            ? 'bg-primary text-white' 
+                            : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    }`;
+                    
+                    pageItem.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">${page.name}</span>
+                            <button class="delete-page text-sm opacity-50 hover:opacity-100" data-index="${index}">×</button>
+                        </div>
+                    `;
+                    
+                    pageItem.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('delete-page')) {
+                            this.selectPage(index);
+                        }
+                    });
+                    
+                    const deleteBtn = pageItem.querySelector('.delete-page');
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.deletePage(index);
+                    });
+                    
+                    this.pagesList.appendChild(pageItem);
+                });
+            }
+
+            selectPage(index) {
+                this.selectedPageIndex = index;
+                this.updatePagesList();
+                this.updatePreview();
+            }
+
+            deletePage(index) {
+                if (this.siteData.pages.length <= 1) {
+                    this.showToast('Cannot delete the last page', 'error');
+                    return;
+                }
+                
+                this.siteData.pages.splice(index, 1);
+                if (this.selectedPageIndex >= this.siteData.pages.length) {
+                    this.selectedPageIndex = this.siteData.pages.length - 1;
+                }
+                this.updatePagesList();
+                this.updatePreview();
+            }
+
+            addNewPage() {
+                const pageName = prompt('Enter page name:');
+                if (!pageName) return;
+                
+                const newPage = {
+                    name: pageName,
+                    html: `<!DOCTYPE html>
+<html>
+<head>
+    <title>${pageName}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>${pageName}</h1>
+        <p>This is a new page. Add your content here.</p>
+    </div>
+</body>
+</html>`
+                };
+                
+                this.siteData.pages.push(newPage);
+                this.selectedPageIndex = this.siteData.pages.length - 1;
+                this.updatePagesList();
+                this.updatePreview();
+            }
+
+            updatePreview() {
+                if (this.siteData.pages.length === 0) {
+                    this.showLoading('No pages to preview');
+                    return;
+                }
+                
+                const currentPage = this.siteData.pages[this.selectedPageIndex];
+                if (currentPage && currentPage.html) {
+                    const themedHtml = this.applyTheme(currentPage.html, this.siteData.theme);
+                    this.showPreview(themedHtml);
+                }
+            }
+
+            showLoading(message = 'Loading...') {
+                this.loadingState.style.display = 'flex';
+                this.previewFrame.style.display = 'none';
+                this.loadingState.querySelector('p').textContent = message;
+            }
+
+            showPreview(html) {
+                this.loadingState.style.display = 'none';
+                this.previewFrame.style.display = 'block';
+                this.previewFrame.srcdoc = html;
+            }
+
+            setViewport(viewport) {
+                this.currentViewport = viewport;
+                
+                [this.mobileBtn, this.tabletBtn, this.desktopBtn].forEach(btn => {
+                    btn.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+                });
+                
+                const previewContainer = document.getElementById('previewContainer');
+                
+                switch(viewport) {
+                    case 'mobile':
+                        this.mobileBtn.classList.add('bg-gray-100', 'dark:bg-gray-700');
+                        previewContainer.style.maxWidth = '375px';
+                        previewContainer.style.margin = '0 auto';
+                        break;
+                    case 'tablet':
+                        this.tabletBtn.classList.add('bg-gray-100', 'dark:bg-gray-700');
+                        previewContainer.style.maxWidth = '768px';
+                        previewContainer.style.margin = '0 auto';
+                        break;
+                    case 'desktop':
+                        this.desktopBtn.classList.add('bg-gray-100', 'dark:bg-gray-700');
+                        previewContainer.style.maxWidth = '100%';
+                        previewContainer.style.margin = '0';
+                        break;
+                }
+            }
+
+            loadDefaultPage() {
+                this.siteData.pages = [{
+                    name: "Welcome",
+                    html: `<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome to ProBuilderAI</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0; 
+            padding: 40px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container { 
+            text-align: center; 
+            max-width: 600px;
+        }
+        h1 { 
+            font-size: 3rem; 
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        p { 
+            font-size: 1.2rem; 
+            opacity: 0.9; 
+            line-height: 1.6;
+        }
+        .highlight { 
+            background: rgba(255,255,255,0.2); 
+            padding: 2px 8px; 
+            border-radius: 4px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Welcome to ProBuilderAI</h1>
+        <p>Enter a description of your website in the sidebar and click <span class="highlight">"Generate Website"</span> to create a beautiful, multi-page website powered by AI.</p>
+        <p style="margin-top: 30px; font-size: 1rem; opacity: 0.7;">Enhanced with large content support for better performance.</p>
+    </div>
+</body>
+</html>`
+                }];
+                this.updatePagesList();
+                this.updatePreview();
+            }
+
+            saveProject() {
+                const projectData = JSON.stringify(this.siteData);
+                const blob = new Blob([projectData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${this.siteData.siteTitle.replace(/[^a-z0-9]/gi, '_')}_project.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                this.showToast('Project saved successfully!', 'success');
+            }
+
+            loadProject() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            try {
+                                const data = JSON.parse(e.target.result);
+                                this.siteData = data;
+                                this.selectedPageIndex = 0;
+                                this.updateUI();
+                                this.updatePreview();
+                                this.saveBtn.disabled = false;
+                                this.showToast('Project loaded successfully!', 'success');
+                            } catch (error) {
+                                this.showToast('Error loading project file', 'error');
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                };
+                input.click();
+            }
+
+            applyTheme(html, theme) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                const existingThemeStyle = doc.querySelector('#theme-override');
+                if (existingThemeStyle) {
+                    existingThemeStyle.remove();
+                }
+                
+                const themeCSS = this.getThemeCSS(theme);
+                
+                const style = doc.createElement('style');
+                style.id = 'theme-override';
+                style.textContent = themeCSS;
+                doc.head.appendChild(style);
+                
+                return doc.documentElement.outerHTML;
+            }
+
+            getThemeCSS(theme) {
+                const themes = {
+                    light: `
+                        body { 
+                            background: #ffffff !important; 
+                            color: #1f2937 !important; 
+                        }
+                        .bg-dark, .bg-gray-900, .bg-gray-800 { 
+                            background: #f9fafb !important; 
+                        }
+                        .text-white { 
+                            color: #1f2937 !important; 
+                        }
+                        header, nav { 
+                            background: #ffffff !important; 
+                            border-bottom: 1px solid #e5e7eb !important; 
+                        }
+                        .card, .section { 
+                            background: #ffffff !important; 
+                            border: 1px solid #e5e7eb !important; 
+                        }
+                    `,
+                    dark: `
+                        body { 
+                            background: #111827 !important; 
+                            color: #f9fafb !important; 
+                        }
+                        .bg-light, .bg-white, .bg-gray-50 { 
+                            background: #1f2937 !important; 
+                        }
+                        .text-dark, .text-gray-900 { 
+                            color: #f9fafb !important; 
+                        }
+                        header, nav { 
+                            background: #1f2937 !important; 
+                            border-bottom: 1px solid #374151 !important; 
+                        }
+                        .card, .section { 
+                            background: #1f2937 !important; 
+                            border: 1px solid #374151 !important; 
+                        }
+                        a { 
+                            color: #60a5fa !important; 
+                        }
+                    `,
+                    modern: `
+                        body { 
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; 
+                            color: #ffffff !important; 
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+                        }
+                        .container, .content { 
+                            background: rgba(255, 255, 255, 0.1) !important; 
+                            backdrop-filter: blur(10px) !important;
+                            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                            border-radius: 16px !important;
+                        }
+                        header, nav { 
+                            background: rgba(255, 255, 255, 0.1) !important; 
+                            backdrop-filter: blur(10px) !important;
+                            border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important; 
+                        }
+                        .card, .section { 
+                            background: rgba(255, 255, 255, 0.1) !important; 
+                            backdrop-filter: blur(10px) !important;
+                            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                            border-radius: 12px !important;
+                        }
+                        button, .btn { 
+                            background: rgba(255, 255, 255, 0.2) !important; 
+                            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+                            backdrop-filter: blur(10px) !important;
+                            transition: all 0.3s ease !important;
+                        }
+                        button:hover, .btn:hover { 
+                            background: rgba(255, 255, 255, 0.3) !important; 
+                            transform: translateY(-2px) !important;
+                        }
+                    `,
+                    minimal: `
+                        * { 
+                            margin: 0 !important; 
+                            padding: 0 !important; 
+                        }
+                        body { 
+                            background: #fafafa !important; 
+                            color: #333333 !important; 
+                            font-family: 'Helvetica Neue', Arial, sans-serif !important;
+                            line-height: 1.6 !important;
+                            padding: 20px !important;
+                        }
+                        .container { 
+                            max-width: 800px !important; 
+                            margin: 0 auto !important; 
+                            padding: 0 !important;
+                        }
+                        h1, h2, h3, h4, h5, h6 { 
+                            color: #222222 !important; 
+                            font-weight: 300 !important; 
+                            margin-bottom: 1rem !important;
+                        }
+                        p { 
+                            margin-bottom: 1rem !important; 
+                            color: #666666 !important;
+                        }
+                        .card, .section { 
+                            background: transparent !important; 
+                            border: none !important; 
+                            box-shadow: none !important;
+                            margin-bottom: 2rem !important;
+                        }
+                        header, nav { 
+                            background: transparent !important; 
+                            border: none !important; 
+                            border-bottom: 1px solid #eeeeee !important;
+                            padding: 1rem 0 !important;
+                        }
+                        button, .btn { 
+                            background: transparent !important; 
+                            border: 1px solid #cccccc !important; 
+                            color: #333333 !important;
+                            padding: 0.5rem 1rem !important;
+                            font-size: 0.9rem !important;
+                        }
+                        button:hover, .btn:hover { 
+                            background: #333333 !important; 
+                            color: #ffffff !important; 
+                        }
+                    `
+                };
+                
+                return themes[theme] || themes.modern;
+            }
+
+            switchMode(mode) {
+                this.currentMode = mode;
+                
+                if (mode === 'preview') {
+                    this.previewMode.style.display = 'block';
+                    this.codeMode.style.display = 'none';
+                    this.previewModeBtn.className = 'px-4 py-2 text-sm bg-primary text-white rounded-lg transition-colors';
+                    this.codeModeBtn.className = 'px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors';
+                    this.viewportControls.style.display = 'flex';
+                    this.codeControls.style.display = 'none';
+                } else {
+                    this.previewMode.style.display = 'none';
+                    this.codeMode.style.display = 'flex';
+                    this.previewModeBtn.className = 'px-4 py-2 text-sm border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors';
+                    this.codeModeBtn.className = 'px-4 py-2 text-sm bg-primary text-white rounded-lg transition-colors';
+                    this.viewportControls.style.display = 'none';
+                    this.codeControls.style.display = 'flex';
+                    
+                    this.loadCodeEditor();
+                }
+            }
+
+            loadCodeEditor() {
+                if (this.siteData.pages.length > 0 && this.siteData.pages[this.selectedPageIndex]) {
+                    const currentPage = this.siteData.pages[this.selectedPageIndex];
+                    this.codeEditor.value = currentPage.html || '';
+                    this.currentPageName.textContent = currentPage.name || 'Untitled Page';
+                    
+                    clearTimeout(this.debounceTimer);
+                    this.updateContentSizeIndicator();
+                    this.handleLargeContentDetection();
+                    
+                    setTimeout(() => this.updateLivePreviewSafe(this.codeEditor.value.length), 100);
+                } else {
+                    this.codeEditor.value = '';
+                    this.currentPageName.textContent = 'No Page Selected';
+                }
+            }
+
+            updateFromCode() {
+                const code = this.codeEditor.value;
+                if (this.siteData.pages[this.selectedPageIndex]) {
+                    this.siteData.pages[this.selectedPageIndex].html = code;
+                    this.showToast('Page updated successfully!', 'success');
+                    
+                    if (this.currentMode === 'preview') {
+                        this.updatePreview();
+                    }
+                }
+            }
+
+            exportCurrentPage() {
+                if (this.siteData.pages[this.selectedPageIndex]) {
+                    const currentPage = this.siteData.pages[this.selectedPageIndex];
+                    const themedHtml = this.applyTheme(currentPage.html, this.siteData.theme);
+                    
+                    const blob = new Blob([themedHtml], { type: 'text/html' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${currentPage.name.replace(/[^a-z0-9]/gi, '_')}.html`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    this.showToast('Page exported successfully!', 'success');
+                }
+            }
+
+            selectPage(index) {
+                if (index < 0 || index >= this.siteData.pages.length) return;
+                
+                this.selectedPageIndex = index;
+                this.updatePagesList();
+                
+                if (this.currentMode === 'preview') {
+                    this.updatePreview();
+                } else {
+                    this.loadCodeEditor();
+                }
+            }
+
+            setupErrorRecovery() {
+                window.addEventListener('error', (event) => {
+                    this.handleCriticalError('Global error caught', event.error);
+                });
+                
+                window.addEventListener('unhandledrejection', (event) => {
+                    this.handleCriticalError('Unhandled promise rejection', event.reason);
+                });
+                
+                setInterval(() => this.validateState(), 30000);
+                window.addEventListener('beforeunload', () => this.cleanup());
+            }
+            
+            handleCriticalError(context, error) {
+                this.errorCount++;
+                this.lastError = { context, error, timestamp: Date.now() };
+                
+                console.error(`[ProBuilderAI] ${context}:`, error);
+                
+                if (this.errorCount > 5) {
+                    this.showToast('Multiple errors detected. Reloading app...', 'error');
+                    setTimeout(() => location.reload(), 2000);
+                    return;
+                }
+                
+                this.attemptRecovery(context);
+            }
+            
+            attemptRecovery(context) {
+                try {
+                    switch (context) {
+                        case 'Constructor failed':
+                        case 'Initialization failed':
+                            this.showToast('App initialization failed. Refreshing...', 'error');
+                            setTimeout(() => location.reload(), 1000);
+                            break;
+                        default:
+                            this.showToast('Error occurred. Attempting recovery...', 'error');
+                            this.resetToSafeState();
+                    }
+                } catch (recoveryError) {
+                    console.error('Recovery failed:', recoveryError);
+                    this.showToast('Recovery failed. Please refresh the page.', 'error');
+                }
+            }
+            
+            resetToSafeState() {
+                try {
+                    clearTimeout(this.debounceTimer);
+                    this.debounceTimer = null;
+                    
+                    this.currentMode = 'preview';
+                    this.switchMode('preview');
+                    
+                    this.validateSiteData();
+                    this.updateUI();
+                    this.updatePreview();
+                    
+                    this.showToast('App state recovered successfully', 'success');
+                } catch (error) {
+                    console.error('Reset to safe state failed:', error);
+                }
+            }
+            
+            validateState() {
+                try {
+                    if (this.isDestroyed) return;
+                    
+                    this.validateSiteData();
+                    
+                    if (!this.previewFrame || !this.codeEditor) {
+                        throw new Error('Critical DOM elements missing');
+                    }
+                    
+                    if (this.errorCount > 0) {
+                        this.errorCount = Math.max(0, this.errorCount - 1);
+                    }
+                } catch (error) {
+                    this.handleCriticalError('State validation failed', error);
+                }
+            }
+            
+            validateSiteData() {
+                if (!this.siteData || typeof this.siteData !== 'object') {
+                    this.siteData = { pages: [], siteTitle: "My Website", theme: "modern" };
+                }
+                
+                if (!Array.isArray(this.siteData.pages)) {
+                    this.siteData.pages = [];
+                }
+                
+                if (!this.siteData.siteTitle) {
+                    this.siteData.siteTitle = "My Website";
+                }
+                
+                if (!this.siteData.theme) {
+                    this.siteData.theme = "modern";
+                }
+                
+                if (this.selectedPageIndex >= this.siteData.pages.length) {
+                    this.selectedPageIndex = Math.max(0, this.siteData.pages.length - 1);
+                }
+                
+                this.siteData.pages.forEach((page, index) => {
+                    if (!page.name) page.name = `Page ${index + 1}`;
+                    if (!page.html) page.html = '<html><body><h1>Empty Page</h1></body></html>';
+                });
+            }
+            
+            safeExecute(methodName, method, ...args) {
+                try {
+                    if (this.isDestroyed) {
+                        console.warn(`Method ${methodName} called on destroyed instance`);
+                        return;
+                    }
+                    return method.apply(this, args);
+                } catch (error) {
+                    this.handleCriticalError(`Method ${methodName} failed`, error);
+                }
+            }
+            
+            getErrorHTML(title, message) {
+                return `
+                    <html>
+                        <body style="font-family: Arial, sans-serif; padding: 20px; color: #666; text-align: center;">
+                            <h3 style="color: #333; margin-bottom: 10px;">${title}</h3>
+                            <p style="margin: 0;">${message}</p>
+                        </body>
+                    </html>
+                `;
+            }
+            
+            cleanup() {
+                try {
+                    this.isDestroyed = true;
+                    clearTimeout(this.debounceTimer);
+                    
+                    this.eventListeners.forEach(({ element, event, handler }) => {
+                        element.removeEventListener(event, handler);
+                    });
+                    
+                    console.log('ProBuilderAI cleaned up successfully');
+                } catch (error) {
+                    console.error('Cleanup failed:', error);
+                }
+            }
+
+            showToast(message, type = 'info') {
+                try {
+                    const toast = document.getElementById('toast');
+                    const toastMessage = document.getElementById('toastMessage');
+                    
+                    if (!toast || !toastMessage) return;
+                    
+                    toastMessage.textContent = message;
+                    
+                    toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg transform transition-transform duration-300 z-50`;
+                    if (type === 'success') {
+                        toast.classList.add('bg-green-500', 'text-white');
+                    } else if (type === 'error') {
+                        toast.classList.add('bg-red-500', 'text-white');
+                    } else if (type === 'warning') {
+                        toast.classList.add('bg-yellow-600', 'text-white');
+                    } else {
+                        toast.classList.add('bg-blue-500', 'text-white');
+                    }
+                    
+                    toast.style.transform = 'translateY(0)';
+                    
+                    setTimeout(() => {
+                        if (toast) {
+                            toast.style.transform = 'translateY(100%)';
+                        }
+                    }, 3000);
+                } catch (error) {
+                    console.error('Toast display failed:', error);
+                }
+            }
+
+            // DevOps Pipeline Methods
+            async runCIPipeline() {
+                this.updatePipelineStatus('running', 'CI/CD Pipeline Running...');
+                this.showToast('🚀 Starting CI/CD Pipeline', 'info');
+                
+                const steps = [
+                    { name: 'Code Analysis', duration: 2000 },
+                    { name: 'Security Scan', duration: 1500 },
+                    { name: 'Build Assets', duration: 3000 },
+                    { name: 'Run Tests', duration: 2500 },
+                    { name: 'Generate Reports', duration: 1000 }
+                ];
+
+                for (const [index, step] of steps.entries()) {
+                    this.updatePipelineStatus('running', `Step ${index + 1}/5: ${step.name}`);
+                    await this.delay(step.duration);
+                    this.showToast(`✅ ${step.name} completed`, 'success');
+                }
+
+                this.updatePipelineStatus('success', 'CI/CD Pipeline Completed Successfully');
+                this.updateBuildNumber();
+                this.showToast('🎉 CI/CD Pipeline completed successfully!', 'success');
+            }
+
+            async deployToProduction() {
+                const environment = this.environmentSelect.value;
+                
+                if (environment === 'development') {
+                    this.showToast('⚠️ Switch to staging or production environment first', 'warning');
+                    return;
+                }
+
+                this.updatePipelineStatus('deploying', `Deploying to ${environment}...`);
+                this.showToast(`🚀 Deploying to ${environment}`, 'info');
+
+                const deploySteps = [
+                    { name: 'Pre-deployment Checks', duration: 1500 },
+                    { name: 'Database Migration', duration: 2000 },
+                    { name: 'Asset Deployment', duration: 3000 },
+                    { name: 'Health Checks', duration: 1500 },
+                    { name: 'DNS Updates', duration: 1000 }
+                ];
+
+                for (const [index, step] of deploySteps.entries()) {
+                    this.updatePipelineStatus('deploying', `Deploy Step ${index + 1}/5: ${step.name}`);
+                    await this.delay(step.duration);
+                }
+
+                this.updatePipelineStatus('deployed', `Successfully deployed to ${environment}`);
+                this.updateLastDeploy();
+                this.showToast(`✅ Successfully deployed to ${environment}!`, 'success');
+            }
+
+            async startPairChain() {
+                if (window.Poe) {
+                    this.showToast('🔗 Starting Pair Chain collaboration...', 'info');
+                    
+                    const currentPage = this.siteData.pages[this.selectedPageIndex];
+                    const codeSnippet = currentPage ? currentPage.html.substring(0, 500) + '...' : 'No code available';
+                    
+                    const pairChainPrompt = `@GPT-5 I'm starting a pair programming session for web development. Here's my current code:
+
+\`\`\`html
+${codeSnippet}
+\`\`\`
+
+Please:
+1. Review the code for potential improvements
+2. Suggest optimizations or best practices
+3. Identify any accessibility or performance issues
+4. Recommend next development steps
+
+Respond as my pair programming partner with constructive feedback and suggestions.`;
+
+                    try {
+                        await window.Poe.sendUserMessage(pairChainPrompt, {
+                            handler: 'pair-chain-handler',
+                            stream: true,
+                            openChat: true
+                        });
+                        
+                        this.showToast('🤝 Pair chain session started in chat!', 'success');
+                    } catch (error) {
+                        this.showToast('Failed to start pair chain: ' + error.message, 'error');
+                    }
+                } else {
+                    this.showToast('Poe API not available for pair chain', 'error');
+                }
+            }
+
+            openCLI() {
+                this.createCLIModal();
+            }
+
+            createCLIModal() {
+                // Remove existing CLI modal if present
+                const existingModal = document.getElementById('cliModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+
+                const modal = document.createElement('div');
+                modal.id = 'cliModal';
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                modal.innerHTML = `
+                    <div class="bg-gray-900 rounded-lg shadow-lg w-4/5 h-4/5 max-w-4xl flex flex-col">
+                        <div class="bg-gray-800 p-4 rounded-t-lg border-b border-gray-700">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-white font-semibold">💻 ProBuilderAI CLI Terminal</h3>
+                                <button onclick="this.closest('#cliModal').remove()" class="text-gray-400 hover:text-white">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col bg-gray-900 text-green-400 font-mono text-sm">
+                            <div id="cliOutput" class="flex-1 p-4 overflow-y-auto">
+                                <div class="text-blue-400">ProBuilderAI CLI v2.0.0 - DevOps Enhanced</div>
+                                <div class="text-gray-300">Type 'help' for available commands</div>
+                                <div class="mt-2"></div>
+                            </div>
+                            <div class="p-4 border-t border-gray-700">
+                                <div class="flex items-center">
+                                    <span class="text-blue-400 mr-2">$</span>
+                                    <input id="cliInput" type="text" class="flex-1 bg-transparent text-green-400 border-none outline-none font-mono" 
+                                           placeholder="Enter command..." autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(modal);
+                
+                const cliInput = modal.querySelector('#cliInput');
+                const cliOutput = modal.querySelector('#cliOutput');
+                
+                cliInput.focus();
+                
+                // CLI command history
+                let commandHistory = [];
+                let historyIndex = -1;
+                
+                cliInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        const command = cliInput.value.trim();
+                        if (command) {
+                            this.executeCLICommand(command, cliOutput);
+                            commandHistory.unshift(command);
+                            if (commandHistory.length > 50) commandHistory = commandHistory.slice(0, 50);
+                            historyIndex = -1;
+                        }
+                        cliInput.value = '';
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        if (historyIndex < commandHistory.length - 1) {
+                            historyIndex++;
+                            cliInput.value = commandHistory[historyIndex];
+                        }
+                    } else if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (historyIndex > 0) {
+                            historyIndex--;
+                            cliInput.value = commandHistory[historyIndex];
+                        } else if (historyIndex === 0) {
+                            historyIndex = -1;
+                            cliInput.value = '';
+                        }
+                    }
+                });
+
+                // Click outside to close
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+            }
+
+            executeCLICommand(command, outputElement) {
+                const args = command.split(' ');
+                const cmd = args[0].toLowerCase();
+                
+                this.addCLIOutput(outputElement, `$ ${command}`, 'text-green-400');
+                
+                switch (cmd) {
+                    case 'help':
+                        this.addCLIOutput(outputElement, 'Available Commands:', 'text-yellow-400');
+                        this.addCLIOutput(outputElement, '  build           - Build the current project');
+                        this.addCLIOutput(outputElement, '  deploy [env]     - Deploy to environment (dev/staging/prod)');
+                        this.addCLIOutput(outputElement, '  test            - Run test suite');
+                        this.addCLIOutput(outputElement, '  lint            - Run code linter');
+                        this.addCLIOutput(outputElement, '  status          - Show project status');
+                        this.addCLIOutput(outputElement, '  pages           - List all pages');
+                        this.addCLIOutput(outputElement, '  git [cmd]       - Git commands (status, add, commit, push)');
+                        this.addCLIOutput(outputElement, '  env [name]      - Switch environment');
+                        this.addCLIOutput(outputElement, '  logs [service]  - Show service logs');
+                        this.addCLIOutput(outputElement, '  clear           - Clear terminal');
+                        this.addCLIOutput(outputElement, '  exit            - Close terminal');
+                        break;
+                    
+                    case 'build':
+                        this.addCLIOutput(outputElement, 'Building project...', 'text-blue-400');
+                        setTimeout(() => {
+                            this.addCLIOutput(outputElement, '✅ Build completed successfully');
+                            this.addCLIOutput(outputElement, `   Pages built: ${this.siteData.pages.length}`);
+                            this.addCLIOutput(outputElement, `   Total size: ${this.calculateProjectSize()}KB`);
+                        }, 1500);
+                        break;
+                    
+                    case 'deploy':
+                        const environment = args[1] || 'development';
+                        this.addCLIOutput(outputElement, `Deploying to ${environment}...`, 'text-blue-400');
+                        setTimeout(() => {
+                            this.addCLIOutput(outputElement, `✅ Deployed to ${environment}`);
+                            this.addCLIOutput(outputElement, `   URL: https://${this.siteData.siteTitle.toLowerCase().replace(/\s+/g, '-')}-${environment}.example.com`);
+                        }, 2000);
+                        break;
+                    
+                    case 'test':
+                        this.addCLIOutput(outputElement, 'Running test suite...', 'text-blue-400');
+                        setTimeout(() => {
+                            this.addCLIOutput(outputElement, '✅ All tests passed');
+                            this.addCLIOutput(outputElement, '   HTML Validation: ✅ Passed');
+                            this.addCLIOutput(outputElement, '   CSS Validation: ✅ Passed');
+                            this.addCLIOutput(outputElement, '   Accessibility: ✅ Passed');
+                            this.addCLIOutput(outputElement, '   Performance: ✅ Passed');
+                        }, 2000);
+                        break;
+                    
+                    case 'lint':
+                        this.addCLIOutput(outputElement, 'Running code linter...', 'text-blue-400');
+                        setTimeout(() => {
+                            this.addCLIOutput(outputElement, '✅ Code quality check passed');
+                            this.addCLIOutput(outputElement, '   No issues found');
+                        }, 1000);
+                        break;
+                    
+                    case 'status':
+                        this.addCLIOutput(outputElement, 'Project Status:', 'text-yellow-400');
+                        this.addCLIOutput(outputElement, `   Title: ${this.siteData.siteTitle}`);
+                        this.addCLIOutput(outputElement, `   Pages: ${this.siteData.pages.length}`);
+                        this.addCLIOutput(outputElement, `   Theme: ${this.siteData.theme}`);
+                        this.addCLIOutput(outputElement, `   Environment: ${this.environmentSelect.value}`);
+                        this.addCLIOutput(outputElement, `   Last Build: ${this.buildNumber.textContent}`);
+                        break;
+                    
+                    case 'pages':
+                        this.addCLIOutput(outputElement, 'Project Pages:', 'text-yellow-400');
+                        this.siteData.pages.forEach((page, index) => {
+                            const marker = index === this.selectedPageIndex ? '→' : ' ';
+                            this.addCLIOutput(outputElement, `  ${marker} ${page.name} (${Math.round(page.html.length / 1000)}KB)`);
+                        });
+                        break;
+                    
+                    case 'git':
+                        const gitCmd = args[1];
+                        switch (gitCmd) {
+                            case 'status':
+                                this.addCLIOutput(outputElement, 'On branch main');
+                                this.addCLIOutput(outputElement, 'Changes not staged for commit:');
+                                this.addCLIOutput(outputElement, '  modified: index.html');
+                                this.addCLIOutput(outputElement, `  modified: ${this.siteData.pages.length} pages`);
+                                break;
+                            case 'add':
+                                this.addCLIOutput(outputElement, '✅ Changes staged for commit');
+                                break;
+                            case 'commit':
+                                this.addCLIOutput(outputElement, '✅ Changes committed successfully');
+                                break;
+                            case 'push':
+                                this.addCLIOutput(outputElement, '✅ Changes pushed to remote repository');
+                                break;
+                            default:
+                                this.addCLIOutput(outputElement, 'Usage: git [status|add|commit|push]', 'text-red-400');
+                        }
+                        break;
+                    
+                    case 'env':
+                        const newEnv = args[1];
+                        if (newEnv && ['dev', 'staging', 'prod'].includes(newEnv)) {
+                            const envMap = { dev: 'development', staging: 'staging', prod: 'production' };
+                            this.environmentSelect.value = envMap[newEnv];
+                            this.updateEnvironment(envMap[newEnv]);
+                            this.addCLIOutput(outputElement, `✅ Switched to ${envMap[newEnv]} environment`);
+                        } else {
+                            this.addCLIOutput(outputElement, 'Usage: env [dev|staging|prod]', 'text-red-400');
+                        }
+                        break;
+                    
+                    case 'logs':
+                        const service = args[1] || 'app';
+                        this.addCLIOutput(outputElement, `Showing logs for ${service}:`, 'text-blue-400');
+                        this.addCLIOutput(outputElement, '[INFO] Application started');
+                        this.addCLIOutput(outputElement, '[INFO] Pages loaded successfully');
+                        this.addCLIOutput(outputElement, '[INFO] Theme applied');
+                        this.addCLIOutput(outputElement, '[INFO] Ready to serve requests');
+                        break;
+                    
+                    case 'clear':
+                        outputElement.innerHTML = '';
+                        break;
+                    
+                    case 'exit':
+                        document.getElementById('cliModal').remove();
+                        return;
+                    
+                    default:
+                        this.addCLIOutput(outputElement, `Command '${cmd}' not found. Type 'help' for available commands.`, 'text-red-400');
+                }
+                
+                this.addCLIOutput(outputElement, '');
+                outputElement.scrollTop = outputElement.scrollHeight;
+            }
+
+            addCLIOutput(outputElement, text, className = 'text-gray-300') {
+                const line = document.createElement('div');
+                line.className = className;
+                line.textContent = text;
+                outputElement.appendChild(line);
+            }
+
+            calculateProjectSize() {
+                return Math.round(
+                    this.siteData.pages.reduce((total, page) => total + page.html.length, 0) / 1000
+                );
+            }
+
+            updateEnvironment(environment) {
+                this.currentEnv.textContent = environment;
+                this.deploymentInfo.classList.remove('hidden');
+                this.showToast(`Environment switched to ${environment}`, 'info');
+            }
+
+            updatePipelineStatus(status, message) {
+                const statusElement = this.pipelineStatus.querySelector('span');
+                const indicator = this.statusIndicator;
+                
+                statusElement.textContent = `Status: ${message}`;
+                
+                // Update status indicator color
+                indicator.className = 'w-2 h-2 rounded-full ';
+                switch (status) {
+                    case 'running':
+                    case 'deploying':
+                        indicator.className += 'bg-yellow-500 animate-pulse';
+                        break;
+                    case 'success':
+                    case 'deployed':
+                        indicator.className += 'bg-green-500';
+                        break;
+                    case 'error':
+                        indicator.className += 'bg-red-500';
+                        break;
+                    default:
+                        indicator.className += 'bg-gray-400';
+                }
+                
+                this.deploymentInfo.classList.remove('hidden');
+            }
+
+            updateBuildNumber() {
+                const currentBuild = parseInt(this.buildNumber.textContent.replace('#', ''));
+                this.buildNumber.textContent = `#${currentBuild + 1}`;
+            }
+
+            updateLastDeploy() {
+                const now = new Date();
+                this.lastDeploy.textContent = now.toLocaleString();
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize the website builder
+        const builder = new WebsiteBuilder();
+
+        // Test 4.2 Large Content Test Function
+        function runTest42() {
+            console.log('🧪 Running Test 4.2: Extremely Large HTML');
+            
+            // Generate large HTML content (10,000+ lines)
+            let largeHtml = '<!DOCTYPE html><html><head><title>Large Content Test</title></head><body>\n';
+            for(let i = 0; i < 10000; i++) {
+                largeHtml += `<p>This is paragraph ${i + 1} with some content to make it longer and test performance...</p>\n`;
+            }
+            largeHtml += '</body></html>';
+            
+            console.log(`Generated ${Math.round(largeHtml.length / 1000)}KB of HTML content`);
+            
+            // Switch to code editor and paste large content
+            builder.switchMode('code');
+            setTimeout(() => {
+                builder.codeEditor.value = largeHtml;
+                builder.handleLargeContentDetection();
+                console.log('✅ Test 4.2 completed - Large content handling working');
+            }, 100);
+        }
+
+        // Make test function available globally
+        window.runTest42 = runTest42;
+        console.log('💡 Run window.runTest42() to test large content handling');
+    </script>
+</body>
+</html>

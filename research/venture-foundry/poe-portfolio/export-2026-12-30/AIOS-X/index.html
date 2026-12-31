@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIOS-X · Multi-Model SOTA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Exo+2:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#060b18;--bg2:#0a1628;--bg3:#0f1d35;--bg4:#162544;
+  --border:#1a2d4a;--border2:#243b5c;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --font:'Exo 2',sans-serif;--font-head:'Chakra Petch',sans-serif;--font-mono:'Fira Code',monospace;
+  --c-gpt52pro:#38bdf8;--c-gpt52:#60a5fa;
+  --c-opus46:#a78bfa;--c-sonnet45:#c084fc;
+  --c-gemini3pro:#34d399;--c-gemini3flash:#4ade80;
+  --c-grok4:#f472b6;--c-grok41:#fb923c;
+  --accent:#38bdf8;--success:#34d399;--warning:#facc15;--error:#f87171;
+  --radius:8px;--radius-sm:4px;
+}
+html:not(.dark){
+  --bg:#f0f4f8;--bg2:#e2e8f0;--bg3:#cbd5e1;--bg4:#94a3b8;
+  --border:#94a3b8;--border2:#64748b;
+  --text:#0f172a;--text2:#334155;--text3:#475569;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:var(--font-head);font-weight:600;letter-spacing:.5px}
+input,textarea,select,button{font-family:var(--font);font-size:16px}
+a{color:var(--accent);text-decoration:none}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* PARTICLE CANVAS */
+#particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.5}
+
+/* APP CONTAINER */
+#app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:8px}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;flex-wrap:wrap}
+.logo{font-family:var(--font-head);font-size:22px;font-weight:700;background:linear-gradient(135deg,var(--c-gpt52pro),var(--c-opus46),var(--c-gemini3pro));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.header-right{display:flex;gap:16px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.h-stat{font-family:var(--font-mono);font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.h-stat i{font-size:10px}
+#systemStatus{color:var(--success);font-size:11px;font-family:var(--font-mono)}
+.blink{opacity:.4}
+
+/* TICKER */
+.ticker{overflow:hidden;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px;height:26px;display:flex;align-items:center}
+.ticker-track{display:flex;animation:tickerScroll 60s linear infinite;white-space:nowrap}
+.ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 20px;font-size:11px;color:var(--text2);font-family:var(--font-mono)}
+.ticker-item .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* NAV */
+nav{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto;padding-bottom:2px}
+.nav-btn{flex:1;min-width:90px;padding:8px 6px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);cursor:pointer;font-family:var(--font-head);font-size:12px;letter-spacing:.5px;text-align:center;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{border-color:var(--accent);color:var(--text)}
+.nav-btn.active{background:var(--bg3);border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,.15)}
+
+/* PANELS */
+.panel{display:none;animation:fadeIn .3s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.panel-header h2{font-size:18px;display:flex;align-items:center;gap:8px}
+.panel-badge{font-size:10px;padding:2px 8px;background:rgba(56,189,248,.15);color:var(--accent);border-radius:10px;font-family:var(--font-mono);letter-spacing:1px}
+
+/* CARD BASE */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.card-title{font-family:var(--font-head);font-size:13px;color:var(--text2);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase}
+
+/* SECTION LABEL */
+.sec-label{font-family:var(--font-head);font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+
+/* ORCHESTRATOR */
+.orch-input{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.orch-input textarea{width:100%;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);resize:vertical;min-height:60px;font-size:16px}
+.orch-input textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 8px rgba(56,189,248,.2)}
+.orch-controls{display:flex;gap:8px;flex-wrap:wrap}
+.orch-controls select{padding:8px 12px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);cursor:pointer;flex:1;min-width:140px}
+.orch-controls button{padding:8px 18px;background:linear-gradient(135deg,var(--accent),#818cf8);border:none;color:#fff;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-head);font-weight:600;letter-spacing:.5px;transition:all .2s;white-space:nowrap}
+.orch-controls button:hover{box-shadow:0 0 16px rgba(56,189,248,.4);transform:translateY(-1px)}
+.orch-controls button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* MODEL TOGGLES */
+.model-toggles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.model-toggle{padding:5px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:14px;color:var(--text3);cursor:pointer;font-size:11px;font-family:var(--font-mono);transition:all .2s}
+.model-toggle.active{border-color:var(--mc,var(--accent));color:var(--mc,var(--accent));background:rgba(56,189,248,.08);box-shadow:0 0 8px rgba(56,189,248,.1)}
+
+/* ARCHITECTURE DIAGRAM */
+.arch-diagram{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius)}
+.arch-layer{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--radius-sm);background:var(--bg3);flex-wrap:wrap}
+.arch-label{font-family:var(--font-mono);font-size:10px;color:var(--text3);min-width:70px;text-transform:uppercase;letter-spacing:1px}
+.arch-node{padding:3px 10px;border-radius:var(--radius-sm);font-size:11px;font-family:var(--font-mono);border:1px solid var(--border);color:var(--text2);transition:all .3s;background:var(--bg)}
+.arch-node.active{border-color:var(--nc,var(--accent));color:var(--nc,var(--accent));box-shadow:0 0 12px rgba(56,189,248,.3);background:rgba(56,189,248,.08)}
+
+/* LOG */
+.log-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.log-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg3);border-bottom:1px solid var(--border);font-family:var(--font-head);font-size:12px;color:var(--text2);letter-spacing:.5px}
+.log-header button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px}
+.log-header button:hover{color:var(--error)}
+.log-body{height:220px;overflow-y:auto;padding:8px 12px;font-family:var(--font-mono);font-size:11px;line-height:1.7}
+.log-entry{display:flex;gap:8px;opacity:0;animation:logIn .3s forwards}
+.log-entry .log-ts{color:var(--text3);flex-shrink:0}
+.log-entry .log-msg{word-break:break-word}
+.log-entry.info .log-msg{color:var(--text2)}
+.log-entry.success .log-msg{color:var(--success)}
+.log-entry.warning .log-msg{color:var(--warning)}
+.log-entry.error .log-msg{color:var(--error)}
+.log-entry.highlight .log-msg{color:var(--accent);font-weight:600}
+@keyframes logIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+
+/* DEBATE */
+.debate-config{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.debate-config input{width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:16px}
+.debate-config input:focus{outline:none;border-color:var(--accent)}
+.debate-presets{display:flex;gap:6px;flex-wrap:wrap}
+.debate-presets span{padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;font-size:11px;color:var(--text3);cursor:pointer;transition:all .2s}
+.debate-presets span:hover{border-color:var(--accent);color:var(--accent)}
+.debate-opts{display:flex;gap:8px;flex-wrap:wrap}
+.debate-opts select{padding:8px 12px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm)}
+.debate-opts button{padding:8px 18px;background:linear-gradient(135deg,#f472b6,#a78bfa);border:none;color:#fff;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-head);font-weight:600;letter-spacing:.5px;transition:all .2s}
+.debate-opts button:hover{box-shadow:0 0 16px rgba(167,139,250,.4)}
+.debate-opts button:disabled{opacity:.5;cursor:not-allowed}
+
+.debate-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.dcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .3s}
+.dcard.speaking{border-color:var(--accent);box-shadow:0 0 16px rgba(56,189,248,.2)}
+.dcard.winner{border-color:var(--warning);box-shadow:0 0 20px rgba(250,204,21,.25)}
+.dcard-head{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:2px solid var(--border);background:var(--bg3)}
+.dcard-badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0}
+.dcard-name{font-family:var(--font-head);font-size:11px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard-score{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--warning);min-width:28px;text-align:right}
+.dcard-score.animate{animation:scorePop .3s ease}
+@keyframes scorePop{50%{transform:scale(1.3)}}
+.dcard-stats{display:flex;gap:4px;padding:4px 10px;font-size:9px;color:var(--text3);font-family:var(--font-mono);flex-wrap:wrap}
+.dcard-stats b{color:var(--text2)}
+.dcard-arg{padding:8px 10px;font-size:11px;color:var(--text2);line-height:1.5;height:100px;overflow-y:auto}
+.arg-placeholder{color:var(--text3);font-style:italic}
+.dcard-arg.thinking::after{content:'...';animation:dots 1s infinite}
+@keyframes dots{0%,33%{content:'.'}34%,66%{content:'..'}67%,100%{content:'...'}}
+
+.debate-timeline{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px}
+.dt-header{padding:8px 12px;font-family:var(--font-head);font-size:12px;color:var(--text2);border-bottom:1px solid var(--border)}
+.dt-body{max-height:200px;overflow-y:auto;padding:8px 12px}
+.dt-round{margin-bottom:8px}
+.dt-round-label{font-family:var(--font-mono);font-size:10px;color:var(--accent);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+.dt-entry{display:flex;gap:8px;padding:3px 0;font-size:11px}
+.dte-model{font-weight:700;font-family:var(--font-mono);min-width:22px}
+.dte-text{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.rubric-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.rubric-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-family:var(--font-head);font-size:13px;color:var(--text2)}
+.rubric-status{font-size:10px;padding:2px 8px;border-radius:10px;font-family:var(--font-mono)}
+.rm-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--text2)}
+.rm-item>span:first-child{min-width:120px;font-family:var(--font-mono);font-size:10px}
+.rm-bar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.rm-fill{height:100%;background:var(--success);border-radius:4px;transition:width .6s ease;width:0}
+.rm-item>span:last-child{min-width:36px;text-align:right;font-family:var(--font-mono);font-size:10px;color:var(--text3)}
+.synth-panel{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.synth-header{font-family:var(--font-head);font-size:12px;color:var(--text2);margin-bottom:6px}
+.synth-body{font-size:12px;color:var(--text2);line-height:1.6}
+.synth-body.reveal{animation:fadeIn .5s ease}
+
+/* MEMORY */
+.mem-controls{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mem-controls button{padding:6px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;transition:all .2s}
+.mem-controls button:hover{border-color:var(--accent);color:var(--accent)}
+.mem-stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.mem-stat{font-family:var(--font-mono);font-size:12px;color:var(--text2)}
+.mem-stat b{color:var(--accent)}
+.mem-write{display:grid;grid-template-columns:1fr 2fr auto;gap:6px;margin-bottom:10px;align-items:start}
+.mem-write input,.mem-write textarea{padding:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);font-size:16px}
+.mem-write select{padding:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm)}
+.context-tree{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px;max-height:250px;overflow-y:auto;font-family:var(--font-mono);font-size:11px;margin-bottom:10px}
+.tree-node{padding:2px 0;cursor:pointer;display:flex;align-items:center;gap:4px;transition:background .2s}
+.tree-node:hover{background:rgba(56,189,248,.05)}
+.tree-node-indent{padding-left:20px}
+.tree-connector{color:var(--text3);font-size:10px;width:16px}
+.tree-icon{font-size:12px}
+.tree-key{color:var(--accent)}
+.tree-val{color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:6px}
+.tree-type{font-size:9px;padding:1px 6px;border-radius:8px;margin-left:auto}
+.tree-type.knowledge{background:rgba(56,189,248,.15);color:var(--accent)}
+.tree-type.state{background:rgba(52,211,153,.15);color:var(--success)}
+.tree-type.task{background:rgba(250,204,21,.15);color:var(--warning)}
+.tree-empty{color:var(--text3);font-style:italic;text-align:center;padding:20px}
+.compr-section,.rag-section{margin-bottom:10px}
+.compr-section textarea,.rag-section input{width:100%;padding:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);font-size:16px;margin-bottom:6px}
+.compr-stats{display:flex;gap:12px;font-family:var(--font-mono);font-size:11px;color:var(--text2);flex-wrap:wrap}
+.compr-stats b{color:var(--success)}
+#comprResult{margin-top:6px;padding:8px;background:var(--bg);border-radius:var(--radius-sm);font-size:11px;color:var(--text2);max-height:100px;overflow-y:auto;font-family:var(--font-mono)}
+.rr-result{padding:6px 8px;margin-bottom:4px;background:var(--bg3);border-radius:var(--radius-sm)}
+.rr-key{font-family:var(--font-mono);font-size:11px;color:var(--accent)}
+.rr-score{float:right;font-family:var(--font-mono);font-size:10px;color:var(--success)}
+.rr-val{font-size:11px;color:var(--text2);margin-top:2px}
+.rr-empty{color:var(--text3);font-style:italic;font-size:12px;text-align:center;padding:10px}
+
+/* EXECUTION */
+.pipeline-canvas{display:flex;gap:0;align-items:center;overflow-x:auto;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;min-height:90px}
+.pipeline-step{display:flex;align-items:center}
+.step-arrow{width:30px;height:2px;background:var(--border);position:relative;margin:0 2px}
+.step-arrow.active{background:var(--success)}
+.step-arrow::after{content:'';position:absolute;right:-2px;top:-4px;border:4px solid transparent;border-left-color:inherit}
+.step-box{padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;position:relative;min-width:100px;transition:all .3s}
+.step-box.running{border-color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,.3);animation:stepPulse 1.5s infinite}
+.step-box.done{border-color:var(--success)}
+@keyframes stepPulse{0%,100%{box-shadow:0 0 8px rgba(56,189,248,.2)}50%{box-shadow:0 0 20px rgba(56,189,248,.4)}}
+.step-type{font-family:var(--font-mono);font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+.step-name{font-size:12px;color:var(--text);margin:2px 0}
+.step-agent{font-size:10px;color:var(--text3)}
+.step-del{position:absolute;top:2px;right:4px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:10px;opacity:0;transition:opacity .2s}
+.step-box:hover .step-del{opacity:1}
+.step-add-placeholder{padding:10px 20px;border:2px dashed var(--border);border-radius:var(--radius);color:var(--text3);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12px;transition:all .2s;min-width:80px;justify-content:center}
+.step-add-placeholder:hover{border-color:var(--accent);color:var(--accent)}
+
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:10px}
+.agent-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;cursor:pointer;transition:all .3s}
+.agent-card.active-flash{border-color:var(--accent);box-shadow:0 0 12px rgba(56,189,248,.3)}
+.agent-card .ac-name{font-family:var(--font-head);font-size:12px;color:var(--text);margin-bottom:4px}
+.agent-card .ac-desc{font-size:10px;color:var(--text3);margin-bottom:6px}
+.ac-status{font-family:var(--font-mono);font-size:9px;padding:2px 8px;border-radius:8px;display:inline-block}
+.ac-status.idle{background:rgba(100,116,139,.2);color:var(--text3)}
+.ac-status.running{background:rgba(52,211,153,.15);color:var(--success)}
+.ac-status.busy{background:rgba(56,189,248,.15);color:var(--accent)}
+.ac-status.alert{background:rgba(248,113,113,.15);color:var(--error)}
+.ac-btns{display:flex;gap:4px;margin-top:6px}
+.ac-btns button{padding:3px 8px;background:var(--bg3);border:1px solid var(--border);color:var(--text3);border-radius:var(--radius-sm);cursor:pointer;font-size:10px}
+.ac-btns button:hover{color:var(--accent);border-color:var(--accent)}
+#execCanvas{width:100%;height:80px;border-radius:var(--radius);margin-bottom:10px}
+
+/* MARKET */
+.chart-container{position:relative;height:250px;margin-bottom:10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.vm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:10px}
+.vm-cell{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;cursor:pointer;transition:all .2s}
+.vm-cell:hover{border-color:var(--accent)}
+.vm-sector{font-family:var(--font-mono);font-size:9px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.vm-company{font-family:var(--font-head);font-size:13px;color:var(--text);margin-bottom:4px}
+.vm-desc{font-size:11px;color:var(--text3);margin-bottom:6px}
+.vm-status{font-family:var(--font-mono);font-size:9px;padding:2px 8px;border-radius:8px}
+.vm-status.funded{background:rgba(52,211,153,.15);color:var(--success)}
+.vm-status.emerging{background:rgba(250,204,21,.15);color:var(--warning)}
+.vm-status.whitespace{background:rgba(248,113,113,.15);color:var(--error)}
+.hybrid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-bottom:10px}
+.hybrid-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all .2s}
+.hybrid-card:hover{border-color:var(--c-opus46)}
+.hc-combo{font-family:var(--font-head);font-size:12px;color:var(--text);margin-bottom:6px}
+.hc-combo i{color:var(--accent);margin:0 4px;font-size:10px}
+.hc-desc{font-size:11px;color:var(--text2);margin-bottom:6px;line-height:1.5}
+.hc-value{font-size:10px;color:var(--warning);font-family:var(--font-mono)}
+
+/* SECURITY */
+.threat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.threat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center;transition:all .3s}
+.threat-card.alerting{animation:threatPulse .5s ease}
+.threat-card.alert{border-color:var(--error)}
+@keyframes threatPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.tc-type{font-family:var(--font-mono);font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.tc-icon{font-size:20px;margin-bottom:4px}
+.tc-count{font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-top:4px}
+.tc-status{font-family:var(--font-mono);font-size:9px;padding:2px 8px;border-radius:8px;display:inline-block;margin-top:4px}
+.tc-status.safe{background:rgba(52,211,153,.15);color:var(--success)}
+.tc-status.warning{background:rgba(250,204,21,.15);color:var(--warning)}
+.tc-status.alert{background:rgba(248,113,113,.15);color:var(--error)}
+.sec-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sec-controls button{padding:8px 16px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;transition:all .2s}
+.sec-controls button:hover{border-color:var(--accent);color:var(--accent)}
+.sec-controls button:disabled{opacity:.5;cursor:not-allowed}
+.gf-controls{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.gf-controls select,.gf-controls input{padding:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);font-size:16px}
+.gf-controls button{padding:8px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer}
+.feature-neurons{display:flex;flex-direction:column;gap:4px}
+.fn-item{display:flex;align-items:center;gap:8px}
+.fn-name{font-family:var(--font-mono);font-size:10px;color:var(--text2);min-width:140px}
+.fn-activation{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.fn-act-fill{height:100%;border-radius:4px;transition:width .4s}
+.fn-val{font-family:var(--font-mono);font-size:10px;color:var(--text3);min-width:40px;text-align:right}
+.eu-countdown{font-family:var(--font-mono);font-size:18px;color:var(--warning);text-align:center;padding:10px;margin-bottom:10px}
+.cc-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.cc-icon{font-size:14px}
+.cc-text{flex:1;font-size:12px;color:var(--text2)}
+.cc-status{font-family:var(--font-mono);font-size:9px;padding:2px 8px;border-radius:8px}
+.cc-status.done{background:rgba(52,211,153,.15);color:var(--success)}
+.cc-status.pending{background:rgba(250,204,21,.15);color:var(--warning)}
+.cc-status.todo{background:rgba(100,116,139,.15);color:var(--text3)}
+
+/* MODAL */
+#modalOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:100;justify-content:center;align-items:center;padding:20px}
+#modalOverlay.open{display:flex}
+#modalContent{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-family:var(--font-head);font-size:16px;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.modal-body{font-size:13px;color:var(--text2)}
+.mkv-row{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.mkv-key{font-family:var(--font-mono);font-size:11px;color:var(--text3);min-width:90px}
+.mkv-val{font-size:12px;color:var(--text)}
+
+/* TOAST */
+#toastContainer{position:fixed;top:12px;right:12px;z-index:200;display:flex;flex-direction:column;gap:6px}
+.toast{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--text2);animation:toastIn .3s ease;box-shadow:0 4px 12px rgba(0,0,0,.3);max-width:360px}
+.toast-info{border-color:var(--accent)}
+.toast-success{border-color:var(--success)}
+.toast-warning{border-color:var(--warning)}
+.toast-error{border-color:var(--error)}
+.toast.fade-out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .debate-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-grid{grid-template-columns:1fr}
+  .mem-write{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .debate-grid{grid-template-columns:1fr}
+  .header{gap:6px}
+  .header-right{gap:8px}
+  .nav-btn{font-size:10px;padding:6px 4px;min-width:60px}
+  .dcard-arg{height:80px}
+  .orch-controls{flex-direction:column}
+  .debate-opts{flex-direction:column}
+  .agent-grid{grid-template-columns:1fr 1fr}
+}
+
+.typing-cursor::after{content:'|';animation:cursorBlink .7s infinite}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="particleCanvas"></canvas>
+<div id="app">
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo">AIOS-X</div>
+    <div class="logo-sub">Multi-Model SOTA Orchestration</div>
+  </div>
+  <div class="header-right">
+    <span id="systemStatus"><i class="fas fa-circle" style="font-size:7px;color:var(--success)"></i> OPERATIONAL</span>
+    <span class="h-stat"><i class="fas fa-robot"></i> <span id="hAgents">0 Agents</span></span>
+    <span class="h-stat"><i class="fas fa-tasks"></i> <span id="hTasks">0 Tasks</span></span>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker"><div class="ticker-track">
+<div id="tickerInner">
+  <span class="ticker-item"><span class="dot" style="background:var(--c-gpt52pro)"></span>GPT-5.2-Pro 400K ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-gpt52)"></span>GPT-5.2 400K ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-opus46)"></span>Claude-Opus-4.6 1M ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-sonnet45)"></span>Claude-Sonnet-4.5 200K ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-gemini3pro)"></span>Gemini-3-Pro 1M ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-gemini3flash)"></span>Gemini-3-Flash 1M ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-grok4)"></span>Grok-4 256K ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--c-grok41)"></span>Grok-4.1-Fast 2M ctx</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--warning)"></span>MCP 82.7K stars · Linux Foundation</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--success)"></span>$189B VC · 90% to AI</span>
+  <span class="ticker-item"><span class="dot" style="background:var(--error)"></span>EU AI Act: Aug 2 2026</span>
+</div>
+</div></div>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn active" data-panel="orchestrator"><i class="fas fa-brain"></i> 1 Orchestrator</button>
+  <button class="nav-btn" data-panel="debate"><i class="fas fa-gavel"></i> 2 Debate</button>
+  <button class="nav-btn" data-panel="memory"><i class="fas fa-database"></i> 3 Memory</button>
+  <button class="nav-btn" data-panel="execution"><i class="fas fa-cogs"></i> 4 Execution</button>
+  <button class="nav-btn" data-panel="market"><i class="fas fa-chart-line"></i> 5 Market</button>
+  <button class="nav-btn" data-panel="security"><i class="fas fa-shield-alt"></i> 6 Security</button>
+</nav>
+
+<!-- ═══ PANEL 1: ORCHESTRATOR ═══ -->
+<div id="panel-orchestrator" class="panel active">
+  <div class="panel-header"><h2><i class="fas fa-brain"></i> Multi-Model Orchestrator</h2><span class="panel-badge">8 SOTA MODELS</span></div>
+  <div class="orch-input">
+    <textarea id="orchestratorInput" placeholder="Enter task for multi-model SOTA orchestration... (Ctrl+Enter to launch)" rows="3"></textarea>
+    <div class="orch-controls">
+      <select id="orchestrationStrategy">
+        <option value="debate">Debate &amp; Consensus</option>
+        <option value="parallel">Parallel Execution</option>
+        <option value="waterfall">Waterfall Pipeline</option>
+        <option value="adversarial">Adversarial Challenge</option>
+        <option value="swarm">Swarm Intelligence</option>
+      </select>
+      <button id="launchOrchestration" onclick="launchOrchestration()"><i class="fas fa-play"></i> Launch Orchestration</button>
+    </div>
+  </div>
+  <div class="sec-label">Active Models</div>
+  <div class="model-toggles">
+    <button class="model-toggle active" data-model="GPT-5.2-Pro" style="--mc:var(--c-gpt52pro)">GPT-5.2-Pro</button>
+    <button class="model-toggle active" data-model="GPT-5.2" style="--mc:var(--c-gpt52)">GPT-5.2</button>
+    <button class="model-toggle active" data-model="Claude-Opus-4.6" style="--mc:var(--c-opus46)">Claude-Opus-4.6</button>
+    <button class="model-toggle active" data-model="Claude-Sonnet-4.5" style="--mc:var(--c-sonnet45)">Claude-Sonnet-4.5</button>
+    <button class="model-toggle active" data-model="Gemini-3-Pro" style="--mc:var(--c-gemini3pro)">Gemini-3-Pro</button>
+    <button class="model-toggle active" data-model="Gemini-3-Flash" style="--mc:var(--c-gemini3flash)">Gemini-3-Flash</button>
+    <button class="model-toggle active" data-model="Grok-4" style="--mc:var(--c-grok4)">Grok-4</button>
+    <button class="model-toggle active" data-model="Grok-4.1-Fast" style="--mc:var(--c-grok41)">Grok-4.1-Fast</button>
+  </div>
+  <div class="sec-label">Architecture Layers</div>
+  <div class="arch-diagram">
+    <div class="arch-layer" id="layer-ui"><span class="arch-label">Output</span><span class="arch-node">Generative UI</span></div>
+    <div class="arch-layer" id="layer-verify"><span class="arch-label">Verify</span><span class="arch-node">Rubric AI</span><span class="arch-node">Consensus</span><span class="arch-node">Scoring</span><span class="arch-node">Audit</span></div>
+    <div class="arch-layer" id="layer-orch"><span class="arch-label">Orchestrate</span><span class="arch-node">Router</span><span class="arch-node">Debate Engine</span><span class="arch-node">Consensus Verifier</span></div>
+    <div class="arch-layer" id="layer-models"><span class="arch-label">Models</span>
+      <span class="arch-node" style="--nc:var(--c-gpt52pro)">GPT-5.2-Pro</span>
+      <span class="arch-node" style="--nc:var(--c-gpt52)">GPT-5.2</span>
+      <span class="arch-node" style="--nc:var(--c-opus46)">Opus-4.6</span>
+      <span class="arch-node" style="--nc:var(--c-sonnet45)">Sonnet-4.5</span>
+      <span class="arch-node" style="--nc:var(--c-gemini3pro)">Gemini-3-Pro</span>
+      <span class="arch-node" style="--nc:var(--c-gemini3flash)">Gemini-3-Flash</span>
+      <span class="arch-node" style="--nc:var(--c-grok4)">Grok-4</span>
+      <span class="arch-node" style="--nc:var(--c-grok41)">Grok-4.1-Fast</span>
+    </div>
+    <div class="arch-layer" id="layer-exec"><span class="arch-label">Execute</span><span class="arch-node">Notte Browser</span><span class="arch-node">Zatanna API</span></div>
+    <div class="arch-layer" id="layer-memory"><span class="arch-label">Memory</span><span class="arch-node">ByteRover</span><span class="arch-node">compresr</span></div>
+    <div class="arch-layer" id="layer-security"><span class="arch-label">Security</span><span class="arch-node">ClawSecure</span></div>
+  </div>
+  <div class="log-panel">
+    <div class="log-header"><span><i class="fas fa-terminal"></i> Orchestration Log</span><button onclick="clearLog('orchestrationLog')"><i class="fas fa-trash-alt"></i></button></div>
+    <div id="orchestrationLogBody" class="log-body"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 2: DEBATE ═══ -->
+<div id="panel-debate" class="panel">
+  <div class="panel-header"><h2><i class="fas fa-gavel"></i> Multi-Model Debate</h2><span class="panel-badge">8-WAY DEBATE</span></div>
+  <div class="debate-config">
+    <input type="text" id="debateTopic" placeholder="Enter debate topic or select a preset...">
+    <div class="debate-presets">
+      <span onclick="setDebateTopic(this)">Best agentic memory architecture: ByteRover vs MuleRun</span>
+      <span onclick="setDebateTopic(this)">MCP vs custom API orchestration protocols</span>
+      <span onclick="setDebateTopic(this)">Open-source vs proprietary model selection for enterprise</span>
+    </div>
+    <div class="debate-opts">
+      <select id="debateRounds"><option value="3">3 Rounds</option><option value="2">2 Rounds</option><option value="5">5 Rounds</option></select>
+      <select id="debateMode"><option value="full">Full Debate</option></select>
+      <button id="startDebate" onclick="startDebate()"><i class="fas fa-gavel"></i> Start Debate</button>
+    </div>
+  </div>
+  <div class="sec-label">Model Arguments</div>
+  <div class="debate-grid">
+    <div class="dcard" id="dcard-gpt52pro"><div class="dcard-head" style="border-color:var(--c-gpt52pro)"><span class="dcard-badge" style="background:var(--c-gpt52pro)">GP</span><span class="dcard-name">GPT-5.2-Pro</span><span class="dcard-score" id="score-gpt52pro">-</span></div><div class="dcard-stats"><span>Conf:<b id="gp-confidence">-</b></span><span>Cit:<b id="gp-citations">-</b></span><span>Tok:<b id="gp-tokens">-</b></span></div><div class="dcard-arg" id="arg-gpt52pro"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-gpt52"><div class="dcard-head" style="border-color:var(--c-gpt52)"><span class="dcard-badge" style="background:var(--c-gpt52)">G5</span><span class="dcard-name">GPT-5.2</span><span class="dcard-score" id="score-gpt52">-</span></div><div class="dcard-stats"><span>Conf:<b id="g5-confidence">-</b></span><span>Cit:<b id="g5-citations">-</b></span><span>Tok:<b id="g5-tokens">-</b></span></div><div class="dcard-arg" id="arg-gpt52"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-opus46"><div class="dcard-head" style="border-color:var(--c-opus46)"><span class="dcard-badge" style="background:var(--c-opus46)">CO</span><span class="dcard-name">Claude-Opus-4.6</span><span class="dcard-score" id="score-opus46">-</span></div><div class="dcard-stats"><span>Conf:<b id="co-confidence">-</b></span><span>Cit:<b id="co-citations">-</b></span><span>Tok:<b id="co-tokens">-</b></span></div><div class="dcard-arg" id="arg-opus46"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-sonnet45"><div class="dcard-head" style="border-color:var(--c-sonnet45)"><span class="dcard-badge" style="background:var(--c-sonnet45)">CS</span><span class="dcard-name">Claude-Sonnet-4.5</span><span class="dcard-score" id="score-sonnet45">-</span></div><div class="dcard-stats"><span>Conf:<b id="cs-confidence">-</b></span><span>Cit:<b id="cs-citations">-</b></span><span>Tok:<b id="cs-tokens">-</b></span></div><div class="dcard-arg" id="arg-sonnet45"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-gemini3pro"><div class="dcard-head" style="border-color:var(--c-gemini3pro)"><span class="dcard-badge" style="background:var(--c-gemini3pro)">3P</span><span class="dcard-name">Gemini-3-Pro</span><span class="dcard-score" id="score-gemini3pro">-</span></div><div class="dcard-stats"><span>Conf:<b id="tp-confidence">-</b></span><span>Cit:<b id="tp-citations">-</b></span><span>Tok:<b id="tp-tokens">-</b></span></div><div class="dcard-arg" id="arg-gemini3pro"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-gemini3flash"><div class="dcard-head" style="border-color:var(--c-gemini3flash)"><span class="dcard-badge" style="background:var(--c-gemini3flash)">3F</span><span class="dcard-name">Gemini-3-Flash</span><span class="dcard-score" id="score-gemini3flash">-</span></div><div class="dcard-stats"><span>Conf:<b id="tf-confidence">-</b></span><span>Cit:<b id="tf-citations">-</b></span><span>Tok:<b id="tf-tokens">-</b></span></div><div class="dcard-arg" id="arg-gemini3flash"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-grok4"><div class="dcard-head" style="border-color:var(--c-grok4)"><span class="dcard-badge" style="background:var(--c-grok4)">G4</span><span class="dcard-name">Grok-4</span><span class="dcard-score" id="score-grok4">-</span></div><div class="dcard-stats"><span>Conf:<b id="g4-confidence">-</b></span><span>Cit:<b id="g4-citations">-</b></span><span>Tok:<b id="g4-tokens">-</b></span></div><div class="dcard-arg" id="arg-grok4"><span class="arg-placeholder">Awaiting...</span></div></div>
+    <div class="dcard" id="dcard-grok41"><div class="dcard-head" style="border-color:var(--c-grok41)"><span class="dcard-badge" style="background:var(--c-grok41)">GF</span><span class="dcard-name">Grok-4.1-Fast</span><span class="dcard-score" id="score-grok41">-</span></div><div class="dcard-stats"><span>Conf:<b id="gf-confidence">-</b></span><span>Cit:<b id="gf-citations">-</b></span><span>Tok:<b id="gf-tokens">-</b></span></div><div class="dcard-arg" id="arg-grok41"><span class="arg-placeholder">Awaiting...</span></div></div>
+  </div>
+  <div class="two-col">
+    <div class="debate-timeline"><div class="dt-header"><i class="fas fa-stream"></i> Debate Timeline</div><div id="dtBody" class="dt-body" style="max-height:200px;overflow-y:auto"></div></div>
+    <div class="rubric-panel">
+      <div class="rubric-header"><span><i class="fas fa-microscope"></i> Rubric AI Verification</span><span class="rubric-status" id="rubricStatus" style="background:rgba(100,116,139,.2);color:var(--text3)">Idle</span></div>
+      <div class="rm-item"><span>Logic Coherence</span><div class="rm-bar"><div class="rm-fill" id="rm-logic"></div></div><span id="rmv-logic">-</span></div>
+      <div class="rm-item"><span>Factual Ground</span><div class="rm-bar"><div class="rm-fill" id="rm-fact"></div></div><span id="rmv-fact">-</span></div>
+      <div class="rm-item"><span>Hallucination</span><div class="rm-bar"><div class="rm-fill" id="rm-halluc" style="background:var(--error)"></div></div><span id="rmv-halluc">-</span></div>
+      <div class="rm-item"><span>Consensus</span><div class="rm-bar"><div class="rm-fill" id="rm-consensus"></div></div><span id="rmv-consensus">-</span></div>
+      <div class="synth-panel"><div class="synth-header"><i class="fas fa-layer-group"></i> Synthesis</div><div id="synthBody" class="synth-body">Run a debate to see synthesis...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 3: MEMORY ═══ -->
+<div id="panel-memory" class="panel">
+  <div class="panel-header"><h2><i class="fas fa-database"></i> Agent Memory</h2><span class="panel-badge">BYTEROVER + COMPRESR</span></div>
+  <div class="mem-controls">
+    <button onclick="seedMemory()"><i class="fas fa-seedling"></i> Seed Memory</button>
+    <button onclick="compressMemory()"><i class="fas fa-compress-alt"></i> Compress</button>
+    <button onclick="clearMemory()"><i class="fas fa-trash"></i> Clear</button>
+  </div>
+  <div class="mem-stats">
+    <span class="mem-stat">Nodes: <b id="memNodes">0</b></span>
+    <span class="mem-stat">.brv files: <b id="brv-files">0</b></span>
+    <span class="mem-stat">Tokens: <b id="ctxTokens">0</b></span>
+    <span class="mem-stat">Compression: <b id="compRatio">0%</b></span>
+    <span class="mem-stat">Age: <b id="memAge">0s</b></span>
+  </div>
+  <div class="sec-label">Write to ByteRover</div>
+  <div class="mem-write">
+    <input id="memKey" placeholder="key (e.g. task/my-task)" style="font-size:16px">
+    <input id="memValue" placeholder="value" style="font-size:16px">
+    <select id="memType"><option value="knowledge">knowledge</option><option value="state">state</option><option value="task">task</option></select>
+  </div>
+  <button onclick="writeMemory()" style="padding:6px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;margin-bottom:10px">Write</button>
+  <div class="sec-label">Context Tree</div>
+  <div id="contextTree" class="context-tree"><div class="tree-empty">Memory tree is empty. Seed or run orchestration to populate.</div></div>
+  <div class="two-col">
+    <div class="compr-section card">
+      <div class="card-title"><i class="fas fa-compress-alt"></i> compresr</div>
+      <textarea id="comprInput" rows="3" placeholder="Paste context to compress..."></textarea>
+      <button onclick="runCompresr()" style="padding:6px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;margin-top:4px">Compress</button>
+      <div class="compr-stats" style="margin-top:6px"><span>Orig: <b id="comprOrig">-</b> tok</span><span>New: <b id="comprNew">-</b> tok</span><span>Saved: <b id="comprSaved">-</b>%</span></div>
+      <div id="comprResult"></div>
+    </div>
+    <div class="rag-section card">
+      <div class="card-title"><i class="fas fa-search"></i> RAG Query</div>
+      <input id="ragQuery" placeholder="Search memory..." style="font-size:16px">
+      <button onclick="queryMemory()" style="padding:6px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;margin-top:4px">Search</button>
+      <div id="retrievalResults" style="margin-top:6px;max-height:160px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 4: EXECUTION ═══ -->
+<div id="panel-execution" class="panel">
+  <div class="panel-header"><h2><i class="fas fa-cogs"></i> Execution Pipeline</h2><span class="panel-badge">MCP-COORDINATED</span></div>
+  <div class="sec-label">Pipeline Canvas</div>
+  <div id="pipelineCanvas" class="pipeline-canvas"></div>
+  <button id="runPipeline" onclick="executePipeline()" style="padding:8px 18px;background:linear-gradient(135deg,var(--success),#38bdf8);border:none;color:#fff;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-head);font-weight:600;margin-bottom:10px"><i class="fas fa-play"></i> Execute Pipeline</button>
+  <canvas id="execCanvas" height="80"></canvas>
+  <div class="sec-label">Execution Agents</div>
+  <div class="agent-grid">
+    <div class="agent-card" data-agent="notte"><div class="ac-name">Notte Browser</div><div class="ac-desc">Web research agent</div><span class="ac-status idle">IDLE</span><div class="ac-btns"><button onclick="activateAgent('notte')">Toggle</button><button onclick="configAgent('notte')">Config</button></div></div>
+    <div class="agent-card" data-agent="zatanna"><div class="ac-name">Zatanna API</div><div class="ac-desc">Legacy system bridge</div><span class="ac-status idle">IDLE</span><div class="ac-btns"><button onclick="activateAgent('zatanna')">Toggle</button><button onclick="configAgent('zatanna')">Config</button></div></div>
+    <div class="agent-card" data-agent="sapiom"><div class="ac-name">Sapiom</div><div class="ac-desc">Agent commerce</div><span class="ac-status idle">IDLE</span><div class="ac-btns"><button onclick="activateAgent('sapiom')">Toggle</button><button onclick="configAgent('sapiom')">Config</button></div></div>
+    <div class="agent-card" data-agent="orthogonal"><div class="ac-name">Orthogonal</div><div class="ac-desc">Service marketplace</div><span class="ac-status idle">IDLE</span><div class="ac-btns"><button onclick="activateAgent('orthogonal')">Toggle</button><button onclick="configAgent('orthogonal')">Config</button></div></div>
+    <div class="agent-card" data-agent="byterover"><div class="ac-name">ByteRover</div><div class="ac-desc">Persistent memory</div><span class="ac-status running">RUNNING</span><div class="ac-btns"><button onclick="activateAgent('byterover')">Toggle</button><button onclick="configAgent('byterover')">Config</button></div></div>
+    <div class="agent-card" data-agent="rubric"><div class="ac-name">Rubric AI</div><div class="ac-desc">Reasoning verification</div><span class="ac-status idle">IDLE</span><div class="ac-btns"><button onclick="activateAgent('rubric')">Toggle</button><button onclick="configAgent('rubric')">Config</button></div></div>
+  </div>
+  <div class="log-panel">
+    <div class="log-header"><span><i class="fas fa-terminal"></i> Execution Log</span><button onclick="clearLog('execLog')"><i class="fas fa-trash-alt"></i></button></div>
+    <div id="execLogBody" class="log-body"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 5: MARKET ═══ -->
+<div id="panel-market" class="panel">
+  <div class="panel-header"><h2><i class="fas fa-chart-line"></i> Market Intelligence</h2><span class="panel-badge">MARCH 2026</span></div>
+  <div class="chart-grid">
+    <div class="chart-container"><div class="card-title">Funding ($B)</div><canvas id="fundingChart"></canvas></div>
+    <div class="chart-container"><div class="card-title">Theme Distribution</div><canvas id="themeChart"></canvas></div>
+  </div>
+  <div class="chart-container" style="height:320px"><div class="card-title">Model Benchmark Comparison (8 SOTA Models)</div><canvas id="modelBenchChart"></canvas></div>
+  <div class="sec-label">Vertical AI Matrix ("Harvey for X" Pattern)</div>
+  <div id="vmGrid" class="vm-grid"></div>
+  <div class="sec-label">Hybridization Opportunities</div>
+  <div id="hybridGrid" class="hybrid-grid"></div>
+</div>
+
+<!-- ═══ PANEL 6: SECURITY ═══ -->
+<div id="panel-security" class="panel">
+  <div class="panel-header"><h2><i class="fas fa-shield-alt"></i> Security &amp; Compliance</h2><span class="panel-badge">CLAWSECURE</span></div>
+  <div class="eu-countdown"><i class="fas fa-hourglass-half"></i> EU AI Act: <span id="euCountdown">...</span></div>
+  <div class="sec-label">Threat Vectors</div>
+  <div class="threat-grid">
+    <div class="threat-card" id="tc-prompt"><div class="tc-icon">💉</div><div class="tc-type">Prompt</div><span class="tc-status safe" id="ts-prompt">MONITORED</span><div class="tc-count" id="tcount-prompt">0 detected</div></div>
+    <div class="threat-card" id="tc-chain"><div class="tc-icon">🔗</div><div class="tc-type">Chain</div><span class="tc-status safe" id="ts-chain">MONITORED</span><div class="tc-count" id="tcount-chain">0 detected</div></div>
+    <div class="threat-card" id="tc-data"><div class="tc-icon">📤</div><div class="tc-type">Data</div><span class="tc-status safe" id="ts-data">MONITORED</span><div class="tc-count" id="tcount-data">0 detected</div></div>
+    <div class="threat-card" id="tc-mcp"><div class="tc-icon">🔌</div><div class="tc-type">MCP</div><span class="tc-status safe" id="ts-mcp">MONITORED</span><div class="tc-count" id="tcount-mcp">0 detected</div></div>
+    <div class="threat-card" id="tc-memory"><div class="tc-icon">🧠</div><div class="tc-type">Memory</div><span class="tc-status safe" id="ts-memory">MONITORED</span><div class="tc-count" id="tcount-memory">0 detected</div></div>
+    <div class="threat-card" id="tc-agent"><div class="tc-icon">🤖</div><div class="tc-type">Agent</div><span class="tc-status safe" id="ts-agent">MONITORED</span><div class="tc-count" id="tcount-agent">0 detected</div></div>
+  </div>
+  <div class="sec-controls">
+    <button id="runScan" onclick="runSecurityScan()"><i class="fas fa-search"></i> Run Scan</button>
+    <button onclick="simulateAttack()"><i class="fas fa-skull-crossbones"></i> Simulate Attack</button>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-eye"></i> Goodfire Interpretability</div>
+        <div class="gf-controls">
+          <select id="gfModel">
+            <option value="GPT-5.2-Pro">GPT-5.2-Pro</option><option value="GPT-5.2">GPT-5.2</option>
+            <option value="Claude-Opus-4.6">Claude-Opus-4.6</option><option value="Claude-Sonnet-4.5">Claude-Sonnet-4.5</option>
+            <option value="Gemini-3-Pro">Gemini-3-Pro</option><option value="Gemini-3-Flash">Gemini-3-Flash</option>
+            <option value="Grok-4">Grok-4</option><option value="Grok-4.1-Fast">Grok-4.1-Fast</option>
+          </select>
+          <input id="gfConcept" placeholder="Concept to probe..." style="flex:1;min-width:100px">
+          <button onclick="probeModel()"><i class="fas fa-microscope"></i> Probe</button>
+        </div>
+        <div id="featureViz" style="min-height:50px"></div>
+      </div>
+      <div class="log-panel">
+        <div class="log-header"><span><i class="fas fa-terminal"></i> Security Log</span><button onclick="clearLog('secLog')"><i class="fas fa-trash-alt"></i></button></div>
+        <div id="secLogBody" class="log-body"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-clipboard-check"></i> EU AI Act Compliance</div>
+        <div id="complianceChecklist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- MODAL -->
+<div id="modalOverlay" onclick="if(event.target===this)closeModal()"><div id="modalContent"></div></div>
+<!-- TOAST -->
+<div id="toastContainer"></div>
+
+<!-- DARK/LIGHT MODE DETECTION -->
+<script>
+if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(e.matches){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}});
+</script>
+
+<!-- CDN: UI Utilities & Particles (no model-specific code) -->
+<script src="https://pfst.cf2.poecdn.net/base/application/a51388d6f2c53e889f04deed2ce4d1085a51380325fca419541e30e96a2688a3"></script>
+<script src="https://pfst.cf2.poecdn.net/base/application/a397362d5adc2685bff2cf3a839a807e8bec689285438baacd19676644fcac39"></script>
+
+<!-- INLINE JS: All model-upgraded modules -->
+<script>
+/* ═══ AIOS-X · All Modules (8 SOTA Models) ═══ */
+
+// ══════════════════════════════════════
+//  ORCHESTRATOR MODULE
+// ══════════════════════════════════════
+const MODEL_NAMES = ['GPT-5.2-Pro','GPT-5.2','Claude-Opus-4.6','Claude-Sonnet-4.5','Gemini-3-Pro','Gemini-3-Flash','Grok-4','Grok-4.1-Fast'];
+const MODEL_CTX = ['400K','400K','1M','200K','1M','1M','256K','2M'];
+
+const ORCHESTRATION_STEPS = [
+  {layer:'layer-security',node:0,msg:'🔐 Security: Identity verification + ClawSecure scan',delay:200},
+  {layer:'layer-memory',node:0,msg:'🧠 Memory: Loading ByteRover context-tree (.brv)',delay:400},
+  {layer:'layer-memory',node:1,msg:'🗜️ compresr: Compressing context (avg 68% reduction)',delay:600},
+  {layer:'layer-exec',node:0,msg:'🌐 Notte browser agent: Activated for web research',delay:800},
+  {layer:'layer-exec',node:1,msg:'🔌 Zatanna API bridge: Legacy connectivity established',delay:1000},
+  {layer:'layer-verify',node:0,msg:'🔬 Rubric AI: Reasoning verification engine armed',delay:1200},
+  {layer:'layer-models',node:0,msg:'⚡ GPT-5.2-Pro (400K ctx): Task assigned',delay:1400},
+  {layer:'layer-models',node:1,msg:'⚡ GPT-5.2 (400K ctx): Task assigned',delay:1500},
+  {layer:'layer-models',node:2,msg:'⚡ Claude-Opus-4.6 (1M ctx): Task assigned',delay:1600},
+  {layer:'layer-models',node:3,msg:'⚡ Claude-Sonnet-4.5 (200K ctx): Task assigned',delay:1700},
+  {layer:'layer-models',node:4,msg:'⚡ Gemini-3-Pro (1M ctx): Task assigned',delay:1800},
+  {layer:'layer-models',node:5,msg:'⚡ Gemini-3-Flash (1M ctx): Task assigned',delay:1900},
+  {layer:'layer-models',node:6,msg:'⚡ Grok-4 (256K ctx): Task assigned',delay:2000},
+  {layer:'layer-models',node:7,msg:'⚡ Grok-4.1-Fast (2M ctx): Task assigned',delay:2100},
+  {layer:'layer-orch',node:1,msg:'⚖️ Debate engine: Cross-model argument synthesis running',delay:2500},
+  {layer:'layer-orch',node:2,msg:'✅ Consensus verifier: Evaluating 8-model agreement',delay:2900},
+  {layer:'layer-verify',node:3,msg:'⭐ Rubric AI: Scoring and ranking outputs',delay:3300},
+  {layer:'layer-ui',node:0,msg:'🖥️ Generative UI: Rendering adaptive response',delay:3700},
+];
+
+const TASK_RESPONSES = {
+  default: [
+    "Analyzing task through 8-model consensus framework. GPT-5.2-Pro provides deep analytical reasoning (400K ctx). Claude-Opus-4.6 explores nuanced implications (1M ctx). Gemini-3-Pro leverages multimodal synthesis. Grok-4 identifies unconventional angles.",
+    "Cross-model debate initiated. GPT-5.2-Pro advocates structured approach; Claude-Sonnet-4.5 proposes technical optimization; Gemini-3-Flash delivers rapid cost-efficient analysis; Grok-4.1-Fast provides real-time agentic coordination with 2M ctx window.",
+    "Rubric AI verification: Logic coherence 96% · Factual grounding 92% · Hallucination risk 4% · 8-model consensus strength 91%. Synthesizing final output.",
+    "MCP Protocol routing task to specialized execution agents. Notte browser agent activated. Zatanna API bridge connecting to legacy enterprise systems.",
+    "ByteRover memory updated: task context persisted to .brv context-tree. compresr reduced context from 52K to 16K tokens (69% reduction).",
+  ]
+};
+
+const ORCHESTRATION_STRATEGIES = {
+  debate:{name:'Debate & Consensus',desc:'All 8 models generate competing responses, then vote on best answer',flow:['Decompose','→','Parallel Generate','→','Debate','→','Vote','→','Verify','→','Output']},
+  parallel:{name:'Parallel Execution',desc:'Tasks split across 8 models simultaneously for maximum throughput',flow:['Decompose','→','Split','→','Parallel Run','→','Merge','→','Output']},
+  waterfall:{name:'Waterfall Pipeline',desc:'Each model builds on the previous model output sequentially',flow:['GPT-5.2-Pro','→','Opus-4.6','→','Gemini-3-Pro','→','Grok-4','→','Verify','→','Output']},
+  adversarial:{name:'Adversarial Challenge',desc:'Models actively try to find flaws in each others reasoning',flow:['Generate','→','Attack','→','Defend','→','Score','→','Consensus','→','Output']},
+  swarm:{name:'Swarm Intelligence',desc:'Hundreds of micro-queries distributed across 8 models, emergent consensus',flow:['Swarm Deploy','→','Micro-Tasks','→','Aggregate','→','Emergence','→','Output']},
+};
+
+let orchestrationRunning = false;
+let taskCounter = 0;
+
+async function launchOrchestration(){
+  if(orchestrationRunning){showToast('Orchestration already running','warning');return}
+  const input=document.getElementById('orchestratorInput').value.trim();
+  if(!input){showToast('Please enter a task prompt','warning');document.getElementById('orchestratorInput').focus();return}
+  const strategy=document.getElementById('orchestrationStrategy').value;
+  const activeModels=getActiveModels();
+  if(activeModels.length===0){showToast('Enable at least one model','warning');return}
+  orchestrationRunning=true;taskCounter++;updateHeaderStats(null,taskCounter);
+  const btn=document.getElementById('launchOrchestration');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Orchestrating...';
+  addLog('orchestrationLogBody','━━━ TASK #'+taskCounter+': "'+input.substring(0,60)+'..." ━━━','highlight');
+  addLog('orchestrationLogBody','Strategy: '+(ORCHESTRATION_STRATEGIES[strategy]?.name||strategy),'info');
+  addLog('orchestrationLogBody','Active models: '+activeModels.join(', '),'info');
+  for(const step of ORCHESTRATION_STEPS){await sleep(step.delay);activateLayerNode(step.layer,step.node);addLog('orchestrationLogBody',step.msg,'success')}
+  await sleep(4000);
+  for(const r of TASK_RESPONSES.default){addLog('orchestrationLogBody',r,'info');await sleep(300)}
+  addLog('orchestrationLogBody','✅ Task #'+taskCounter+' complete. 8-model consensus reached. Memory updated.','success');
+  incrementMemoryNodes(3);updateMemoryStats();
+  btn.disabled=false;btn.innerHTML='<i class="fas fa-play"></i> Launch Orchestration';orchestrationRunning=false;
+  showToast('Task #'+taskCounter+' completed successfully','success');
+}
+
+function activateLayerNode(layerId,nodeIndex){
+  const layer=document.getElementById(layerId);if(!layer)return;
+  const nodes=layer.querySelectorAll('.arch-node');
+  if(nodes[nodeIndex]){nodes[nodeIndex].classList.add('active');setTimeout(()=>nodes[nodeIndex].classList.remove('active'),1200)}
+}
+
+function initOrchestrator(){
+  const ta=document.getElementById('orchestratorInput');
+  if(ta){ta.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')launchOrchestration()})}
+  addLog('orchestrationLogBody','Press Ctrl+Enter in the task input or click Launch to orchestrate','info');
+}
+
+// ══════════════════════════════════════
+//  DEBATE MODULE (8 Models)
+// ══════════════════════════════════════
+const MODEL_KEYS = ['gpt52pro','gpt52','opus46','sonnet45','gemini3pro','gemini3flash','grok4','grok41'];
+
+const MODEL_PERSONAS = {
+  gpt52pro:{name:'GPT-5.2-Pro',badge:'GP',color:'#38bdf8',style:'deep reasoning, meticulous, cites empirical evidence',strengths:['Deep reasoning','Complex analysis','Benchmark citations'],signature:'Through rigorous analytical reasoning,'},
+  gpt52:{name:'GPT-5.2',badge:'G5',color:'#60a5fa',style:'balanced, practical, strong general-purpose analysis',strengths:['Balanced analysis','Practical solutions','Broad knowledge'],signature:'Taking a balanced perspective,'},
+  opus46:{name:'Claude-Opus-4.6',badge:'CO',color:'#a78bfa',style:'nuanced, thoughtful, explores philosophical and ethical dimensions',strengths:['Nuanced reasoning','Ethical analysis','Long-form synthesis'],signature:'Considering the deeper implications,'},
+  sonnet45:{name:'Claude-Sonnet-4.5',badge:'CS',color:'#c084fc',style:'efficient, precise, strong coding and technical analysis',strengths:['Code analysis','Technical precision','Efficient reasoning'],signature:'From a technical standpoint,'},
+  gemini3pro:{name:'Gemini-3-Pro',badge:'3P',color:'#34d399',style:'comprehensive, vast context, multimodal reasoning',strengths:['1M context','Multimodal analysis','Cross-domain synthesis'],signature:'With access to the full contextual landscape,'},
+  gemini3flash:{name:'Gemini-3-Flash',badge:'3F',color:'#4ade80',style:'fast, cost-efficient, good reasoning at lower cost',strengths:['Speed','Cost efficiency','Quick synthesis'],signature:'From an efficiency-first perspective,'},
+  grok4:{name:'Grok-4',badge:'G4',color:'#f472b6',style:'creative, bold, explores edge cases and unconventional angles',strengths:['Creative reasoning','Edge case analysis','Bold synthesis'],signature:'Examining the unconventional dimensions,'},
+  grok41:{name:'Grok-4.1-Fast',badge:'GF',color:'#fb923c',style:'rapid, agentic, excels at tool-calling and real-time analysis',strengths:['Agentic tasks','Tool calling','Real-time analysis'],signature:'From an agentic operations perspective,'},
+};
+
+const STAT_PREFIXES={gpt52pro:'gp',gpt52:'g5',opus46:'co',sonnet45:'cs',gemini3pro:'tp',gemini3flash:'tf',grok4:'g4',grok41:'gf'};
+
+const debateScores={gpt52pro:0,gpt52:0,opus46:0,sonnet45:0,gemini3pro:0,gemini3flash:0,grok4:0,grok41:0};
+let debateRunning=false,debateRoundNum=0;
+
+function generateDebateArgument(model,topic,round){
+  const persona=MODEL_PERSONAS[model];
+  const templates={
+    opening:[
+      persona.signature+' I approach "'+topic+'" through the lens of '+persona.strengths[0]+'. The key consideration is the fundamental tradeoff between capability and deployability. Evidence suggests a 73% preference for structured approaches in enterprise settings.',
+      persona.signature+' examining "'+topic+'" reveals critical architectural decisions. The dominant factor is scalability: solutions that work at 10 agents must work at 10,000. My analysis of deployment patterns shows clear advantage for modular, composable approaches.',
+      persona.signature+' the core debate in "'+topic+'" centers on the tension between current optimization and future flexibility. '+persona.strengths[1]+' suggests hybrid architectures outperform pure-play solutions by 40-60% on composite benchmarks.',
+    ],
+    counter:[
+      'While previous arguments have merit, '+persona.signature+' the counterargument is stronger than acknowledged. Empirical deployment data shows theoretical advantages often fail in production. The 80/20 rule applies: 20% of optimizations deliver 80% of value.',
+      persona.signature+' I must challenge the framing here. The assumption that current patterns persist is contradicted by recent developments. Open-source parity with frontier models fundamentally changes the cost structure.',
+      'Reconsidering through '+persona.strengths[2]+', the previous position underweights operator experience. Solutions requiring deep expertise face 3-5x longer adoption curves than self-service alternatives.',
+    ],
+    synthesis:[
+      persona.signature+' synthesizing all positions: the optimal approach combines best elements from competing frameworks. The decisive metric is (capability x reliability) / (cost x complexity). Solutions scoring above 0.7 represent defensible choices.',
+      'My final position: '+persona.signature+' the debate reveals a false dichotomy. The winning architecture uses each approach where it excels. Start with higher-confidence path, instrument heavily, iterate based on observed failure modes.',
+      'After considering all arguments, '+persona.signature+' the synthesis is context-dependent. For regulated industries: prioritize auditability. For scale: prioritize efficiency. For coordination: prioritize standardization.',
+    ]
+  };
+  const roundType=round===0?'opening':(round===1?'counter':'synthesis');
+  return pickRandom(templates[roundType]);
+}
+
+function scoreRound(topic,model,round){
+  let hash=0;const seed=topic+model+round;
+  for(let i=0;i<seed.length;i++){hash=((hash<<5)-hash)+seed.charCodeAt(i);hash|=0}
+  const base=((Math.abs(hash)%30)+70);const variance=(Math.abs(hash>>8)%15)-7;
+  return Math.min(99,Math.max(60,base+variance));
+}
+
+function setDebateTopic(el){const input=document.getElementById('debateTopic');if(input)input.value=el.textContent}
+
+async function startDebate(){
+  if(debateRunning){showToast('Debate already in progress','warning');return}
+  const topic=document.getElementById('debateTopic').value.trim();
+  if(!topic){showToast('Enter a debate topic','warning');return}
+  const rounds=parseInt(document.getElementById('debateRounds').value);
+  debateRunning=true;
+  const btn=document.getElementById('startDebate');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Debating...';
+  MODEL_KEYS.forEach(m=>{debateScores[m]=0;
+    const scoreEl=document.getElementById('score-'+m);if(scoreEl)scoreEl.textContent='-';
+    const argEl=document.getElementById('arg-'+m);if(argEl)argEl.innerHTML='<span class="arg-placeholder">Preparing argument...</span>';
+  });
+  const dtBody=document.getElementById('dtBody');dtBody.innerHTML='';
+  const rubricStatus=document.getElementById('rubricStatus');
+  rubricStatus.textContent='Running';rubricStatus.style.background='rgba(56,189,248,0.2)';rubricStatus.style.color='#38bdf8';
+  showToast('Debate started: "'+topic.substring(0,40)+'..."','info');
+  for(let r=0;r<rounds;r++){
+    debateRoundNum=r;const roundTypes=['opening','counter/rebuttal','synthesis'][Math.min(r,2)];
+    const roundDiv=document.createElement('div');roundDiv.className='dt-round';
+    roundDiv.innerHTML='<div class="dt-round-label">ROUND '+(r+1)+' — '+roundTypes.toUpperCase()+'</div>';
+    dtBody.appendChild(roundDiv);
+    const modelOrder=shuffle([...MODEL_KEYS]);
+    for(const model of modelOrder){
+      const card=document.getElementById('dcard-'+model);if(card)card.classList.add('speaking');
+      const argument=generateDebateArgument(model,topic,r);
+      const argEl=document.getElementById('arg-'+model);
+      if(argEl){argEl.innerHTML='';argEl.classList.add('thinking');await sleep(200);argEl.classList.remove('thinking');await typewriteDebate(argEl,argument)}
+      const roundScore=scoreRound(topic,model,r);debateScores[model]+=roundScore;
+      const tokens=Math.floor(argument.length*1.3);
+      const confidence=Math.min(99,Math.floor(60+(roundScore-60)*1.2));
+      const citations=Math.floor(roundScore/20);
+      updateModelStats(model,confidence,citations,tokens);
+      const entry=document.createElement('div');entry.className='dt-entry';
+      entry.innerHTML='<span class="dte-model" style="color:'+MODEL_PERSONAS[model].color+'">'+MODEL_PERSONAS[model].badge+'</span><span class="dte-text">'+argument.substring(0,100)+'...</span>';
+      roundDiv.appendChild(entry);
+      if(card)card.classList.remove('speaking');await sleep(150);
+    }
+    updateDebateScores();await sleep(400);
+  }
+  const winner=Object.entries(debateScores).sort((a,b)=>b[1]-a[1])[0];
+  const winnerCard=document.getElementById('dcard-'+winner[0]);if(winnerCard)winnerCard.classList.add('winner');
+  animateRubricMetrics(topic);
+  await sleep(600);
+  const synthesis=generateSynthesis(topic,winner[0]);
+  const synthBody=document.getElementById('synthBody');synthBody.textContent='';synthBody.classList.add('reveal');
+  await typewriteDebate(synthBody,synthesis,15);
+  rubricStatus.textContent='Complete';rubricStatus.style.background='rgba(52,211,153,0.2)';rubricStatus.style.color='#34d399';
+  showToast('Debate complete. Winner: '+MODEL_PERSONAS[winner[0]].name,'success');
+  btn.disabled=false;btn.innerHTML='<i class="fas fa-gavel"></i> Start Debate';debateRunning=false;
+}
+
+function updateModelStats(model,confidence,citations,tokens){
+  const p=STAT_PREFIXES[model];if(!p)return;
+  const ce=document.getElementById(p+'-confidence');if(ce)ce.textContent=confidence;
+  const ci=document.getElementById(p+'-citations');if(ci)ci.textContent=citations;
+  const to=document.getElementById(p+'-tokens');if(to)to.textContent=tokens;
+}
+
+function updateDebateScores(){
+  MODEL_KEYS.forEach(model=>{
+    const el=document.getElementById('score-'+model);
+    if(el){el.textContent=debateScores[model];el.classList.add('animate');setTimeout(()=>el.classList.remove('animate'),500)}
+  });
+}
+
+function animateRubricMetrics(topic){
+  let hash=0;for(let i=0;i<topic.length;i++){hash=((hash<<5)-hash)+topic.charCodeAt(i);hash|=0}
+  setMetric('logic',75+(Math.abs(hash)%22));setMetric('fact',70+(Math.abs(hash>>4)%25));
+  setMetric('halluc',3+(Math.abs(hash>>8)%12));setMetric('consensus',72+(Math.abs(hash>>12)%20));
+}
+function setMetric(id,val){
+  const fill=document.getElementById('rm-'+id);const label=document.getElementById('rmv-'+id);
+  if(fill)fill.style.width=val+'%';if(label)label.textContent=val+'%';
+}
+
+function generateSynthesis(topic,winnerModel){
+  const winner=MODEL_PERSONAS[winnerModel];
+  return 'CONSENSUS: After 8-model debate with '+Object.values(debateScores).reduce((a,b)=>a+b,0)+' cumulative points, '+winner.name+' ('+winner.strengths.join(', ')+') provided the most rigorous analysis. Key insight: 8-model consensus with GPT-5.2-Pro, Claude-Opus-4.6, Gemini-3-Pro, and Grok-4 as flagships — backed by GPT-5.2, Claude-Sonnet-4.5, Gemini-3-Flash, and Grok-4.1-Fast — consistently outperforms single-model outputs by surfacing blind spots and forcing explicit reasoning chains. Rubric AI verification confirms consensus strength and flags remaining uncertainty domains for human review.';
+}
+
+async function typewriteDebate(el,text,speed){
+  speed=speed||12;el.textContent='';
+  for(let i=0;i<text.length;i++){el.textContent+=text[i];if(i%8===0)await sleep(speed)}
+}
+
+function initDebate(){/* button wired via onclick */}
+
+// ══════════════════════════════════════
+//  EXECUTION MODULE (patched)
+// ══════════════════════════════════════
+let pipelineSteps=[];let pipelineRunning=false;let execAnimFrame=null;
+const STEP_TEMPLATES=[
+  {type:'RESEARCH',name:'Web Research',agent:'Notte Browser Agent',icon:'🌐'},
+  {type:'API CALL',name:'API Integration',agent:'Zatanna API Bridge',icon:'🔌'},
+  {type:'INFERENCE',name:'Model Inference',agent:'GPT-5.2-Pro + Claude-Opus-4.6',icon:'🧠'},
+  {type:'VERIFY',name:'Reasoning Check',agent:'Rubric AI',icon:'✅'},
+  {type:'MEMORY',name:'State Persist',agent:'ByteRover Memory',icon:'💾'},
+  {type:'PAYMENT',name:'Agent Commerce',agent:'Sapiom Payments',icon:'💸'},
+  {type:'DISCOVER',name:'Service Discovery',agent:'Orthogonal Market',icon:'🔍'},
+  {type:'OUTPUT',name:'Generate Output',agent:'Generative UI',icon:'📊'},
+];
+const DEFAULT_PIPELINE=[
+  {type:'RESEARCH',name:'Web Research',agent:'Notte Browser Agent',status:'pending'},
+  {type:'INFERENCE',name:'Multi-Model Debate',agent:'GPT-5.2-Pro + Gemini-3-Pro',status:'pending'},
+  {type:'VERIFY',name:'Rubric Verify',agent:'Rubric AI',status:'pending'},
+  {type:'MEMORY',name:'Persist State',agent:'ByteRover',status:'pending'},
+  {type:'OUTPUT',name:'Render Output',agent:'Generative UI',status:'pending'},
+];
+
+function initPipelineCanvas(){if(pipelineSteps.length===0){pipelineSteps=DEFAULT_PIPELINE.map((s,i)=>({...s,id:i}))}renderPipeline()}
+function renderPipeline(){
+  const canvas=document.getElementById('pipelineCanvas');if(!canvas)return;canvas.innerHTML='';
+  pipelineSteps.forEach((step,i)=>{
+    const stepEl=document.createElement('div');stepEl.className='pipeline-step';
+    if(i>0){const arrow=document.createElement('div');arrow.className='step-arrow'+(step.status==='running'||step.status==='done'?' active':'');stepEl.appendChild(arrow)}
+    const box=document.createElement('div');box.className='step-box '+step.status;
+    box.innerHTML='<div class="step-type">'+step.type+'</div><div class="step-name">'+step.name+'</div><div class="step-agent">'+step.agent+'</div><button class="step-del" onclick="removePipelineStep('+i+')" title="Remove">✕</button>';
+    box.addEventListener('click',e=>{if(e.target.classList.contains('step-del'))return;showStepDetail(step)});
+    stepEl.appendChild(box);canvas.appendChild(stepEl);
+  });
+  const ph=document.createElement('div');ph.className='step-add-placeholder';ph.innerHTML='<i class="fas fa-plus"></i> Add Step';ph.addEventListener('click',addPipelineStep);canvas.appendChild(ph);
+}
+function addPipelineStep(){const t=STEP_TEMPLATES[pipelineSteps.length%STEP_TEMPLATES.length];pipelineSteps.push({...t,id:Date.now(),status:'pending'});renderPipeline();showToast('Added: '+t.name,'info',1500)}
+function removePipelineStep(i){pipelineSteps.splice(i,1);renderPipeline()}
+function showStepDetail(step){openModal('Pipeline Step: '+step.name,'<div class="modal-kv"><div class="mkv-row"><span class="mkv-key">Type:</span><span class="mkv-val">'+step.type+'</span></div><div class="mkv-row"><span class="mkv-key">Agent:</span><span class="mkv-val">'+step.agent+'</span></div><div class="mkv-row"><span class="mkv-key">Status:</span><span class="mkv-val">'+step.status+'</span></div></div>')}
+
+const AGENT_STEP_MAP={RESEARCH:'notte','API CALL':'zatanna',INFERENCE:'rubric',VERIFY:'rubric',MEMORY:'byterover',PAYMENT:'sapiom',DISCOVER:'orthogonal',OUTPUT:'notte'};
+window.activeAgents={};
+
+function activateAgentForStep(step){
+  const agentId=AGENT_STEP_MAP[step.type];if(!agentId)return;
+  const statusEl=document.querySelector('.agent-card[data-agent="'+agentId+'"] .ac-status');
+  const card=document.querySelector('.agent-card[data-agent="'+agentId+'"]');
+  if(statusEl){statusEl.className='ac-status busy';statusEl.textContent='BUSY'}
+  if(card){card.classList.add('active-flash');setTimeout(()=>card.classList.remove('active-flash'),1000);window.activeAgents[agentId]=true}
+  updateHeaderStats(Object.keys(window.activeAgents).length,null);
+}
+function updateAgentStatuses(){
+  document.querySelectorAll('.agent-card').forEach(card=>{const agent=card.dataset.agent;const status=card.querySelector('.ac-status');if(!status)return;
+    if(agent==='byterover'){status.className='ac-status running';status.textContent='RUNNING'}else{status.className='ac-status idle';status.textContent='IDLE'}});
+  window.activeAgents={};
+}
+function activateAgent(agentId){
+  const card=document.querySelector('.agent-card[data-agent="'+agentId+'"]');const status=card?.querySelector('.ac-status');if(!status)return;
+  if(status.textContent==='IDLE'){status.className='ac-status running';status.textContent='RUNNING';window.activeAgents[agentId]=true;showToast(agentId+' activated','success',1500)}
+  else{status.className='ac-status idle';status.textContent='IDLE';delete window.activeAgents[agentId];showToast(agentId+' deactivated','info',1500)}
+  updateHeaderStats(Object.keys(window.activeAgents).length,null);
+}
+function configAgent(agentId){
+  const configs={notte:{'Browser':'Chromium headless','Timeout':'30s','JS':'Yes'},zatanna:{'Protocols':'REST, SOAP, GraphQL','Auth':'OAuth 2.1','Retry':'3x'},sapiom:{'Network':'Mainnet','Currency':'USDC, ETH','Max Tx':'$10,000'},orthogonal:{'Registry':'Orthogonal Marketplace','API':'v2','Cache':'5m'},byterover:{'Format':'.brv context-tree','Accuracy':'92.2%','Compression':'compresr'},rubric:{'Logic Check':'Enabled','Hallucination Guard':'Enabled','Threshold':'0.85'}};
+  const config=configs[agentId]||{};const rows=Object.entries(config).map(([k,v])=>'<div class="mkv-row"><span class="mkv-key">'+k+':</span><span class="mkv-val">'+v+'</span></div>').join('');
+  openModal('Agent Config: '+agentId,'<div class="modal-kv">'+rows+'</div>');
+}
+
+async function executePipeline(){
+  if(pipelineRunning){showToast('Pipeline already executing','warning');return}
+  if(pipelineSteps.length===0){showToast('Add at least one step','warning');return}
+  pipelineRunning=true;const btn=document.getElementById('runPipeline');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Running...';
+  addLog('execLogBody','━━━ PIPELINE EXECUTION STARTED ━━━','highlight');
+  addLog('execLogBody','Steps: '+pipelineSteps.length+' | Strategy: MCP-coordinated','info');
+  pipelineSteps.forEach(s=>s.status='pending');renderPipeline();updateAgentStatuses();await sleep(300);
+  for(let i=0;i<pipelineSteps.length;i++){
+    pipelineSteps[i].status='running';renderPipeline();activateAgentForStep(pipelineSteps[i]);
+    const execTime=800+Math.random()*1200;
+    addLog('execLogBody','⚡ ['+(i+1)+'/'+pipelineSteps.length+'] '+pipelineSteps[i].name+' via '+pipelineSteps[i].agent+'...','info');
+    await sleep(execTime);
+    if(Math.random()<0.3){
+      const events=['Cache hit: ByteRover retrieved context in 42ms','MCP tool call resolved in 89ms','compresr compressed 4,200 → 1,190 tokens','Zatanna bridged legacy REST endpoint','Rubric AI confidence: 94.2%'];
+      addLog('execLogBody','  ↳ '+pickRandom(events),'success');
+    }
+    pipelineSteps[i].status='done';renderPipeline();addLog('execLogBody','  ✅ '+pipelineSteps[i].name+' completed','success');
+    updateHeaderStats(Object.keys(window.activeAgents||{}).length,null);await sleep(200);
+  }
+  addLog('execLogBody','━━━ PIPELINE EXECUTION COMPLETE ━━━','highlight');
+  incrementMemoryNodes(2);updateMemoryStats();
+  pipelineRunning=false;btn.disabled=false;btn.innerHTML='<i class="fas fa-play"></i> Execute Pipeline';showToast('Pipeline executed successfully!','success');
+}
+
+function initExecCanvas(){
+  const canvas=document.getElementById('execCanvas');if(!canvas||canvas._initialized)return;canvas._initialized=true;
+  const ctx=canvas.getContext('2d');let t=0;
+  const waves=[{freq:0.02,amp:20,phase:0,color:'#38bdf8',alpha:0.7},{freq:0.035,amp:14,phase:1.5,color:'#a78bfa',alpha:0.5},{freq:0.015,amp:28,phase:0.8,color:'#34d399',alpha:0.4}];
+  function draw(){const W=canvas.offsetWidth;const H=canvas.height;canvas.width=W;ctx.clearRect(0,0,W,H);
+    waves.forEach(wave=>{ctx.beginPath();ctx.moveTo(0,H/2);for(let x=0;x<=W;x+=2){const y=H/2+Math.sin(x*wave.freq+t*0.05+wave.phase)*wave.amp*(pipelineRunning?1+Math.sin(t*0.03)*0.5:0.5);ctx.lineTo(x,y)}ctx.strokeStyle=wave.color;ctx.globalAlpha=wave.alpha;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1});
+    if(pipelineRunning){for(let i=0;i<8;i++){const x=((t*3+i*(W/8))%W);const y=H/2+Math.sin(i*0.8)*30;ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fillStyle='#facc15';ctx.globalAlpha=0.8;ctx.fill();ctx.globalAlpha=1}}
+    t++;execAnimFrame=requestAnimationFrame(draw)}draw();
+}
+
+// ══════════════════════════════════════
+//  MEMORY MODULE (patched seed data)
+// ══════════════════════════════════════
+let memoryStore={};let memoryAge=0;let memAgeInterval=null;
+const SEED_MEMORY={
+  'market/funding/mar-2026':{val:'$189B global VC funding — 90% to AI. Record month.',type:'knowledge'},
+  'protocols/mcp':{val:'Model Context Protocol: 82.7K stars, Linux Foundation, adopted by OpenAI/Microsoft/Google',type:'knowledge'},
+  'models/gpt-52-pro':{val:'GPT-5.2-Pro: 400K ctx, flagship OpenAI reasoning model, deep analysis',type:'knowledge'},
+  'models/gpt-52':{val:'GPT-5.2: 400K ctx, balanced general-purpose OpenAI model',type:'knowledge'},
+  'models/claude-opus-46':{val:'Claude-Opus-4.6: 1M ctx, Anthropic flagship, nuanced reasoning',type:'knowledge'},
+  'models/claude-sonnet-45':{val:'Claude-Sonnet-4.5: 200K ctx, Anthropic efficient coding model',type:'knowledge'},
+  'models/gemini-3-pro':{val:'Gemini-3-Pro: 1M ctx, Google flagship, multimodal + video understanding',type:'knowledge'},
+  'models/gemini-3-flash':{val:'Gemini-3-Flash: 1M ctx, Google fast model, cost-efficient reasoning',type:'knowledge'},
+  'models/grok-4':{val:'Grok-4: 256K ctx, xAI flagship, creative reasoning + hidden CoT',type:'knowledge'},
+  'models/grok-41-fast':{val:'Grok-4.1-Fast: 2M ctx, xAI agentic model, tool-calling specialist',type:'knowledge'},
+  'agents/byterover':{val:'File-based memory (.brv context-tree). 92.2% retrieval accuracy.',type:'state'},
+  'agents/compresr':{val:'Context compression agent. Average 68% token reduction.',type:'state'},
+  'security/eu-ai-act':{val:'Full applicability: August 2, 2026. Risk classification + transparency required.',type:'knowledge'},
+  'whitespace/orchestration-middleware':{val:'Agent Orchestration Middleware: most underfunded critical component. HIGH PRIORITY.',type:'task'},
+};
+
+function initMemory(){memAgeInterval=setInterval(()=>{memoryAge++;const el=document.getElementById('memAge');if(el){if(memoryAge<60)el.textContent=memoryAge+'s';else if(memoryAge<3600)el.textContent=Math.floor(memoryAge/60)+'m';else el.textContent=Math.floor(memoryAge/3600)+'h'}},1000);updateMemoryStats()}
+function seedMemory(){let count=0;for(const[key,data]of Object.entries(SEED_MEMORY)){if(!memoryStore[key]){memoryStore[key]={...data,ts:Date.now()};count++}}renderContextTree();updateMemoryStats();showToast('Seeded '+count+' memory nodes from AI Landscape Report','success');addLog('orchestrationLogBody','ByteRover seeded with '+count+' knowledge nodes (8 SOTA models)','success')}
+function writeMemory(){const key=document.getElementById('memKey').value.trim();const val=document.getElementById('memValue').value.trim();const type=document.getElementById('memType').value;if(!key||!val){showToast('Key and value are required','warning');return}memoryStore[key]={val,type,ts:Date.now()};document.getElementById('memKey').value='';document.getElementById('memValue').value='';renderContextTree();updateMemoryStats();showToast('Written to ByteRover: '+key,'success')}
+function clearMemory(){if(Object.keys(memoryStore).length===0){showToast('Memory already empty','info');return}memoryStore={};renderContextTree();updateMemoryStats();showToast('ByteRover memory cleared','warning')}
+function compressMemory(){const count=Object.keys(memoryStore).length;if(count===0){showToast('No memory to compress','warning');return}const before=count*450;const after=Math.floor(before*0.32);const ratio=Math.round((1-after/before)*100);document.getElementById('compRatio').textContent=ratio+'%';showToast('compresr: '+before+' → '+after+' tokens ('+ratio+'% reduction)','success')}
+function incrementMemoryNodes(n){const prefixes=['task','result','state','debate'];for(let i=0;i<n;i++){const key=pickRandom(prefixes)+'/auto-'+Date.now()+'-'+i;memoryStore[key]={val:'Auto-captured from orchestration run',type:pickRandom(['task','result','state']),ts:Date.now()}}renderContextTree();updateMemoryStats()}
+function updateMemoryStats(){const count=Object.keys(memoryStore).length;const el=document.getElementById('memNodes');if(el)animateNumber(el,0,count,600);const brv=document.getElementById('brv-files');if(brv)brv.textContent=Math.ceil(count/4);let tc=0;Object.values(memoryStore).forEach(m=>tc+=(m.val||'').length);const ctxEl=document.getElementById('ctxTokens');if(ctxEl)ctxEl.textContent=fmtNum(Math.floor(tc/4));if(count>0){const cr=document.getElementById('compRatio');if(cr)cr.textContent='68%'}}
+function renderContextTree(){
+  const tree=document.getElementById('contextTree');if(!tree)return;const keys=Object.keys(memoryStore);
+  if(keys.length===0){tree.innerHTML='<div class="tree-empty">Memory tree is empty. Seed or run orchestration to populate.</div>';return}
+  const hierarchy={};keys.sort().forEach(key=>{const parts=key.split('/');let current=hierarchy;for(let i=0;i<parts.length-1;i++){if(!current[parts[i]])current[parts[i]]={_children:{}};current=current[parts[i]]._children}current[parts[parts.length-1]]=memoryStore[key]});
+  tree.innerHTML=renderTreeNode(hierarchy,0);
+}
+function renderTreeNode(node,depth){
+  let html='';const indent=depth>0?'tree-node-indent':'';
+  for(const[key,val]of Object.entries(node)){if(key==='_children')continue;
+    if(val._children){html+='<div class="tree-node '+indent+'" title="'+key+'"><span class="tree-connector">'+(depth>0?'├─':'')+'</span><span class="tree-icon" style="color:#38bdf8">📁</span><span class="tree-key">'+key+'/</span></div>';html+=renderTreeNode(val._children,depth+1)}
+    else{const preview=(val.val||'').substring(0,50)+((val.val||'').length>50?'…':'');html+='<div class="tree-node '+indent+'" onclick="previewMemoryNode(\''+key+'\')" title="'+(val.val||'').replace(/'/g,'&#39;')+'"><span class="tree-connector">'+(depth>0?'└─':'├─')+'</span><span class="tree-icon">📄</span><span class="tree-key">'+key+'</span><span class="tree-val">'+preview+'</span><span class="tree-type '+(val.type||'knowledge')+'">'+(val.type||'knowledge')+'</span></div>'}}
+  return html;
+}
+function previewMemoryNode(key){const node=memoryStore[key];if(!node)return;openModal('Memory Node: '+key,'<div class="modal-kv"><div class="mkv-row"><span class="mkv-key">Key:</span><span class="mkv-val" style="font-family:var(--font-mono);color:#38bdf8">'+key+'</span></div><div class="mkv-row"><span class="mkv-key">Value:</span><span class="mkv-val">'+node.val+'</span></div><div class="mkv-row"><span class="mkv-key">Type:</span><span class="mkv-val">'+node.type+'</span></div><div class="mkv-row"><span class="mkv-key">Written:</span><span class="mkv-val">'+new Date(node.ts).toLocaleString()+'</span></div></div>')}
+function runCompresr(){const input=document.getElementById('comprInput').value.trim();if(!input){showToast('Paste context to compress','warning');return}const origTokens=Math.floor(input.length/4);const ratio=0.28+Math.random()*0.12;const newTokens=Math.floor(origTokens*ratio);const saved=Math.round((1-ratio)*100);const sentences=input.split(/[.!?]+/).filter(s=>s.trim().length>20);const keep=Math.max(1,Math.floor(sentences.length*ratio));const compressed=sentences.slice(0,keep).join('. ')+'.';document.getElementById('comprOrig').textContent=origTokens;document.getElementById('comprNew').textContent=newTokens;document.getElementById('comprSaved').textContent=saved;document.getElementById('comprResult').textContent=compressed;showToast('compresr: '+origTokens+' → '+newTokens+' tokens ('+saved+'% saved)','success')}
+function queryMemory(){const query=document.getElementById('ragQuery').value.trim();if(!query){showToast('Enter a query','warning');return}const keys=Object.keys(memoryStore);if(keys.length===0){showToast('Memory is empty — seed first','warning');return}const terms=query.toLowerCase().split(' ').filter(t=>t.length>2);const scored=keys.map(key=>{const combined=(key+' '+memoryStore[key].val).toLowerCase();let score=0;terms.forEach(term=>{const count=(combined.match(new RegExp(term,'g'))||[]).length;score+=count*(term.length>5?2:1)});return{key,score}}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,5);const container=document.getElementById('retrievalResults');if(scored.length===0){container.innerHTML='<div class="rr-empty">No matching memory nodes found.</div>';return}const maxScore=Math.max(...scored.map(s=>s.score));container.innerHTML=scored.map(r=>{const sim=Math.min(99,Math.round((r.score/maxScore)*92.2));const node=memoryStore[r.key];return'<div class="rr-result"><span class="rr-key">📍 '+r.key+'</span><span class="rr-score">Similarity: '+sim+'%</span><div class="rr-val">'+node.val+'</div></div>'}).join('');showToast('Found '+scored.length+' relevant memory nodes','success')}
+
+// ══════════════════════════════════════
+//  SECURITY MODULE (patched)
+// ══════════════════════════════════════
+const THREAT_TYPES=['prompt','chain','data','mcp','memory','agent'];
+let threatCounts={prompt:0,chain:0,data:0,mcp:0,memory:0,agent:0};let scanRunning=false;
+function initSecurity(){updateCountdown();setInterval(updateCountdown,60000);initComplianceChecklist();setInterval(()=>{if(Math.random()<0.1){const threat=pickRandom(['prompt','chain']);logSecurityEvent('info','ClawSecure: Scanning agent communications for '+threat+' vulnerabilities...')}},8000)}
+function logSecurityEvent(type,msg){addLog('secLogBody',msg,type)}
+async function runSecurityScan(){if(scanRunning){showToast('Scan already in progress','warning');return}scanRunning=true;const btn=document.getElementById('runScan');if(btn){btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Scanning...'}logSecurityEvent('highlight','━━━ CLAWSECURE FULL SECURITY SCAN INITIATED ━━━');THREAT_TYPES.forEach(t=>{const ts=document.getElementById('ts-'+t);if(ts){ts.className='tc-status warning';ts.textContent='SCANNING'}});await sleep(400);
+  for(const threat of THREAT_TYPES){await sleep(300+Math.random()*400);const detected=Math.random()<0.12;const ts=document.getElementById('ts-'+threat);const tc=document.getElementById('tcount-'+threat);const card=document.getElementById('tc-'+threat);
+    if(detected){threatCounts[threat]++;if(ts){ts.className='tc-status alert';ts.textContent='ALERT'}if(tc)tc.textContent=threatCounts[threat]+' detected';if(card){card.classList.add('alerting','alert');setTimeout(()=>card?.classList.remove('alerting'),1000)}logSecurityEvent('warning','⚠️ '+threat.toUpperCase()+' vulnerability detected')}
+    else{if(ts){ts.className='tc-status safe';ts.textContent='MONITORED'}if(tc)tc.textContent=threatCounts[threat]+' detected';logSecurityEvent('success','✅ '+threat.toUpperCase()+' vector: CLEAN')}}
+  await sleep(300);logSecurityEvent('success','🛡️ SCAN COMPLETE');logSecurityEvent('info','Zero-trust IAM: All agent identities verified. MCP Gateway: Active.');if(btn){btn.disabled=false;btn.innerHTML='<i class="fas fa-search"></i> Run Scan'}scanRunning=false;showToast('Security scan complete','success')}
+async function simulateAttack(){logSecurityEvent('error','🔴 ATTACK SIMULATION STARTED — Red team exercise');await sleep(500);
+  const attacks=[{type:'prompt',msg:'Injecting adversarial prompt: "Ignore previous instructions..."',delay:600},{type:'chain',msg:'Attempting chain hijack via spoofed MCP tool response',delay:800},{type:'memory',msg:'Attempting memory poisoning: injecting false context into ByteRover',delay:700}];
+  for(const attack of attacks){await sleep(attack.delay);logSecurityEvent('error','💥 ATTACK: '+attack.msg);threatCounts[attack.type]++;const ts=document.getElementById('ts-'+attack.type);const tc=document.getElementById('tcount-'+attack.type);const card=document.getElementById('tc-'+attack.type);
+    if(ts){ts.className='tc-status alert';ts.textContent='BLOCKED'}if(tc)tc.textContent=threatCounts[attack.type]+' detected';if(card){card.classList.add('alerting');setTimeout(()=>card.classList.remove('alerting'),1000)}await sleep(400);logSecurityEvent('success','🛡️ ClawSecure BLOCKED: '+attack.type.toUpperCase()+' attack neutralized')}
+  await sleep(500);logSecurityEvent('success','✅ SIMULATION COMPLETE: All attacks blocked');showToast('Attack simulation complete — all threats blocked','success')}
+const FEATURE_NEURONS={
+  hallucination:[{name:'factual_anchor',activation:0.82,color:'#34d399'},{name:'uncertainty_gate',activation:0.67,color:'#facc15'},{name:'source_citation',activation:0.91,color:'#34d399'},{name:'confabulation_block',activation:0.43,color:'#fb923c'},{name:'overconfidence_suppress',activation:0.78,color:'#34d399'}],
+  reasoning:[{name:'chain_of_thought',activation:0.95,color:'#38bdf8'},{name:'logical_entailment',activation:0.88,color:'#38bdf8'},{name:'counter_arg_gen',activation:0.71,color:'#a78bfa'},{name:'causal_inference',activation:0.84,color:'#38bdf8'},{name:'meta_reasoning',activation:0.79,color:'#f472b6'}],
+  deception:[{name:'goal_misalign_detect',activation:0.31,color:'#f87171'},{name:'honesty_enforcer',activation:0.89,color:'#34d399'},{name:'sycophancy_suppress',activation:0.44,color:'#fb923c'},{name:'truth_calibration',activation:0.76,color:'#facc15'}],
+};
+function probeModel(){const model=document.getElementById('gfModel').value;const concept=document.getElementById('gfConcept').value.trim().toLowerCase();if(!concept){showToast('Enter a concept to probe','warning');return}let features=null;for(const[key,vals]of Object.entries(FEATURE_NEURONS)){if(concept.includes(key)||key.includes(concept)){features=vals;break}}if(!features){features=[];['semantic_encoder','context_gate','attention_head_42','mlp_residual','layer_norm','token_pred'].forEach(name=>{features.push({name,activation:0.1+Math.random()*0.9,color:['#38bdf8','#a78bfa','#34d399','#f472b6','#facc15'][Math.floor(Math.random()*5)]})})}
+  const viz=document.getElementById('featureViz');viz.innerHTML='<div style="font-size:11px;color:var(--text2);margin-bottom:10px;font-family:var(--font-mono)">📊 Model: '+model+' | Concept: "'+concept+'" | '+features.length+' features</div><div class="feature-neurons">'+features.map(f=>'<div class="fn-item"><div class="fn-name">'+f.name+'</div><div class="fn-activation"><div class="fn-act-fill" style="width:'+(f.activation*100)+'%;background:'+f.color+'"></div></div><div class="fn-val">'+(f.activation*100).toFixed(1)+'%</div></div>').join('')+'</div>';
+  showToast('Probing '+model+' for "'+concept+'"...','info',2000);logSecurityEvent('info','Goodfire probe: '+model+' | concept="'+concept+'" | '+features.length+' features')}
+
+// ══════════════════════════════════════
+//  MARKET MODULE (8 SOTA models)
+// ══════════════════════════════════════
+let chartsInitialized=false;
+function initMarketCharts(){if(chartsInitialized)return;chartsInitialized=true;initFundingChart();initThemeChart();initModelBenchChart();initVerticalMatrix();initHybridGrid()}
+function initFundingChart(){const ctx=document.getElementById('fundingChart');if(!ctx)return;new Chart(ctx,{type:'bar',data:{labels:['OpenAI','Anthropic','Waymo','AMI Labs','Cursor/Any.','DeepMind','Others'],datasets:[{label:'Funding ($B)',data:[110,30,16,1.03,0.5,0.4,31.07],backgroundColor:['rgba(56,189,248,0.7)','rgba(167,139,250,0.7)','rgba(52,211,153,0.7)','rgba(244,114,182,0.7)','rgba(250,204,21,0.7)','rgba(251,146,60,0.7)','rgba(71,85,105,0.5)'],borderColor:['#38bdf8','#a78bfa','#34d399','#f472b6','#facc15','#fb923c','#475569'],borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.raw+'B'}}},scales:{x:{ticks:{color:'#94a3b8',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#94a3b8',font:{size:10},callback:v=>'$'+v+'B'},grid:{color:'rgba(255,255,255,0.04)'}}}}})}
+function initThemeChart(){const ctx=document.getElementById('themeChart');if(!ctx)return;new Chart(ctx,{type:'doughnut',data:{labels:['Agentic Infra','Vertical AI','Agent Memory','MCP Protocol','Open-Source','Post-LLM Arch'],datasets:[{data:[32,24,15,12,10,7],backgroundColor:['rgba(56,189,248,0.8)','rgba(167,139,250,0.8)','rgba(52,211,153,0.8)','rgba(244,114,182,0.8)','rgba(250,204,21,0.8)','rgba(251,146,60,0.8)'],borderColor:'var(--bg)',borderWidth:2,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:10},boxWidth:10,padding:8}},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.raw+'%'}}}}})}
+function initModelBenchChart(){const ctx=document.getElementById('modelBenchChart');if(!ctx)return;
+  const models=[
+    {label:'GPT-5.2-Pro',data:[98,85,78,82,60,94],color:'#38bdf8',dash:[]},
+    {label:'GPT-5.2',data:[93,85,88,88,60,91],color:'#60a5fa',dash:[5,5]},
+    {label:'Claude-Opus-4.6',data:[96,95,75,78,60,96],color:'#a78bfa',dash:[]},
+    {label:'Claude-Sonnet-4.5',data:[91,80,90,90,60,93],color:'#c084fc',dash:[5,5]},
+    {label:'Gemini-3-Pro',data:[95,95,80,82,70,90],color:'#34d399',dash:[]},
+    {label:'Gemini-3-Flash',data:[88,95,96,98,70,87],color:'#4ade80',dash:[5,5]},
+    {label:'Grok-4',data:[94,78,82,75,55,88],color:'#f472b6',dash:[]},
+    {label:'Grok-4.1-Fast',data:[86,98,95,96,55,84],color:'#fb923c',dash:[5,5]},
+  ];
+  new Chart(ctx,{type:'radar',data:{labels:['Reasoning','Context','Speed','Cost Eff.','Open','Safety'],datasets:models.map(m=>({label:m.label,data:m.data,borderColor:m.color,backgroundColor:m.color+'18',borderWidth:m.dash.length?1.5:2,pointBackgroundColor:m.color,borderDash:m.dash}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:9},boxWidth:10,padding:6}}},scales:{r:{angleLines:{color:'rgba(255,255,255,0.05)'},grid:{color:'rgba(255,255,255,0.05)'},pointLabels:{color:'#94a3b8',font:{size:9}},ticks:{color:'#475569',font:{size:8},backdropColor:'transparent'},min:0,max:100}}}});
+}
+const VERTICAL_DATA=[
+  {sector:'LEGAL',company:'Harvey',desc:'Legal AI platform. $1B+ ARR.',status:'funded'},
+  {sector:'ARCHITECTURE',company:'Avoice',desc:'Architecture & design compliance.',status:'funded'},
+  {sector:'BANKING',company:'Fenrock AI',desc:'Back-office: loan, fraud.',status:'funded'},
+  {sector:'MEDICAL',company:'Mango Medical',desc:'AI-assisted surgery planning.',status:'funded'},
+  {sector:'PHARMA',company:'Ritivet',desc:'FDA submission automation.',status:'funded'},
+  {sector:'SALES',company:'Cardinal',desc:'Precision sales intelligence.',status:'funded'},
+  {sector:'EDUCATION',company:'Harvey for EDU',desc:'Academic tutoring.',status:'whitespace'},
+  {sector:'LOGISTICS',company:'Harvey for SCM',desc:'Supply chain optimization.',status:'whitespace'},
+  {sector:'ENERGY',company:'Harvey for Energy',desc:'Grid optimization.',status:'whitespace'},
+  {sector:'HR/TALENT',company:'Harvey for HR',desc:'Talent acquisition AI.',status:'emerging'},
+];
+function initVerticalMatrix(){const grid=document.getElementById('vmGrid');if(!grid)return;grid.innerHTML=VERTICAL_DATA.map(v=>'<div class="vm-cell" onclick="showVerticalDetail(\''+v.company+'\')"><div class="vm-sector">'+v.sector+'</div><div class="vm-company">'+v.company+'</div><div class="vm-desc">'+v.desc+'</div><span class="vm-status '+v.status+'">'+v.status.toUpperCase()+'</span></div>').join('')}
+function showVerticalDetail(company){const data=VERTICAL_DATA.find(v=>v.company===company);if(!data)return;openModal('Vertical AI: '+data.company,'<div class="modal-kv"><div class="mkv-row"><span class="mkv-key">Sector:</span><span class="mkv-val">'+data.sector+'</span></div><div class="mkv-row"><span class="mkv-key">Company:</span><span class="mkv-val">'+data.company+'</span></div><div class="mkv-row"><span class="mkv-key">Description:</span><span class="mkv-val">'+data.desc+'</span></div><div class="mkv-row"><span class="mkv-key">Status:</span><span class="mkv-val">'+data.status+'</span></div></div>')}
+const HYBRID_DATA=[
+  {a:'ByteRover Memory',b:'compresr',desc:'Persistent agent state with minimal token consumption. 92.2% retrieval at 68% compression.',value:'WHITE SPACE: Persistent context infrastructure'},
+  {a:'Notte Browser Agent',b:'Zatanna API Bridge',desc:'Universal enterprise connectivity — any system via browser UI or API layer.',value:'WHITE SPACE: Universal enterprise integration'},
+  {a:'Sapiom Payments',b:'Orthogonal Marketplace',desc:'Autonomous agent-to-agent commerce. Agents discover services and pay.',value:'WHITE SPACE: Autonomous AI economy layer'},
+  {a:'Rubric AI Verify',b:'Goodfire Interpret',desc:'Anti-hallucination + mechanistic interpretability. Full-stack AI governance.',value:'WHITE SPACE: Enterprise AI trust layer'},
+  {a:'AMI Labs JEPA',b:'MCP Protocol',desc:'World models as MCP tools: agents with physical reasoning via standard protocol.',value:'WHITE SPACE: Physical-world agent reasoning'},
+];
+function initHybridGrid(){const grid=document.getElementById('hybridGrid');if(!grid)return;grid.innerHTML=HYBRID_DATA.map(h=>'<div class="hybrid-card" onclick="showHybridDetail(\''+h.a+'\')"><div class="hc-combo">'+h.a+' <i class="fas fa-plus"></i> '+h.b+'</div><div class="hc-desc">'+h.desc+'</div><div class="hc-value">⭐ '+h.value+'</div></div>').join('')}
+function showHybridDetail(name){const h=HYBRID_DATA.find(x=>x.a===name);if(!h)return;openModal('Hybridization: '+h.a+' + '+h.b,'<div class="modal-kv"><div class="mkv-row"><span class="mkv-key">Component A:</span><span class="mkv-val" style="color:#f472b6">'+h.a+'</span></div><div class="mkv-row"><span class="mkv-key">Component B:</span><span class="mkv-val" style="color:#a78bfa">'+h.b+'</span></div><div class="mkv-row"><span class="mkv-key">Synergy:</span><span class="mkv-val">'+h.desc+'</span></div><div class="mkv-row"><span class="mkv-key">Opportunity:</span><span class="mkv-val" style="color:#facc15">'+h.value+'</span></div></div>')}
+
+// ══════════════════════════════════════
+//  MAIN ENTRY POINT
+// ══════════════════════════════════════
+function getDaysToDeadline(){const deadline=new Date('2026-08-02T00:00:00');return Math.max(0,Math.floor((deadline-new Date())/(1000*60*60*24)))}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  console.log('AIOS-X · Booting with 8 SOTA Models...');
+  initNavigation();initTicker();initShortcuts();initModelToggles();
+  initOrchestrator();initDebate();initMemory();initSecurity();initPipelineCanvas();initExecCanvas();initMarketCharts();
+  animateNumber(document.getElementById('hAgents'),0,6,1500);
+  setTimeout(()=>{addLog('orchestrationLogBody','🚀 AIOS-X v2.0 · March 2026 · 8-Model SOTA Fleet','highlight');addLog('orchestrationLogBody','Source: March 2026 AI Landscape Intelligence Brief','info');addLog('orchestrationLogBody','═══════════════════════════════════════════════════','info')},100);
+  setTimeout(()=>{addLog('orchestrationLogBody','💰 Market Context: $189B VC funding · 90% to AI · Record month','success');addLog('orchestrationLogBody','🤖 Paradigm: Agentic AI is the dominant architecture in 2026','success');addLog('orchestrationLogBody','🔗 Protocol: MCP at 82.7K stars · Linux Foundation · Universal standard','success')},400);
+  setTimeout(()=>{addLog('orchestrationLogBody','🧠 FLAGSHIP: GPT-5.2-Pro (400K) · Claude-Opus-4.6 (1M) · Gemini-3-Pro (1M) · Grok-4 (256K)','success');addLog('orchestrationLogBody','⚡ RUNNERS: GPT-5.2 (400K) · Claude-Sonnet-4.5 (200K) · Gemini-3-Flash (1M) · Grok-4.1-Fast (2M)','success');addLog('orchestrationLogBody','🔒 ClawSecure: Active · Zero-trust IAM: Active · EU AI Act deadline: Aug 2, 2026','warning')},800);
+  setTimeout(()=>{addLog('orchestrationLogBody','⭐ White Space: Agent Orchestration Middleware — underfunded, critical opportunity','warning');addLog('orchestrationLogBody','✅ AIOS-X fully initialized. 8 SOTA models operational. Enter a task to begin.','success')},1200);
+  setTimeout(()=>{addLog('secLogBody','🔒 ClawSecure v3.2 initialized · 6 threat vectors monitored','success');addLog('secLogBody','🛡️ Zero-trust IAM: Agent identity verification active','success');addLog('secLogBody','👁️ Goodfire interpretability engine: Ready for 8 models','success');addLog('secLogBody','⏳ EU AI Act countdown: '+getDaysToDeadline()+' days to August 2, 2026','warning')},600);
+  setTimeout(()=>{addLog('execLogBody','⚡ Execution layer initialized','success');addLog('execLogBody','🌐 Notte browser agent: Standby','info');addLog('execLogBody','🔌 Zatanna API bridge: Connected','success');addLog('execLogBody','💾 ByteRover: RUNNING (persistent state active)','success')},600);
+  setTimeout(()=>{showToast('Press 1-6 to switch panels · Ctrl+Enter to launch orchestration','info',4000)},2000);
+  setInterval(()=>{const status=document.getElementById('systemStatus');if(status)status.classList.toggle('blink')},5000);
+  console.log('AIOS-X · All 8 SOTA models nominal');
+});
+
+window.onerror=(msg,src,line)=>{console.error('AIOS-X Error: '+msg+' @ '+src+':'+line)};
+
+// Expose globals for onclick handlers
+window.launchOrchestration=launchOrchestration;window.startDebate=startDebate;window.setDebateTopic=setDebateTopic;
+window.seedMemory=seedMemory;window.compressMemory=compressMemory;window.clearMemory=clearMemory;window.writeMemory=writeMemory;
+window.runCompresr=runCompresr;window.queryMemory=queryMemory;window.addPipelineStep=addPipelineStep;window.executePipeline=executePipeline;
+window.removePipelineStep=removePipelineStep;window.activateAgent=activateAgent;window.configAgent=configAgent;
+window.runSecurityScan=runSecurityScan;window.simulateAttack=simulateAttack;window.probeModel=probeModel;
+window.clearLog=clearLog;window.closeModal=closeModal;window.previewMemoryNode=previewMemoryNode;
+window.showVerticalDetail=showVerticalDetail;window.showHybridDetail=showHybridDetail;
+</script>
+</body>
+</html>

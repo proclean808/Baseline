@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No‑Code Canvas Builder</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#00ffd1',
+            neonStart: '#00ffd1',
+            neonEnd: '#1a8cff',
+          },
+          boxShadow: {
+            neon: '0 8px 24px rgba(0,255,209,.35), 0 0 0 1px rgba(26,140,255,.25) inset',
+            neonGlow: '0 0 18px rgba(0,255,209,.3)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome (icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- SortableJS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" integrity="sha512-ptx4n3kBbgI3cX3bqVqZg5YH0nq3VwRINq4EfyR0bQ9lYxjz8jGZp0n4o9Qp6a7c4mI5pKz0y5/F2m0b8Y7xuQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    :root{
+      --neon-start:#00ffd1; /* cyan-green */
+      --neon-end:#1a8cff;   /* blue */
+    }
+    .neon-bleed {
+      background: radial-gradient(120% 120% at 20% 20%, rgba(0,255,209,.25), transparent 40%),
+                  linear-gradient(135deg,var(--neon-start),var(--neon-end));
+      box-shadow: 0 8px 24px rgba(0,255,209,.35), 0 0 0 1px rgba(26,140,255,.25) inset;
+    }
+    .neon-text {
+      background: linear-gradient(90deg,var(--neon-start),var(--neon-end));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(0,255,209,.3);
+    }
+    .sortable-ghost {
+      opacity: .5;
+      transform: scale(.98);
+    }
+    .drag-over {
+      outline: 2px dashed rgba(0,255,209,.6);
+      outline-offset: 6px;
+    }
+    /* Improve focus visibility to match brand */
+    :focus-visible {
+      outline: 2px solid var(--neon-start);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-white text-gray-900 dark:bg-gray-900 dark:text-white">
+  <div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-20 backdrop-blur bg-white/70 dark:bg-gray-900/60 border-b border-gray-200/70 dark:border-gray-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg neon-bleed flex items-center justify-center shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <h1 class="text-xl font-extrabold leading-tight neon-text">Canvas Builder</h1>
+          <p class="text-xs text-gray-600 dark:text-gray-400 truncate">Neon green/blue bleed • Drag, drop, reorder • Export clean</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+            <i id="themeIcon" class="fas fa-moon"></i>
+          </button>
+          <button id="exportBtn" class="px-3 py-2 rounded-lg text-white neon-bleed hover:opacity-95 transition flex items-center gap-2">
+            <i class="fas fa-download"></i><span class="hidden sm:inline">Export</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <!-- Left: Palette -->
+      <aside class="lg:col-span-1 space-y-3">
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <div class="px-4 py-3 text-sm font-semibold bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800">
+            Components
+          </div>
+          <div id="palette" class="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
+            <!-- Palette items -->
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="heading">
+              <i class="fas fa-heading text-gray-500"></i><span>Heading</span>
+            </button>
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="paragraph">
+              <i class="fas fa-align-left text-gray-500"></i><span>Text</span>
+            </button>
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="button">
+              <i class="fas fa-square text-gray-500"></i><span>Button</span>
+            </button>
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="input">
+              <i class="fas fa-i-cursor text-gray-500"></i><span>Input</span>
+            </button>
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="card">
+              <i class="fas fa-clone text-gray-500"></i><span>Card</span>
+            </button>
+            <button class="palette-item rounded-lg border border-gray-200 dark:border-gray-800 p-3 hover:bg-gray-50 dark:hover:bg-gray-800 text-left flex items-center gap-2"
+                    draggable="true" data-type="image">
+              <i class="fas fa-image text-gray-500"></i><span>Image</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <div class="px-4 py-3 text-sm font-semibold bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800">
+            AI Assistant
+          </div>
+          <div class="p-3 space-y-2">
+            <textarea id="aiPrompt" rows="4" class="w-full rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3" placeholder="Describe the app you want..."></textarea>
+            <button id="generateBtn" class="w-full px-3 py-2 rounded-lg text-white neon-bleed hover:opacity-95 transition flex items-center justify-center gap-2">
+              <i class="fas fa-magic"></i><span>Generate App</span>
+            </button>
+            <div id="aiStatus" class="text-xs text-gray-600 dark:text-gray-400"></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <div class="px-4 py-3 text-sm font-semibold bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800">
+            CI/CD (Static)
+          </div>
+          <div class="p-3 space-y-2">
+            <p class="text-xs text-gray-600 dark:text-gray-400">Deploy as plain static HTML. No build step required.</p>
+            <details class="rounded-lg border border-gray-200 dark:border-gray-800">
+              <summary class="px-3 py-2 cursor-pointer text-sm">vercel.json</summary>
+              <pre class="p-3 text-xs overflow-auto"><code>{
+  "version": 2,
+  "name": "your-project",
+  "public": true
+}</code></pre>
+            </details>
+            <details class="rounded-lg border border-gray-200 dark:border-gray-800">
+              <summary class="px-3 py-2 cursor-pointer text-sm">GitHub Action (Vercel)</summary>
+              <pre class="p-3 text-xs overflow-auto"><code>- name: Deploy to Vercel
+  uses: amondnet/vercel-action@v25
+  with:
+    vercel-token: ${{ secrets.VERCEL_TOKEN }}
+    vercel-org-id: ${{ secrets.ORG_ID }}
+    vercel-project-id: ${{ secrets.PROJECT_ID }}
+    working-directory: .
+    vercel-args: '--prod'</code></pre>
+            </details>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Canvas + Inspector -->
+      <section class="lg:col-span-3 space-y-4">
+        <!-- Canvas -->
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 min-h-[360px]">
+          <div class="px-4 py-3 text-sm font-semibold bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+            <span>Canvas</span>
+            <div class="text-xs text-gray-500 dark:text-gray-400">Drag components here • Reorder by drag</div>
+          </div>
+          <div id="canvas" class="p-4 space-y-3 transition-colors"></div>
+        </div>
+
+        <!-- Inspector -->
+        <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <div class="px-4 py-3 text-sm font-semibold bg-gray-50 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800">
+            Inspector
+          </div>
+          <div id="inspector" class="p-4 text-sm text-gray-600 dark:text-gray-300">
+            Select a component to edit its properties.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Respect system dark on first paint
+    (function initDarkEarly(){
+      const preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (preferDark) document.documentElement.classList.add('dark');
+    })();
+
+    // Theme toggle with icon swap
+    (function themeToggle(){
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      function setDark(on){
+        document.documentElement.classList.toggle('dark', on);
+        icon.className = on ? 'fas fa-sun' : 'fas fa-moon';
+      }
+      const startDark = document.documentElement.classList.contains('dark') ||
+                        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      setDark(startDark);
+      btn.addEventListener('click', ()=> setDark(!document.documentElement.classList.contains('dark')));
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e=>{
+          // Only sync if user hasn't toggled manually in this session
+          if (!btn.dataset.userToggled) setDark(e.matches);
+        });
+      }
+      btn.addEventListener('click', ()=> btn.dataset.userToggled = '1');
+    })();
+
+    // App state
+    const appData = {
+      components: []
+    };
+
+    // Elements
+    const canvas = document.getElementById('canvas');
+    const inspector = document.getElementById('inspector');
+    const generateBtn = document.getElementById('generateBtn');
+    const aiPrompt = document.getElementById('aiPrompt');
+    const aiStatus = document.getElementById('aiStatus');
+    const exportBtn = document.getElementById('exportBtn');
+
+    // Initialize canvas empty state sentinel
+    (function initEmptyState(){
+      if (!document.getElementById('canvas-empty')) {
+        canvas.innerHTML = `<div id="canvas-empty" class="text-center text-gray-500 dark:text-gray-400 py-12">
+          <i class="fas fa-plus-circle text-4xl mb-4"></i>
+          <p class="text-lg">Drag components here to start building</p>
+          <p class="text-sm">Or use AI Assistant to generate your app</p>
+        </div>`;
+      }
+    })();
+
+    function clearEmptyState(){
+      const empty = document.getElementById('canvas-empty');
+      if (empty) empty.remove();
+    }
+
+    // Utility: id
+    function uid(prefix='cmp'){
+      return `${prefix}-${Math.random().toString(36).slice(2,8)}`;
+    }
+
+    // Component creators
+    function createComponentEl(def){
+      const wrapper = document.createElement('div');
+      wrapper.id = def.id;
+      wrapper.className = 'component cursor-pointer rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 focus-within:ring-2 focus-within:ring-[var(--neon-start)]';
+      wrapper.tabIndex = 0;
+
+      const grip = document.createElement('div');
+      grip.className = 'component-grip -mt-1 -mb-1 -mx-1 px-1 py-1 text-xs text-gray-500 flex items-center gap-2';
+      grip.innerHTML = `<i class="fas fa-grip-vertical"></i><span class="sr-only">Drag</span>`;
+      wrapper.appendChild(grip);
+
+      const inner = document.createElement('div');
+      inner.className = 'component-inner';
+      wrapper.appendChild(inner);
+
+      let content;
+      switch(def.type){
+        case 'heading':
+          content = document.createElement('h2');
+          content.textContent = def.props?.text || 'Heading';
+          content.className = 'text-2xl font-bold';
+          break;
+        case 'paragraph':
+          content = document.createElement('p');
+          content.textContent = def.props?.text || 'Lorem ipsum dolor sit amet...';
+          content.className = 'text-gray-700 dark:text-gray-300';
+          break;
+        case 'button':
+          content = document.createElement('button');
+          content.type = 'button';
+          content.textContent = def.props?.text || 'Click me';
+          content.className = 'px-3 py-2 rounded-lg text-white neon-bleed hover:opacity-95';
+          break;
+        case 'input':
+          content = document.createElement('input');
+          content.type = 'text';
+          content.placeholder = def.props?.placeholder || 'Enter text';
+          content.className = 'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2';
+          break;
+        case 'card':
+          content = document.createElement('div');
+          content.className = 'rounded-lg border border-gray-200 dark:border-gray-800 p-4 bg-gray-50 dark:bg-gray-800/40';
+          content.innerHTML = `
+            <div class="font-semibold mb-1">Card title</div>
+            <div class="text-sm text-gray-600 dark:text-gray-300">Card content...</div>
+          `;
+          break;
+        case 'image':
+          content = document.createElement('div');
+          content.className = 'w-full aspect-[16/9] rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400';
+          content.innerHTML = `<i class="fas fa-image"></i>`;
+          break;
+        default:
+          content = document.createElement('div');
+          content.textContent = 'Unknown component';
+          content.className = 'text-sm text-gray-500';
+      }
+
+      inner.appendChild(content);
+
+      const footer = document.createElement('div');
+      footer.className = 'mt-3 flex items-center gap-2 text-xs';
+      footer.innerHTML = `
+        <button class="edit-btn px-2 py-1 rounded border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">Edit</button>
+        <button class="delete-btn px-2 py-1 rounded border border-red-200 text-red-600 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20">Delete</button>
+      `;
+      wrapper.appendChild(footer);
+
+      // Selection + Inspector hook
+      wrapper.addEventListener('click', (e)=>{
+        // Avoid focusing when clicking buttons
+        if (e.target.closest('button')) return;
+        selectComponent(def.id);
+      });
+      wrapper.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter') selectComponent(def.id);
+        // Basic keyboard reorder: Alt/Option + Arrow
+        if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          e.preventDefault();
+          const idx = appData.components.findIndex(c=>c.id===def.id);
+          if (idx === -1) return;
+          const dir = e.key === 'ArrowUp' ? -1 : 1;
+          const newIdx = Math.max(0, Math.min(appData.components.length-1, idx + dir));
+          if (newIdx !== idx) {
+            const [moved] = appData.components.splice(idx,1);
+            appData.components.splice(newIdx,0,moved);
+            // Move DOM
+            if (dir === -1) canvas.insertBefore(wrapper, wrapper.previousElementSibling);
+            else canvas.insertBefore(wrapper.nextElementSibling, wrapper);
+          }
+        }
+      });
+
+      // Actions
+      footer.querySelector('.delete-btn').addEventListener('click', ()=>{
+        wrapper.remove();
+        const idx = appData.components.findIndex(c=>c.id===def.id);
+        if (idx>=0) appData.components.splice(idx,1);
+        inspector.textContent = 'Select a component to edit its properties.';
+        if (canvas.children.length===0) initEmptyState();
+      });
+      footer.querySelector('.edit-btn').addEventListener('click', ()=>{
+        selectComponent(def.id);
+        openInspector(def.id);
+      });
+
+      return wrapper;
+    }
+
+    function addComponent(type, props={}){
+      clearEmptyState();
+      const def = { id: uid(), type, props };
+      appData.components.push(def);
+      const el = createComponentEl(def);
+      canvas.appendChild(el);
+      return def.id;
+    }
+
+    // Palette drag from left into canvas
+    (function initPaletteDrag(){
+      const items = document.querySelectorAll('.palette-item');
+      items.forEach(item=>{
+        item.addEventListener('dragstart', (e)=>{
+          e.dataTransfer.setData('text/plain', item.dataset.type);
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+      });
+
+      canvas.addEventListener('dragover', (e)=>{
+        e.preventDefault();
+        canvas.classList.add('drag-over');
+      });
+      canvas.addEventListener('dragleave', ()=>{
+        canvas.classList.remove('drag-over');
+      });
+      canvas.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        canvas.classList.remove('drag-over');
+        const type = e.dataTransfer.getData('text/plain');
+        if (type) addComponent(type);
+      });
+    })();
+
+    // SortableJS on canvas for reordering
+    (function initSortable(){
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sortable = new Sortable(canvas, {
+        animation: reduceMotion ? 0 : 150,
+        ghostClass: 'sortable-ghost',
+        handle: '.component-grip',
+        draggable: '.component',
+        onEnd: () => {
+          const order = Array.from(canvas.children).map(el => el.id);
+          appData.components.sort((a,b)=> order.indexOf(a.id)-order.indexOf(b.id));
+        }
+      });
+    })();
+
+    // Selection and Inspector
+    function selectComponent(id){
+      document.querySelectorAll('.component').forEach(el=> el.classList.remove('ring-2','ring-[var(--neon-start)]'));
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('ring-2','ring-[var(--neon-start)]');
+        openInspector(id);
+      }
+    }
+
+    function openInspector(id){
+      const cmp = appData.components.find(c=>c.id===id);
+      if (!cmp) {
+        inspector.textContent = 'Select a component to edit its properties.';
+        return;
+      }
+      inspector.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-3';
+
+      const title = document.createElement('div');
+      title.className = 'text-sm font-semibold';
+      title.textContent = `Editing: ${cmp.type}`;
+      wrap.appendChild(title);
+
+      // Dynamic fields by type
+      const fields = [];
+      if (['heading','paragraph','button'].includes(cmp.type)) {
+        fields.push({
+          label: 'Text',
+          key: 'text',
+          value: cmp.props?.text || (cmp.type==='heading' ? 'Heading' : cmp.type==='paragraph' ? 'Lorem ipsum' : 'Click me')
+        });
+      }
+      if (cmp.type === 'input') {
+        fields.push({
+          label: 'Placeholder',
+          key: 'placeholder',
+          value: cmp.props?.placeholder || 'Enter text'
+        });
+      }
+
+      fields.forEach(f=>{
+        const row = document.createElement('label');
+        row.className = 'block';
+        row.innerHTML = `<span class="block mb-1">${f.label}</span>`;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = f.value;
+        input.className = 'w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2';
+        input.addEventListener('input', ()=>{
+          cmp.props = cmp.props || {};
+          cmp.props[f.key] = input.value;
+          // reflect to canvas
+          const el = document.getElementById(cmp.id);
+          if (!el) return;
+          const inner = el.querySelector('.component-inner');
+          if (!inner) return;
+          if (cmp.type === 'heading') {
+            inner.querySelector('h2').textContent = input.value || 'Heading';
+          } else if (cmp.type === 'paragraph') {
+            inner.querySelector('p').textContent = input.value || 'Lorem ipsum';
+          } else if (cmp.type === 'button') {
+            inner.querySelector('button').textContent = input.value || 'Click me';
+          } else if (cmp.type === 'input') {
+            inner.querySelector('input').placeholder = input.value || 'Enter text';
+          }
+        });
+        row.appendChild(input);
+        wrap.appendChild(row);
+      });
+
+      inspector.appendChild(wrap);
+    }
+
+    // AI Assistant integration (guarded for Poe)
+    generateBtn.addEventListener('click', async ()=>{
+      const prompt = aiPrompt.value.trim();
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Generating...</span>';
+      aiStatus.textContent = 'Thinking...';
+
+      if (!(window.Poe && typeof window.Poe.sendUserMessage === 'function')) {
+        aiStatus.textContent = 'Poe API not available in this environment.';
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic"></i><span>Generate App</span>';
+        return;
+      }
+
+      try {
+        // Example: send prompt to Poe (handler must be registered by host)
+        window.Poe.sendUserMessage('ai-builder-handler', { prompt });
+        aiStatus.textContent = 'Request sent to AI. Waiting for response...';
+      } catch (err) {
+        aiStatus.textContent = 'Failed to send to AI.';
+        console.error(err);
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic"></i><span>Generate App</span>';
+      }
+    });
+
+    // Register handlers only if Poe is available
+    if (window.Poe && typeof window.Poe.registerHandler === 'function') {
+      window.Poe.registerHandler('ai-builder-handler', (result, context) => {
+        // Expect result like: { components: [{type:'heading', props:{text:'...'}}, ...] }
+        try {
+          if (result && Array.isArray(result.components)) {
+            // Clear current canvas
+            canvas.innerHTML = '';
+            appData.components = [];
+            result.components.forEach(c => addComponent(c.type, c.props || {}));
+            aiStatus.textContent = 'Components added from AI.';
+          } else {
+            aiStatus.textContent = 'AI did not return components.';
+          }
+        } catch (e) {
+          aiStatus.textContent = 'Error applying AI response.';
+          console.error(e);
+        }
+      });
+
+      window.Poe.registerHandler('deploy-handler', (result, context) => {
+        // Optional: handle deployment callbacks
+        console.log('Deploy handler result:', result);
+      });
+    }
+
+    // Export: sanitize canvas and build single-file HTML
+    function sanitizeCanvas(html){
+      return html
+        .replace(/\s?(component-hover|cursor-pointer|component-selected|drag-over|sortable-ghost|ring-2|ring-\[var\(--neon-start\)\])\b/g,'')
+        .replace(/\sdata-[^=\s]+="[^"]*"/g,'') // drop all data-*
+        .replace(/\scontenteditable="[^"]*"/g,'');
+    }
+
+    function generateHTML(){
+      const canvasContent = sanitizeCanvas(canvas.innerHTML);
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generated App</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#00ffd1'}}}};<\/script>
+<style>
+:root{--neon-start:#00ffd1;--neon-end:#1a8cff}
+.neon-bleed{background:radial-gradient(120% 120% at 20% 20%, rgba(0,255,209,.25), transparent 40%),linear-gradient(135deg,var(--neon-start),var(--neon-end));box-shadow:0 8px 24px rgba(0,255,209,.35),0 0 0 1px rgba(26,140,255,.25) inset}
+.neon-text{background:linear-gradient(90deg,var(--neon-start),var(--neon-end));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 18px rgba(0,255,209,.3)}
+</style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white p-6">
+${canvasContent}
+<script>
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+if (window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e=>{
+    document.documentElement.classList.toggle('dark', e.matches);
+  });
+}
+<\/script>
+</body></html>`;
+    }
+
+    function downloadFile(filename, content){
+      const blob = new Blob([content], {type: 'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    exportBtn.addEventListener('click', ()=>{
+      const html = generateHTML();
+      downloadFile('app.html', html);
+    });
+
+    // Quick demo: add a starter heading on first load so users see reorder
+    if (!document.getElementById('canvas-empty')) {
+      addComponent('heading', { text: 'Welcome to the Neon Canvas' });
+    }
+  </script>
+</body>
+</html>

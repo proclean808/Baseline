@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vSphere Central - VMware Virtualization Master Control</title>
+    <meta name="description" content="Enterprise VMware vSphere dashboard featuring ESXi, vCenter, virtualization, and cloud architecture solutions for IT operations leaders.">
+    <meta name="keywords" content="VMware vSphere, ESXi, vCenter, virtualization, cloud architecture, enterprise IT, hybrid cloud">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'carbon': {
+                          50: '#f8f9fa',
+                          100: '#e9ecef',
+                          200: '#dee2e6',
+                          300: '#ced4da',
+                          400: '#adb5bd',
+                          500: '#6c757d',
+                          600: '#495057',
+                          700: '#343a40',
+                          800: '#212529',
+                          900: '#1a1d21'
+                        },
+                        'neon-blue': {
+                          400: '#00d4ff',
+                          500: '#0099cc',
+                          600: '#0066cc'
+                        }
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 3s ease-in-out infinite',
+                        'slide-in': 'slideIn 0.5s ease-out'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #00d4ff, 0 0 10px #00d4ff, 0 0 15px #00d4ff' },
+                            '100%': { boxShadow: '0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 30px #00d4ff' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .carbon-fiber {
+            background: linear-gradient(45deg, #2a2a2a 25%, #3a3a3a 25%, #3a3a3a 50%, #2a2a2a 50%, #2a2a2a 75%, #3a3a3a 75%, #3a3a3a);
+            background-size: 20px 20px;
+        }
+        
+        .beveled-tile {
+            background: linear-gradient(145deg, #4a5568, #2d3748);
+            border: 1px solid #4a5568;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .beveled-tile:hover {
+            background: linear-gradient(145deg, #5a6578, #3d4758);
+            box-shadow: 
+                0 6px 20px rgba(0, 212, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 30px #00d4ff;
+        }
+        
+        .tab-active {
+            background: linear-gradient(145deg, #00d4ff, #0099cc);
+            color: #1a1d21;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-carbon-900 text-gray-100 carbon-fiber min-h-screen">
+    <!-- Dark Mode Support -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-carbon-800/95 backdrop-blur-sm border-b border-neon-blue-600/30">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="beveled-tile p-3 rounded-lg neon-glow animate-float">
+                        <i class="fas fa-cube text-neon-blue-400 text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-neon-blue-400">vSphere Central</h1>
+                        <p class="text-sm text-gray-400">VMware Virtualization Master Control</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <button id="darkModeToggle" class="beveled-tile p-2 rounded-lg text-neon-blue-400 hover:text-white transition-colors">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="text-right">
+                        <p class="text-sm font-semibold">Enterprise Edition</p>
+                        <p class="text-xs text-gray-400">Virtualize. Optimize. Future-Proof.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="sticky top-20 z-30 bg-carbon-800/90 backdrop-blur-sm border-b border-carbon-700">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto scrollbar-hide">
+                <button class="tab-btn tab-active flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300" data-tab="overview">
+                    <i class="fas fa-chart-line mr-2"></i>Overview
+                </button>
+                <button class="tab-btn flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300 text-gray-400" data-tab="components">
+                    <i class="fas fa-server mr-2"></i>Core Components
+                </button>
+                <button class="tab-btn flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300 text-gray-400" data-tab="features">
+                    <i class="fas fa-cogs mr-2"></i>Enterprise Features
+                </button>
+                <button class="tab-btn flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300 text-gray-400" data-tab="use-cases">
+                    <i class="fas fa-building mr-2"></i>Use Cases
+                </button>
+                <button class="tab-btn flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300 text-gray-400" data-tab="roi">
+                    <i class="fas fa-calculator mr-2"></i>ROI & Architecture
+                </button>
+                <button class="tab-btn flex-shrink-0 px-6 py-3 beveled-tile mx-1 rounded-t-lg transition-all duration-300 text-gray-400" data-tab="demo">
+                    <i class="fas fa-play-circle mr-2"></i>Demo & Docs
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content animate-slide-in">
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-3xl font-bold text-neon-blue-400 mb-6">Executive Summary</h2>
+                    <p class="text-lg text-gray-300 mb-6">
+                        VMware vSphere is the industry-leading virtualization platform that transforms your IT infrastructure into a flexible, efficient, and secure foundation for digital transformation.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-neon-blue-400 mr-3"></i>
+                            <span>99.9% uptime with enterprise-grade reliability</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-neon-blue-400 mr-3"></i>
+                            <span>Up to 70% reduction in infrastructure costs</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-neon-blue-400 mr-3"></i>
+                            <span>Seamless hybrid and multi-cloud operations</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-neon-blue-400 mr-3"></i>
+                            <span>Advanced security and compliance capabilities</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h3 class="text-2xl font-bold text-neon-blue-400 mb-6">Platform Architecture</h3>
+                    <div class="space-y-6">
+                        <div class="bg-carbon-800 p-4 rounded-lg border border-neon-blue-600/30">
+                            <h4 class="font-semibold text-neon-blue-400 mb-2">vCenter Server</h4>
+                            <p class="text-sm text-gray-400">Centralized management and orchestration platform</p>
+                        </div>
+                        <div class="flex justify-center">
+                            <i class="fas fa-arrow-down text-neon-blue-400 text-2xl"></i>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-carbon-800 p-4 rounded-lg border border-neon-blue-600/30">
+                                <h4 class="font-semibold text-neon-blue-400 mb-2">ESXi Host 1</h4>
+                                <p class="text-xs text-gray-400">Bare-metal hypervisor</p>
+                            </div>
+                            <div class="bg-carbon-800 p-4 rounded-lg border border-neon-blue-600/30">
+                                <h4 class="font-semibold text-neon-blue-400 mb-2">ESXi Host N</h4>
+                                <p class="text-xs text-gray-400">Clustered infrastructure</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="beveled-tile p-8 rounded-xl">
+                <h3 class="text-2xl font-bold text-neon-blue-400 mb-6 text-center">Key Message</h3>
+                <div class="text-center">
+                    <h4 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neon-blue-400 to-neon-blue-600 mb-4">
+                        Virtualize. Optimize. Future-Proof.
+                    </h4>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                        Transform your datacenter into a software-defined infrastructure that adapts to your business needs, 
+                        scales efficiently, and secures your digital assets across any cloud environment.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Core Components Tab -->
+        <div id="components" class="tab-content hidden">
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-3xl font-bold text-neon-blue-400 mb-6">ESXi Hypervisor</h2>
+                    <div class="space-y-4">
+                        <p class="text-gray-300">
+                            The world's leading bare-metal hypervisor that directly installs on physical servers, 
+                            delivering superior performance and security isolation.
+                        </p>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><i class="fas fa-microchip text-neon-blue-400 mr-2"></i>Direct hardware access with minimal overhead</li>
+                            <li><i class="fas fa-shield-alt text-neon-blue-400 mr-2"></i>Hardware-level security isolation</li>
+                            <li><i class="fas fa-memory text-neon-blue-400 mr-2"></i>Advanced memory management and overcommit</li>
+                            <li><i class="fas fa-network-wired text-neon-blue-400 mr-2"></i>Distributed virtual switching</li>
+                        </ul>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-6 py-3 rounded-lg transition-colors mt-4">
+                            <i class="fas fa-download mr-2"></i>Download ESXi Datasheet (PDF)
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-3xl font-bold text-neon-blue-400 mb-6">vCenter Server</h2>
+                    <div class="space-y-4">
+                        <p class="text-gray-300">
+                            Centralized management platform that provides unified control over your entire 
+                            virtual infrastructure from a single console.
+                        </p>
+                        <ul class="space-y-2 text-gray-400">
+                            <li><i class="fas fa-tachometer-alt text-neon-blue-400 mr-2"></i>Single pane of glass management</li>
+                            <li><i class="fas fa-users-cog text-neon-blue-400 mr-2"></i>Role-based access control</li>
+                            <li><i class="fas fa-chart-bar text-neon-blue-400 mr-2"></i>Performance monitoring and analytics</li>
+                            <li><i class="fas fa-robot text-neon-blue-400 mr-2"></i>Automated lifecycle management</li>
+                        </ul>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-6 py-3 rounded-lg transition-colors mt-4">
+                            <i class="fas fa-download mr-2"></i>Download vCenter Guide (PDF)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="beveled-tile p-6 rounded-xl">
+                    <h3 class="text-xl font-bold text-neon-blue-400 mb-4">Host Clustering</h3>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Combine multiple ESXi hosts into clusters for resource pooling, 
+                        high availability, and distributed resource scheduling.
+                    </p>
+                    <button class="text-neon-blue-400 hover:text-white transition-colors">
+                        <i class="fas fa-external-link-alt mr-1"></i>Learn More
+                    </button>
+                </div>
+                
+                <div class="beveled-tile p-6 rounded-xl">
+                    <h3 class="text-xl font-bold text-neon-blue-400 mb-4">Datastore Pools</h3>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Unified storage management across local, network-attached, 
+                        and software-defined storage solutions.
+                    </p>
+                    <button class="text-neon-blue-400 hover:text-white transition-colors">
+                        <i class="fas fa-external-link-alt mr-1"></i>Learn More
+                    </button>
+                </div>
+                
+                <div class="beveled-tile p-6 rounded-xl">
+                    <h3 class="text-xl font-bold text-neon-blue-400 mb-4">Policy-Based Automation</h3>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Define policies for VM placement, resource allocation, 
+                        and compliance enforcement across your infrastructure.
+                    </p>
+                    <button class="text-neon-blue-400 hover:text-white transition-colors">
+                        <i class="fas fa-external-link-alt mr-1"></i>Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enterprise Features Tab -->
+        <div id="features" class="tab-content hidden">
+            <div class="mb-6">
+                <div class="flex justify-center space-x-4">
+                    <button id="executiveView" class="view-toggle bg-neon-blue-600 px-6 py-3 rounded-lg transition-colors">
+                        Executive View
+                    </button>
+                    <button id="technicalView" class="view-toggle bg-carbon-700 px-6 py-3 rounded-lg transition-colors">
+                        Technical Deep Dive
+                    </button>
+                </div>
+            </div>
+            
+            <div id="executiveContent" class="view-content">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-4">vMotion</h2>
+                        <p class="text-gray-300 mb-4">
+                            Zero-downtime migration of running virtual machines between hosts, 
+                            enabling maintenance without service interruption.
+                        </p>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Business Impact</h4>
+                            <p class="text-sm text-gray-400">99.9% uptime, reduced maintenance windows, improved SLA compliance</p>
+                        </div>
+                    </div>
+                    
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-4">DRS</h2>
+                        <p class="text-gray-300 mb-4">
+                            Distributed Resource Scheduler automatically balances workloads 
+                            across cluster resources for optimal performance.
+                        </p>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Business Impact</h4>
+                            <p class="text-sm text-gray-400">30% better resource utilization, automated performance optimization</p>
+                        </div>
+                    </div>
+                    
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-4">High Availability</h2>
+                        <p class="text-gray-300 mb-4">
+                            Automatic restart of VMs on surviving hosts when hardware failures occur, 
+                            minimizing business disruption.
+                        </p>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Business Impact</h4>
+                            <p class="text-sm text-gray-400">Reduced downtime costs, business continuity assurance</p>
+                        </div>
+                    </div>
+                    
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-4">Lifecycle Manager</h2>
+                        <p class="text-gray-300 mb-4">
+                            Automated patching, updates, and configuration management 
+                            across your entire vSphere infrastructure.
+                        </p>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Business Impact</h4>
+                            <p class="text-sm text-gray-400">50% reduction in maintenance effort, improved security posture</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="technicalContent" class="view-content hidden">
+                <div class="space-y-8">
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">vMotion Technical Deep Dive</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-neon-blue-400 mb-3">Memory Migration Techniques</h4>
+                                <ul class="space-y-2 text-gray-400">
+                                    <li>• Pre-copy iterative memory transfer</li>
+                                    <li>• Memory bitmap tracking for dirty pages</li>
+                                    <li>• Compressed memory streams</li>
+                                    <li>• Sub-second switchover times</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-neon-blue-400 mb-3">Network Requirements</h4>
+                                <ul class="space-y-2 text-gray-400">
+                                    <li>• Minimum 1GbE, 10GbE recommended</li>
+                                    <li>• Shared storage or vSAN</li>
+                                    <li>• Layer 2 adjacency or routed networks</li>
+                                    <li>• CPU compatibility or EVC mode</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="beveled-tile p-8 rounded-xl">
+                        <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">DRS Algorithm Details</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-neon-blue-400 mb-3">Resource Balancing</h4>
+                                <ul class="space-y-2 text-gray-400">
+                                    <li>• CPU/Memory utilization monitoring</li>
+                                    <li>• Predictive analytics for workload patterns</li>
+                                    <li>• Anti-affinity and affinity rules</li>
+                                    <li>• Custom automation levels</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-neon-blue-400 mb-3">Performance Metrics</h4>
+                                <ul class="space-y-2 text-gray-400">
+                                    <li>• Real-time resource contention analysis</li>
+                                    <li>• VM-level performance optimization</li>
+                                    <li>• Load balancing recommendations</li>
+                                    <li>• Integration with vRealize Operations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Use Cases Tab -->
+        <div id="use-cases" class="tab-content hidden">
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">VDI - Virtual Desktop Infrastructure</h2>
+                    <p class="text-gray-300 mb-4">
+                        Deliver secure, scalable virtual desktops to end-users from centralized infrastructure, 
+                        enabling flexible work arrangements and enhanced security.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-carbon-800 p-3 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Use Case Benefits</h4>
+                            <ul class="text-sm text-gray-400 mt-2 space-y-1">
+                                <li>• Centralized desktop management</li>
+                                <li>• Enhanced data security</li>
+                                <li>• BYOD enablement</li>
+                                <li>• Disaster recovery for desktops</li>
+                            </ul>
+                        </div>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-4 py-2 rounded-lg transition-colors text-sm">
+                            View VDI Architecture Guide
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Disaster Recovery</h2>
+                    <p class="text-gray-300 mb-4">
+                        VMware Site Recovery Manager provides automated disaster recovery orchestration 
+                        with policy-based management and non-disruptive testing.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-carbon-800 p-3 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Recovery Capabilities</h4>
+                            <ul class="text-sm text-gray-400 mt-2 space-y-1">
+                                <li>• RPO as low as 5 minutes</li>
+                                <li>• RTO under 1 hour</li>
+                                <li>• Non-disruptive testing</li>
+                                <li>• Automated failback</li>
+                            </ul>
+                        </div>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-4 py-2 rounded-lg transition-colors text-sm">
+                            Download DR Planning Guide
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Hybrid Cloud Integration</h2>
+                    <p class="text-gray-300 mb-4">
+                        Seamlessly extend your on-premises vSphere environment to public clouds 
+                        with VMware Cloud on AWS and Azure VMware Solution.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-carbon-800 p-3 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Cloud Platforms</h4>
+                            <ul class="text-sm text-gray-400 mt-2 space-y-1">
+                                <li>• VMware Cloud on AWS</li>
+                                <li>• Azure VMware Solution</li>
+                                <li>• Google Cloud VMware Engine</li>
+                                <li>• Oracle Cloud VMware Solution</li>
+                            </ul>
+                        </div>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-4 py-2 rounded-lg transition-colors text-sm">
+                            Explore Cloud Options
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Regulated Environments</h2>
+                    <p class="text-gray-300 mb-4">
+                        Meet stringent compliance requirements with built-in security features 
+                        and validated architectures for regulated industries.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-carbon-800 p-3 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Compliance Standards</h4>
+                            <ul class="text-sm text-gray-400 mt-2 space-y-1">
+                                <li>• HIPAA healthcare compliance</li>
+                                <li>• PCI-DSS payment processing</li>
+                                <li>• FedRAMP government authorization</li>
+                                <li>• ISO 27001 security management</li>
+                            </ul>
+                        </div>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-4 py-2 rounded-lg transition-colors text-sm">
+                            Download Compliance Guide
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROI & Architecture Tab -->
+        <div id="roi" class="tab-content hidden">
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">ROI Calculator</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Number of Physical Servers</label>
+                            <input type="number" id="serverCount" class="w-full px-4 py-3 bg-carbon-800 border border-carbon-600 rounded-lg text-base focus:border-neon-blue-400 focus:outline-none" placeholder="Enter server count" value="20">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Annual Power Cost per Server ($)</label>
+                            <input type="number" id="powerCost" class="w-full px-4 py-3 bg-carbon-800 border border-carbon-600 rounded-lg text-base focus:border-neon-blue-400 focus:outline-none" placeholder="Enter power cost" value="2400">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Average CPU Utilization (%)</label>
+                            <input type="number" id="cpuUtil" class="w-full px-4 py-3 bg-carbon-800 border border-carbon-600 rounded-lg text-base focus:border-neon-blue-400 focus:outline-none" placeholder="Enter utilization" value="15">
+                        </div>
+                        <button id="calculateROI" class="w-full bg-neon-blue-600 hover:bg-neon-blue-500 px-6 py-3 rounded-lg transition-colors font-semibold">
+                            Calculate ROI
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">ROI Results</h2>
+                    <div id="roiResults" class="space-y-4">
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Consolidation Ratio</h4>
+                            <p id="consolidationRatio" class="text-2xl font-bold text-white">6:1</p>
+                        </div>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Annual Power Savings</h4>
+                            <p id="powerSavings" class="text-2xl font-bold text-green-400">$40,000</p>
+                        </div>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">3-Year TCO Reduction</h4>
+                            <p id="tcoReduction" class="text-2xl font-bold text-green-400">$180,000</p>
+                        </div>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Payback Period</h4>
+                            <p id="paybackPeriod" class="text-2xl font-bold text-neon-blue-400">8 months</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="beveled-tile p-8 rounded-xl mb-8">
+                <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Security & Compliance Scorecard</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-carbon-800 p-4 rounded-lg text-center">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Security Isolation</h4>
+                        <div class="text-3xl font-bold text-green-400">✓</div>
+                        <p class="text-sm text-gray-400">Hardware-level VM isolation</p>
+                    </div>
+                    <div class="bg-carbon-800 p-4 rounded-lg text-center">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Encryption</h4>
+                        <div class="text-3xl font-bold text-green-400">✓</div>
+                        <p class="text-sm text-gray-400">VM and vMotion encryption</p>
+                    </div>
+                    <div class="bg-carbon-800 p-4 rounded-lg text-center">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Audit Logging</h4>
+                        <div class="text-3xl font-bold text-green-400">✓</div>
+                        <p class="text-sm text-gray-400">Comprehensive audit trails</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="beveled-tile p-8 rounded-xl">
+                <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Reference Architectures</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-left">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Small Enterprise</h4>
+                        <p class="text-sm text-gray-400 mb-4">3-node cluster, 100-500 VMs</p>
+                        <div class="text-neon-blue-400">
+                            <i class="fas fa-download mr-2"></i>Download PNG
+                        </div>
+                    </button>
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-left">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Medium Enterprise</h4>
+                        <p class="text-sm text-gray-400 mb-4">8-node cluster, 500-2000 VMs</p>
+                        <div class="text-neon-blue-400">
+                            <i class="fas fa-download mr-2"></i>Download SVG
+                        </div>
+                    </button>
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-left">
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Large Enterprise</h4>
+                        <p class="text-sm text-gray-400 mb-4">32+ node cluster, 2000+ VMs</p>
+                        <div class="text-neon-blue-400">
+                            <i class="fas fa-download mr-2"></i>Download PDF
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo & Docs Tab -->
+        <div id="demo" class="tab-content hidden">
+            <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">VMware UI Walkthrough</h2>
+                    <div class="bg-carbon-800 rounded-lg p-6 text-center">
+                        <i class="fas fa-play-circle text-6xl text-neon-blue-400 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Interactive Demo</h3>
+                        <p class="text-gray-400 mb-4">Experience the vSphere Client interface with guided tours of key features</p>
+                        <button class="bg-neon-blue-600 hover:bg-neon-blue-500 px-6 py-3 rounded-lg transition-colors">
+                            Launch Demo Environment
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="beveled-tile p-8 rounded-xl">
+                    <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Hands-on Labs</h2>
+                    <div class="space-y-4">
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">vSphere Basics</h4>
+                            <p class="text-sm text-gray-400">Introduction to vCenter and ESXi management</p>
+                        </div>
+                        <div class="bg-carbon-800 p-4 rounded-lg">
+                            <h4 class="font-semibold text-neon-blue-400">Advanced Features</h4>
+                            <p class="text-sm text-gray-400">vMotion, DRS, and High Availability</p>
+                        </div>
+                        <button class="w-full bg-neon-blue-600 hover:bg-neon-blue-500 px-6 py-3 rounded-lg transition-colors">
+                            Access Free Labs
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="beveled-tile p-8 rounded-xl">
+                <h2 class="text-2xl font-bold text-neon-blue-400 mb-6">Documentation & Resources</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-center">
+                        <i class="fas fa-file-pdf text-3xl text-red-400 mb-3"></i>
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Product Datasheet</h4>
+                        <p class="text-sm text-gray-400">Technical specifications and features</p>
+                    </button>
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-center">
+                        <i class="fas fa-file-alt text-3xl text-blue-400 mb-3"></i>
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Solution Brief</h4>
+                        <p class="text-sm text-gray-400">Business value and use cases</p>
+                    </button>
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-center">
+                        <i class="fas fa-book text-3xl text-green-400 mb-3"></i>
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">Implementation Guide</h4>
+                        <p class="text-sm text-gray-400">Step-by-step deployment instructions</p>
+                    </button>
+                    <button class="bg-carbon-800 hover:bg-carbon-700 p-6 rounded-lg transition-colors text-center">
+                        <i class="fas fa-chart-line text-3xl text-purple-400 mb-3"></i>
+                        <h4 class="font-semibold text-neon-blue-400 mb-2">ROI Analysis</h4>
+                        <p class="text-sm text-gray-400">Financial justification templates</p>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="beveled-tile p-8 rounded-xl mt-8">
+                <h2 class="text-2xl font-bold text-neon-blue-400 mb-6 text-center">Ready to Get Started?</h2>
+                <div class="max-w-2xl mx-auto text-center">
+                    <p class="text-lg text-gray-300 mb-6">
+                        Connect with our virtualization experts for a customized deployment consultation 
+                        or licensing assessment tailored to your organization's needs.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button id="contactConsultant" class="bg-neon-blue-600 hover:bg-neon-blue-500 px-8 py-4 rounded-lg transition-colors font-semibold">
+                            <i class="fas fa-user-tie mr-2"></i>Schedule Consultation
+                        </button>
+                        <button id="requestQuote" class="bg-carbon-700 hover:bg-carbon-600 px-8 py-4 rounded-lg transition-colors font-semibold border border-neon-blue-600">
+                            <i class="fas fa-calculator mr-2"></i>Request Quote
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- vSphereBot Chatbot Widget -->
+    <div id="chatWidget" class="fixed bottom-6 right-6 z-50">
+        <button id="chatToggle" class="beveled-tile p-4 rounded-full neon-glow animate-pulse">
+            <i class="fas fa-robot text-neon-blue-400 text-2xl"></i>
+        </button>
+        <div id="chatPanel" class="hidden absolute bottom-16 right-0 w-80 h-96 bg-carbon-800 border border-neon-blue-600/30 rounded-lg shadow-2xl">
+            <div class="bg-neon-blue-600 p-4 rounded-t-lg">
+                <h3 class="font-bold text-carbon-900">vSphereBot Assistant</h3>
+                <p class="text-sm text-carbon-800">Ask me about VMware vSphere</p>
+            </div>
+            <div id="chatMessages" class="h-64 p-4 overflow-y-auto bg-carbon-900">
+                <div class="mb-4">
+                    <div class="bg-carbon-700 p-3 rounded-lg">
+                        <p class="text-sm text-gray-300">Hello! I'm vSphereBot. I can help answer questions about VMware vSphere features, pricing, and implementation. What would you like to know?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-carbon-700">
+                <div class="flex">
+                    <input type="text" id="chatInput" placeholder="Ask about vSphere..." class="flex-1 px-3 py-2 bg-carbon-700 border border-carbon-600 rounded-l-lg text-sm focus:outline-none focus:border-neon-blue-400">
+                    <button id="sendMessage" class="bg-neon-blue-600 hover:bg-neon-blue-500 px-4 py-2 rounded-r-lg transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Navigation
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+                
+                // Update button states
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-gray-400');
+                });
+                button.classList.add('tab-active');
+                button.classList.remove('text-gray-400');
+                
+                // Update content visibility
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(targetTab).classList.remove('hidden');
+            });
+        });
+
+        // Enterprise Features View Toggle
+        const executiveViewBtn = document.getElementById('executiveView');
+        const technicalViewBtn = document.getElementById('technicalView');
+        const executiveContent = document.getElementById('executiveContent');
+        const technicalContent = document.getElementById('technicalContent');
+
+        if (executiveViewBtn && technicalViewBtn) {
+            executiveViewBtn.addEventListener('click', () => {
+                executiveViewBtn.classList.remove('bg-carbon-700');
+                executiveViewBtn.classList.add('bg-neon-blue-600');
+                technicalViewBtn.classList.add('bg-carbon-700');
+                technicalViewBtn.classList.remove('bg-neon-blue-600');
+                executiveContent.classList.remove('hidden');
+                technicalContent.classList.add('hidden');
+            });
+
+            technicalViewBtn.addEventListener('click', () => {
+                technicalViewBtn.classList.remove('bg-carbon-700');
+                technicalViewBtn.classList.add('bg-neon-blue-600');
+                executiveViewBtn.classList.add('bg-carbon-700');
+                executiveViewBtn.classList.remove('bg-neon-blue-600');
+                technicalContent.classList.remove('hidden');
+                executiveContent.classList.add('hidden');
+            });
+        }
+
+        // ROI Calculator
+        const calculateROIBtn = document.getElementById('calculateROI');
+        if (calculateROIBtn) {
+            calculateROIBtn.addEventListener('click', () => {
+                const serverCount = parseInt(document.getElementById('serverCount').value) || 0;
+                const powerCost = parseInt(document.getElementById('powerCost').value) || 0;
+                const cpuUtil = parseInt(document.getElementById('cpuUtil').value) || 0;
+                
+                // Simple ROI calculations
+                const consolidationRatio = Math.max(1, Math.floor(100 / Math.max(cpuUtil, 10)));
+                const virtualizedServers = Math.ceil(serverCount / consolidationRatio);
+                const serverSavings = serverCount - virtualizedServers;
+                const annualPowerSavings = serverSavings * powerCost;
+                const threeYearSavings = annualPowerSavings * 3;
+                const paybackMonths = Math.ceil((virtualizedServers * 5000) / (annualPowerSavings / 12));
+                
+                document.getElementById('consolidationRatio').textContent = `${consolidationRatio}:1`;
+                document.getElementById('powerSavings').textContent = `$${annualPowerSavings.toLocaleString()}`;
+                document.getElementById('tcoReduction').textContent = `$${threeYearSavings.toLocaleString()}`;
+                document.getElementById('paybackPeriod').textContent = `${paybackMonths} months`;
+            });
+        }
+
+        // Chatbot functionality
+        const chatToggle = document.getElementById('chatToggle');
+        const chatPanel = document.getElementById('chatPanel');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessage = document.getElementById('sendMessage');
+        const chatMessages = document.getElementById('chatMessages');
+
+        chatToggle.addEventListener('click', () => {
+            chatPanel.classList.toggle('hidden');
+        });
+
+        // Register Poe handler for chatbot responses
+        if (window.Poe && window.Poe.registerHandler) {
+            window.Poe.registerHandler("vsphere-bot", (result) => {
+                const response = result.responses[0];
+                if (response.status === "complete" || response.status === "incomplete") {
+                    addChatMessage(response.content, 'bot');
+                } else if (response.status === "error") {
+                    addChatMessage("Sorry, I encountered an error. Please try again.", 'bot');
+                }
+            });
+        }
+
+        function addChatMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'mb-4';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="bg-neon-blue-600 p-3 rounded-lg ml-8">
+                        <p class="text-sm text-white">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="bg-carbon-700 p-3 rounded-lg mr-8">
+                        <p class="text-sm text-gray-300">${message}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Send message to Claude via Poe API
+            if (window.Poe && window.Poe.sendUserMessage) {
+                const prompt = `@Claude-Sonnet-4 You are vSphereBot, a helpful assistant specializing in VMware vSphere virtualization technology. Please provide a concise, technical answer about: ${message}`;
+                
+                window.Poe.sendUserMessage(prompt, {
+                    handler: "vsphere-bot",
+                    stream: true,
+                    openChat: false
+                }).catch(err => {
+                    addChatMessage("Sorry, I'm unable to connect right now. Please try again later.", 'bot');
+                });
+            } else {
+                // Fallback response if Poe API not available
+                setTimeout(() => {
+                    addChatMessage("I'm a demo bot. In the full version, I'd provide detailed answers about VMware vSphere features and implementation guidance.", 'bot');
+                }, 1000);
+            }
+        }
+
+        sendMessage.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+        // Contact and Quote buttons
+        const contactBtn = document.getElementById('contactConsultant');
+        const quoteBtn = document.getElementById('requestQuote');
+
+        if (contactBtn) {
+            contactBtn.addEventListener('click', () => {
+                if (window.Poe && window.Poe.sendUserMessage) {
+                    window.Poe.sendUserMessage("@Claude-Sonnet-4 I'm interested in scheduling a VMware vSphere consultation. Can you help me understand what information I should prepare and what to expect from the consultation process?", {
+                        openChat: true
+                    });
+                }
+            });
+        }
+
+        if (quoteBtn) {
+            quoteBtn.addEventListener('click', () => {
+                if (window.Poe && window.Poe.sendUserMessage) {
+                    window.Poe.sendUserMessage("@Claude-Sonnet-4 I need help preparing a VMware vSphere licensing quote request. What information should I gather about my current infrastructure and requirements?", {
+                        openChat: true
+                    });
+                }
+            });
+        }
+
+        // Dark mode toggle (optional enhancement)
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (darkModeToggle) {
+            darkModeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const icon = darkModeToggle.querySelector('i');
+                icon.classList.toggle('fa-moon');
+                icon.classList.toggle('fa-sun');
+            });
+        }
+
+        // Initialize ROI calculator with default values
+        document.addEventListener('DOMContentLoaded', () => {
+            if (calculateROIBtn) {
+                calculateROIBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

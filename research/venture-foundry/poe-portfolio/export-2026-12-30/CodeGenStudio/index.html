@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid-SOTA Pipeline Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .workflow-node {
+            transition: all 0.2s ease;
+        }
+        .workflow-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .drag-over {
+            border: 2px dashed #5D5CDE;
+            background: rgba(93, 92, 222, 0.1);
+        }
+        .node-connector::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 20px;
+            background: #e5e7eb;
+        }
+        .dark .node-connector::before {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-600 rounded-lg flex items-center justify-center">
+                    <i data-lucide="workflow" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold">Hybrid-SOTA Pipeline Builder</h1>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Automated CI/CD Pipeline Generation</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-sm font-medium">
+                    <i data-lucide="check-circle" class="w-4 h-4 inline mr-1"></i>
+                    Healthy
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <!-- Repository Analysis Section -->
+        <section class="mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold mb-4 flex items-center">
+                    <i data-lucide="git-branch" class="w-5 h-5 mr-2 text-blue-600"></i>
+                    Repository Analysis
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Repository URL</label>
+                        <div class="flex space-x-3">
+                            <input 
+                                type="url" 
+                                id="repoUrl" 
+                                placeholder="https://github.com/username/repository"
+                                class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                            <button 
+                                id="analyzeBtn"
+                                class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center space-x-2"
+                            >
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                                <span>Analyze</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Results -->
+                    <div id="analysisResults" class="hidden mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <h3 class="font-medium mb-3">Analysis Results</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-600 dark:text-gray-400">Project Type:</span>
+                                <span id="projectType" class="ml-2 font-medium"></span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 dark:text-gray-400">Framework:</span>
+                                <span id="framework" class="ml-2 font-medium"></span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600 dark:text-gray-400">Package Manager:</span>
+                                <span id="packageManager" class="ml-2 font-medium"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow Builder Section -->
+        <section class="mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-semibold flex items-center">
+                        <i data-lucide="workflow" class="w-5 h-5 mr-2 text-purple-600"></i>
+                        Pipeline Workflow
+                    </h2>
+                    <button 
+                        id="addNodeBtn"
+                        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors flex items-center space-x-2"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add Node</span>
+                    </button>
+                </div>
+
+                <!-- Node Templates -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Available Nodes</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="node-template px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-type="trigger">
+                            <i data-lucide="play" class="w-4 h-4 inline mr-2"></i>
+                            Trigger
+                        </div>
+                        <div class="node-template px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-type="build">
+                            <i data-lucide="hammer" class="w-4 h-4 inline mr-2"></i>
+                            Build
+                        </div>
+                        <div class="node-template px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-type="test">
+                            <i data-lucide="check-square" class="w-4 h-4 inline mr-2"></i>
+                            Test
+                        </div>
+                        <div class="node-template px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-type="deploy">
+                            <i data-lucide="rocket" class="w-4 h-4 inline mr-2"></i>
+                            Deploy
+                        </div>
+                        <div class="node-template px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors" data-type="notify">
+                            <i data-lucide="bell" class="w-4 h-4 inline mr-2"></i>
+                            Notify
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workflow Canvas -->
+                <div 
+                    id="workflowCanvas" 
+                    class="min-h-96 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 bg-gray-50 dark:bg-gray-700"
+                >
+                    <div class="text-center text-gray-500 dark:text-gray-400" id="emptyState">
+                        <i data-lucide="workflow" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                        <p>Drop nodes here to build your pipeline</p>
+                        <p class="text-sm mt-1">Or click "Add Node" to get started</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- YAML Generation Section -->
+        <section>
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold flex items-center">
+                        <i data-lucide="file-text" class="w-5 h-5 mr-2 text-green-600"></i>
+                        Generated YAML
+                    </h2>
+                    <div class="flex space-x-3">
+                        <button 
+                            id="generateBtn"
+                            class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors flex items-center space-x-2"
+                        >
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            <span>Generate</span>
+                        </button>
+                        <button 
+                            id="copyBtn"
+                            class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors flex items-center space-x-2"
+                        >
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+                    <pre id="yamlOutput" class="text-green-400 text-sm font-mono whitespace-pre-wrap">No YAML generated yet. Add workflow nodes and click "Generate".</pre>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Add Node Modal -->
+    <div id="addNodeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">Add New Node</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Node Type</label>
+                    <select id="nodeTypeSelect" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        <option value="trigger">Trigger</option>
+                        <option value="build">Build</option>
+                        <option value="test">Test</option>
+                        <option value="deploy">Deploy</option>
+                        <option value="notify">Notify</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Node Title</label>
+                    <input 
+                        type="text" 
+                        id="nodeTitle" 
+                        placeholder="Enter node title"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base"
+                    >
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button id="cancelAdd" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
+                        Cancel
+                    </button>
+                    <button id="confirmAdd" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium">
+                        Add Node
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Application state
+        let workflowNodes = [];
+        let nodeCounter = 0;
+
+        // DOM elements
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const repoUrl = document.getElementById('repoUrl');
+        const analysisResults = document.getElementById('analysisResults');
+        const workflowCanvas = document.getElementById('workflowCanvas');
+        const emptyState = document.getElementById('emptyState');
+        const addNodeBtn = document.getElementById('addNodeBtn');
+        const addNodeModal = document.getElementById('addNodeModal');
+        const generateBtn = document.getElementById('generateBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const yamlOutput = document.getElementById('yamlOutput');
+
+        // Repository analysis
+        analyzeBtn.addEventListener('click', async () => {
+            const url = repoUrl.value.trim();
+            if (!url) {
+                showAlert('Please enter a repository URL');
+                return;
+            }
+
+            analyzeBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Analyzing...</span>';
+            lucide.createIcons();
+
+            // Simulate analysis
+            setTimeout(() => {
+                const mockResult = {
+                    success: true,
+                    project_type: 'node',
+                    framework: 'react',
+                    package_manager: 'npm'
+                };
+
+                document.getElementById('projectType').textContent = mockResult.project_type;
+                document.getElementById('framework').textContent = mockResult.framework;
+                document.getElementById('packageManager').textContent = mockResult.package_manager;
+                
+                analysisResults.classList.remove('hidden');
+                
+                // Auto-populate basic workflow
+                workflowNodes = [
+                    { id: 'trigger-' + ++nodeCounter, type: 'trigger', title: 'Smart Trigger' },
+                    { id: 'build-' + ++nodeCounter, type: 'build', title: 'Build' },
+                    { id: 'deploy-' + ++nodeCounter, type: 'deploy', title: 'Deploy' }
+                ];
+                
+                renderWorkflow();
+                
+                analyzeBtn.innerHTML = '<i data-lucide="search" class="w-4 h-4"></i><span>Analyze</span>';
+                lucide.createIcons();
+            }, 2000);
+        });
+
+        // Node management
+        addNodeBtn.addEventListener('click', () => {
+            addNodeModal.classList.remove('hidden');
+            document.getElementById('nodeTitle').value = '';
+        });
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            addNodeModal.classList.add('hidden');
+        });
+
+        document.getElementById('cancelAdd').addEventListener('click', () => {
+            addNodeModal.classList.add('hidden');
+        });
+
+        document.getElementById('confirmAdd').addEventListener('click', () => {
+            const type = document.getElementById('nodeTypeSelect').value;
+            const title = document.getElementById('nodeTitle').value.trim() || type.charAt(0).toUpperCase() + type.slice(1);
+            
+            workflowNodes.push({
+                id: type + '-' + ++nodeCounter,
+                type: type,
+                title: title
+            });
+            
+            renderWorkflow();
+            addNodeModal.classList.add('hidden');
+        });
+
+        // Node templates drag and drop
+        document.querySelectorAll('.node-template').forEach(template => {
+            template.addEventListener('click', () => {
+                const type = template.dataset.type;
+                const title = template.textContent.trim();
+                
+                workflowNodes.push({
+                    id: type + '-' + ++nodeCounter,
+                    type: type,
+                    title: title
+                });
+                
+                renderWorkflow();
+            });
+        });
+
+        // Render workflow
+        function renderWorkflow() {
+            if (workflowNodes.length === 0) {
+                workflowCanvas.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400" id="emptyState"><i data-lucide="workflow" class="w-12 h-12 mx-auto mb-3 opacity-50"></i><p>Drop nodes here to build your pipeline</p><p class="text-sm mt-1">Or click "Add Node" to get started</p></div>';
+                lucide.createIcons();
+                return;
+            }
+
+            const nodeColors = {
+                trigger: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 border-green-300',
+                build: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 border-blue-300',
+                test: 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 border-yellow-300',
+                deploy: 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 border-purple-300',
+                notify: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border-red-300'
+            };
+
+            const nodeIcons = {
+                trigger: 'play',
+                build: 'hammer',
+                test: 'check-square',
+                deploy: 'rocket',
+                notify: 'bell'
+            };
+
+            workflowCanvas.innerHTML = workflowNodes.map((node, index) => `
+                <div class="workflow-node relative mb-6 ${index > 0 ? 'node-connector' : ''}">
+                    <div class="flex items-center justify-between p-4 border-2 ${nodeColors[node.type]} rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="${nodeIcons[node.type]}" class="w-5 h-5"></i>
+                            <div>
+                                <h4 class="font-medium">${node.title}</h4>
+                                <p class="text-sm opacity-75">${node.type.charAt(0).toUpperCase() + node.type.slice(1)} Step</p>
+                            </div>
+                        </div>
+                        <button class="remove-node text-red-500 hover:text-red-700 p-1" data-id="${node.id}">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add remove functionality
+            document.querySelectorAll('.remove-node').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const nodeId = e.currentTarget.dataset.id;
+                    workflowNodes = workflowNodes.filter(node => node.id !== nodeId);
+                    renderWorkflow();
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        // YAML generation
+        generateBtn.addEventListener('click', () => {
+            if (workflowNodes.length === 0) {
+                showAlert('Please add some workflow nodes first');
+                return;
+            }
+
+            generateBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Generating...</span>';
+            lucide.createIcons();
+
+            setTimeout(() => {
+                const yaml = generateYAML();
+                yamlOutput.textContent = yaml;
+                
+                generateBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Generate</span>';
+                lucide.createIcons();
+            }, 1000);
+        });
+
+        // Copy YAML
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(yamlOutput.textContent);
+                copyBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Copied!</span>';
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span>Copy</span>';
+                    lucide.createIcons();
+                }, 2000);
+            } catch (err) {
+                showAlert('Failed to copy to clipboard');
+            }
+            lucide.createIcons();
+        });
+
+        function generateYAML() {
+            const hasTest = workflowNodes.some(node => node.type === 'test');
+            const hasDeploy = workflowNodes.some(node => node.type === 'deploy');
+            
+            return `name: CI/CD Pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build project
+        run: npm run build${hasTest ? `
+        
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Run tests
+        run: npm test` : ''}${hasDeploy ? `
+        
+  deploy:
+    needs: ${hasTest ? 'test' : 'build'}
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Deploy to production
+        run: echo "Deploying to production..."
+        # Add your deployment steps here` : ''}`;
+        }
+
+        function showAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        lucide.createIcons();
+    </script>
+</body>
+</html>

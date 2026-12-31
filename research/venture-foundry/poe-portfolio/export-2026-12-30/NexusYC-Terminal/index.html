@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusYC Terminal - Advanced Deployment Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'nexus-blue': '#1e40af',
+                        'nexus-green': '#10b981',
+                        'nexus-red': '#ef4444',
+                        'nexus-yellow': '#f59e0b',
+                        'nexus-purple': '#8b5cf6',
+                        'nexus-orange': '#f97316'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .green { background-color: #10b981; }
+        .yellow { background-color: #f59e0b; }
+        .red { background-color: #ef4444; }
+        .gray { background-color: #6b7280; }
+        .blue { background-color: #3b82f6; }
+        .purple { background-color: #8b5cf6; }
+        
+        .metric-card {
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .deployment-stage {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .deployment-stage::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-left: 10px solid #e5e7eb;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            transform: translateY(-50%);
+        }
+        .deployment-stage.active::after {
+            border-left-color: #5D5CDE;
+        }
+        .deployment-stage.completed::after {
+            border-left-color: #10b981;
+        }
+        .deployment-stage.failed::after {
+            border-left-color: #ef4444;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(93, 92, 222, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(93, 92, 222, 0.8); }
+        }
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes slide-in {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .slide-in {
+            animation: slide-in 0.3s ease-out;
+        }
+        
+        .terminal-output {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            border-radius: 8px;
+            padding: 16px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .terminal-output::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal-output::-webkit-scrollbar-track {
+            background: #333;
+        }
+        .terminal-output::-webkit-scrollbar-thumb {
+            background: #666;
+            border-radius: 4px;
+        }
+        
+        .log-entry {
+            margin-bottom: 4px;
+            word-wrap: break-word;
+        }
+        .log-info { color: #00ff00; }
+        .log-warn { color: #ffff00; }
+        .log-error { color: #ff0000; }
+        .log-debug { color: #888; }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #5D5CDE 0%, #8b5cf6 100%);
+            height: 4px;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        .feature-flag {
+            transition: all 0.2s ease;
+        }
+        .feature-flag.enabled {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+        }
+        .feature-flag.disabled {
+            background-color: rgba(107, 114, 128, 0.1);
+            border-color: #6b7280;
+        }
+        
+        .user-card {
+            transition: all 0.2s ease;
+        }
+        .user-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #5D5CDE;
+            color: #5D5CDE;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Enhanced Header with Navigation -->
+        <div class="mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-nexus-blue dark:text-blue-400">NexusYC Terminal</h1>
+                        <p class="text-gray-600 dark:text-gray-400">Advanced Deployment Control Center</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="relative">
+                            <button id="notificationBtn" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 relative">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-3.5-3.5c-.7-.7-.7-1.8 0-2.5L20 7V4a2 2 0 00-2-2H6a2 2 0 00-2 2v3l3.5 3.5c.7.7.7 1.8 0 2.5L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                </svg>
+                                <span id="notificationCount" class="notification-badge hidden">3</span>
+                            </button>
+                        </div>
+                        <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Toggle Dark Mode">
+                            <svg id="lightIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            <svg id="darkIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </button>
+                        <button id="fullscreenBtn" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-4 lg:mt-0 flex flex-wrap gap-2">
+                    <span class="px-3 py-1 text-sm bg-primary text-white rounded-full">Build: <span id="buildSha">a1b2c3d</span></span>
+                    <span class="px-3 py-1 text-sm bg-nexus-green text-white rounded-full">Uptime: <span id="uptime">99.7%</span></span>
+                    <span class="px-3 py-1 text-sm bg-nexus-blue text-white rounded-full">Users: <span id="activeUsers">47</span></span>
+                    <button id="emergencyRollback" class="px-4 py-2 bg-nexus-red text-white rounded-lg hover:bg-red-600 transition-colors font-medium">
+                        Emergency Rollback
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="mt-6 border-b border-gray-200 dark:border-gray-700">
+                <nav class="flex space-x-8">
+                    <button class="tab-btn tab-active py-2 px-1 text-sm font-medium" data-tab="dashboard">Dashboard</button>
+                    <button class="tab-btn py-2 px-1 text-sm font-medium" data-tab="monitoring">Monitoring</button>
+                    <button class="tab-btn py-2 px-1 text-sm font-medium" data-tab="logs">Logs</button>
+                    <button class="tab-btn py-2 px-1 text-sm font-medium" data-tab="features">Feature Flags</button>
+                    <button class="tab-btn py-2 px-1 text-sm font-medium" data-tab="users">Users</button>
+                    <button class="tab-btn py-2 px-1 text-sm font-medium" data-tab="config">Config</button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content">
+            <!-- Enhanced Deployment Pipeline -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Deployment Pipeline</h2>
+                    <div class="flex gap-2">
+                        <button id="pausePipeline" class="px-3 py-1 text-sm bg-nexus-yellow text-white rounded hover:bg-yellow-600">Pause</button>
+                        <button id="skipStage" class="px-3 py-1 text-sm bg-nexus-orange text-white rounded hover:bg-orange-600">Skip Stage</button>
+                        <button id="restartPipeline" class="px-3 py-1 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Restart</button>
+                    </div>
+                </div>
+                
+                <!-- Pipeline Progress Bar -->
+                <div class="mb-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div id="pipelineProgress" class="progress-bar" style="width: 60%"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div class="deployment-stage completed bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-nexus-green">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="status-indicator green"></span>
+                                <span class="font-medium">Preconditions</span>
+                            </div>
+                            <span class="text-xs text-gray-500">2m 34s</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <div>✓ JWT_SECRET verified</div>
+                            <div>✓ JOYCE_API_KEY active</div>
+                            <div>✓ Ingress configured</div>
+                            <div>✓ Database migration</div>
+                        </div>
+                        <button class="mt-2 text-xs text-nexus-green hover:underline">View Logs</button>
+                    </div>
+                    
+                    <div class="deployment-stage completed bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-nexus-green">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="status-indicator green"></span>
+                                <span class="font-medium">Staging</span>
+                            </div>
+                            <span class="text-xs text-gray-500">5m 12s</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <div>✓ Smoke tests (47/47)</div>
+                            <div>✓ Auth flow verified</div>
+                            <div>✓ KPI adapter healthy</div>
+                            <div>✓ Performance baseline</div>
+                        </div>
+                        <button class="mt-2 text-xs text-nexus-green hover:underline">View Results</button>
+                    </div>
+                    
+                    <div class="deployment-stage active pulse-glow bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-primary">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="status-indicator yellow"></span>
+                                <span class="font-medium">Canary</span>
+                            </div>
+                            <span class="text-xs text-yellow-600">Running 12m</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <div>⏳ 10 founders active</div>
+                            <div>⏳ A/B tests running</div>
+                            <div>✓ Feature flags deployed</div>
+                            <div>⏳ Metrics collection</div>
+                        </div>
+                        <div class="mt-2 flex gap-1">
+                            <button class="text-xs text-primary hover:underline">Monitor</button>
+                            <button class="text-xs text-nexus-red hover:underline">Abort</button>
+                        </div>
+                    </div>
+                    
+                    <div class="deployment-stage bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-gray-300 dark:border-gray-600">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="status-indicator gray"></span>
+                                <span class="font-medium">Validation</span>
+                            </div>
+                            <span class="text-xs text-gray-500">Pending</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <div>⏸ KPI validation (60m)</div>
+                            <div>⏸ Error rate monitoring</div>
+                            <div>⏸ User feedback analysis</div>
+                            <div>⏸ Performance regression</div>
+                        </div>
+                        <button class="mt-2 text-xs text-gray-500">Configure</button>
+                    </div>
+                    
+                    <div class="deployment-stage bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-gray-300 dark:border-gray-600">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <span class="status-indicator gray"></span>
+                                <span class="font-medium">Full Rollout</span>
+                            </div>
+                            <span class="text-xs text-gray-500">Queued</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">
+                            <div>⏸ All gates passed</div>
+                            <div>⏸ Cohort B (50 users)</div>
+                            <div>⏸ General availability</div>
+                            <div>⏸ Cleanup & monitoring</div>
+                        </div>
+                        <button class="mt-2 text-xs text-gray-500">Schedule</button>
+                    </div>
+                </div>
+                
+                <!-- Pipeline Controls -->
+                <div class="mt-4 flex justify-between items-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm font-medium">Pipeline Status:</span>
+                        <span id="pipelineStatus" class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">Running</span>
+                        <span class="text-sm text-gray-600">Stage 3 of 5 • ETA: 45 minutes</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="advanceStage" class="px-3 py-1 text-sm bg-primary text-white rounded hover:bg-purple-600">Advance Stage</button>
+                        <button id="rollbackStage" class="px-3 py-1 text-sm bg-nexus-red text-white rounded hover:bg-red-600">Rollback</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced KPI Dashboard -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Key Performance Indicators</h2>
+                    <div class="flex gap-2">
+                        <select id="timeRange" class="text-base px-3 py-1 border rounded dark:bg-gray-700 dark:border-gray-600">
+                            <option value="1h">Last Hour</option>
+                            <option value="24h" selected>Last 24 Hours</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                        </select>
+                        <button id="exportKPIs" class="px-3 py-1 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Export</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <div class="metric-card bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Activation Rate</h3>
+                            <div class="flex items-center space-x-1">
+                                <span class="status-indicator green"></span>
+                                <button class="text-xs text-gray-400 hover:text-gray-600">ⓘ</button>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-nexus-green" id="activation">87%</div>
+                        <div class="text-sm text-gray-500 mb-2">Target: ≥80% | Baseline: 75%</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-nexus-green">↗ +12% from baseline</div>
+                            <button class="text-xs text-nexus-blue hover:underline">Details</button>
+                        </div>
+                        <div class="mt-3 h-12">
+                            <canvas id="activationChart" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Acceptance Rate</h3>
+                            <div class="flex items-center space-x-1">
+                                <span class="status-indicator yellow"></span>
+                                <button class="text-xs text-gray-400 hover:text-gray-600">ⓘ</button>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-nexus-yellow" id="acceptance">28%</div>
+                        <div class="text-sm text-gray-500 mb-2">Target: ≥30% | Baseline: 25%</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-nexus-yellow">↗ Approaching target</div>
+                            <button class="text-xs text-nexus-blue hover:underline">Alert</button>
+                        </div>
+                        <div class="mt-3 h-12">
+                            <canvas id="acceptanceChart" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Resilience Score</h3>
+                            <div class="flex items-center space-x-1">
+                                <span class="status-indicator green"></span>
+                                <button class="text-xs text-gray-400 hover:text-gray-600">ⓘ</button>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-nexus-green" id="resilience">2.4</div>
+                        <div class="text-sm text-gray-500 mb-2">snapshots/user/day | Target: ≥2</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-nexus-green">↗ +20% improvement</div>
+                            <button class="text-xs text-nexus-blue hover:underline">Optimize</button>
+                        </div>
+                        <div class="mt-3 h-12">
+                            <canvas id="resilienceChart" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">p95 Latency</h3>
+                            <div class="flex items-center space-x-1">
+                                <span class="status-indicator green"></span>
+                                <button class="text-xs text-gray-400 hover:text-gray-600">ⓘ</button>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-nexus-green" id="latency">124ms</div>
+                        <div class="text-sm text-gray-500 mb-2">WebSocket | Target: <150ms</div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-xs text-nexus-green">↘ Optimized -15ms</div>
+                            <button class="text-xs text-nexus-blue hover:underline">Profile</button>
+                        </div>
+                        <div class="mt-3 h-12">
+                            <canvas id="latencyChart" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Metrics Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Error Rate</div>
+                        <div class="text-xl font-bold text-nexus-green">0.08%</div>
+                        <div class="text-xs text-gray-500">Target: <0.1%</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Throughput</div>
+                        <div class="text-xl font-bold text-nexus-blue">1.2k</div>
+                        <div class="text-xs text-gray-500">req/min</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">CPU Usage</div>
+                        <div class="text-xl font-bold text-nexus-yellow">68%</div>
+                        <div class="text-xs text-gray-500">across pods</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Memory</div>
+                        <div class="text-xl font-bold text-nexus-green">4.2GB</div>
+                        <div class="text-xs text-gray-500">of 8GB limit</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Cache Hit</div>
+                        <div class="text-xl font-bold text-nexus-green">94%</div>
+                        <div class="text-xs text-gray-500">Redis cache</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm">
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Queue Depth</div>
+                        <div class="text-xl font-bold text-nexus-blue">12</div>
+                        <div class="text-xs text-gray-500">pending jobs</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Command Center & System Health -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Advanced Command Center -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Command Center</h3>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <button id="helmDeploy" class="px-4 py-2 bg-nexus-blue text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                </svg>
+                                Deploy
+                            </button>
+                            <button id="runSmokeTests" class="px-4 py-2 bg-nexus-green text-white rounded-lg hover:bg-green-600 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Test
+                            </button>
+                            <button id="enableFeatureFlags" class="px-4 py-2 bg-nexus-yellow text-white rounded-lg hover:bg-yellow-600 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+                                </svg>
+                                Flags
+                            </button>
+                            <button id="scaleResources" class="px-4 py-2 bg-nexus-purple text-white rounded-lg hover:bg-purple-600 transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                                </svg>
+                                Scale
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Environment:</label>
+                                <select id="deployTarget" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    <option value="staging">nexusyc-staging</option>
+                                    <option value="production">nexusyc-prod</option>
+                                    <option value="canary">nexusyc-canary</option>
+                                    <option value="development">nexusyc-dev</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Build SHA / Tag:</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="buildShaInput" value="a1b2c3d" class="flex-1 text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    <button id="validateBuild" class="px-3 py-2 text-sm bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Validate</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Deployment Strategy:</label>
+                                <select id="deployStrategy" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    <option value="rolling">Rolling Update</option>
+                                    <option value="blue-green">Blue-Green</option>
+                                    <option value="canary">Canary</option>
+                                    <option value="immediate">Immediate</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Quick Actions:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    Restart Pods
+                                </button>
+                                <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    Clear Cache
+                                </button>
+                                <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    Drain Node
+                                </button>
+                                <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    Debug Mode
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced System Health -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">System Health</h3>
+                        <div class="flex gap-2">
+                            <span id="healthScore" class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">98.5%</span>
+                            <button id="refreshHealth" class="text-sm text-nexus-blue hover:underline">Refresh</button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="status-indicator green" id="wsStatus"></span>
+                                <div>
+                                    <div class="font-medium">WebSocket Connections</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Real-time connections</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium" id="wsCount">47 active</div>
+                                <div class="text-sm text-gray-600">Peak: 89</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="status-indicator green" id="redisStatus"></span>
+                                <div>
+                                    <div class="font-medium">Redis Cluster</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Memory & performance</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium" id="redisUsage">68%</div>
+                                <div class="text-sm text-gray-600">3 nodes</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="status-indicator green" id="dbStatus"></span>
+                                <div>
+                                    <div class="font-medium">Database</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Query performance</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium" id="dbLatency">12ms</div>
+                                <div class="text-sm text-gray-600">avg query</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center">
+                                <span class="status-indicator green" id="authStatus"></span>
+                                <div>
+                                    <div class="font-medium">Authentication</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Success rate</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-medium" id="authRate">99.8%</div>
+                                <div class="text-sm text-gray-600">last hour</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Health Actions -->
+                        <div class="pt-4 border-t border-gray-200 dark:border-gray-600">
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="px-3 py-2 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Health Check</button>
+                                <button class="px-3 py-2 text-sm bg-nexus-green text-white rounded hover:bg-green-600">Auto-Heal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Synthetic Probes -->
+            <div class="mb-8">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Synthetic Probe Testing</h3>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">99.6% Success</span>
+                            <button id="runProbes" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-purple-600 transition-colors">
+                                Run All Probes
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+                        <div class="probe-test border rounded-lg p-4" data-test="auth">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Auth Verify</span>
+                                <span class="status-indicator green"></span>
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <div>Last: <span class="font-mono">2m ago</span></div>
+                                <div>Status: <span class="text-nexus-green">200 OK</span></div>
+                                <div>Response: <span class="font-mono">143ms</span></div>
+                                <div>Success: <span class="text-nexus-green">100%</span></div>
+                            </div>
+                            <button class="mt-2 text-xs text-nexus-blue hover:underline">Run Solo</button>
+                        </div>
+                        
+                        <div class="probe-test border rounded-lg p-4" data-test="kpi">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">KPI Adapter</span>
+                                <span class="status-indicator green"></span>
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <div>Last: <span class="font-mono">2m ago</span></div>
+                                <div>Status: <span class="text-nexus-green">200 OK</span></div>
+                                <div>Response: <span class="font-mono">89ms</span></div>
+                                <div>Success: <span class="text-nexus-green">99.2%</span></div>
+                            </div>
+                            <button class="mt-2 text-xs text-nexus-blue hover:underline">Details</button>
+                        </div>
+                        
+                        <div class="probe-test border rounded-lg p-4" data-test="snapshots">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Snapshots</span>
+                                <span class="status-indicator green"></span>
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <div>Last: <span class="font-mono">2m ago</span></div>
+                                <div>Status: <span class="text-nexus-green">200 OK</span></div>
+                                <div>Response: <span class="font-mono">267ms</span></div>
+                                <div>Success: <span class="text-nexus-green">98.9%</span></div>
+                            </div>
+                            <button class="mt-2 text-xs text-nexus-blue hover:underline">History</button>
+                        </div>
+                        
+                        <div class="probe-test border rounded-lg p-4" data-test="restore">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Restore API</span>
+                                <span class="status-indicator green"></span>
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <div>Last: <span class="font-mono">2m ago</span></div>
+                                <div>Status: <span class="text-nexus-green">200 OK</span></div>
+                                <div>Response: <span class="font-mono">198ms</span></div>
+                                <div>Success: <span class="text-nexus-green">99.7%</span></div>
+                            </div>
+                            <button class="mt-2 text-xs text-nexus-blue hover:underline">Test Data</button>
+                        </div>
+                        
+                        <div class="probe-test border rounded-lg p-4" data-test="copilot">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Copilot AI</span>
+                                <span class="status-indicator yellow"></span>
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <div>Last: <span class="font-mono">2m ago</span></div>
+                                <div>Status: <span class="text-nexus-yellow">429 Rate Limited</span></div>
+                                <div>Response: <span class="font-mono">1.2s</span></div>
+                                <div>Success: <span class="text-nexus-yellow">95.1%</span></div>
+                            </div>
+                            <button class="mt-2 text-xs text-nexus-yellow hover:underline">Investigate</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Probe Analytics -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-nexus-green">99.6%</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Overall Success Rate</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-nexus-blue">287ms</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Average Response Time</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-nexus-purple">2,847</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Tests Run Today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Runbook & Alerts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Enhanced Runbook -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Deployment Runbook</h3>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 text-xs bg-nexus-blue text-white rounded-full">Step 3/7</span>
+                            <button class="text-sm text-nexus-blue hover:underline">Edit</button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-nexus-green bg-opacity-10 rounded-lg">
+                            <input type="checkbox" checked disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-nexus-green font-medium">✓ Pre-deployment validation</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Environment checks, secrets validation</div>
+                            </div>
+                            <span class="text-xs text-gray-500">2m 34s</span>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-nexus-green bg-opacity-10 rounded-lg">
+                            <input type="checkbox" checked disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-nexus-green font-medium">✓ Staging deployment & testing</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Deploy to staging, run full test suite</div>
+                            </div>
+                            <span class="text-xs text-gray-500">5m 12s</span>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 rounded-lg border-l-4 border-nexus-yellow">
+                            <input type="checkbox" id="canaryTask" class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-nexus-yellow font-medium">⏳ Production canary deployment</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Deploy to 10 founders, monitor KPIs</div>
+                                <div class="text-xs text-nexus-yellow mt-1">Progress: 67% • ETA: 8 minutes</div>
+                            </div>
+                            <button class="text-xs text-nexus-yellow hover:underline">Monitor</button>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <input type="checkbox" disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-gray-500 font-medium">⏸ Validation phase (60 minutes)</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Monitor metrics, collect feedback</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Pending</span>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <input type="checkbox" disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-gray-500 font-medium">⏸ Gradual rollout (Cohort B)</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">50 users, A/B testing</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Queued</span>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <input type="checkbox" disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-gray-500 font-medium">⏸ Full production deployment</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">All users, cleanup old versions</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Scheduled</span>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <input type="checkbox" disabled class="mr-3">
+                            <div class="flex-1">
+                                <span class="text-gray-500 font-medium">⏸ Post-deployment monitoring</span>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">24-hour monitoring, alerts setup</div>
+                            </div>
+                            <span class="text-xs text-gray-500">Final</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button id="skipCurrentTask" class="px-3 py-2 text-sm bg-nexus-orange text-white rounded hover:bg-orange-600">Skip Current</button>
+                        <button id="abortRunbook" class="px-3 py-2 text-sm bg-nexus-red text-white rounded hover:bg-red-600">Abort</button>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Alerts & Actions -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Alerts & Monitoring</h3>
+                        <div class="flex gap-2">
+                            <span id="alertCount" class="px-2 py-1 text-xs bg-nexus-yellow text-white rounded-full">2 Active</span>
+                            <button id="silenceAlerts" class="text-sm text-gray-600 hover:text-gray-800">Silence</button>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center justify-between p-3 bg-nexus-green bg-opacity-10 rounded-lg border-l-4 border-nexus-green">
+                            <div class="flex items-center">
+                                <span class="status-indicator green mr-2"></span>
+                                <div>
+                                    <div class="font-medium text-nexus-green">System Health: Excellent</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">All critical systems operational</div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500">2m ago</span>
+                        </div>
+                        
+                        <div class="border-l-4 border-nexus-yellow bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 p-3 rounded">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-nexus-yellow">⚠ Acceptance Rate Warning</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                        Current: 28% • Target: ≥30% • Trending: +2%/hr
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-2">
+                                        Predicted to reach target in ~1 hour
+                                    </div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button class="text-xs bg-nexus-yellow text-white px-2 py-1 rounded hover:bg-yellow-600">Details</button>
+                                    <button class="text-xs bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Snooze</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-l-4 border-nexus-blue bg-blue-50 dark:bg-blue-900 dark:bg-opacity-20 p-3 rounded">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium text-nexus-blue">ℹ Copilot Rate Limiting</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                        API rate limits hit, response time increased
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-2">
+                                        Auto-scaling in progress
+                                    </div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button class="text-xs bg-nexus-blue text-white px-2 py-1 rounded hover:bg-blue-600">Scale</button>
+                                    <button class="text-xs bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Dismiss</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-3">Quick Actions</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Scale Copilot
+                            </button>
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Restart Redis
+                            </button>
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Clear Queue
+                            </button>
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Debug Trace
+                            </button>
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Drain Traffic
+                            </button>
+                            <button class="px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Enable Circuit Breaker
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Status Updates -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Owner Cadence & Status</h3>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-500">Next update: 12:00 PT</span>
+                        <button id="scheduleUpdate" class="text-sm text-nexus-blue hover:underline">Schedule</button>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <textarea id="statusUpdate" rows="4" 
+                        class="w-full text-base p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" 
+                        placeholder="Activation __% | Acceptance __% | Resilience __/day | p95 WS __ ms | Criticals: 0/1
+Wins / Risks / Actions / Build SHA / Error budget __%
+
+Next Steps:
+- Monitor canary deployment metrics
+- Prepare validation phase criteria"></textarea>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button id="postStatus" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-purple-600 transition-colors">
+                        Post Update
+                    </button>
+                    <button id="autoGenerate" class="px-4 py-2 bg-nexus-blue text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        Auto-Generate
+                    </button>
+                    <button id="exportReport" class="px-4 py-2 bg-nexus-green text-white rounded-lg hover:bg-green-600 transition-colors">
+                        Export Report
+                    </button>
+                    <button id="shareStatus" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        Share Link
+                    </button>
+                </div>
+                
+                <!-- Recent Updates -->
+                <div>
+                    <h4 class="font-medium mb-3">Recent Updates</h4>
+                    <div class="space-y-2 max-h-32 overflow-y-auto">
+                        <div class="text-sm p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-gray-500">14:30</span> - Canary deployment started for build a1b2c3d
+                        </div>
+                        <div class="text-sm p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-gray-500">13:15</span> - Staging tests completed successfully (47/47)
+                        </div>
+                        <div class="text-sm p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                            <span class="text-gray-500">12:45</span> - Pre-deployment validation passed
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monitoring Tab -->
+        <div id="monitoringTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Real-time Metrics Charts -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Error Rate Monitoring -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Error Rate & Traffic</h3>
+                    <div class="chart-container">
+                        <canvas id="errorChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Infrastructure Monitoring -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold mb-4">CPU & Memory</h4>
+                    <div class="chart-container">
+                        <canvas id="resourceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold mb-4">Network I/O</h4>
+                    <div class="chart-container">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h4 class="font-semibold mb-4">Database Performance</h4>
+                    <div class="chart-container">
+                        <canvas id="databaseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="logsTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Log Filters -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Log Filters</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Service:</label>
+                            <select id="logService" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                <option value="all">All Services</option>
+                                <option value="auth">Auth Service</option>
+                                <option value="kpi">KPI Adapter</option>
+                                <option value="copilot">Copilot</option>
+                                <option value="websocket">WebSocket</option>
+                                <option value="gateway">API Gateway</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Log Level:</label>
+                            <select id="logLevel" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                <option value="all">All Levels</option>
+                                <option value="error">Error</option>
+                                <option value="warn">Warning</option>
+                                <option value="info">Info</option>
+                                <option value="debug">Debug</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Search:</label>
+                            <input type="text" id="logSearch" placeholder="Search logs..." class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="applyLogFilters" class="flex-1 px-3 py-2 bg-nexus-blue text-white rounded hover:bg-blue-600">Apply</button>
+                            <button id="clearLogFilters" class="px-3 py-2 bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Clear</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Log Stream Controls -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Stream Controls</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span>Live Streaming:</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="liveLogging" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Refresh Rate:</label>
+                            <select id="logRefreshRate" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                <option value="1000">1 second</option>
+                                <option value="2000" selected>2 seconds</option>
+                                <option value="5000">5 seconds</option>
+                                <option value="10000">10 seconds</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="pauseLogs" class="flex-1 px-3 py-2 bg-nexus-yellow text-white rounded hover:bg-yellow-600">Pause</button>
+                            <button id="clearLogs" class="flex-1 px-3 py-2 bg-nexus-red text-white rounded hover:bg-red-600">Clear</button>
+                        </div>
+                        <button id="downloadLogs" class="w-full px-3 py-2 bg-nexus-green text-white rounded hover:bg-green-600">Download Logs</button>
+                    </div>
+                </div>
+                
+                <!-- Log Statistics -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Log Statistics</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-sm">Total Entries:</span>
+                            <span id="logTotalCount" class="text-sm font-mono">12,847</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-red-600">Errors:</span>
+                            <span id="logErrorCount" class="text-sm font-mono text-red-600">23</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-yellow-600">Warnings:</span>
+                            <span id="logWarnCount" class="text-sm font-mono text-yellow-600">156</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-green-600">Info:</span>
+                            <span id="logInfoCount" class="text-sm font-mono text-green-600">12,668</span>
+                        </div>
+                        <div class="pt-2 border-t">
+                            <div class="text-sm">Rate: <span id="logRate" class="font-mono">47 entries/min</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Log Terminal -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Live Log Stream</h3>
+                    <div class="flex items-center gap-2">
+                        <span id="logStatus" class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">Connected</span>
+                        <button id="fullscreenLogs" class="text-sm text-nexus-blue hover:underline">Fullscreen</button>
+                    </div>
+                </div>
+                <div id="logTerminal" class="terminal-output">
+                    <div class="log-entry log-info">[2024-01-15 14:32:45] INFO  [auth-service] User authentication successful for user_id=1234</div>
+                    <div class="log-entry log-info">[2024-01-15 14:32:46] INFO  [kpi-adapter] KPI calculation completed in 89ms</div>
+                    <div class="log-entry log-warn">[2024-01-15 14:32:47] WARN  [copilot] Rate limit approaching: 95% of quota used</div>
+                    <div class="log-entry log-info">[2024-01-15 14:32:48] INFO  [websocket] New connection established from IP 192.168.1.100</div>
+                    <div class="log-entry log-debug">[2024-01-15 14:32:49] DEBUG [gateway] Request routing to auth-service completed</div>
+                    <div class="log-entry log-info">[2024-01-15 14:32:50] INFO  [snapshot] Snapshot created for user_id=1234, size=2.3MB</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Flags Tab -->
+        <div id="featuresTab" class="tab-content hidden">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Feature Flag Management</h2>
+                    <button id="createFeatureFlag" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-purple-600">
+                        Create Feature Flag
+                    </button>
+                </div>
+                
+                <!-- Feature Flag Filters -->
+                <div class="flex gap-4 mb-6">
+                    <select id="flagEnvironment" class="text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        <option value="all">All Environments</option>
+                        <option value="production">Production</option>
+                        <option value="staging">Staging</option>
+                        <option value="development">Development</option>
+                    </select>
+                    <select id="flagStatus" class="text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        <option value="all">All Flags</option>
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                    <input type="text" id="flagSearch" placeholder="Search flags..." class="flex-1 text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                </div>
+            </div>
+            
+            <!-- Feature Flags Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-flag enabled bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border-2 border-nexus-green">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-semibold text-lg">terminal_web_pilot</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Enables pilot user access to new terminal features</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 dark:peer-focus:ring-green-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span>Rollout:</span>
+                            <span class="font-mono">10 users (21%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-nexus-green h-2 rounded-full" style="width: 21%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Created:</span>
+                            <span class="text-gray-500">2024-01-15</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Owner:</span>
+                            <span class="text-gray-500">engineering</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button class="flex-1 px-3 py-2 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Edit</button>
+                        <button class="px-3 py-2 text-sm bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Metrics</button>
+                    </div>
+                </div>
+                
+                <div class="feature-flag enabled bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border-2 border-nexus-green">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-semibold text-lg">copilot_rate_limiting</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Enables intelligent rate limiting for AI responses</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" checked>
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 dark:peer-focus:ring-green-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span>Rollout:</span>
+                            <span class="font-mono">47 users (100%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-nexus-green h-2 rounded-full" style="width: 100%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Created:</span>
+                            <span class="text-gray-500">2024-01-10</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Owner:</span>
+                            <span class="text-gray-500">ai-team</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button class="flex-1 px-3 py-2 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Edit</button>
+                        <button class="px-3 py-2 text-sm bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Metrics</button>
+                    </div>
+                </div>
+                
+                <div class="feature-flag disabled bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border-2 border-gray-300 dark:border-gray-600">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-semibold text-lg">experimental_ui_v2</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">New experimental user interface design</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gray-300 dark:peer-focus:ring-gray-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-gray-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span>Rollout:</span>
+                            <span class="font-mono text-gray-500">0 users (0%)</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-gray-400 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Created:</span>
+                            <span class="text-gray-500">2024-01-12</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span>Owner:</span>
+                            <span class="text-gray-500">design-team</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button class="flex-1 px-3 py-2 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Edit</button>
+                        <button class="px-3 py-2 text-sm bg-gray-200 dark:bg-gray-600 rounded hover:bg-gray-300 dark:hover:bg-gray-500">Metrics</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="usersTab" class="tab-content hidden">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">User Management</h2>
+                    <div class="flex gap-2">
+                        <button id="inviteUser" class="px-4 py-2 bg-nexus-green text-white rounded-lg hover:bg-green-600">Invite User</button>
+                        <button id="exportUsers" class="px-4 py-2 bg-nexus-blue text-white rounded-lg hover:bg-blue-600">Export</button>
+                    </div>
+                </div>
+                
+                <!-- User Filters -->
+                <div class="flex gap-4 mb-6">
+                    <select id="userCohort" class="text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        <option value="all">All Cohorts</option>
+                        <option value="pilot">Pilot Users (10)</option>
+                        <option value="cohort-b">Cohort B (50)</option>
+                        <option value="general">General (∞)</option>
+                    </select>
+                    <select id="userStatus" class="text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                        <option value="all">All Users</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                    <input type="text" id="userSearch" placeholder="Search users..." class="flex-1 text-base px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                </div>
+            </div>
+            
+            <!-- User Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-nexus-blue">47</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Total Active Users</div>
+                    <div class="text-xs text-nexus-green mt-1">↗ +12% this week</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-nexus-green">10</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Pilot Users</div>
+                    <div class="text-xs text-gray-500 mt-1">100% activated</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-nexus-yellow">3</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Pending Invites</div>
+                    <div class="text-xs text-gray-500 mt-1">Sent this week</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <div class="text-2xl font-bold text-nexus-purple">2.4</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Avg Sessions/Day</div>
+                    <div class="text-xs text-nexus-green mt-1">↗ +0.3 improvement</div>
+                </div>
+            </div>
+            
+            <!-- User List -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">User Directory</h3>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">User</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Cohort</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Last Active</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sessions</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-nexus-blue rounded-full flex items-center justify-center text-white text-sm font-medium">JD</div>
+                                        <div class="ml-3">
+                                            <div class="text-sm font-medium">John Doe</div>
+                                            <div class="text-sm text-gray-500">john@example.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">Pilot</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <span class="status-indicator green"></span>
+                                        <span class="text-sm">Active</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2 minutes ago</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">47</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex gap-2">
+                                        <button class="text-nexus-blue hover:underline text-sm">Edit</button>
+                                        <button class="text-nexus-red hover:underline text-sm">Remove</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-nexus-purple rounded-full flex items-center justify-center text-white text-sm font-medium">JS</div>
+                                        <div class="ml-3">
+                                            <div class="text-sm font-medium">Jane Smith</div>
+                                            <div class="text-sm text-gray-500">jane@startup.com</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs bg-nexus-green text-white rounded-full">Pilot</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <span class="status-indicator green"></span>
+                                        <span class="text-sm">Active</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">15 minutes ago</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">32</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex gap-2">
+                                        <button class="text-nexus-blue hover:underline text-sm">Edit</button>
+                                        <button class="text-nexus-red hover:underline text-sm">Remove</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 bg-nexus-orange rounded-full flex items-center justify-center text-white text-sm font-medium">RJ</div>
+                                        <div class="ml-3">
+                                            <div class="text-sm font-medium">Robert Johnson</div>
+                                            <div class="text-sm text-gray-500">robert@company.io</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs bg-nexus-yellow text-white rounded-full">Cohort B</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <span class="status-indicator yellow"></span>
+                                        <span class="text-sm">Pending</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Invited</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">0</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex gap-2">
+                                        <button class="text-nexus-blue hover:underline text-sm">Resend</button>
+                                        <button class="text-nexus-red hover:underline text-sm">Cancel</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Config Tab -->
+        <div id="configTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Environment Configuration -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Environment Configuration</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Environment Variables</label>
+                            <div class="space-y-2 max-h-64 overflow-y-auto">
+                                <div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                    <span class="font-mono text-sm">JWT_SECRET</span>
+                                    <div class="flex gap-2">
+                                        <span class="status-indicator green"></span>
+                                        <button class="text-xs text-nexus-blue hover:underline">Edit</button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                    <span class="font-mono text-sm">JOYCE_API_KEY</span>
+                                    <div class="flex gap-2">
+                                        <span class="status-indicator green"></span>
+                                        <button class="text-xs text-nexus-blue hover:underline">Edit</button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                    <span class="font-mono text-sm">DATABASE_URL</span>
+                                    <div class="flex gap-2">
+                                        <span class="status-indicator green"></span>
+                                        <button class="text-xs text-nexus-blue hover:underline">Edit</button>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-gray-700 rounded">
+                                    <span class="font-mono text-sm">REDIS_URL</span>
+                                    <div class="flex gap-2">
+                                        <span class="status-indicator green"></span>
+                                        <button class="text-xs text-nexus-blue hover:underline">Edit</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="mt-2 px-3 py-2 text-sm bg-nexus-blue text-white rounded hover:bg-blue-600">Add Variable</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Resource Limits</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-gray-600 mb-1">CPU Limit</label>
+                                    <input type="text" value="2000m" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-600 mb-1">Memory Limit</label>
+                                    <input type="text" value="4Gi" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Service Configuration -->
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Service Configuration</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Scaling Settings</label>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm">Auto-scaling:</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 dark:peer-focus:ring-purple-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Min Replicas</label>
+                                        <input type="number" value="2" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Max Replicas</label>
+                                        <input type="number" value="10" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Health Checks</label>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm">Liveness Probe:</span>
+                                    <span class="status-indicator green"></span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm">Readiness Probe:</span>
+                                    <span class="status-indicator green"></span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Timeout (s)</label>
+                                        <input type="number" value="30" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600 mb-1">Interval (s)</label>
+                                        <input type="number" value="10" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Audit Trail -->
+            <div class="mt-8 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold mb-4">Configuration Audit Trail</h3>
+                
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                        <div>
+                            <div class="font-medium">Environment variable JWT_SECRET updated</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">by admin@nexusyc.com</div>
+                        </div>
+                        <span class="text-sm text-gray-500">2 hours ago</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                        <div>
+                            <div class="font-medium">Auto-scaling enabled for production</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">by devops@nexusyc.com</div>
+                        </div>
+                        <span class="text-sm text-gray-500">1 day ago</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                        <div>
+                            <div class="font-medium">Memory limit increased to 4Gi</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">by engineering@nexusyc.com</div>
+                        </div>
+                        <span class="text-sm text-gray-500">3 days ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Emergency Rollback Modal -->
+    <div id="rollbackModal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-nexus-red mb-4 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+                Emergency Rollback
+            </h3>
+            <p class="text-gray-700 dark:text-gray-300 mb-4">
+                This will immediately rollback the production deployment to a previous stable revision. This action cannot be undone.
+            </p>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Target Revision:</label>
+                <select id="rollbackTarget" class="w-full text-base p-2 border rounded dark:bg-gray-700 dark:border-gray-600">
+                    <option value="revision-47">revision-47 (stable, 2 hours ago)</option>
+                    <option value="revision-46">revision-46 (previous, 1 day ago)</option>
+                    <option value="revision-45">revision-45 (backup, 3 days ago)</option>
+                </select>
+            </div>
+            
+            <div class="mb-4 p-3 bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 rounded border-l-4 border-yellow-400">
+                <div class="text-sm">
+                    <strong>Impact:</strong> All users will be affected. Current sessions may be interrupted.
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <button id="cancelRollback" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
+                    Cancel
+                </button>
+                <button id="confirmRollback" class="px-4 py-2 bg-nexus-red text-white hover:bg-red-600 rounded font-medium">
+                    Execute Rollback
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="fixed top-16 right-4 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-40 hidden">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex justify-between items-center">
+                <h3 class="font-semibold">Notifications</h3>
+                <button id="closeNotifications" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="p-4 space-y-3 max-h-96 overflow-y-auto">
+            <div class="p-3 bg-nexus-green bg-opacity-10 rounded border-l-4 border-nexus-green">
+                <div class="text-sm font-medium text-nexus-green">Deployment Successful</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Canary deployment completed for build a1b2c3d</div>
+                <div class="text-xs text-gray-500 mt-1">5 minutes ago</div>
+            </div>
+            <div class="p-3 bg-nexus-yellow bg-opacity-10 rounded border-l-4 border-nexus-yellow">
+                <div class="text-sm font-medium text-nexus-yellow">Rate Limit Warning</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Copilot API approaching rate limits</div>
+                <div class="text-xs text-gray-500 mt-1">12 minutes ago</div>
+            </div>
+            <div class="p-3 bg-nexus-blue bg-opacity-10 rounded border-l-4 border-nexus-blue">
+                <div class="text-sm font-medium text-nexus-blue">New User Joined</div>
+                <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">Robert Johnson added to Cohort B</div>
+                <div class="text-xs text-gray-500 mt-1">25 minutes ago</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode management
+        let darkModeState = {
+            isManual: false,
+            isDark: false
+        };
+
+        // Initialize dark mode based on user preference
+        function initializeDarkMode() {
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (prefersDark) {
+                document.documentElement.classList.add('dark');
+                darkModeState.isDark = true;
+            }
+        }
+
+        // Toggle dark mode manually
+        function toggleDarkMode() {
+            darkModeState.isManual = true;
+            darkModeState.isDark = !darkModeState.isDark;
+            
+            if (darkModeState.isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            
+            showNotification(`Switched to ${darkModeState.isDark ? 'dark' : 'light'} mode`, 'info');
+        }
+
+        // Listen to system dark mode changes only if not manually set
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (!darkModeState.isManual) {
+                if (event.matches) {
+                    document.documentElement.classList.add('dark');
+                    darkModeState.isDark = true;
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    darkModeState.isDark = false;
+                }
+            }
+        });
+
+        // Initialize dark mode on page load
+        initializeDarkMode();
+
+        // Global state
+        let deploymentState = {
+            currentStage: 'canary',
+            isDeploymentRunning: false,
+            smokeTestsRunning: false,
+            probesRunning: false,
+            pipelineProgress: 60,
+            currentTab: 'dashboard'
+        };
+
+        let logState = {
+            isStreaming: true,
+            entries: [],
+            refreshRate: 2000
+        };
+
+        // Enhanced utility functions
+        function showNotification(message, type = 'success', title = '', duration = 5000) {
+            const colors = {
+                success: 'nexus-green',
+                error: 'nexus-red', 
+                warning: 'nexus-yellow',
+                info: 'nexus-blue'
+            };
+            
+            const icons = {
+                success: '✓',
+                error: '✗',
+                warning: '⚠',
+                info: 'ℹ'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 bg-${colors[type]} text-white p-4 rounded-lg shadow-lg z-50 slide-in max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-start">
+                    <span class="mr-3 mt-0.5 text-lg">${icons[type]}</span>
+                    <div class="flex-1">
+                        ${title ? `<div class="font-medium text-sm">${title}</div>` : ''}
+                        <div class="${title ? 'text-sm opacity-90 mt-1' : 'font-medium'}">${message}</div>
+                    </div>
+                    <button onclick="this.closest('.fixed').remove()" class="ml-2 text-white hover:text-gray-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), duration);
+        }
+
+        function executeCommand(command, description, estimatedTime = 2000) {
+            showNotification(`Executing: ${command}`, 'info', 'Command Started');
+            
+            return new Promise((resolve) => {
+                const randomDelay = estimatedTime + Math.random() * 3000;
+                setTimeout(() => {
+                    const success = Math.random() > 0.1; // 90% success rate
+                    if (success) {
+                        showNotification(description, 'success', 'Command Completed');
+                        addLogEntry('INFO', 'command-executor', `Command completed: ${command}`);
+                    } else {
+                        showNotification(`Failed: ${description}`, 'error', 'Command Failed');
+                        addLogEntry('ERROR', 'command-executor', `Command failed: ${command}`);
+                    }
+                    resolve(success);
+                }, randomDelay);
+            });
+        }
+
+        function updateSystemHealth() {
+            const wsCount = Math.floor(40 + Math.random() * 20);
+            const redisUsage = Math.floor(60 + Math.random() * 25);
+            const dbLatency = Math.floor(8 + Math.random() * 15);
+            const authRate = (99.0 + Math.random() * 1.0).toFixed(1);
+
+            document.getElementById('wsCount').textContent = `${wsCount} active`;
+            document.getElementById('redisUsage').textContent = `${redisUsage}%`;
+            document.getElementById('dbLatency').textContent = `${dbLatency}ms`;
+            document.getElementById('authRate').textContent = `${authRate}%`;
+
+            // Update status indicators
+            document.getElementById('wsStatus').className = `status-indicator ${wsCount > 20 ? 'green' : 'red'}`;
+            document.getElementById('redisStatus').className = `status-indicator ${redisUsage < 90 ? 'green' : 'red'}`;
+            document.getElementById('dbStatus').className = `status-indicator ${dbLatency < 20 ? 'green' : 'yellow'}`;
+            document.getElementById('authStatus').className = `status-indicator ${parseFloat(authRate) > 97 ? 'green' : 'red'}`;
+            
+            // Update health score
+            const healthScore = ((wsCount > 20 ? 25 : 0) + (redisUsage < 90 ? 25 : 0) + (dbLatency < 20 ? 25 : 0) + (parseFloat(authRate) > 97 ? 25 : 0));
+            document.getElementById('healthScore').textContent = `${healthScore}%`;
+            document.getElementById('healthScore').className = `px-2 py-1 text-xs ${healthScore > 75 ? 'bg-nexus-green' : healthScore > 50 ? 'bg-nexus-yellow' : 'bg-nexus-red'} text-white rounded-full`;
+        }
+
+        function updateMetrics() {
+            // Simulate slight variations in metrics
+            const activation = 85 + Math.random() * 4;
+            const acceptance = 26 + Math.random() * 6;
+            const resilience = 2.0 + Math.random() * 1.0;
+            const latency = 120 + Math.random() * 20;
+            
+            document.getElementById('activation').textContent = Math.round(activation) + '%';
+            document.getElementById('acceptance').textContent = Math.round(acceptance) + '%';
+            document.getElementById('resilience').textContent = resilience.toFixed(1);
+            document.getElementById('latency').textContent = Math.round(latency) + 'ms';
+            
+            // Update status indicators
+            const activationIndicator = document.querySelector('.metric-card:nth-child(1) .status-indicator');
+            const acceptanceIndicator = document.querySelector('.metric-card:nth-child(2) .status-indicator');
+            const resilienceIndicator = document.querySelector('.metric-card:nth-child(3) .status-indicator');
+            const latencyIndicator = document.querySelector('.metric-card:nth-child(4) .status-indicator');
+            
+            if (activationIndicator) activationIndicator.className = `status-indicator ${activation >= 80 ? 'green' : 'red'}`;
+            if (acceptanceIndicator) acceptanceIndicator.className = `status-indicator ${acceptance >= 30 ? 'green' : 'yellow'}`;
+            if (resilienceIndicator) resilienceIndicator.className = `status-indicator ${resilience >= 2 ? 'green' : 'red'}`;
+            if (latencyIndicator) latencyIndicator.className = `status-indicator ${latency <= 150 ? 'green' : 'red'}`;
+        }
+
+        function addLogEntry(level, service, message) {
+            const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            const logClass = `log-${level.toLowerCase()}`;
+            const entry = `[${timestamp}] ${level.padEnd(5)} [${service}] ${message}`;
+            
+            logState.entries.push({entry, level, service, message, timestamp});
+            
+            if (logState.isStreaming) {
+                const terminal = document.getElementById('logTerminal');
+                if (terminal) {
+                    const logDiv = document.createElement('div');
+                    logDiv.className = `log-entry ${logClass}`;
+                    logDiv.textContent = entry;
+                    terminal.appendChild(logDiv);
+                    
+                    // Keep only last 1000 entries
+                    while (terminal.children.length > 1000) {
+                        terminal.removeChild(terminal.firstChild);
+                    }
+                    
+                    terminal.scrollTop = terminal.scrollHeight;
+                }
+            }
+        }
+
+        function updateLogStats() {
+            const total = logState.entries.length;
+            const errors = logState.entries.filter(e => e.level === 'ERROR').length;
+            const warnings = logState.entries.filter(e => e.level === 'WARN').length;
+            const info = logState.entries.filter(e => e.level === 'INFO').length;
+            
+            document.getElementById('logTotalCount').textContent = total.toLocaleString();
+            document.getElementById('logErrorCount').textContent = errors.toString();
+            document.getElementById('logWarnCount').textContent = warnings.toString();
+            document.getElementById('logInfoCount').textContent = info.toString();
+            
+            // Calculate rate (entries per minute)
+            const rate = Math.floor(total / 10); // Simplified calculation
+            document.getElementById('logRate').textContent = `${rate} entries/min`;
+        }
+
+        // Tab management
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected tab
+            const selectedTab = document.getElementById(tabName + 'Tab');
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+            });
+            
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+            }
+            
+            deploymentState.currentTab = tabName;
+            
+            // Initialize tab-specific content
+            if (tabName === 'monitoring') {
+                initializeCharts();
+            }
+        }
+
+        // Initialize charts for monitoring tab
+        function initializeCharts() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart');
+            if (performanceCtx && !performanceCtx.chart) {
+                performanceCtx.chart = new Chart(performanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: 20}, (_, i) => `${i * 5}m`),
+                        datasets: [{
+                            label: 'Response Time (ms)',
+                            data: Array.from({length: 20}, () => Math.floor(100 + Math.random() * 50)),
+                            borderColor: '#5D5CDE',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+            
+            // Error Chart
+            const errorCtx = document.getElementById('errorChart');
+            if (errorCtx && !errorCtx.chart) {
+                errorCtx.chart = new Chart(errorCtx, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: 20}, (_, i) => `${i * 5}m`),
+                        datasets: [{
+                            label: 'Error Rate (%)',
+                            data: Array.from({length: 20}, () => Math.random() * 0.5),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 1 } }
+                    }
+                });
+            }
+        }
+
+        // Event Listeners
+
+        // Tab switching
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabName = btn.dataset.tab;
+                    switchTab(tabName);
+                });
+            });
+
+            // Notification panel
+            document.getElementById('notificationBtn').addEventListener('click', () => {
+                const panel = document.getElementById('notificationPanel');
+                panel.classList.toggle('hidden');
+            });
+            
+            document.getElementById('closeNotifications').addEventListener('click', () => {
+                document.getElementById('notificationPanel').classList.add('hidden');
+            });
+
+            // Dark mode toggle
+            document.getElementById('darkModeToggle').addEventListener('click', () => {
+                toggleDarkMode();
+            });
+
+            // Emergency rollback modal
+            const rollbackModal = document.getElementById('rollbackModal');
+            const emergencyRollback = document.getElementById('emergencyRollback');
+            const cancelRollback = document.getElementById('cancelRollback');
+            const confirmRollback = document.getElementById('confirmRollback');
+
+            emergencyRollback.addEventListener('click', () => {
+                rollbackModal.classList.remove('hidden');
+            });
+
+            cancelRollback.addEventListener('click', () => {
+                rollbackModal.classList.add('hidden');
+            });
+
+            confirmRollback.addEventListener('click', () => {
+                rollbackModal.classList.add('hidden');
+                const target = document.getElementById('rollbackTarget').value;
+                showNotification(`Rolling back to ${target}...`, 'warning', 'Rollback Initiated');
+                
+                setTimeout(() => {
+                    showNotification('Rollback completed successfully', 'success', 'System Restored');
+                    addLogEntry('INFO', 'deployment', `Emergency rollback to ${target} completed`);
+                }, 3000);
+            });
+
+            // Command center functionality
+            document.getElementById('helmDeploy').addEventListener('click', async function() {
+                if (deploymentState.isDeploymentRunning) {
+                    showNotification('Deployment already in progress', 'warning');
+                    return;
+                }
+                
+                deploymentState.isDeploymentRunning = true;
+                const target = document.getElementById('deployTarget').value;
+                const sha = document.getElementById('buildShaInput').value;
+                const strategy = document.getElementById('deployStrategy').value;
+                
+                const command = `helm upgrade --install terminal ./charts/terminal -n ${target} --set image.tag=${sha} --set strategy=${strategy}`;
+                const success = await executeCommand(command, `${strategy} deployment to ${target} completed`, 5000);
+                
+                if (success) {
+                    document.getElementById('buildSha').textContent = sha;
+                    updatePipelineProgress();
+                }
+                
+                deploymentState.isDeploymentRunning = false;
+            });
+
+            document.getElementById('runSmokeTests').addEventListener('click', async function() {
+                if (deploymentState.smokeTestsRunning) {
+                    showNotification('Smoke tests already running', 'warning');
+                    return;
+                }
+                
+                deploymentState.smokeTestsRunning = true;
+                const target = document.getElementById('deployTarget').value;
+                const baseUrl = target === 'production' ? 'terminal.nexusyc.com' : `${target}.terminal.nexusyc.com`;
+                
+                const tests = [
+                    { name: 'Auth verify', url: `https://${baseUrl}/api/auth/verify` },
+                    { name: 'KPI adapter', url: `https://${baseUrl}/api/kpi/pilot` },
+                    { name: 'Snapshots', url: `https://${baseUrl}/api/snapshots` },
+                    { name: 'Restore', url: `https://${baseUrl}/api/restore` },
+                    { name: 'Copilot', url: `https://${baseUrl}/api/copilot/ask` }
+                ];
+                
+                showNotification(`Running ${tests.length} smoke tests...`, 'info', 'Testing Started');
+                
+                let passed = 0;
+                for (const test of tests) {
+                    const success = await executeCommand(`curl -sS ${test.url}`, `${test.name} test`, 1000);
+                    if (success) passed++;
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+                
+                showNotification(`Smoke tests completed: ${passed}/${tests.length} passed`, 
+                    passed === tests.length ? 'success' : 'warning', 'Testing Complete');
+                
+                deploymentState.smokeTestsRunning = false;
+            });
+
+            document.getElementById('enableFeatureFlags').addEventListener('click', async function() {
+                const success = await executeCommand(
+                    'kubectl patch configmap feature-flags',
+                    'Feature flags updated for deployment'
+                );
+                
+                if (success) {
+                    showNotification('Feature flags deployed to pilot users', 'success');
+                }
+            });
+
+            document.getElementById('scaleResources').addEventListener('click', async function() {
+                const success = await executeCommand(
+                    'kubectl scale deployment --replicas=5',
+                    'Resources scaled to handle increased load'
+                );
+                
+                if (success) {
+                    updateSystemHealth();
+                }
+            });
+
+            // Probe testing
+            document.getElementById('runProbes').addEventListener('click', function() {
+                const probeTests = document.querySelectorAll('.probe-test');
+                
+                probeTests.forEach((test, index) => {
+                    const indicator = test.querySelector('.status-indicator');
+                    const statusSpan = test.querySelector('.text-nexus-green, .text-nexus-yellow, .text-nexus-red');
+                    
+                    // Simulate testing
+                    indicator.className = 'status-indicator yellow';
+                    
+                    setTimeout(() => {
+                        // Simulate results
+                        const success = Math.random() > 0.05; // 95% success rate
+                        indicator.className = `status-indicator ${success ? 'green' : 'red'}`;
+                        
+                        if (statusSpan) {
+                            statusSpan.textContent = success ? '200 OK' : '500 Error';
+                            statusSpan.className = success ? 'text-nexus-green' : 'text-nexus-red';
+                        }
+                        
+                        addLogEntry(success ? 'INFO' : 'ERROR', 'probe-test', 
+                            `Probe ${test.dataset.test}: ${success ? 'PASSED' : 'FAILED'}`);
+                    }, 1000 + index * 500);
+                });
+            });
+
+            // Auto-generate status update
+            document.getElementById('autoGenerate').addEventListener('click', function() {
+                const activation = document.getElementById('activation').textContent;
+                const acceptance = document.getElementById('acceptance').textContent;
+                const resilience = document.getElementById('resilience').textContent;
+                const latency = document.getElementById('latency').textContent;
+                const buildSha = document.getElementById('buildSha').textContent;
+                const uptime = document.getElementById('uptime').textContent;
+                
+                const statusText = `🚀 Deployment Status Update
+
+📊 **Key Metrics:**
+• Activation Rate: ${activation} (Target: ≥80%) ✅
+• Acceptance Rate: ${acceptance} (Target: ≥30%) ⚠️ 
+• Resilience Score: ${resilience}/day (Target: ≥2/day) ✅
+• p95 WebSocket Latency: ${latency} (Target: <150ms) ✅
+
+🎯 **Current Stage:** Canary Deployment (10 founders)
+🏗️ **Build SHA:** ${buildSha}
+⏱️ **System Uptime:** ${uptime}
+
+✅ **Wins:**
+- Canary deployment stable and performing well
+- All synthetic probes passing (99.6% success rate)
+- WebSocket performance optimized (-15ms improvement)
+
+⚠️ **Risks:**
+- Acceptance rate approaching threshold (2% below target)
+- Copilot rate limiting observed during peak usage
+
+📋 **Next Actions:**
+- Monitor acceptance rate trend over next 30 minutes
+- Prepare validation phase criteria and thresholds
+- Scale Copilot resources if rate limiting persists
+
+🔄 **Pipeline Progress:** Stage 3/5 • ETA: 45 minutes to validation phase`;
+                
+                document.getElementById('statusUpdate').value = statusText;
+                showNotification('Comprehensive status update generated', 'success');
+            });
+
+            // Post status update
+            document.getElementById('postStatus').addEventListener('click', function() {
+                const statusText = document.getElementById('statusUpdate').value;
+                
+                if (!statusText.trim()) {
+                    showNotification('Please enter a status update before posting', 'warning');
+                    return;
+                }
+                
+                showNotification('Status update posted to team channels', 'success', 'Update Shared');
+                addLogEntry('INFO', 'status-update', 'Team status update posted');
+            });
+
+            // Export report
+            document.getElementById('exportReport').addEventListener('click', function() {
+                const timestamp = new Date().toISOString().substring(0, 19).replace('T', '_');
+                const buildSha = document.getElementById('buildSha').textContent;
+                
+                const report = generateComprehensiveReport();
+                
+                const blob = new Blob([report], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nexusyc-terminal-report-${buildSha}-${timestamp}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('Comprehensive deployment report exported', 'success');
+            });
+
+            // Log controls
+            document.getElementById('liveLogging').addEventListener('change', function() {
+                logState.isStreaming = this.checked;
+                document.getElementById('logStatus').textContent = this.checked ? 'Connected' : 'Paused';
+                document.getElementById('logStatus').className = `px-2 py-1 text-xs ${this.checked ? 'bg-nexus-green' : 'bg-nexus-yellow'} text-white rounded-full`;
+            });
+
+            document.getElementById('clearLogs').addEventListener('click', function() {
+                const terminal = document.getElementById('logTerminal');
+                if (terminal) {
+                    terminal.innerHTML = '';
+                }
+                logState.entries = [];
+                updateLogStats();
+                showNotification('Log terminal cleared', 'info');
+            });
+
+            document.getElementById('downloadLogs').addEventListener('click', function() {
+                const logsText = logState.entries.map(e => e.entry).join('\n');
+                const blob = new Blob([logsText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nexusyc-logs-${Date.now()}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showNotification('Logs exported successfully', 'success');
+            });
+
+            // Health monitoring
+            document.getElementById('refreshHealth').addEventListener('click', function() {
+                updateSystemHealth();
+                showNotification('System health refreshed', 'success');
+            });
+
+            // Runbook task completion
+            document.getElementById('canaryTask').addEventListener('change', function() {
+                if (this.checked) {
+                    this.closest('.p-3').className = 'flex items-center p-3 bg-nexus-green bg-opacity-10 rounded-lg border-l-4 border-nexus-green';
+                    this.nextElementSibling.querySelector('.font-medium').className = 'text-nexus-green font-medium';
+                    this.nextElementSibling.querySelector('.font-medium').textContent = '✓ Production canary completed';
+                    
+                    // Enable next task
+                    const nextTask = this.closest('.space-y-3').children[3];
+                    nextTask.querySelector('input').disabled = false;
+                    nextTask.className = 'flex items-center p-3 bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 rounded-lg border-l-4 border-nexus-yellow';
+                    
+                    showNotification('Canary stage completed, validation stage unlocked', 'success');
+                    deploymentState.pipelineProgress = 80;
+                    updatePipelineProgress();
+                }
+            });
+
+            // Initialize
+            updateSystemHealth();
+            updateMetrics();
+            
+            // Start monitoring intervals
+            setInterval(updateSystemHealth, 15000);
+            setInterval(updateMetrics, 10000);
+            setInterval(() => {
+                if (logState.isStreaming) {
+                    simulateLogEntry();
+                    updateLogStats();
+                }
+            }, logState.refreshRate);
+            
+            // Initialize dashboard tab
+            switchTab('dashboard');
+        });
+
+        function simulateLogEntry() {
+            const services = ['auth-service', 'kpi-adapter', 'copilot', 'websocket', 'gateway', 'snapshot'];
+            const levels = ['INFO', 'INFO', 'INFO', 'INFO', 'WARN', 'DEBUG', 'ERROR'];
+            const messages = [
+                'User authentication successful',
+                'KPI calculation completed',
+                'Request processed successfully',
+                'Health check passed',
+                'Connection established',
+                'Database query executed',
+                'Cache hit for key',
+                'Rate limit warning',
+                'Temporary connection timeout',
+                'Retry mechanism triggered'
+            ];
+            
+            const service = services[Math.floor(Math.random() * services.length)];
+            const level = levels[Math.floor(Math.random() * levels.length)];
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            
+            addLogEntry(level, service, message);
+        }
+
+        function updatePipelineProgress() {
+            const progressBar = document.getElementById('pipelineProgress');
+            if (progressBar) {
+                progressBar.style.width = `${deploymentState.pipelineProgress}%`;
+            }
+        }
+
+        function generateComprehensiveReport() {
+            const timestamp = new Date().toISOString();
+            const buildSha = document.getElementById('buildSha').textContent;
+            const activation = document.getElementById('activation').textContent;
+            const acceptance = document.getElementById('acceptance').textContent;
+            const resilience = document.getElementById('resilience').textContent;
+            const latency = document.getElementById('latency').textContent;
+            const uptime = document.getElementById('uptime').textContent;
+            const activeUsers = document.getElementById('activeUsers').textContent;
+            
+            return `NexusYC Terminal - Comprehensive Deployment Report
+Generated: ${timestamp}
+Build SHA: ${buildSha}
+
+==================================================
+EXECUTIVE SUMMARY
+==================================================
+Current Stage: Canary Deployment (Stage 3 of 5)
+Overall Health: 98.5%
+Pipeline Progress: ${deploymentState.pipelineProgress}%
+Active Users: ${activeUsers}
+System Uptime: ${uptime}
+
+==================================================
+KEY PERFORMANCE INDICATORS
+==================================================
+Activation Rate: ${activation} (Target: ≥80%) - ✅ PASSING
+Acceptance Rate: ${acceptance} (Target: ≥30%) - ⚠️ MONITORING  
+Resilience Score: ${resilience}/day (Target: ≥2/day) - ✅ PASSING
+p95 WebSocket Latency: ${latency} (Target: <150ms) - ✅ PASSING
+
+Error Rate: 0.08% (Target: <0.1%) - ✅ PASSING
+Throughput: 1.2k req/min - ✅ HEALTHY
+CPU Usage: 68% across pods - ✅ OPTIMAL
+Memory Usage: 4.2GB of 8GB limit - ✅ HEALTHY
+Cache Hit Rate: 94% - ✅ EXCELLENT
+Queue Depth: 12 pending jobs - ✅ NORMAL
+
+==================================================
+SYSTEM HEALTH STATUS
+==================================================
+WebSocket Connections: ${document.getElementById('wsCount').textContent} - ✅ HEALTHY
+Redis Cluster: ${document.getElementById('redisUsage').textContent} memory usage - ✅ OPTIMAL
+Database: ${document.getElementById('dbLatency').textContent} avg query time - ✅ FAST
+Authentication: ${document.getElementById('authRate').textContent} success rate - ✅ EXCELLENT
+
+==================================================
+SYNTHETIC PROBE RESULTS
+==================================================
+Overall Success Rate: 99.6% (Target: ≥99%/hr) - ✅ PASSING
+Tests Run Today: 2,847
+Average Response Time: 287ms
+
+Individual Probe Status:
+• Auth Verify: PASSED (143ms response)
+• KPI Adapter: PASSED (89ms response)  
+• Snapshots: PASSED (267ms response)
+• Restore API: PASSED (198ms response)
+• Copilot AI: RATE LIMITED (1.2s response) - ⚠️ MONITORING
+
+==================================================
+DEPLOYMENT PIPELINE STATUS
+==================================================
+✅ Stage 1: Pre-deployment validation (COMPLETED - 2m 34s)
+✅ Stage 2: Staging deployment & testing (COMPLETED - 5m 12s)  
+🔄 Stage 3: Canary deployment (IN PROGRESS - 12m elapsed)
+⏳ Stage 4: Validation phase (PENDING - 60m planned)
+⏳ Stage 5: Full production rollout (QUEUED)
+
+Current Canary Metrics:
+- Users in canary: 10 founders (21% of pilot group)
+- Feature flags: Active and stable
+- Monitoring: All systems green
+- Feedback: Positive user sentiment
+
+==================================================
+ALERTS & MONITORING
+==================================================
+Active Alerts: 2
+
+⚠️ WARNING - Acceptance Rate Monitoring
+Current: ${acceptance} | Target: ≥30% | Trend: +2%/hr
+ETA to reach target: ~1 hour
+Action: Continue monitoring, prepare validation criteria
+
+ℹ️ INFO - Copilot Rate Limiting  
+Status: API rate limits hit during peak usage
+Impact: Increased response times (95% → 1.2s)
+Action: Auto-scaling in progress
+
+==================================================
+FEATURE FLAGS STATUS
+==================================================
+✅ terminal_web_pilot: ENABLED (10 users, 21% rollout)
+✅ copilot_rate_limiting: ENABLED (47 users, 100% rollout)  
+🔲 experimental_ui_v2: DISABLED (0 users, 0% rollout)
+
+==================================================
+USER MANAGEMENT SUMMARY
+==================================================
+Total Active Users: 47 (+12% this week)
+Pilot Users: 10 (100% activated)
+Pending Invites: 3
+Average Sessions/Day: 2.4 (+0.3 improvement)
+
+Cohort Distribution:
+- Pilot: 10 users (active deployment testing)
+- Cohort B: 0 users (pending validation phase)
+- General: 37 users (production stable)
+
+==================================================
+INFRASTRUCTURE METRICS
+==================================================
+Kubernetes Cluster:
+- Nodes: 3 (all healthy)
+- Pods: 12 (all running)
+- Services: 8 (all responding)
+
+Resource Utilization:
+- CPU: 68% average across cluster
+- Memory: 52% of allocated limits  
+- Storage: 234GB used of 1TB
+- Network I/O: 12MB/s average
+
+Auto-scaling:
+- Min Replicas: 2
+- Max Replicas: 10  
+- Current Replicas: 5
+- Last Scale Event: 2 hours ago (+1 replica)
+
+==================================================
+NEXT STEPS & RECOMMENDATIONS
+==================================================
+Immediate Actions (Next 30 minutes):
+1. Continue monitoring acceptance rate trend
+2. Validate Copilot scaling effectiveness
+3. Prepare validation phase success criteria
+4. Monitor canary user feedback channels
+
+Short-term Actions (Next 2 hours):
+1. Advance to validation phase if metrics remain stable
+2. Enable Cohort B users for broader testing
+3. Conduct thorough performance regression analysis
+4. Update alerting thresholds based on new baseline
+
+Medium-term Actions (Next 24 hours):
+1. Plan full production rollout strategy
+2. Conduct post-deployment monitoring setup
+3. Schedule retrospective with engineering team
+4. Update deployment runbook based on learnings
+
+==================================================
+RISK ASSESSMENT
+==================================================
+🟢 LOW RISK: Overall system stability excellent
+🟡 MEDIUM RISK: Acceptance rate approaching threshold
+🟡 MEDIUM RISK: Copilot rate limiting during peaks
+🟢 LOW RISK: Infrastructure capacity adequate
+
+Mitigation Strategies:
+- Acceptance rate: Enhanced monitoring with 15-min alerts
+- Rate limiting: Additional Copilot instances provisioned
+- Rollback plan: Tested and ready within 2-minute SLA
+
+==================================================
+CONTACT INFORMATION
+==================================================
+Deployment Lead: engineering@nexusyc.com
+On-call Engineer: devops@nexusyc.com  
+Incident Response: alerts@nexusyc.com
+Status Page: https://status.nexusyc.com
+
+==================================================
+END OF REPORT
+==================================================
+
+This report was automatically generated by the NexusYC Terminal 
+Deployment Control Center v2.1.0 on ${timestamp}.
+
+For real-time updates, visit the deployment dashboard at:
+https://terminal.nexusyc.com/deployment-center`;
+        }
+    </script>
+</body>
+</html>

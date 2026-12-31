@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnyWrApp — Professional Web App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        /* ── reset & base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0c14;
+            --bg-elevated: #12141f;
+            --bg-card: #161a29;
+            --surface: #1f2438;
+            --border: #2a3045;
+            --text-primary: #f1f3f9;
+            --text-secondary: #9aa3b8;
+            --text-muted: #6b7280;
+            --accent-indigo: #6366f1;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-green: #22c55e;
+            --glow-indigo: rgba(99, 102, 241, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        /* ── top nav ── */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 12, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo span {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hamburger {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .hamburger:hover {
+            border-color: var(--accent-indigo);
+            color: white;
+        }
+
+        /* ── desktop tabs ── */
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-elevated);
+            padding: 6px;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+        }
+        .tab-btn {
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            background: transparent;
+            border: none;
+        }
+        .tab-btn.active {
+            background: var(--accent-indigo);
+            color: white;
+            box-shadow: 0 4px 12px var(--glow-indigo);
+        }
+        .tab-btn:hover:not(.active) {
+            color: var(--text-primary);
+            background: var(--surface);
+        }
+
+        /* ── drawer ── */
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            z-index: 200;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer.open {
+            transform: translateX(0);
+        }
+        .drawer-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-nav {
+            padding: 12px 0;
+            flex: 1;
+        }
+        .drawer-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .drawer-link:hover,
+        .drawer-link.active {
+            background: var(--surface);
+            color: white;
+        }
+        .drawer-link i {
+            width: 20px;
+            color: var(--accent-indigo);
+        }
+
+        /* ── main content ── */
+        .main-content {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .section {
+            margin-bottom: 64px;
+        }
+        .section-header {
+            margin-bottom: 24px;
+        }
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--accent-indigo);
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-size: 2.1rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .tab-content.hidden {
+            display: none !important;
+        }
+
+        /* ── hero ── */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            line-height: 1.05;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 620px;
+            margin: 0 auto 32px;
+        }
+        .hero-badges {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── cards ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .card:hover {
+            border-color: var(--accent-indigo);
+            transform: translateY(-4px);
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* ── buttons ── */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        .btn-secondary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-indigo);
+        }
+
+        /* ── table ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        th {
+            background: var(--surface);
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        td {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+        .highlight {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* ── pricing ── */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 28px;
+            position: relative;
+        }
+        .price-card.featured {
+            border-color: var(--accent-indigo);
+            box-shadow: 0 10px 30px var(--glow-indigo);
+        }
+        .price-card .price {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 12px 0;
+        }
+        .price-card ul {
+            margin: 20px 0;
+            padding-left: 20px;
+            color: var(--text-secondary);
+        }
+        .price-card ul li {
+            margin-bottom: 6px;
+        }
+
+        /* ── modal ── */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal.open {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 440px;
+            padding: 36px 32px;
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.6rem;
+            cursor: pointer;
+        }
+        .modal h2 {
+            margin-bottom: 8px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-indigo);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+        }
+        .auth-tab.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-indigo);
+        }
+
+        /* ── toast ── */
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 16px 22px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideUp 0.3s ease;
+            margin-bottom: 12px;
+            min-width: 280px;
+            max-width: 460px;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── responsive ── */
+        @media (max-width: 768px) {
+            .tab-nav {
+                display: none;
+            }
+            .main-content {
+                padding: 24px 16px 60px;
+            }
+            .hero {
+                padding: 32px 0 24px;
+            }
+            .price-card.featured {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ─── TOP NAV ─── -->
+    <nav class="top-nav">
+        <div class="logo">
+            <i class="fa-solid fa-cube"></i>
+            <span>AnyWrApp</span>
+        </div>
+
+        <div class="tab-nav" id="desktopTabs">
+            <button class="tab-btn active" data-tab="overview">Overview</button>
+            <button class="tab-btn" data-tab="architecture">Architecture</button>
+            <button class="tab-btn" data-tab="features">Features</button>
+            <button class="tab-btn" data-tab="compare">Compare</button>
+            <button class="tab-btn" data-tab="pricing">Pricing</button>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn-secondary" onclick="showSignupModal()" style="padding: 10px 20px; font-size: 0.9rem;">
+                Get Started
+            </button>
+            <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ─── DRAWER ─── -->
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div class="logo"><span>AnyWrApp</span></div>
+            <button onclick="closeDrawer()" style="background:none;border:none;color:#888;font-size:1.5rem;cursor:pointer;">&times;</button>
+        </div>
+        <div class="drawer-nav">
+            <button class="drawer-link active" data-tab="overview"><i class="fa-solid fa-home"></i> Overview</button>
+            <button class="drawer-link" data-tab="architecture"><i class="fa-solid fa-sitemap"></i> Architecture</button>
+            <button class="drawer-link" data-tab="features"><i class="fa-solid fa-magic"></i> Features</button>
+            <button class="drawer-link" data-tab="compare"><i class="fa-solid fa-balance-scale"></i> Compare</button>
+            <button class="drawer-link" data-tab="pricing"><i class="fa-solid fa-tags"></i> Pricing</button>
+        </div>
+        <div style="padding:20px 24px;border-top:1px solid var(--border);font-size:0.85rem;color:var(--text-muted);">
+            Need help? <a href="#" style="color:var(--accent-indigo);text-decoration:none;">Contact support</a>
+        </div>
+    </div>
+
+    <!-- ─── MAIN ─── -->
+    <div class="main-content">
+
+        <!-- OVERVIEW -->
+        <div class="tab-content active" id="tab-overview">
+            <div class="hero">
+                <div style="margin-bottom:16px;">
+                    <span class="badge"><i class="fa-solid fa-rocket"></i> Now with SDK v2.4</span>
+                </div>
+                <h1 class="font-display">Convert any website<br />into a <span style="background:linear-gradient(135deg,var(--accent-indigo),var(--accent-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">branded app</span></h1>
+                <p>The professional hybrid platform that turns your website into a native-feeling app with AI branding, monetization, and one-click publishing — in under 10 minutes.</p>
+
+                <div class="hero-badges">
+                    <div class="badge"><i class="fa-solid fa-palette"></i> AI Brand Kit</div>
+                    <div class="badge"><i class="fa-solid fa-bolt"></i> Smart WebView + SDK</div>
+                    <div class="badge"><i class="fa-solid fa-coins"></i> One-Click AdMob</div>
+                </div>
+            </div>
+
+            <!-- CLEAN PROFESSIONAL CTA -->
+            <div class="section" style="max-width:820px;margin:40px auto 0;text-align:center;">
+                <div class="section-header" style="text-align:center;">
+                    <div class="section-label">GET STARTED IN MINUTES</div>
+                    <h2 class="section-title" style="font-size:2rem;">Ready to turn your website into a branded app?</h2>
+                    <p style="color:var(--text-secondary);max-width:520px;margin:0 auto 32px;">
+                        Join thousands of founders and teams building professional mobile experiences with AnyWrApp.
+                    </p>
+                </div>
+
+                <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+                    <button onclick="showSignupModal()" class="btn-primary" style="padding:18px 42px;font-size:1.05rem;">
+                        <i class="fa-solid fa-rocket"></i> Start Free Trial
+                    </button>
+                    <button onclick="switchTab('pricing')" class="btn-secondary" style="padding:18px 36px;font-size:1.05rem;">
+                        View Pricing
+                    </button>
+                </div>
+
+                <p style="margin-top:20px;font-size:0.9rem;color:var(--text-muted);">
+                    No credit card required • 14-day free trial • Cancel anytime
+                </p>
+            </div>
+        </div>
+
+        <!-- ARCHITECTURE -->
+        <div class="tab-content hidden" id="tab-architecture">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-label">02 — ARCHITECTURE</div>
+                    <h2 class="section-title">Three Pillars. One Powerful Platform.</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3 style="margin-bottom:12px;"><i class="fa-solid fa-palette" style="color:var(--accent-purple)"></i> AI Brand Engine</h3>
+                        <p style="color:var(--text-secondary);">Combines Looka, Design.com &amp; Brandmark. Automatically extracts colors, fonts, and imagery from any live URL to generate a complete brand system.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom:12px;"><i class="fa-solid fa-bolt" style="color:var(--accent-indigo)"></i> Smart WebView + SDK</h3>
+                        <p style="color:var(--text-secondary);">Advanced WebView with offline caching, CSS injection, biometric auth, real-time CMS sync, and full native SDK bridge for custom logic.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom:12px;"><i class="fa-solid fa-rocket" style="color:var(--accent-pink)"></i> Native + Monetization Layer</h3>
+                        <p style="color:var(--text-secondary);">Optional Flutter compilation, full AdMob + Firebase integration, rich push notifications, and one-click publishing to 10+ stores.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURES -->
+        <div class="tab-content hidden" id="tab-features">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-label">03 — FEATURES</div>
+                    <h2 class="section-title">Everything you need. Nothing you don't.</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <h4>AI Brand Kit Generation</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Automatic logo, color palette, typography, app icons, and splash screens from your website.</p>
+                    </div>
+                    <div class="card">
+                        <h4>Smart WebView Engine</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Offline-first, CSS overrides, element hiding, pull-to-refresh, and deep linking.</p>
+                    </div>
+                    <div class="card">
+                        <h4>One-Click AdMob + Firebase</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Full ad format support, mediation, analytics, crash reporting, and rich push notifications.</p>
+                    </div>
+                    <div class="card">
+                        <h4>Native Performance Mode</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Hybrid Flutter rendering for critical screens while keeping web flexibility.</p>
+                    </div>
+                    <div class="card">
+                        <h4>Multi-Store Publishing</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Automated submission to Google Play, App Store, and 10+ regional stores.</p>
+                    </div>
+                    <div class="card">
+                        <h4>Team Collaboration</h4>
+                        <p style="color:var(--text-secondary);font-size:0.95rem;">Built-in approval workflows, commenting, and role-based access.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARE -->
+        <div class="tab-content hidden" id="tab-compare">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-label">04 — COMPARISON</div>
+                    <h2 class="section-title">How AnyWrApp compares</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>AnyWrApp</th>
+                            <th>AppMySite</th>
+                            <th>GoodBarber</th>
+                            <th>FlutterFlow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Website → App</td>
+                            <td class="highlight">Native + WebView + SDK</td>
+                            <td>WebView Only</td>
+                            <td>Template</td>
+                            <td>Manual</td>
+                        </tr>
+                        <tr>
+                            <td>AI Brand Identity</td>
+                            <td class="highlight">Full Brand Kit</td>
+                            <td>Basic</td>
+                            <td>Limited</td>
+                            <td>None</td>
+                        </tr>
+                        <tr>
+                            <td>One-Click AdMob</td>
+                            <td class="highlight">Yes + Mediation</td>
+                            <td>Basic</td>
+                            <td>Extensions</td>
+                            <td>Manual</td>
+                        </tr>
+                        <tr>
+                            <td>Offline Mode</td>
+                            <td class="highlight">Smart Cache</td>
+                            <td>None</td>
+                            <td>Limited</td>
+                            <td>Manual</td>
+                        </tr>
+                        <tr>
+                            <td>Starting Price</td>
+                            <td class="highlight">$19/mo</td>
+                            <td>$49/mo</td>
+                            <td>$36/mo</td>
+                            <td>$30/mo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PRICING -->
+        <div class="tab-content hidden" id="tab-pricing">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-label">05 — PRICING</div>
+                    <h2 class="section-title">Simple, transparent pricing</h2>
+                </div>
+                <div class="pricing-grid">
+                    <div class="price-card">
+                        <h3>Starter</h3>
+                        <div class="price">$19<span style="font-size:1rem;color:var(--text-muted)">/mo</span></div>
+                        <ul>
+                            <li>1 Android App</li>
+                            <li>Basic WebView</li>
+                            <li>AI Logo (5 variants)</li>
+                            <li>AdMob Banners</li>
+                        </ul>
+                        <button onclick="selectPlan('Starter')" class="btn-secondary" style="width:100%;">Get Started</button>
+                    </div>
+
+                    <div class="price-card featured">
+                        <div style="position:absolute;top:-10px;right:20px;background:var(--accent-indigo);color:white;font-size:0.75rem;padding:2px 12px;border-radius:9999px;">MOST POPULAR</div>
+                        <h3>Pro</h3>
+                        <div class="price">$49<span style="font-size:1rem;color:var(--text-muted)">/mo</span></div>
+                        <ul>
+                            <li>3 Android Apps</li>
+                            <li>Full Brand Kit + SDK</li>
+                            <li>All AdMob Formats</li>
+                            <li>Firebase + Rich Push</li>
+                            <li>Offline Mode</li>
+                            <li>Team Collaboration</li>
+                        </ul>
+                        <button onclick="selectPlan('Pro')" class="btn-primary" style="width:100%;">Start Free Trial</button>
+                    </div>
+
+                    <div class="price-card">
+                        <h3>Agency / Enterprise</h3>
+                        <div class="price" style="font-size:2rem;">Custom</div>
+                        <ul>
+                            <li>Unlimited Apps</li>
+                            <li>White-label + API</li>
+                            <li>Dedicated Support</li>
+                            <li>Self-hosted Option</li>
+                        </ul>
+                        <button onclick="selectPlan('Enterprise')" class="btn-secondary" style="width:100%;">Contact Sales</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ─── SIGNUP / LOGIN MODAL ─── -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeSignupModal()">&times;</button>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="signupTab" onclick="switchAuthTab('signup')">Sign Up</div>
+                <div class="auth-tab" id="loginTab" onclick="switchAuthTab('login')">Log In</div>
+            </div>
+
+            <!-- Sign Up -->
+            <div id="signupForm">
+                <h2>Create your account</h2>
+                <p style="color:var(--text-secondary);margin-bottom:24px;">Start your 14-day free trial today.</p>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Alex Rivera" />
+                </div>
+                <div class="form-group">
+                    <label>Work Email</label>
+                    <input type="email" id="email" placeholder="you@company.com" />
+                </div>
+                <div class="form-group">
+                    <label>Company / Project</label>
+                    <input type="text" id="company" placeholder="Your company or project name" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Create a strong password" />
+                </div>
+
+                <button onclick="handleSignup()" class="btn-primary" style="width:100%;margin-top:8px;">
+                    Create Account &amp; Start Trial
+                </button>
+
+                <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin-top:20px;">
+                    By creating an account, you agree to our <a href="#" style="color:var(--accent-indigo);">Terms</a> and <a href="#" style="color:var(--accent-indigo);">Privacy Policy</a>.
+                </p>
+            </div>
+
+            <!-- Login -->
+            <div id="loginForm" class="hidden">
+                <h2>Welcome back</h2>
+                <p style="color:var(--text-secondary);margin-bottom:24px;">Log in to your AnyWrApp account.</p>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="you@company.com" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" />
+                </div>
+
+                <button onclick="handleLogin()" class="btn-primary" style="width:100%;margin-top:8px;">
+                    Log In
+                </button>
+
+                <p style="text-align:center;margin-top:16px;font-size:0.9rem;">
+                    <a href="#" style="color:var(--accent-indigo);">Forgot your password?</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── TOAST CONTAINER ─── -->
+    <div id="toastContainer" style="position:fixed;bottom:24px;right:24px;z-index:400;display:flex;flex-direction:column;align-items:flex-end;"></div>
+
+    <script>
+        // ─── TABS ───
+        function initTabs() {
+            document.querySelectorAll('#desktopTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+            document.querySelectorAll('.drawer-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    switchTab(link.dataset.tab);
+                    closeDrawer();
+                });
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.drawer-link').forEach(el => el.classList.remove('active'));
+
+            const content = document.getElementById('tab-' + tabId);
+            if (content) content.classList.remove('hidden');
+
+            document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => {
+                if (el.classList.contains('tab-btn') || el.classList.contains('drawer-link')) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        // ─── DRAWER ───
+        function initDrawer() {
+            const hamburger = document.getElementById('hamburgerBtn');
+            const drawer = document.getElementById('drawer');
+            hamburger.addEventListener('click', () => drawer.classList.toggle('open'));
+            document.addEventListener('click', (e) => {
+                if (!drawer.contains(e.target) && !hamburger.contains(e.target)) {
+                    drawer.classList.remove('open');
+                }
+            });
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.remove('open');
+        }
+
+        // ─── AUTH MODAL ───
+        let currentAuthTab = 'signup';
+
+        function showSignupModal() {
+            document.getElementById('signupModal').classList.add('open');
+            switchAuthTab('signup');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').classList.remove('open');
+        }
+
+        function switchAuthTab(tab) {
+            currentAuthTab = tab;
+            const signupForm = document.getElementById('signupForm');
+            const loginForm = document.getElementById('loginForm');
+            const signupTab = document.getElementById('signupTab');
+            const loginTab = document.getElementById('loginTab');
+
+            if (tab === 'signup') {
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                signupTab.classList.add('active');
+                loginTab.classList.remove('active');
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                signupTab.classList.remove('active');
+                loginTab.classList.add('active');
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('fullName').value || 'there';
+            closeSignupModal();
+            showToast(`Welcome aboard, ${name.split(' ')[0]}! Your 14-day trial has started.`, 'success');
+            setTimeout(() => {
+                showToast('Redirecting to your new workspace...', 'info');
+            }, 1800);
+        }
+
+        function handleLogin() {
+            closeSignupModal();
+            showToast('Logged in successfully. Welcome back!', 'success');
+        }
+
+        // ─── PRICING ───
+        function selectPlan(plan) {
+            if (plan === 'Enterprise') {
+                showToast('Our sales team will contact you shortly.', 'info');
+                return;
+            }
+            showToast(`Starting checkout for ${plan}...`, 'success');
+        }
+
+        // ─── TOAST ───
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.borderLeft = type === 'success' ? '4px solid #22c55e' : '4px solid #6366f1';
+            toast.innerHTML = `
+                <div style="flex:1;">${message}</div>
+                <button onclick="this.parentElement.remove()" style="background:none;border:none;color:#666;font-size:1.2rem;cursor:pointer;">&times;</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) toast.parentElement.removeChild(toast);
+            }, 4200);
+        }
+
+        // ─── KEYBOARD ───
+        function initKeyboard() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() === 'escape') {
+                    const modal = document.getElementById('signupModal');
+                    if (modal.classList.contains('open')) {
+                        modal.classList.remove('open');
+                    } else {
+                        document.getElementById('drawer').classList.remove('open');
+                    }
+                }
+            });
+        }
+
+        // ─── INIT ───
+        function initializeApp() {
+            initTabs();
+            initDrawer();
+            initKeyboard();
+
+            // ensure overview is visible
+            document.getElementById('tab-overview').classList.remove('hidden');
+            document.querySelector('#desktopTabs .tab-btn')?.classList.add('active');
+
+            console.log('%c[AnyWrApp] Clean professional version initialized.', 'color:#6366f1');
+        }
+
+        window.onload = initializeApp;
+    </script>
+
+</body>
+</html>

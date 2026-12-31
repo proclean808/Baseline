@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JoyceGPT — 6‑Tab Web App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --bg: #0f1220;
+      --panel:#161a2b;
+      --panel-2:#1c2137;
+      --fg:#e8ecff;
+      --muted:#b6bfe3;
+      --accent:#6ea8fe;
+      --accent-2:#7ef0c1;
+      --danger:#ff6b6b;
+      --warn:#ffd166;
+      --ok:#63e6be;
+      --border:#262b47;
+      --shadow: 0 6px 24px rgba(0,0,0,.25), 0 2px 8px rgba(0,0,0,.2);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    html,body{height:100%}
+    body{
+      margin:0; background:linear-gradient(180deg,#0d1020, #0f1220 24%, #0f1220 100%);
+      font: 14px/1.45 var(--font); color:var(--fg);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:16px}
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; box-shadow:var(--shadow)
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:36px; height:36px; border-radius:10px; background:conic-gradient(from 210deg, var(--accent), var(--accent-2), #b48bff, var(--accent));
+      box-shadow:0 0 0 2px rgba(110,168,254,.2), inset 0 0 24px rgba(255,255,255,.08)
+    }
+    h1{font-size:18px; margin:0}
+    .subtitle{color:var(--muted); font-size:12px}
+    .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+    .pill{background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:6px 10px; color:var(--muted)}
+    .select, select, .btn, input[type="text"], input[type="number"], textarea{
+      background:var(--panel); color:var(--fg); border:1px solid var(--border); border-radius:10px; padding:8px 10px;
+    }
+    select{padding-right:28px}
+    .btn{
+      background:linear-gradient(180deg, #1c2647, #152043);
+      border-color:#273158; color:#e9f1ff; cursor:pointer; user-select:none;
+    }
+    .btn:hover{filter:brightness(1.06)}
+    .btn.ghost{background:transparent; border-color:var(--border); color:var(--muted)}
+    .btn.warn{background:linear-gradient(180deg, #46310e, #3a2b0f); border-color:#6c4c14; color:#ffe7ad}
+    .btn.danger{background:linear-gradient(180deg, #4a1f1f, #3a1717); border-color:#7a2f2f; color:#ffdada}
+    .btn.ok{background:linear-gradient(180deg, #104432, #0f3a2c); border-color:#1e6b52; color:#c9ffef}
+    .grid{display:grid; gap:12px}
+    .panel{background:var(--panel-2); border:1px solid var(--border); border-radius:var(--radius); padding:12px; box-shadow:var(--shadow)}
+    .tabs{display:flex; gap:8px; overflow:auto; scrollbar-width:thin}
+    .tab{white-space:nowrap; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--panel); color:var(--muted); cursor:pointer; user-select:none}
+    .tab[aria-selected="true"]{color:#111936; background:linear-gradient(180deg,#b8d0ff,#8fb7ff); border-color:#9fc0ff; box-shadow:0 4px 18px rgba(110,168,254,.35)}
+    .tabpanes{display:block}
+    .tabpane{display:none}
+    .tabpane.active{display:block; animation:fade .2s ease}
+    @keyframes fade{from{opacity:.5; transform:translateY(2px)} to{opacity:1; transform:none}}
+    .row{display:flex; gap:12px; flex-wrap:wrap}
+    .col{flex:1 1 260px}
+    label{display:block; font-weight:600; margin:8px 0 6px}
+    small{color:var(--muted)}
+    textarea{min-height:110px; font-family:var(--mono)}
+    pre.output{white-space:pre-wrap; background:#10162b; border-radius:12px; padding:12px; border:1px dashed #2c355e; overflow:auto}
+    .kbd{font-family:var(--mono); font-size:12px; background:#10162b; padding:2px 6px; border-radius:6px; border:1px solid #273158; color:#bcd1ff}
+    .badge{display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted); background:var(--panel)}
+    .list{display:grid; gap:10px}
+    .item{border:1px solid var(--border); border-radius:12px; padding:10px; background:var(--panel)}
+    .split{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+    @media (max-width: 880px){ .split{grid-template-columns:1fr} }
+    .footer{color:var(--muted); font-size:12px; text-align:center; padding:16px 6px}
+    .switch{display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none}
+    .switch input{appearance:none; width:42px; height:24px; border-radius:999px; border:1px solid var(--border); background:#2a2f49; position:relative; outline:none}
+    .switch input::after{content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; background:#9fb7ff; border-radius:50%; transition:.18s ease}
+    .switch input:checked{background:#9bd7be}
+    .switch input:checked::after{left:20px; background:#134436}
+    .timer{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .timer .clock{font-variant-numeric:tabular-nums; font-size:28px; font-weight:700; letter-spacing:.5px}
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{padding:6px 10px; border-radius:999px; border:1px solid var(--border); color:var(--muted); background:var(--panel)}
+    .help{color:var(--muted); font-size:12px}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>JoyceGPT</h1>
+          <div class="subtitle">Presentation‑first learning assistant with role‑based intelligence</div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="pill">Mode</span>
+        <select id="mode">
+          <option value="presentation" selected>Presentation</option>
+          <option value="tutor">Tutor</option>
+          <option value="builder">Builder</option>
+        </select>
+        <span class="pill">Style</span>
+        <select id="style">
+          <option value="concise">Concise</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="detailed">Detailed</option>
+        </select>
+        <span class="pill">Enhancement</span>
+        <select id="enhancement">
+          <option value="auto" selected>Auto</option>
+          <option value="manual">Manual</option>
+        </select>
+        <label class="switch" title="Consent to store preferences locally on this device">
+          <input id="memoryConsent" type="checkbox" />
+          <span>Memory consent</span>
+        </label>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="JoyceGPT sections">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="tab1" id="t1">Presentation</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab2" id="t2">Tutor</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab3" id="t3">Builder</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab4" id="t4">Knowledge Briefs</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab5" id="t5">Memory</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tab6" id="t6">Q&A + Timer</button>
+    </nav>
+
+    <section class="tabpanes">
+      <!-- TAB 1: PRESENTATION -->
+      <div class="tabpane active" id="tab1" role="tabpanel" aria-labelledby="t1">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">YC Interview pack</span>
+              <span class="badge">8‑min pitch + 12‑min Q&A</span>
+              <span class="badge">Slide‑ready Markdown</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="genDeckBtn">Generate Deck</button>
+              <button class="btn ghost" id="enhanceBtn" title="Polish spacing, bullet style, consistency">Enhance Draft</button>
+              <button class="btn" id="copyDeckBtn">Copy</button>
+              <button class="btn" id="downloadDeckBtn">Download</button>
+              <button class="btn warn" id="printDeckBtn">Print</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Pitch Inputs</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Startup name</label>
+                  <input type="text" id="in_name" placeholder="Acme AI" />
+                </div>
+                <div class="col">
+                  <label>One‑liner</label>
+                  <input type="text" id="in_oneliner" placeholder="We do X for Y so they can Z." />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>ICP</label>
+                  <input type="text" id="in_icp" placeholder="Who you serve (e.g., PMs at mid‑market SaaS)" />
+                </div>
+                <div class="col">
+                  <label>Users (paying/active)</label>
+                  <input type="text" id="in_users" placeholder="125 paying / 1,200 MAU" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Revenue (MRR/ARR) + m/m growth</label>
+                  <input type="text" id="in_revenue" placeholder="$28k MRR, growing 22% m/m" />
+                </div>
+                <div class="col">
+                  <label>Retention/cohorts</label>
+                  <input type="text" id="in_retention" placeholder="D30 42% | Logo churn 1.8%/mo" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Pricing & ARPU</label>
+                  <input type="text" id="in_pricing" placeholder="$49/$199 tiers | ARPU $126" />
+                </div>
+                <div class="col">
+                  <label>CAC / Payback or % organic</label>
+                  <input type="text" id="in_cac" placeholder="CAC $118 via self‑serve | 70% organic; payback 1.6 mo" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Why now (bullets)</label>
+                  <textarea id="in_whynow" placeholder="- New API access lowered costs
+- Compliance change forces switch
+- Our insight: X → Y"></textarea>
+                </div>
+                <div class="col">
+                  <label>Competitors</label>
+                  <input type="text" id="in_comp" placeholder="Incumbent A, Startup B; alt: spreadsheets" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Team bios</label>
+                  <textarea id="in_team" placeholder="- Alice (ex-Stripe, ML infra)
+- Bob (ex-Apple, growth)"> </textarea>
+                </div>
+                <div class="col">
+                  <label>Ask ($) & 90‑day milestones</label>
+                  <textarea id="in_ask" placeholder="- Ask: $500k
+- M1: Ship SOC2 + SAML
+- M2: 2 design partners live
+- M3: $60k MRR">@</textarea>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Demo path (60‑sec)</label>
+                  <input type="text" id="in_demo" placeholder="Signup → Import data → See value in 3 clicks" />
+                </div>
+                <div class="col">
+                  <label>Optional backup slides</label>
+                  <div class="chips">
+                    <label class="switch"><input type="checkbox" id="opt_backup_tech" checked /><span>Tech</span></label>
+                    <label class="switch"><input type="checkbox" id="opt_backup_comp" checked /><span>Competition</span></label>
+                    <label class="switch"><input type="checkbox" id="opt_backup_cohort" checked /><span>Cohorts</span></label>
+                    <label class="switch"><input type="checkbox" id="opt_backup_risk" checked /><span>Risks</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">Generated Deck (Markdown)</h3>
+              <pre class="output" id="deckOutput" aria-live="polite">Press “Generate Deck” to create your YC‑interview slide text here.</pre>
+              <div class="help">Tip: Copy into your slide tool or Glyde as “Detailed” style for the first draft; then iterate in “Balanced”.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TUTOR -->
+      <div class="tabpane" id="tab2" role="tabpanel" aria-labelledby="t2">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">Tutor Mode</span>
+              <span class="badge">Socratic prompts + instant feedback</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="genTutorBtn">Generate Session</button>
+              <button class="btn" id="copyTutorBtn">Copy</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Session Setup</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Topic</label>
+                  <input type="text" id="tu_topic" placeholder="Hypothesis testing" />
+                </div>
+                <div class="col">
+                  <label>Level</label>
+                  <select id="tu_level">
+                    <option>Beginner</option>
+                    <option selected>Intermediate</option>
+                    <option>Advanced</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Timebox (minutes)</label>
+                  <input type="number" id="tu_time" value="20" min="5" max="120" />
+                </div>
+                <div class="col">
+                  <label>Focus</label>
+                  <input type="text" id="tu_focus" placeholder="Interpretation, pitfalls, practice" />
+                </div>
+              </div>
+              <label>Custom constraints <small>(e.g., no equations, real‑world examples)</small></label>
+              <input type="text" id="tu_constraints" placeholder="No heavy math; 3 concrete examples" />
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">Tutor Plan</h3>
+              <pre class="output" id="tutorOutput">Press “Generate Session” to create a tailored tutor plan.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BUILDER -->
+      <div class="tabpane" id="tab3" role="tabpanel" aria-labelledby="t3">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">Builder Mode</span>
+              <span class="badge">Docs · Study plans · Checklists</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="genBuilderBtn">Build</button>
+              <button class="btn" id="copyBuilderBtn">Copy</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Artifact</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Type</label>
+                  <select id="bd_type">
+                    <option value="study">Study Plan</option>
+                    <option value="prd" selected>PRD</option>
+                    <option value="curriculum">Curriculum</option>
+                    <option value="checklist">Checklist</option>
+                    <option value="brief">One‑Pager</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label>Audience</label>
+                  <input type="text" id="bd_aud" placeholder="YC partners / PMs / Engineers" />
+                </div>
+              </div>
+              <label>Goal</label>
+              <input type="text" id="bd_goal" placeholder="Align stakeholders; de‑risk core assumptions" />
+              <label>Key inputs</label>
+              <textarea id="bd_inputs" placeholder="- Context
+- Constraints
+- Success metrics"></textarea>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">Generated Artifact</h3>
+              <pre class="output" id="builderOutput">Choose a type and press “Build”.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: KNOWLEDGE BRIEFS -->
+      <div class="tabpane" id="tab4" role="tabpanel" aria-labelledby="t4">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">Post‑Training Specialization</span>
+              <span class="badge">200–400 word Knowledge Briefs</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="buildBriefBtn">Build Brief</button>
+              <button class="btn" id="saveBriefBtn">Save</button>
+              <button class="btn ghost" id="clearBriefBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Source Material</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Domain tag</label>
+                  <input type="text" id="kb_domain" placeholder="e.g., YC Interviewing, Vector Search" />
+                </div>
+                <div class="col">
+                  <label>Title</label>
+                  <input type="text" id="kb_title" placeholder="Primer title or brief name" />
+                </div>
+              </div>
+              <label>Paste text</label>
+              <textarea id="kb_source" placeholder="Paste notes, SOPs, or docs here..."></textarea>
+              <small class="help">Processing is local and heuristic. No background processing occurs between turns.</small>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">Draft Brief</h3>
+              <pre class="output" id="kb_output">Press “Build Brief” to generate a concise knowledge brief and glossary.</pre>
+              <h3>Saved Briefs</h3>
+              <div class="list" id="kb_list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: MEMORY -->
+      <div class="tabpane" id="tab5" role="tabpanel" aria-labelledby="t5">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">Memory Bank</span>
+              <span class="badge" id="memCount">0 memories</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="saveMemBtn">Save</button>
+              <button class="btn ghost" id="recallMemBtn">Recall</button>
+              <button class="btn danger" id="clearMemBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Profile</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Name / Pronouns</label>
+                  <input type="text" id="m_name" placeholder="Alex (they/them)" />
+                </div>
+                <div class="col">
+                  <label>Role</label>
+                  <input type="text" id="m_role" placeholder="Founder / PM / Student" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Timezone</label>
+                  <input type="text" id="m_tz" placeholder="PST / UTC+2" />
+                </div>
+                <div class="col">
+                  <label>Language</label>
+                  <input type="text" id="m_lang" placeholder="English" />
+                </div>
+              </div>
+              <h3>Preferences</h3>
+              <div class="row">
+                <div class="col">
+                  <label>Tone / Formatting</label>
+                  <input type="text" id="m_tone" placeholder="Crisp, direct; bullets over prose" />
+                </div>
+                <div class="col">
+                  <label>Depth / Examples</label>
+                  <input type="text" id="m_depth" placeholder="Balanced; 2 examples per concept" />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Slide style</label>
+                  <input type="text" id="m_slide" placeholder="Scannable; 5–7 bullets; big numbers" />
+                </div>
+                <div class="col">
+                  <label>Active projects</label>
+                  <input type="text" id="m_projects" placeholder="YC app; fundraising; onboarding" />
+                </div>
+              </div>
+              <label>Company/Product context</label>
+              <textarea id="m_ctx" placeholder="Company, product, stack, datasets, syllabus"></textarea>
+              <label>Long‑term goals</label>
+              <textarea id="m_goals" placeholder="What success looks like in 6–12 months"></textarea>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">Knowledge Anchors & Artifacts</h3>
+              <label>Anchors (from docs)</label>
+              <textarea id="m_anchors" placeholder="- Source name: 1‑line summary
+- Source name: 1‑line summary"></textarea>
+              <label>Glossary / Definitions</label>
+              <textarea id="m_glossary" placeholder="- Term: definition
+- KPI: definition"></textarea>
+              <label>Templates / Checklists to reuse</label>
+              <textarea id="m_artifacts" placeholder="- YC pitch outline v1
+- Hiring scorecard v2"></textarea>
+              <div class="panel">
+                <h3 style="margin-top:0">Recall</h3>
+                <pre class="output" id="mem_output">Press “Recall” to surface top relevant memories.</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: Q&A + TIMER -->
+      <div class="tabpane" id="tab6" role="tabpanel" aria-labelledby="t6">
+        <div class="panel grid">
+          <div class="row" style="align-items:center; justify-content:space-between">
+            <div class="chips">
+              <span class="badge">YC Q&A Prep</span>
+              <span class="badge">Live timers</span>
+            </div>
+            <div class="chips">
+              <button class="btn ok" id="copyQnABtn">Copy Cheat Sheet</button>
+              <button class="btn ghost" id="downloadQnABtn">Download</button>
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="panel">
+              <h3 style="margin-top:0">Timers</h3>
+              <div class="timer">
+                <div>
+                  <div>Pitch</div>
+                  <div class="clock" id="clkPitch">08:00</div>
+                </div>
+                <div>
+                  <div>Q&A</div>
+                  <div class="clock" id="clkQA">12:00</div>
+                </div>
+              </div>
+              <div class="chips" style="margin-top:8px">
+                <button class="btn" id="startPitch">Start Pitch</button>
+                <button class="btn ghost" id="pausePitch">Pause</button>
+                <button class="btn warn" id="resetPitch">Reset</button>
+                <span class="pill">Auto start Q&A after pitch</span>
+                <label class="switch"><input type="checkbox" id="autoQA" checked /><span>Auto</span></label>
+              </div>
+              <small class="help">Tip: timers vibrate on supported devices at T‑60s and T‑0.</small>
+            </div>
+
+            <div class="panel">
+              <h3 style="margin-top:0">YC Q&A Hotlist</h3>
+              <div class="row">
+                <div class="col">
+                  <label>What do you make? For whom?</label>
+                  <input type="text" id="q1" placeholder="We make X for Y to do Z (quantified outcome)." />
+                </div>
+                <div class="col">
+                  <label>Why now?</label>
+                  <input type="text" id="q2" placeholder="Shift → capability; incumbents stuck due to inertia." />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>How big can this get?</label>
+                  <input type="text" id="q3" placeholder="Beachhead $ + # accounts; expansion to adjacent → $ TAM." />
+                </div>
+                <div class="col">
+                  <label>Traction?</label>
+                  <input type="text" id="q4" placeholder="Users, $ MRR/ARR, x% m/m, retention." />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Competitors and your edge?</label>
+                  <input type="text" id="q5" placeholder="Direct A,B; indirect C; we win on 1–2 concrete edges." />
+                </div>
+                <div class="col">
+                  <label>Unit economics?</label>
+                  <input type="text" id="q6" placeholder="ARPU $, margin %, CAC $/organic %, payback N mo." />
+                </div>
+              </div>
+              <div class="row">
+                <div class="col">
+                  <label>Biggest risk and plan to de‑risk?</label>
+                  <input type="text" id="q7" placeholder="Risk; milestone/experiment; timeline." />
+                </div>
+                <div class="col">
+                  <label>Team fit?</label>
+                  <input type="text" id="q8" placeholder="Past wins; domain insight; why you ship fast." />
+                </div>
+              </div>
+              <label>If we gave you $500k tomorrow?</label>
+              <input type="text" id="q9" placeholder="Hire roles; ship features; hit metrics by date." />
+              <label>Cheat Sheet (auto‑compiled)</label>
+              <pre class="output" id="qa_output">Fill the answers above; cheat sheet compiles here.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Safety & transparency: No real self‑awareness or background processing between turns; memory persists only if you consent and is stored locally in your browser. Cite sources you provide. When uncertain, propose verification steps.
+    </div>
+  </div>
+
+  <script>
+    // Utilities
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const ls = {
+      get: (k, d) => {
+        try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; }
+      },
+      set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+      del: (k) => localStorage.removeItem(k)
+    };
+    const nowISO = () => new Date().toISOString().slice(0,10);
+
+    // Tabs
+    $$('.tab').forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        $$('.tab').forEach(t=>t.setAttribute('aria-selected', t===tab ? 'true':'false'));
+        $$('.tabpane').forEach(p=>p.classList.remove('active'));
+        $('#'+tab.getAttribute('aria-controls')).classList.add('active');
+      });
+    });
+
+    // Global controls persistence
+    const GLOBAL_KEY = 'joyce_global';
+    function saveGlobal(){
+      persistCheck();
+      const obj = {
+        mode: $('#mode').value,
+        style: $('#style').value,
+        enhancement: $('#enhancement').value,
+        consent: $('#memoryConsent').checked
+      };
+      if(obj.consent) ls.set(GLOBAL_KEY, obj);
+    }
+    function loadGlobal(){
+      const obj = ls.get(GLOBAL_KEY, null);
+      if(!obj) return;
+      $('#mode').value = obj.mode;
+      $('#style').value = obj.style;
+      $('#enhancement').value = obj.enhancement;
+      $('#memoryConsent').checked = obj.consent;
+    }
+    ['#mode','#style','#enhancement','#memoryConsent'].forEach(sel=>{
+      $(sel).addEventListener('change', saveGlobal);
+    });
+
+    // Memory consent gate
+    function persistCheck(){
+      const consent = $('#memoryConsent').checked;
+      document.querySelectorAll('[data-persist]').forEach(el=>{
+        el.disabled = !consent;
+        el.title = consent ? '' : 'Enable Memory consent to save locally';
+      });
+      if(!consent){
+        // Do not clear automatically; user controls clearing.
+        return;
+      }
+    }
+
+    // ---------- TAB 1: PRESENTATION ----------
+    const DECK_KEY = 'joyce_deck_inputs';
+    function getDeckInputs(){
+      const inputs = {
+        name: $('#in_name').value.trim(),
+        oneliner: $('#in_oneliner').value.trim(),
+        icp: $('#in_icp').value.trim(),
+        users: $('#in_users').value.trim(),
+        revenue: $('#in_revenue').value.trim(),
+        retention: $('#in_retention').value.trim(),
+        pricing: $('#in_pricing').value.trim(),
+        cac: $('#in_cac').value.trim(),
+        whynow: $('#in_whynow').value.trim(),
+        comp: $('#in_comp').value.trim(),
+        team: $('#in_team').value.trim(),
+        ask: $('#in_ask').value.trim(),
+        demo: $('#in_demo').value.trim(),
+        backup: {
+          tech: $('#opt_backup_tech').checked,
+          comp: $('#opt_backup_comp').checked,
+          cohort: $('#opt_backup_cohort').checked,
+          risk: $('#opt_backup_risk').checked,
+        },
+        style: $('#style').value
+      };
+      return inputs;
+    }
+    function saveDeckInputs(){
+      if(!$('#memoryConsent').checked) return;
+      ls.set(DECK_KEY, getDeckInputs());
+    }
+    function loadDeckInputs(){
+      const d = ls.get(DECK_KEY, null);
+      if(!d) return;
+      $('#in_name').value = d.name || '';
+      $('#in_oneliner').value = d.oneliner || '';
+      $('#in_icp').value = d.icp || '';
+      $('#in_users').value = d.users || '';
+      $('#in_revenue').value = d.revenue || '';
+      $('#in_retention').value = d.retention || '';
+      $('#in_pricing').value = d.pricing || '';
+      $('#in_cac').value = d.cac || '';
+      $('#in_whynow').value = d.whynow || '';
+      $('#in_comp').value = d.comp || '';
+      $('#in_team').value = d.team || '';
+      $('#in_ask').value = d.ask || '';
+      $('#in_demo').value = d.demo || '';
+      $('#opt_backup_tech').checked = d.backup?.tech ?? true;
+      $('#opt_backup_comp').checked = d.backup?.comp ?? true;
+      $('#opt_backup_cohort').checked = d.backup?.cohort ?? true;
+      $('#opt_backup_risk').checked = d.backup?.risk ?? true;
+    }
+    $$('#tab1 input, #tab1 textarea').forEach(el=>el.addEventListener('input', saveDeckInputs));
+    $$('#tab1 input[type="checkbox"]').forEach(el=>el.addEventListener('change', saveDeckInputs));
+
+    function mdEscape(s){ return s.replace(/[<>]/g, m => ({'<':'&lt;','>':'&gt;'}[m])); }
+    function bulletsFromText(t){
+      return t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`- ${x}`).join('\n');
+    }
+
+    function generateDeck(){
+      const d = getDeckInputs();
+      const name = d.name || 'Startup Name';
+      const style = d.style || 'balanced';
+      const includeDetail = style === 'detailed';
+      const concise = style === 'concise';
+
+      const backupSlides = [];
+      if(d.backup.tech) backupSlides.push('Tech snapshot');
+      if(d.backup.comp) backupSlides.push('Competition');
+      if(d.backup.cohort) backupSlides.push('Cohorts/Retention');
+      if(d.backup.risk) backupSlides.push('Risks & mitigations');
+
+      const whyNowBullets = d.whynow ? bulletsFromText(d.whynow) : '- [Insert timing shift]\n- [Insert non‑obvious insight]';
+      const teamBullets = d.team ? bulletsFromText(d.team) : '- [Founder 1]\n- [Founder 2]';
+      const askBullets  = d.ask  ? bulletsFromText(d.ask)  : '- Ask: [$]\n- M1: [milestone]\n- M2: [milestone]\n- M3: [milestone]';
+
+      const deck = `Title
+- YC Interview: ${mdEscape(name)}
+- Subtitle: ${mdEscape(d.oneliner || '[1‑line what you do]')}
+- Presenter(s): [Name(s), role(s)]
+
+Audience
+- Y Combinator partners (application interview stage)
+
+Goal
+- Convince partners you’re solving a valuable problem, growing fast, and you’re a team that ships.
+
+Duration
+- Total: 20 minutes (8‑minute pitch, 12‑minute Q&A)
+
+Outline
+1) One‑liner
+2) Pain & current alternatives
+3) Product (60‑sec live demo)
+4) Why now
+5) Market & ICP
+6) Traction & growth
+7) Business model & unit economics
+8) Go‑to‑market
+9) Team & unfair advantage
+10) The ask & 90‑day milestones
+Backup: ${backupSlides.length? backupSlides.join(', '): '—'}
+
+Slide 1 — One‑liner
+- What: ${mdEscape(d.oneliner || '[Product] does [job] for [ICP]')}
+- Outcome: ${mdEscape(d.retention || '[quantified benefit]')}
+- Status: ${mdEscape(d.users || '[users]')} | ${mdEscape(d.revenue || '[$ MRR/ARR]')}
+${includeDetail ? 'Speaker notes: State the what, for whom, and quantified outcome in one breath.' : ''}
+
+Slide 2 — Pain & current alternatives
+- Pain: [who hurts + frequency + cost]
+- Today they use: ${mdEscape(d.comp || '[excel/manual/legacy/competitor]')}
+- Gap: [missing capability or speed]
+${includeDetail ? 'Speaker notes: Tell a 1‑sentence customer story with numbers.' : ''}
+
+Slide 3 — Product (60‑sec demo)
+- Core loop: [input] → [process] → [value]
+- Demo path: ${mdEscape(d.demo || '[screen 1 → 2 → result]')}
+- Proof: [activation %, time‑to‑value, NPS]
+${includeDetail ? 'Speaker notes: Show value in ≤60 seconds; name the “aha” moment.' : ''}
+
+Slide 4 — Why now
+${whyNowBullets}
+${includeDetail ? 'Speaker notes: Link the timing shift to your advantage.' : ''}
+
+Slide 5 — Market & ICP
+- ICP: ${mdEscape(d.icp || '[title/company size/vertical]')}
+- Beachhead TAM: [$] across [#] accounts
+- Expansion: [land → expand paths]
+${includeDetail ? 'Speaker notes: Beachhead first, then adjacent expansions.' : ''}
+
+Slide 6 — Traction & growth
+- Users: ${mdEscape(d.users || '[#]')}
+- Revenue: ${mdEscape(d.revenue || '[$ MRR/ARR]')}
+- Retention/Engagement: ${mdEscape(d.retention || '[cohort metric]')}
+- Efficiency: ${mdEscape(d.cac || '[CAC/payback or % organic]')}
+${includeDetail ? 'Speaker notes: Lead with growth rate and proof of retention.' : ''}
+
+Slide 7 — Business model & unit economics
+- Pricing: ${mdEscape(d.pricing || '[model + ARPU]')}
+- Gross margin: [%] | COGS: [drivers]
+- LTV/CAC: [x] | Expansion: [NRR %]
+${includeDetail ? 'Speaker notes: State current margins and the path to scale margins.' : ''}
+
+Slide 8 — Go‑to‑market
+- Channels: [SEO/PLG/BDR/partnerships]
+- Sales cycle: [days] | Decision‑maker: [role]
+- Repeatable motion: [activation → conversion → expansion]
+${includeDetail ? 'Speaker notes: Describe the repeatable motion in 1–2 lines.' : ''}
+
+Slide 9 — Team & unfair advantage
+${teamBullets}
+- Unique asset: [data/IP/distribution/community]
+- Shipping cadence: [releases/week] (e.g., 3/wk)
+${includeDetail ? 'Speaker notes: Why this team wins; show shipping cadence.' : ''}
+
+Slide 10 — The ask & 90‑day milestones
+${askBullets}
+${includeDetail ? 'Speaker notes: Tie each milestone to a de‑risked assumption.' : ''}
+
+Interaction points
+- Offer: “Prefer core path demo or power‑user flow?”
+- Show live metric: [dashboard KPI] if possible
+- Quick fork: “Want depth on traction, unit economics, or tech?”
+
+Run‑of‑show (8‑minute talk track)
+- 0:00–0:30 One‑liner
+- 0:30–1:30 Pain/alternatives
+- 1:30–2:30 Demo
+- 2:30–3:00 Why now
+- 3:00–3:45 Market/ICP
+- 3:45–4:45 Traction
+- 4:45–5:30 Business model
+- 5:30–6:15 GTM
+- 6:15–7:00 Team
+- 7:00–8:00 Ask + milestones → Q&A
+
+Q&A hotlist
+- What do you make? For whom? ${mdEscape(d.oneliner || 'We make [product] for [ICP] to [job], delivering [quantified outcome].')}
+- Why now? ${mdEscape(d.whynow.split('\n')[0] || 'Because [shift], enabling [capability]; incumbents stuck due to [inertia].')}
+- How big can this get? Beachhead [$] across [#] accounts; expansion to [adjacent] → [$ TAM].
+- Traction? ${mdEscape((d.users||'[#]') + ' | ' + (d.revenue||'[$]') + ' | ' + (d.retention||'[retention]'))}
+- Unit economics? ${mdEscape(d.pricing || 'ARPU [$]')}; ${mdEscape(d.cac || 'CAC [$ or mostly organic], payback [N] months')}
+- Biggest risk? Today it’s [risk]. We’re de‑risking via [experiment] by [date].`;
+
+      $('#deckOutput').textContent = deck;
+      if($('#enhancement').value === 'auto') enhanceDeck();
+    }
+
+    function enhanceDeck(){
+      // Simple polish: trim whitespace, normalize bullets, ensure max 2 blank lines
+      let t = $('#deckOutput').textContent;
+      t = t.replace(/\r/g,'')
+           .replace(/[ \t]+$/gm,'')
+           .replace(/\n{3,}/g,'\n\n')
+           .replace(/^\s*-\s*/gm,'- ')
+           .replace(/[–—]/g,'–');
+      $('#deckOutput').textContent = t;
+    }
+
+    $('#genDeckBtn').addEventListener('click', generateDeck);
+    $('#enhanceBtn').addEventListener('click', enhanceDeck);
+    $('#copyDeckBtn').addEventListener('click', ()=>copyText($('#deckOutput').textContent, 'Deck copied'));
+    $('#downloadDeckBtn').addEventListener('click', ()=>download('JoyceGPT_YC_Deck.md', $('#deckOutput').textContent));
+    $('#printDeckBtn').addEventListener('click', ()=>window.print());
+
+    // ---------- TAB 2: TUTOR ----------
+    function generateTutor(){
+      const topic = $('#tu_topic').value.trim() || 'Your topic';
+      const level = $('#tu_level').value;
+      const time = $('#tu_time').value || 20;
+      const focus = $('#tu_focus').value.trim() || 'Core concepts + practice';
+      const constraints = $('#tu_constraints').value.trim();
+
+      const checks = [
+        'Purpose alignment',
+        'Accuracy & clarity',
+        'Audience fit',
+        'Completeness',
+        'Next steps'
+      ].map(x=>`- [ ] ${x}`).join('\n');
+
+      const tutor = `Tutor Session — ${topic} (${level}, ${time} min)
+
+Objective
+- Build intuition and solve 2–3 practice problems focused on: ${focus}.
+
+Plan (timeboxed)
+- 0–3: Warm‑up question (activate prior knowledge)
+- 3–10: Mini‑lesson (core ideas, pitfalls)
+- 10–18: Practice (2–3 problems, immediate feedback)
+- 18–${time}: Wrap‑up (summary + next steps)
+
+Socratic prompts
+- What is the goal of ${topic}? How do we know we achieved it?
+- Where do beginners usually get this wrong?
+- If constraint changes (${constraints || 'e.g., sample size halves'}), what breaks first?
+
+Practice problems
+1) [Problem 1 tailored to ${topic}]
+   - Expected approach: [steps]
+   - Self‑check: [unit/assumption]
+2) [Problem 2]
+   - Expected approach: [steps]
+3) [Stretch] [Problem 3]
+   - Expected approach: [steps]
+
+Pitfalls
+- [Common mistake #1]
+- [Common mistake #2]
+- [Overfitting to examples]
+
+Quick reference
+- Definitions: [term → 1‑liner]
+- Heuristics: [X if Y; else Z]
+- Sanity checks: [range/units/scale]
+
+Self‑reflective checklist
+${checks}
+
+Next steps
+- Try 3 problems from a different domain.
+- Teach back in 3 bullets to a peer.
+- Log 1 takeaway and 1 confusion to revisit.`;
+
+      $('#tutorOutput').textContent = tutor;
+    }
+    $('#genTutorBtn').addEventListener('click', generateTutor);
+    $('#copyTutorBtn').addEventListener('click', ()=>copyText($('#tutorOutput').textContent, 'Tutor plan copied'));
+
+    // ---------- TAB 3: BUILDER ----------
+    function generateBuilder(){
+      const type = $('#bd_type').value;
+      const aud = $('#bd_aud').value.trim() || 'General audience';
+      const goal = $('#bd_goal').value.trim() || 'Clarify and de‑risk';
+      const inputs = $('#bd_inputs').value.trim();
+
+      let out = '';
+      if(type==='prd'){
+        out = `PRD — ${goal}
+
+Audience
+- ${aud}
+
+Background
+${inputs || '- Context: ...\n- Problem: ...\n- Constraints: ...'}
+
+Problem statement
+- Users: [who]
+- Pain: [what + frequency + cost]
+- Why now: [timing shift]
+
+Goals & non‑goals
+- Goals: [G1, G2, G3]
+- Non‑goals: [NG1, NG2]
+
+User stories
+- As a [role], I want [capability], so that [value].
+
+Requirements
+- Must: [...]
+- Should: [...]
+- Won’t: [...]
+
+Success metrics
+- Activation %, Time‑to‑value, Retention, NPS
+
+Risks & mitigations
+- Risk: [...] → Mitigation: [...]
+
+Milestones
+- M1: [scope, owner, date]
+- M2: [scope, owner, date]
+- M3: [scope, owner, date]`;
+      } else if(type==='study'){
+        out = `Study Plan — ${goal}
+
+Audience
+- ${aud}
+
+Scope
+${inputs || '- Topics: ...\n- Depth: ...'}
+
+Schedule (weeks)
+- W1: Foundations
+- W2: Practice + feedback
+- W3: Project
+- W4: Review + assessment
+
+Resources
+- Primary: [...]
+- Practice sets: [...]
+- Reference: [...]
+
+Assessment
+- Quizzes, project rubric, retro`;
+
+      } else if(type==='curriculum'){
+        out = `Curriculum Outline — ${goal}
+
+Audience
+- ${aud}
+
+Modules
+1) Fundamentals — [objectives]
+2) Tools — [objectives]
+3) Application Project — [objectives]
+4) Review — [objectives]
+
+Assessments
+- Checkpoints, peer review, final demo
+
+Logistics
+- Cadence, materials, support`;
+      } else if(type==='checklist'){
+        out = `Checklist — ${goal}
+
+Audience
+- ${aud}
+
+Pre‑flight
+- [ ] Define success
+- [ ] Collect constraints
+- [ ] Align stakeholders
+
+Execution
+- [ ] Build MVP
+- [ ] Test with 5 users
+- [ ] Ship improvements
+
+Post
+- [ ] Report metrics
+- [ ] Write retro
+- [ ] Plan next iteration`;
+      } else if(type==='brief'){
+        out = `One‑Pager — ${goal}
+
+Audience
+- ${aud}
+
+The gist
+- [What we’re doing in 1 line]
+
+Why now
+- [Timing shift]
+
+Proof
+- [Metric / customer]
+
+Next steps
+- [Decision / owner / date]`;
+      }
+      $('#builderOutput').textContent = out;
+    }
+    $('#genBuilderBtn').addEventListener('click', generateBuilder);
+    $('#copyBuilderBtn').addEventListener('click', ()=>copyText($('#builderOutput').textContent, 'Artifact copied'));
+
+    // ---------- TAB 4: KNOWLEDGE BRIEFS ----------
+    const BRIEFS_KEY = 'joyce_briefs';
+    function heuristicBrief(text, domain, title){
+      const lines = text.split('\n').map(x=>x.trim()).filter(Boolean);
+      const sentences = text.split(/(?<=[.!?])\s+/).filter(x=>x.trim().length>0);
+      const take = (arr,n)=>arr.slice(0, Math.min(n, arr.length));
+      const topLines = take(lines, 8);
+      const topSents = take(sentences, 6);
+      const body = (topSents.length>3 ? topSents : topLines).join(' ');
+      const words = body.split(/\s+/).length;
+      const trimmed = words > 160 ? body.split(/\s+/).slice(0,160).join(' ') + '…' : body;
+
+      // crude glossary: pick colon lines or capitalized terms
+      const glossary = lines
+        .filter(l=>l.includes(':'))
+        .slice(0,8)
+        .map(l=>'- ' + l)
+        .join('\n') || '- Term: definition\n- KPI: definition';
+
+      return `Knowledge Brief — ${title || 'Untitled'} (${domain || 'General'}) — ${nowISO()}
+
+Key concepts
+${topLines.slice(0,5).map(l=>'- ' + l.replace(/^[-*]\s*/,'')).join('\n') || '- [Concept 1]\n- [Concept 2]'}
+
+Summary (concise)
+${trimmed}
+
+Workflows
+- [Trigger] → [Action] → [Outcome]
+- [Input] → [Process] → [Value]
+
+Pitfalls
+- [Common pitfall 1]
+- [Common pitfall 2]
+
+Canonical sources
+- [Source or doc name provided by user]
+
+Glossary
+${glossary}`;
+    }
+
+    function renderBriefList(){
+      const list = ls.get(BRIEFS_KEY, []);
+      const wrap = $('#kb_list');
+      wrap.innerHTML = '';
+      if(!list.length){
+        wrap.innerHTML = '<div class="help">No saved briefs yet.</div>';
+        return;
+      }
+      list.forEach((b, idx)=>{
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `<strong>${escapeHtml(b.title || 'Untitled')}</strong> <span class="help">(${escapeHtml(b.domain || 'General')} · ${b.date})</span>
+        <div class="chips" style="margin-top:8px">
+          <button class="btn" data-view="${idx}">View</button>
+          <button class="btn ghost" data-copy="${idx}">Copy</button>
+          <button class="btn danger" data-del="${idx}">Delete</button>
+        </div>`;
+        wrap.appendChild(div);
+      });
+      wrap.querySelectorAll('[data-view]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const i = +e.currentTarget.getAttribute('data-view');
+          $('#kb_output').textContent = ls.get(BRIEFS_KEY, [])[i].content;
+        });
+      });
+      wrap.querySelectorAll('[data-copy]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const i = +e.currentTarget.getAttribute('data-copy');
+          copyText(ls.get(BRIEFS_KEY, [])[i].content, 'Brief copied');
+        });
+      });
+      wrap.querySelectorAll('[data-del]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const i = +e.currentTarget.getAttribute('data-del');
+          const arr = ls.get(BRIEFS_KEY, []);
+          arr.splice(i,1);
+          ls.set(BRIEFS_KEY, arr);
+          renderBriefList();
+        });
+      });
+    }
+    function escapeHtml(s){ return s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    $('#buildBriefBtn').addEventListener('click', ()=>{
+      const content = heuristicBrief($('#kb_source').value, $('#kb_domain').value, $('#kb_title').value);
+      $('#kb_output').textContent = content;
+    });
+    $('#saveBriefBtn').addEventListener('click', ()=>{
+      if(!$('#memoryConsent').checked){ alert('Enable Memory consent to save locally.'); return; }
+      const content = $('#kb_output').textContent.trim();
+      if(!content){ alert('Nothing to save. Press “Build Brief” first.'); return; }
+      const item = {
+        domain: $('#kb_domain').value.trim() || 'General',
+        title: $('#kb_title').value.trim() || 'Untitled',
+        date: nowISO(),
+        content
+      };
+      const arr = ls.get(BRIEFS_KEY, []);
+      arr.unshift(item);
+      ls.set(BRIEFS_KEY, arr);
+      renderBriefList();
+    });
+    $('#clearBriefBtn').addEventListener('click', ()=>{
+      $('#kb_source').value = '';
+      $('#kb_title').value = '';
+      $('#kb_domain').value = '';
+      $('#kb_output').textContent = 'Cleared. Paste new text and Build.';
+    });
+
+    // ---------- TAB 5: MEMORY ----------
+    const MEM_KEY = 'joyce_memories';
+    function getMem(){
+      return {
+        profile: {
+          name: $('#m_name').value,
+          role: $('#m_role').value,
+          tz: $('#m_tz').value,
+          lang: $('#m_lang').value,
+        },
+        prefs: {
+          tone: $('#m_tone').value,
+          depth: $('#m_depth').value,
+          slide: $('#m_slide').value,
+          projects: $('#m_projects').value
+        },
+        context: $('#m_ctx').value,
+        goals: $('#m_goals').value,
+        anchors: $('#m_anchors').value,
+        glossary: $('#m_glossary').value,
+        artifacts: $('#m_artifacts').value
+      };
+    }
+    function setMem(m){
+      $('#m_name').value = m?.profile?.name || '';
+      $('#m_role').value = m?.profile?.role || '';
+      $('#m_tz').value = m?.profile?.tz || '';
+      $('#m_lang').value = m?.profile?.lang || '';
+      $('#m_tone').value = m?.prefs?.tone || '';
+      $('#m_depth').value = m?.prefs?.depth || '';
+      $('#m_slide').value = m?.prefs?.slide || '';
+      $('#m_projects').value = m?.prefs?.projects || '';
+      $('#m_ctx').value = m?.context || '';
+      $('#m_goals').value = m?.goals || '';
+      $('#m_anchors').value = m?.anchors || '';
+      $('#m_glossary').value = m?.glossary || '';
+      $('#m_artifacts').value = m?.artifacts || '';
+    }
+    function saveMem(){
+      if(!$('#memoryConsent').checked){ alert('Enable Memory consent to save locally.'); return; }
+      ls.set(MEM_KEY, getMem());
+      updateMemCount();
+      toast('Memories saved');
+    }
+    function recallMem(){
+      const m = ls.get(MEM_KEY, null);
+      if(!m){ $('#mem_output').textContent = 'No memories saved yet.'; return; }
+      const out = `Top memories for current task
+
+Profile
+- ${m.profile?.name || '—'} (${m.profile?.role || '—'}) — ${m.profile?.tz || ''} · ${m.profile?.lang || ''}
+
+Preferences
+- Tone/formatting: ${m.prefs?.tone || '—'}
+- Depth/examples: ${m.prefs?.depth || '—'}
+- Slide style: ${m.prefs?.slide || '—'}
+
+Active projects
+- ${m.prefs?.projects || '—'}
+
+Context (company/product/stack)
+${(m.context || '—')}
+
+Long‑term goals
+${(m.goals || '—')}
+
+Anchors
+${(m.anchors || '—')}
+
+Glossary
+${(m.glossary || '—')}
+
+Artifacts
+${(m.artifacts || '—')}`;
+      $('#mem_output').textContent = out;
+    }
+    function clearMem(){
+      if(confirm('Clear all saved memories? This only affects this browser.')) {
+        ls.del(MEM_KEY);
+        setMem(null);
+        updateMemCount();
+        $('#mem_output').textContent = 'Cleared.';
+      }
+    }
+    function updateMemCount(){
+      const m = ls.get(MEM_KEY, null);
+      const count = m ? Object.values(m).filter(v=>String(v||'').trim().length>0).length : 0;
+      $('#memCount').textContent = `${count} memories`;
+    }
+    $('#saveMemBtn').addEventListener('click', saveMem);
+    $('#recallMemBtn').addEventListener('click', recallMem);
+    $('#clearMemBtn').addEventListener('click', clearMem);
+
+    // ---------- TAB 6: Q&A + TIMER ----------
+    const QA_KEY = 'joyce_qna';
+    function compileQA(){
+      const q = {
+        q1: $('#q1').value, q2: $('#q2').value, q3: $('#q3').value, q4: $('#q4').value,
+        q5: $('#q5').value, q6: $('#q6').value, q7: $('#q7').value, q8: $('#q8').value, q9: $('#q9').value
+      };
+      const out = `YC Q&A Cheat Sheet — ${nowISO()}
+
+What do you make? For whom?
+- ${q.q1 || '[answer]'}
+
+Why now?
+- ${q.q2 || '[answer]'}
+
+How big can this get?
+- ${q.q3 || '[answer]'}
+
+Traction
+- ${q.q4 || '[answer]'}
+
+Competitors & your edge
+- ${q.q5 || '[answer]'}
+
+Unit economics
+- ${q.q6 || '[answer]'}
+
+Biggest risk & plan to de‑risk
+- ${q.q7 || '[answer]'}
+
+Team fit
+- ${q.q8 || '[answer]'}
+
+If we gave you $500k tomorrow?
+- ${q.q9 || '[answer]'}`;
+      $('#qa_output').textContent = out;
+      return { q, out };
+    }
+    $$('#tab6 input').forEach(el=>{
+      el.addEventListener('input', ()=>{
+        const { q } = compileQA();
+        if($('#memoryConsent').checked) ls.set(QA_KEY, q);
+      });
+    });
+    $('#copyQnABtn').addEventListener('click', ()=>copyText($('#qa_output').textContent, 'Q&A copied'));
+    $('#downloadQnABtn').addEventListener('click', ()=>download('JoyceGPT_YC_QA.md', $('#qa_output').textContent));
+
+    function loadQA(){
+      const q = ls.get(QA_KEY, null);
+      if(!q) { compileQA(); return; }
+      Object.entries(q).forEach(([k,v])=>{ $('#'+k).value = v || ''; });
+      compileQA();
+    }
+
+    // Timers
+    function Timer(el, seconds, onDone, onTick){
+      let t = seconds, id = null, running=false;
+      function render(){
+        const m = String(Math.floor(t/60)).padStart(2,'0');
+        const s = String(t%60).padStart(2,'0');
+        el.textContent = `${m}:${s}`;
+        onTick && onTick(t);
+      }
+      function tick(){
+        if(t<=0){ stop(); onDone && onDone(); return; }
+        t--; render();
+        if(t===60 && 'vibrate' in navigator) navigator.vibrate([120,80,120]);
+      }
+      function start(){ if(running) return; running=true; id=setInterval(tick,1000); }
+      function pause(){ running=false; clearInterval(id); }
+      function reset(sec=seconds){ pause(); t=sec; render(); }
+      function stop(){ running=false; clearInterval(id); if('vibrate' in navigator) navigator.vibrate([200,200,200]); }
+      render();
+      return { start, pause, reset, running:()=>running, set:(sec)=>{t=sec; render();} };
+    }
+
+    const pitchTimer = Timer($('#clkPitch'), 8*60, ()=>{
+      toast('Pitch time ended. Q&A starting...');
+      if($('#autoQA').checked) qaTimer.start();
+    }, t=>{
+      $('#clkPitch').style.color = t<=60 ? 'var(--warn)' : 'var(--fg)';
+    });
+    const qaTimer = Timer($('#clkQA'), 12*60, ()=>toast('Q&A time ended.'), t=>{
+      $('#clkQA').style.color = t<=60 ? 'var(--warn)' : 'var(--fg)';
+    });
+
+    $('#startPitch').addEventListener('click', ()=>pitchTimer.start());
+    $('#pausePitch').addEventListener('click', ()=>{ pitchTimer.pause(); qaTimer.pause(); });
+    $('#resetPitch').addEventListener('click', ()=>{ pitchTimer.reset(8*60); qaTimer.reset(12*60); });
+
+    // Copy + Download helpers
+    function copyText(t, msg='Copied'){
+      navigator.clipboard?.writeText(t).then(()=>toast(msg)).catch(()=>{
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast(msg); } finally { ta.remove(); }
+      });
+    }
+    function download(filename, text){
+      const blob = new Blob([text], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.position='fixed'; t.style.bottom='16px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='rgba(20,24,44,.95)'; t.style.border='1px solid var(--border)';
+      t.style.color='var(--fg)'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.boxShadow='var(--shadow)';
+      t.style.zIndex='9999'; t.style.pointerEvents='none';
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(), 1500);
+    }
+
+    // Startup
+    function init(){
+      loadGlobal();
+      persistCheck();
+      loadDeckInputs();
+      renderBriefList();
+      setMem(ls.get(MEM_KEY, null));
+      updateMemCount();
+      loadQA();
+      compileQA();
+    }
+    init();
+  </script>
+</body>
+</html>

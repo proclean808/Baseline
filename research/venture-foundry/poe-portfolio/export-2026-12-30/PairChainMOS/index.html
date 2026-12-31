@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaingunr Dashboard</title>
+    <style>
+        :root {
+            --primary: #5D5CDE;
+            --primary-dark: #4C4BC9;
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --border: #334155;
+            --border-light: #475569;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--bg-primary);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            padding: 8px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border);
+            transform: translateY(-1px);
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--bg-primary);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--bg-primary);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(93, 92, 222, 0.3);
+        }
+        
+        /* Grid Layouts */
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .grid-3 {
+            grid-template-columns: 2fr 1fr;
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tabs {
+                padding: 4px;
+            }
+            .tab {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(93, 92, 222, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(93, 92, 222, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 12px -1px rgba(93, 92, 222, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        /* Response Box */
+        .response-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .response-box.loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-tertiary);
+        }
+
+        .response-box.success {
+            border-color: var(--success);
+            background: color-mix(in srgb, var(--success) 5%, var(--bg-secondary));
+        }
+
+        .response-box.error {
+            border-color: var(--error);
+            background: color-mix(in srgb, var(--error) 5%, var(--bg-secondary));
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        /* Status Elements */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-online { background: var(--success); }
+        .status-offline { background: var(--error); }
+        .status-loading { 
+            background: var(--warning);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .spinner {
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 14px; }
+        .text-xs { font-size: 12px; }
+        .font-mono { font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace; }
+        .mb-0 { margin-bottom: 0; }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* History Items */
+        .history-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .history-endpoint {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .history-time {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .history-prompt {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+
+        /* Metrics Cards */
+        .metric-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Template Buttons */
+        .template-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .template-btn {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .template-btn:hover {
+            border-color: var(--primary);
+            background: var(--bg-primary);
+            transform: translateY(-2px);
+        }
+
+        .template-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .template-desc {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        /* Icons */
+        .icon {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state .icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            max-width: 400px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--success);
+            color: white;
+        }
+
+        .notification.error {
+            background: var(--error);
+            color: white;
+        }
+
+        .notification.info {
+            background: var(--primary);
+            color: white;
+        }
+
+        .notification.warning {
+            background: var(--warning);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">⚡</div>
+                        <h1>Chaingunr Dashboard</h1>
+                    </div>
+                    <div class="status-indicator">
+                        <span class="status-dot status-offline" id="statusDot"></span>
+                        <span id="statusText">Not configured</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+                        <svg class="icon" viewBox="0 0 24 24" id="themeIcon">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('query')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Query Interface
+            </button>
+            <button class="tab" onclick="showTab('models')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                </svg>
+                Models
+            </button>
+            <button class="tab" onclick="showTab('history')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12,6 12,12 16,14"/>
+                </svg>
+                History
+            </button>
+            <button class="tab" onclick="showTab('metrics')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+                Metrics
+            </button>
+            <button class="tab" onclick="showTab('settings')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1 1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                Settings
+            </button>
+        </div>
+
+        <!-- Query Tab -->
+        <div id="queryTab" class="tab-content">
+            <div class="grid grid-3">
+                <div>
+                    <div class="card">
+                        <h3>
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            API Query Interface
+                        </h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Endpoint</label>
+                                <select id="endpoint">
+                                    <option value="/v1/query">POST /v1/query</option>
+                                    <option value="/v1/invoke">POST /v1/invoke</option>
+                                    <option value="/v1/aggregate">POST /v1/aggregate</option>
+                                    <option value="/v1/status">GET /v1/status</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Model ID</label>
+                                <input type="text" id="modelId" placeholder="reasoner">
+                                <div class="input-hint">Optional model identifier</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Prompt</label>
+                            <textarea id="prompt" rows="4" placeholder="Enter your prompt here..."></textarea>
+                            <div class="input-hint">Press Ctrl+Enter to execute</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Parameters (JSON)</label>
+                            <textarea id="parameters" rows="3" placeholder='{"temperature": 0.7, "max_tokens": 100}'></textarea>
+                            <div class="input-hint">Optional JSON parameters</div>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <button class="btn btn-primary" onclick="executeQuery()" id="executeBtn">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <polygon points="5,3 19,12 5,21"/>
+                                </svg>
+                                Execute Query
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearForm()">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                                Clear
+                            </button>
+                            <button class="btn btn-secondary" onclick="copyResponse()" id="copyBtn" style="display: none;">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                                </svg>
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                            Response
+                        </h3>
+                        <div id="response" class="response-box">
+                            <div class="empty-state">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                <p>Configure your API endpoint and execute a query to see the response here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <h3>
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                            Quick Templates
+                        </h3>
+                        <div class="template-grid">
+                            <div class="template-btn" onclick="applyTemplate('status')">
+                                <div class="template-title">Health Check</div>
+                                <div class="template-desc">Test API status endpoint</div>
+                            </div>
+                            <div class="template-btn" onclick="applyTemplate('simple')">
+                                <div class="template-title">Simple Query</div>
+                                <div class="template-desc">Basic reasoning task</div>
+                            </div>
+                            <div class="template-btn" onclick="applyTemplate('complex')">
+                                <div class="template-title">Complex Query</div>
+                                <div class="template-desc">Advanced analysis with parameters</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="2" y1="12" x2="22" y2="12"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                            Connection Status
+                        </h3>
+                        <div class="form-group">
+                            <label>API Health</label>
+                            <div id="healthStatus" style="padding: 8px 12px; background: var(--bg-tertiary); border-radius: 6px; font-size: 14px;">Not configured</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Base URL</label>
+                            <div id="currentUrl" style="padding: 8px 12px; background: var(--bg-tertiary); border-radius: 6px; font-size: 14px; font-family: monospace;">None</div>
+                        </div>
+                        <button class="btn btn-secondary btn-full" onclick="testConnection()">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22,4 12,14.01 9,11.01"/>
+                            </svg>
+                            Test Connection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Models Tab -->
+        <div id="modelsTab" class="tab-content hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                        </svg>
+                        Available Models
+                    </h3>
+                    <button class="btn btn-secondary" onclick="refreshModels()">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <polyline points="23,4 23,10 17,10"/>
+                            <polyline points="1,20 1,14 7,14"/>
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                        </svg>
+                        Refresh
+                    </button>
+                </div>
+                <div id="modelsList" class="grid grid-4">
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                        </svg>
+                        <p>Configure API endpoint to load models</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="historyTab" class="tab-content hidden">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        Query History
+                    </h3>
+                    <div>
+                        <button class="btn btn-secondary" onclick="exportHistory()">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7,10 12,15 17,10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Export
+                        </button>
+                        <button class="btn btn-danger" onclick="clearHistory()">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <polyline points="3,6 5,6 21,6"/>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+                <div id="historyList">
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        <p>No queries in history yet</p>
+                        <p class="text-sm">Execute some queries to see them here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Tab -->
+        <div id="metricsTab" class="tab-content hidden">
+            <div class="grid grid-4">
+                <div class="card metric-card">
+                    <div class="metric-value" id="totalQueries">0</div>
+                    <div class="metric-label">Total Queries</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-value" id="avgResponseTime">0ms</div>
+                    <div class="metric-label">Avg Response Time</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-value" id="successRate">100%</div>
+                    <div class="metric-label">Success Rate</div>
+                </div>
+                <div class="card metric-card">
+                    <div class="metric-value" id="activeModels">2</div>
+                    <div class="metric-label">Active Models</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                    </svg>
+                    Recent Activity
+                </h3>
+                <div id="activityLog">
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                        </svg>
+                        <p>No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settingsTab" class="tab-content hidden">
+            <div class="grid grid-2">
+                <div class="card">
+                    <h3>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="2" y1="12" x2="22" y2="12"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        API Configuration
+                    </h3>
+                    
+                    <div class="form-group">
+                        <label>API Base URL</label>
+                        <input type="text" id="apiUrl" placeholder="http://localhost:8080">
+                        <div class="input-hint">Enter your Chaingunr API endpoint</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>API Key (Optional)</label>
+                        <input type="password" id="apiKey" placeholder="Your API key">
+                        <div class="input-hint">Required for secured endpoints</div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <polyline points="20,6 9,17 4,12"/>
+                            </svg>
+                            Save Settings
+                        </button>
+                        <button class="btn btn-secondary" onclick="testConnection()">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                            Test Connection
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                        </svg>
+                        About
+                    </h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                        Chaingunr Dashboard provides a modern interface for interacting with your Chaingunr API service.
+                    </p>
+                    <div style="font-size: 14px; color: var(--text-tertiary);">
+                        <p><strong>Version:</strong> 1.0.0</p>
+                        <p><strong>Build:</strong> Production</p>
+                        <p><strong>Theme:</strong> <span id="currentTheme">Auto</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let state = {
+            apiUrl: '',
+            apiKey: '',
+            history: [],
+            metrics: {
+                totalQueries: 0,
+                avgResponseTime: 0,
+                successRate: 100,
+                activeModels: 2
+            },
+            isConfigured: false,
+            theme: 'auto'
+        };
+
+        // Theme management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('chaingunr-theme') || 'auto';
+            state.theme = savedTheme;
+            applyTheme();
+        }
+
+        function toggleTheme() {
+            // Simple toggle between light and dark (skip auto for now)
+            if (state.theme === 'light' || state.theme === 'auto') {
+                state.theme = 'dark';
+            } else {
+                state.theme = 'light';
+            }
+            localStorage.setItem('chaingunr-theme', state.theme);
+            applyTheme();
+            updateThemeDisplay();
+            showNotification(`Switched to ${state.theme} mode`, 'info');
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            
+            html.removeAttribute('data-theme');
+            
+            let isDark = false;
+            
+            if (state.theme === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                isDark = true;
+            } else if (state.theme === 'light') {
+                // Light mode - no data-theme attribute needed
+                isDark = false;
+            } else {
+                // Auto mode - check system preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    html.setAttribute('data-theme', 'dark');
+                    isDark = true;
+                }
+            }
+            
+            // Show moon icon when in light mode (click to go dark)
+            // Show sun icon when in dark mode (click to go light)
+            if (isDark) {
+                // Currently dark - show sun icon (click to go light)
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+            } else {
+                // Currently light - show moon icon (click to go dark)
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        }
+
+        function updateThemeDisplay() {
+            const themeNames = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+            document.getElementById('currentTheme').textContent = themeNames[state.theme];
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            event.target.classList.add('active');
+
+            // Load tab-specific data
+            if (tabName === 'metrics') updateMetrics();
+            if (tabName === 'models') loadModels();
+        }
+
+        // Status management
+        function updateStatus(status, text) {
+            const dot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            const healthStatus = document.getElementById('healthStatus');
+            const currentUrl = document.getElementById('currentUrl');
+            
+            dot.className = `status-dot status-${status}`;
+            statusText.textContent = text;
+            
+            if (healthStatus) {
+                const statusMap = {
+                    online: { text: 'Healthy', color: 'var(--success)' },
+                    offline: { text: 'Offline', color: 'var(--error)' },
+                    loading: { text: 'Checking...', color: 'var(--warning)' }
+                };
+                const statusInfo = statusMap[status] || { text: 'Not configured', color: 'var(--text-tertiary)' };
+                healthStatus.textContent = statusInfo.text;
+                healthStatus.style.color = statusInfo.color;
+            }
+            
+            if (currentUrl) {
+                currentUrl.textContent = state.apiUrl || 'None';
+            }
+        }
+
+        // API functions
+        async function makeApiCall(endpoint, method = 'GET', body = null) {
+            if (!state.isConfigured) {
+                throw new Error('API not configured');
+            }
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (state.apiKey) headers['X-API-Key'] = state.apiKey;
+
+            const config = { method, headers };
+            if (body) config.body = JSON.stringify(body);
+
+            const response = await fetch(state.apiUrl + endpoint, config);
+            const data = await response.json();
+            
+            return { ok: response.ok, status: response.status, data };
+        }
+
+        // Query execution
+        async function executeQuery() {
+            const endpoint = document.getElementById('endpoint').value;
+            const modelId = document.getElementById('modelId').value.trim();
+            const prompt = document.getElementById('prompt').value.trim();
+            const parameters = document.getElementById('parameters').value.trim();
+            const responseDiv = document.getElementById('response');
+            const executeBtn = document.getElementById('executeBtn');
+            const copyBtn = document.getElementById('copyBtn');
+
+            if (!prompt && endpoint !== '/v1/status') {
+                showNotification('Please enter a prompt', 'error');
+                return;
+            }
+
+            // Prepare request
+            let requestBody = {};
+            if (endpoint !== '/v1/status') {
+                requestBody.prompt = prompt;
+                if (modelId) requestBody.model_id = modelId;
+                if (parameters) {
+                    try {
+                        Object.assign(requestBody, JSON.parse(parameters));
+                    } catch (e) {
+                        showNotification('Invalid JSON in parameters', 'error');
+                        return;
+                    }
+                }
+            }
+
+            // UI updates
+            executeBtn.disabled = true;
+            executeBtn.innerHTML = '<div class="spinner"></div>Processing...';
+            copyBtn.style.display = 'none';
+            responseDiv.className = 'response-box loading';
+            responseDiv.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <div class="spinner"></div>
+                    Processing request...
+                </div>
+            `;
+
+            try {
+                const startTime = Date.now();
+                const result = await makeApiCall(endpoint, endpoint === '/v1/status' ? 'GET' : 'POST', requestBody);
+                const responseTime = Date.now() - startTime;
+
+                // Display response
+                const responseHeader = `<div class="response-header">
+                    <span>${result.ok ? '✓ Success' : '✗ Error'} ${result.status}</span>
+                    <span>${responseTime}ms</span>
+                </div>`;
+
+                const responseContent = JSON.stringify(result.data, null, 2);
+                
+                responseDiv.className = `response-box ${result.ok ? 'success' : 'error'}`;
+                responseDiv.innerHTML = responseHeader + responseContent;
+                
+                copyBtn.style.display = 'inline-flex';
+
+                // Add to history
+                state.history.unshift({
+                    timestamp: new Date().toISOString(),
+                    endpoint,
+                    modelId,
+                    prompt,
+                    response: result,
+                    responseTime
+                });
+
+                if (state.history.length > 50) state.history = state.history.slice(0, 50);
+                updateHistory();
+                updateMetrics();
+
+                showNotification('Query executed successfully', 'success');
+
+            } catch (error) {
+                responseDiv.className = 'response-box error';
+                responseDiv.innerHTML = `<div class="response-header">
+                    <span>✗ Error</span>
+                    <span>Failed</span>
+                </div>Error: ${error.message}`;
+                showNotification('Query failed: ' + error.message, 'error');
+            }
+
+            executeBtn.disabled = false;
+            executeBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>Execute Query`;
+        }
+
+        // Template functions
+        function applyTemplate(type) {
+            const endpoint = document.getElementById('endpoint');
+            const modelId = document.getElementById('modelId');
+            const prompt = document.getElementById('prompt');
+            const parameters = document.getElementById('parameters');
+
+            const templates = {
+                status: {
+                    endpoint: '/v1/status',
+                    modelId: '',
+                    prompt: '',
+                    parameters: ''
+                },
+                simple: {
+                    endpoint: '/v1/query',
+                    modelId: 'reasoner',
+                    prompt: 'What is artificial intelligence and how does it work?',
+                    parameters: ''
+                },
+                complex: {
+                    endpoint: '/v1/invoke',
+                    modelId: 'reasoner',
+                    prompt: 'Analyze the benefits and challenges of renewable energy adoption globally.',
+                    parameters: JSON.stringify({
+                        temperature: 0.7,
+                        max_tokens: 500,
+                        top_p: 0.9
+                    }, null, 2)
+                }
+            };
+
+            const template = templates[type];
+            if (template) {
+                endpoint.value = template.endpoint;
+                modelId.value = template.modelId;
+                prompt.value = template.prompt;
+                parameters.value = template.parameters;
+                showNotification('Template applied', 'success');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('modelId').value = '';
+            document.getElementById('prompt').value = '';
+            document.getElementById('parameters').value = '';
+            showNotification('Form cleared', 'info');
+        }
+
+        function copyResponse() {
+            const responseContent = document.getElementById('response').textContent;
+            navigator.clipboard.writeText(responseContent).then(() => {
+                showNotification('Response copied to clipboard', 'success');
+            }).catch(() => {
+                showNotification('Failed to copy response', 'error');
+            });
+        }
+
+        // Settings functions
+        function saveSettings() {
+            const url = document.getElementById('apiUrl').value.trim();
+            const key = document.getElementById('apiKey').value.trim();
+
+            if (!url) {
+                showNotification('Please enter an API URL', 'error');
+                return;
+            }
+
+            state.apiUrl = url;
+            state.apiKey = key;
+            state.isConfigured = true;
+
+            updateStatus('offline', 'Configured - Ready to test');
+            showNotification('Settings saved successfully', 'success');
+        }
+
+        async function testConnection() {
+            if (!state.isConfigured) {
+                showNotification('Please configure API settings first', 'warning');
+                return;
+            }
+
+            updateStatus('loading', 'Testing connection...');
+
+            try {
+                await makeApiCall('/v1/status');
+                updateStatus('online', 'Connected');
+                showNotification('Connection successful', 'success');
+            } catch (error) {
+                updateStatus('offline', 'Connection failed');
+                showNotification('Connection failed: ' + error.message, 'error');
+            }
+        }
+
+        // Models functions
+        function loadModels() {
+            const modelsList = document.getElementById('modelsList');
+            
+            if (!state.isConfigured) {
+                modelsList.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="9" y1="9" x2="15" y2="15"/>
+                            <line x1="15" y1="9" x2="9" y2="15"/>
+                        </svg>
+                        <p>Configure API endpoint to load models</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Mock models for demo
+            const models = [
+                { id: 'reasoner', name: 'Reasoner', type: 'reasoning', status: 'active', requests: 1247 },
+                { id: 'classifier', name: 'Classifier', type: 'classification', status: 'active', requests: 892 },
+                { id: 'summarizer', name: 'Summarizer', type: 'summarization', status: 'inactive', requests: 456 },
+                { id: 'translator', name: 'Translator', type: 'translation', status: 'active', requests: 634 }
+            ];
+
+            modelsList.innerHTML = models.map(model => `
+                <div class="card">
+                    <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 12px;">
+                        <h4 style="font-weight: 600;">${model.name}</h4>
+                        <span style="padding: 4px 8px; font-size: 12px; border-radius: 4px; ${
+                            model.status === 'active' 
+                                ? 'background: var(--success); color: white;' 
+                                : 'background: var(--text-tertiary); color: white;'
+                        }">${model.status}</span>
+                    </div>
+                    <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">
+                        <div>ID: <code>${model.id}</code></div>
+                        <div>Type: ${model.type}</div>
+                        <div>Requests: ${model.requests.toLocaleString()}</div>
+                    </div>
+                    <button class="btn btn-secondary btn-full" onclick="useModel('${model.id}')">
+                        Use Model
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function useModel(modelId) {
+            document.getElementById('modelId').value = modelId;
+            showTab('query');
+            document.querySelector('[onclick="showTab(\'query\')"]').classList.add('active');
+            showNotification(`Switched to model: ${modelId}`, 'success');
+        }
+
+        function refreshModels() {
+            loadModels();
+            showNotification('Models refreshed', 'success');
+        }
+
+        // History functions
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (state.history.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        <p>No queries in history yet</p>
+                        <p class="text-sm">Execute some queries to see them here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = state.history.map(item => `
+                <div class="history-item">
+                    <div class="history-header">
+                        <span class="history-endpoint">${item.endpoint}</span>
+                        <span class="history-time">${new Date(item.timestamp).toLocaleString()}</span>
+                    </div>
+                    ${item.prompt ? `<div class="history-prompt">"${item.prompt.substring(0, 100)}${item.prompt.length > 100 ? '...' : ''}"</div>` : ''}
+                    <details style="margin-top: 8px;">
+                        <summary style="cursor: pointer; color: var(--primary); font-size: 14px;">
+                            View Response (${item.responseTime}ms) - ${item.response.ok ? 'Success' : 'Error'}
+                        </summary>
+                        <pre style="background: var(--bg-secondary); padding: 12px; border-radius: 6px; margin-top: 8px; font-size: 12px; overflow-x: auto; border: 1px solid var(--border);">${JSON.stringify(item.response.data, null, 2)}</pre>
+                    </details>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (state.history.length === 0) {
+                showNotification('No history to clear', 'info');
+                return;
+            }
+
+            if (confirm('Are you sure you want to clear all query history?')) {
+                state.history = [];
+                updateHistory();
+                updateMetrics();
+                showNotification('History cleared successfully', 'success');
+            }
+        }
+
+        function exportHistory() {
+            if (state.history.length === 0) {
+                showNotification('No history to export', 'warning');
+                return;
+            }
+
+            const data = JSON.stringify(state.history, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chaingunr-history-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('History exported successfully', 'success');
+        }
+
+        // Metrics functions
+        function updateMetrics() {
+            state.metrics.totalQueries = state.history.length;
+            
+            if (state.history.length > 0) {
+                const totalTime = state.history.reduce((sum, item) => sum + item.responseTime, 0);
+                state.metrics.avgResponseTime = Math.round(totalTime / state.history.length);
+                
+                const successCount = state.history.filter(item => item.response.ok).length;
+                state.metrics.successRate = Math.round((successCount / state.history.length) * 100);
+            }
+
+            document.getElementById('totalQueries').textContent = state.metrics.totalQueries;
+            document.getElementById('avgResponseTime').textContent = state.metrics.avgResponseTime + 'ms';
+            document.getElementById('successRate').textContent = state.metrics.successRate + '%';
+            document.getElementById('activeModels').textContent = state.metrics.activeModels;
+
+            // Update activity log
+            const activityLog = document.getElementById('activityLog');
+            const recentHistory = state.history.slice(0, 5);
+            
+            if (recentHistory.length === 0) {
+                activityLog.innerHTML = `
+                    <div class="empty-state">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                        </svg>
+                        <p>No recent activity</p>
+                    </div>
+                `;
+                return;
+            }
+
+            activityLog.innerHTML = recentHistory.map(item => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light);">
+                    <div>
+                        <span style="font-weight: 500;">${item.endpoint}</span>
+                        ${item.modelId ? `<span style="color: var(--text-tertiary); font-size: 12px; margin-left: 8px;">(${item.modelId})</span>` : ''}
+                    </div>
+                    <div style="text-align: right; font-size: 12px; color: var(--text-tertiary);">
+                        <div>${new Date(item.timestamp).toLocaleTimeString()}</div>
+                        <div style="color: ${item.response.ok ? 'var(--success)' : 'var(--error)'};">${item.responseTime}ms</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const icons = {
+                success: '<polyline points="20,6 9,17 4,12"/>',
+                error: '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+                warning: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+                info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+            };
+
+            notification.innerHTML = `
+                <svg class="icon" viewBox="0 0 24 24">${icons[type] || icons.info}</svg>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                const activeTab = document.querySelector('.tab.active');
+                if (activeTab && activeTab.textContent.includes('Query')) {
+                    executeQuery();
+                }
+            }
+        });
+
+        // System theme change listener
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (state.theme === 'auto') {
+                applyTheme();
+            }
+        });
+
+        // Initialize application
+        function init() {
+            initTheme();
+            updateStatus('offline', 'Not configured');
+            updateMetrics();
+            updateThemeDisplay();
+            loadModels();
+            
+            // Load saved settings
+            const savedUrl = localStorage.getItem('chaingunr-api-url');
+            const savedKey = localStorage.getItem('chaingunr-api-key');
+            
+            if (savedUrl) {
+                document.getElementById('apiUrl').value = savedUrl;
+                state.apiUrl = savedUrl;
+                if (savedKey) {
+                    document.getElementById('apiKey').value = savedKey;
+                    state.apiKey = savedKey;
+                }
+                state.isConfigured = true;
+                updateStatus('offline', 'Configured - Ready to test');
+            }
+        }
+
+        // Save settings to localStorage when changed
+        document.addEventListener('DOMContentLoaded', () => {
+            const apiUrlInput = document.getElementById('apiUrl');
+            const apiKeyInput = document.getElementById('apiKey');
+            
+            if (apiUrlInput) {
+                apiUrlInput.addEventListener('change', () => {
+                    localStorage.setItem('chaingunr-api-url', apiUrlInput.value);
+                });
+            }
+            
+            if (apiKeyInput) {
+                apiKeyInput.addEventListener('change', () => {
+                    localStorage.setItem('chaingunr-api-key', apiKeyInput.value);
+                });
+            }
+        });
+
+        // Start the application
+        init();
+    </script>
+</body>
+</html>

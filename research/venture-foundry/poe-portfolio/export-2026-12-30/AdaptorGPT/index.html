@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assimilation Hub - AI-Powered Business Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#3B82F6',
+                        accent: '#10B981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .progress-bar {
+            transition: width 1s ease-in-out;
+        }
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+        .tab-active {
+            background-color: #5D5CDE;
+            color: white;
+        }
+        .tab-inactive {
+            background-color: rgb(55, 65, 81);
+            color: rgb(156, 163, 175);
+        }
+        .tab-inactive:hover {
+            color: white;
+            background-color: rgb(75, 85, 99);
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .metric-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .metric-card:hover {
+            transform: translateY(-4px);
+        }
+        .loading-spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #5D5CDE;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-gray-100 p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="relative mb-8">
+            <!-- Dark Mode Toggle -->
+            <div class="absolute top-0 right-0">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" 
+                        class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200">
+                    <svg id="lightIcon" class="w-5 h-5 text-gray-600 dark:text-gray-300 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <svg id="darkIcon" class="w-5 h-5 text-gray-600 dark:text-gray-300 block dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Assimilation Hub</h1>
+                <p class="text-gray-600 dark:text-gray-400">AI-Powered Business Intelligence & Control Center</p>
+            </div>
+        </div>
+        
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap gap-2 md:gap-4 border-b border-gray-300 dark:border-gray-700 pb-2 mb-8 justify-center">
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-medium transition-all duration-200 text-sm md:text-base tab-active" data-tab="overview">🏠 Overview</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-medium transition-all duration-200 text-sm md:text-base tab-inactive" data-tab="lens-dashboard">🔍 Lens Dashboard</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-medium transition-all duration-200 text-sm md:text-base tab-inactive" data-tab="control-hub">⚡ Control Hub</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-medium transition-all duration-200 text-sm md:text-base tab-inactive" data-tab="investor-deck">💼 Investor Deck</button>
+            <button class="tab-btn px-6 py-3 rounded-t-lg font-medium transition-all duration-200 text-sm md:text-base tab-inactive" data-tab="toolbox-sdk">🧰 ToolBox SDK</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tab-content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Key Metrics -->
+                    <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h2 class="text-2xl font-bold mb-6">Executive Dashboard</h2>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="metric-card bg-gradient-to-r from-green-400 to-green-600 rounded-xl p-4 text-white">
+                                <div class="text-2xl font-bold" id="revenue-metric">$2.4M</div>
+                                <div class="text-sm opacity-90">Revenue</div>
+                            </div>
+                            <div class="metric-card bg-gradient-to-r from-blue-400 to-blue-600 rounded-xl p-4 text-white">
+                                <div class="text-2xl font-bold" id="users-metric">15.2K</div>
+                                <div class="text-sm opacity-90">Active Users</div>
+                            </div>
+                            <div class="metric-card bg-gradient-to-r from-purple-400 to-purple-600 rounded-xl p-4 text-white">
+                                <div class="text-2xl font-bold" id="growth-metric">+24%</div>
+                                <div class="text-sm opacity-90">Growth</div>
+                            </div>
+                            <div class="metric-card bg-gradient-to-r from-red-400 to-red-600 rounded-xl p-4 text-white">
+                                <div class="text-2xl font-bold" id="efficiency-metric">94%</div>
+                                <div class="text-sm opacity-90">Efficiency</div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <canvas id="overviewChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Insights -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-bold mb-4">🤖 AI Insights</h3>
+                        <div id="ai-insights" class="space-y-4">
+                            <div class="loading-spinner mx-auto"></div>
+                        </div>
+                        <button onclick="generateInsights()" class="w-full mt-4 bg-primary hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                            Generate New Insights
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold mb-4">System Health Overview</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🟢</div>
+                            <div class="font-semibold">API Status</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">All Systems Operational</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🟡</div>
+                            <div class="font-semibold">Data Pipeline</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Minor Delays Detected</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🟢</div>
+                            <div class="font-semibold">ML Models</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Performance Optimal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lens Dashboard -->
+            <div id="lens-dashboard" class="tab-content hidden">
+                <div class="space-y-8">
+                    <!-- Enhanced Confidence Meter -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">🎯 Lens Accuracy Confidence</h2>
+                            <button onclick="recalibrateModel()" class="bg-primary hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm">
+                                Recalibrate
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="h-6 bg-gray-300 dark:bg-gray-700 rounded-full flex-1 overflow-hidden">
+                                <div id="confidence-bar" class="h-full progress-bar rounded-full" style="width: 76%; background-color: #eab308;"></div>
+                            </div>
+                            <span id="confidence-text" class="text-lg font-mono font-semibold">76.0%</span>
+                        </div>
+                        <div class="mt-4 grid grid-cols-3 gap-4 text-sm">
+                            <div class="text-center">
+                                <div class="font-semibold text-green-600 dark:text-green-400">Precision</div>
+                                <div id="precision-value">82.3%</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-semibold text-blue-600 dark:text-blue-400">Recall</div>
+                                <div id="recall-value">74.1%</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-semibold text-purple-600 dark:text-purple-400">F1-Score</div>
+                                <div id="f1-value">78.0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Drift Detection -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h2 class="text-xl font-semibold mb-4">📊 SparkShip Drift Detection</h2>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="h-6 bg-gray-300 dark:bg-gray-700 rounded-full flex-1 overflow-hidden">
+                                <div id="drift-bar" class="h-full progress-bar rounded-full" style="width: 12%; background-color: #ef4444;"></div>
+                            </div>
+                            <span id="drift-text" class="text-lg font-mono font-semibold">12.0%</span>
+                        </div>
+                        <p id="drift-warning" class="text-red-500 dark:text-red-400 mb-4 font-medium">⚠️ Drift above threshold -- Triggering CI/CD recalibration</p>
+                        
+                        <!-- Drift Analysis Chart -->
+                        <div class="mt-6">
+                            <canvas id="driftChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Status Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                            <h3 class="text-lg font-semibold mb-3">🚀 CI/CD Pipeline</h3>
+                            <p id="pipeline-status" class="text-red-500 dark:text-red-400 font-medium mb-3">❌ Recalibration Running</p>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                <div>Stage: Model Training</div>
+                                <div>Progress: 67%</div>
+                                <div class="mt-2 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                    <div class="h-2 bg-primary rounded-full" style="width: 67%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                            <h3 class="text-lg font-semibold mb-3">💻 CLI Logs</h3>
+                            <pre id="cli-logs" class="bg-gray-100 dark:bg-gray-900 text-left text-xs p-3 rounded-lg overflow-x-auto max-h-32 text-gray-800 dark:text-gray-200 font-mono"></pre>
+                            <button onclick="clearLogs()" class="mt-2 text-xs bg-gray-500 hover:bg-gray-600 text-white px-3 py-1 rounded">
+                                Clear Logs
+                            </button>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                            <h3 class="text-lg font-semibold mb-3">🧠 MCP Overlay</h3>
+                            <p id="mcp-status" class="text-blue-500 dark:text-blue-400 pulse-animation font-medium mb-3">🧠 Active Remediation Session</p>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                <div>Session ID: #MCP-2024-001</div>
+                                <div>Runtime: 4m 32s</div>
+                                <div>Actions Taken: 12</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Hub -->
+            <div id="control-hub" class="tab-content hidden">
+                <div class="space-y-6">
+                    <h2 class="text-2xl font-semibold mb-6">⚡ Control Hub - AI Operations Center</h2>
+                    
+                    <!-- Quick Actions -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <button onclick="triggerCICD()" 
+                                    class="bg-green-600 hover:bg-green-700 text-white py-4 px-6 rounded-xl shadow-lg transition-all duration-200 font-medium transform hover:scale-105">
+                                🚀 Trigger CI/CD Pipeline
+                            </button>
+                            <button onclick="runCLIAudit()" 
+                                    class="bg-blue-600 hover:bg-blue-700 text-white py-4 px-6 rounded-xl shadow-lg transition-all duration-200 font-medium transform hover:scale-105">
+                                💻 Run CLI Audit
+                            </button>
+                            <button onclick="startMCPSession()" 
+                                    class="bg-purple-600 hover:bg-purple-700 text-white py-4 px-6 rounded-xl shadow-lg transition-all duration-200 font-medium transform hover:scale-105">
+                                🧠 Start MCP Session
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI-Powered Analysis -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">🤖 AI-Powered Analysis</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="analyzePerformance()" 
+                                    class="bg-orange-600 hover:bg-orange-700 text-white py-3 px-4 rounded-lg transition-colors">
+                                📈 Performance Analysis
+                            </button>
+                            <button onclick="predictTrends()" 
+                                    class="bg-teal-600 hover:bg-teal-700 text-white py-3 px-4 rounded-lg transition-colors">
+                                🔮 Trend Prediction
+                            </button>
+                            <button onclick="optimizeResources()" 
+                                    class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-lg transition-colors">
+                                ⚡ Resource Optimization
+                            </button>
+                            <button onclick="generateReport()" 
+                                    class="bg-pink-600 hover:bg-pink-700 text-white py-3 px-4 rounded-lg transition-colors">
+                                📋 Generate Report
+                            </button>
+                        </div>
+                        
+                        <!-- Analysis Results -->
+                        <div id="analysis-results" class="mt-6 p-4 bg-gray-100 dark:bg-gray-900 rounded-lg hidden">
+                            <h4 class="font-semibold mb-2">Analysis Results:</h4>
+                            <div id="analysis-content" class="text-sm text-gray-700 dark:text-gray-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- System Controls -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">🔧 System Controls</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <button onclick="toggleFeature('auto-scaling')" class="w-full mb-2 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Auto Scaling
+                                </button>
+                                <div id="auto-scaling-status" class="text-sm text-green-600 dark:text-green-400">✅ Enabled</div>
+                            </div>
+                            <div class="text-center">
+                                <button onclick="toggleFeature('load-balancer')" class="w-full mb-2 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Load Balancer
+                                </button>
+                                <div id="load-balancer-status" class="text-sm text-green-600 dark:text-green-400">✅ Active</div>
+                            </div>
+                            <div class="text-center">
+                                <button onclick="toggleFeature('caching')" class="w-full mb-2 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Caching
+                                </button>
+                                <div id="caching-status" class="text-sm text-green-600 dark:text-green-400">✅ Optimized</div>
+                            </div>
+                            <div class="text-center">
+                                <button onclick="toggleFeature('monitoring')" class="w-full mb-2 bg-gray-600 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Monitoring
+                                </button>
+                                <div id="monitoring-status" class="text-sm text-green-600 dark:text-green-400">✅ Running</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investor Deck -->
+            <div id="investor-deck" class="tab-content hidden">
+                <div class="space-y-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold mb-2">💼 Investor Presentation</h2>
+                        <p class="text-gray-600 dark:text-gray-400">AI-Powered Business Intelligence Platform</p>
+                    </div>
+
+                    <!-- Market Opportunity -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">📊 Market Opportunity</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-lg font-semibold mb-4">Total Addressable Market</h4>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span>AI Analytics Market</span>
+                                        <span class="font-bold">$47.2B</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Business Intelligence</span>
+                                        <span class="font-bold">$31.8B</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>MLOps & Automation</span>
+                                        <span class="font-bold">$15.6B</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <canvas id="marketChart" width="300" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Projections -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">💰 Financial Projections</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="text-center p-4 bg-gradient-to-r from-green-400 to-green-600 rounded-xl text-white">
+                                <div class="text-2xl font-bold">$2.4M</div>
+                                <div class="text-sm">2024 Revenue</div>
+                            </div>
+                            <div class="text-center p-4 bg-gradient-to-r from-blue-400 to-blue-600 rounded-xl text-white">
+                                <div class="text-2xl font-bold">$8.7M</div>
+                                <div class="text-sm">2025 Projected</div>
+                            </div>
+                            <div class="text-center p-4 bg-gradient-to-r from-purple-400 to-purple-600 rounded-xl text-white">
+                                <div class="text-2xl font-bold">$24M</div>
+                                <div class="text-sm">2026 Target</div>
+                            </div>
+                            <div class="text-center p-4 bg-gradient-to-r from-red-400 to-red-600 rounded-xl text-white">
+                                <div class="text-2xl font-bold">$65M</div>
+                                <div class="text-sm">2027 Goal</div>
+                            </div>
+                        </div>
+                        <canvas id="revenueChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <!-- Competitive Advantage -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">🚀 Competitive Advantage</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">🧠</div>
+                                <h4 class="font-semibold mb-2">AI-First Architecture</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Built from ground up with AI/ML at the core</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">⚡</div>
+                                <h4 class="font-semibold mb-2">Real-time Processing</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Sub-second response times for critical insights</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl mb-3">🔧</div>
+                                <h4 class="font-semibold mb-2">No-Code Platform</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Accessible to non-technical users</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Funding Ask -->
+                    <div class="bg-gradient-to-r from-primary to-secondary rounded-2xl p-8 shadow-xl text-white">
+                        <div class="text-center">
+                            <h3 class="text-3xl font-bold mb-4">💎 Series A Funding</h3>
+                            <div class="text-5xl font-bold mb-4">$12M</div>
+                            <p class="text-lg mb-6">To accelerate growth and market expansion</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <div class="font-semibold">60% - Product Development</div>
+                                    <div class="opacity-90">AI/ML team expansion</div>
+                                </div>
+                                <div>
+                                    <div class="font-semibold">25% - Sales & Marketing</div>
+                                    <div class="opacity-90">Market penetration</div>
+                                </div>
+                                <div>
+                                    <div class="font-semibold">15% - Operations</div>
+                                    <div class="opacity-90">Infrastructure scaling</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ToolBox SDK -->
+            <div id="toolbox-sdk" class="tab-content hidden">
+                <div class="space-y-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold mb-2">🧰 Founder's ToolBox SDK</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Comprehensive toolkit for entrepreneurs and developers</p>
+                    </div>
+
+                    <!-- API Tools -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">🔌 API Integration Tools</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">API Endpoint Tester</h4>
+                                <div class="space-y-3">
+                                    <input type="text" id="api-url" placeholder="Enter API URL" 
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    <select id="api-method" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                                        <option>GET</option>
+                                        <option>POST</option>
+                                        <option>PUT</option>
+                                        <option>DELETE</option>
+                                    </select>
+                                    <button onclick="testAPI()" class="w-full bg-primary hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                        Test API
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Response</h4>
+                                <pre id="api-response" class="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-xs h-32 overflow-y-auto">
+                                    API response will appear here...
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Analysis Tools -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">📊 Data Analysis Tools</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">CSV Data Analyzer</h4>
+                                <textarea id="csv-data" placeholder="Paste CSV data here..." 
+                                          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 h-24 text-base"></textarea>
+                                <button onclick="analyzeCSV()" class="w-full mt-3 bg-secondary hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Analyze Data
+                                </button>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Analysis Results</h4>
+                                <div id="csv-analysis" class="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-sm h-32 overflow-y-auto">
+                                    Upload CSV data to see analysis...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Content Generation -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">🤖 AI Content Generation</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">Content Type</h4>
+                                <select id="content-type" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 mb-3">
+                                    <option value="blog-post">Blog Post</option>
+                                    <option value="social-media">Social Media Content</option>
+                                    <option value="product-description">Product Description</option>
+                                    <option value="email-campaign">Email Campaign</option>
+                                    <option value="press-release">Press Release</option>
+                                </select>
+                                <textarea id="content-prompt" placeholder="Describe what you want to create..." 
+                                          class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 h-20 text-base"></textarea>
+                                <button onclick="generateContent()" class="w-full mt-3 bg-accent hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                    Generate Content
+                                </button>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Generated Content</h4>
+                                <div id="generated-content" class="bg-gray-100 dark:bg-gray-900 p-3 rounded-lg text-sm h-40 overflow-y-auto">
+                                    Generated content will appear here...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Business Plan Generator -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-xl font-semibold mb-4">📋 Business Plan Generator</h3>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <input type="text" id="business-name" placeholder="Business Name" 
+                                       class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <input type="text" id="business-industry" placeholder="Industry" 
+                                       class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            </div>
+                            <textarea id="business-description" placeholder="Brief description of your business idea..." 
+                                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 h-24 text-base"></textarea>
+                            <button onclick="generateBusinessPlan()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-lg transition-colors font-medium">
+                                🚀 Generate Business Plan
+                            </button>
+                            <div id="business-plan-output" class="bg-gray-100 dark:bg-gray-900 p-4 rounded-lg text-sm hidden">
+                                <h4 class="font-semibold mb-2">Generated Business Plan:</h4>
+                                <div id="business-plan-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection and handling - Initialize on load
+        function initializeDarkMode() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            
+            // Listen for system theme changes (only if user hasn't manually toggled)
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                // Only auto-switch if user hasn't manually set preference
+                if (!localStorage.getItem('manualDarkMode')) {
+                    if (event.matches) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                }
+            });
+        }
+
+        // State variables
+        let confidence = 0.76;
+        let drift = 0.12;
+        const threshold = 0.1;
+        let logs = [
+            "2024-01-15 14:32:10 - sparkship audit --lens accuracy",
+            "2024-01-15 14:32:11 - Initial drift: 12% (threshold 10%)",
+            "2024-01-15 14:32:12 - Triggering pipeline recalibration...",
+            "2024-01-15 14:32:15 - Model checkpoint created",
+            "2024-01-15 14:32:18 - Training data validated"
+        ];
+
+        // Chart instances
+        let overviewChart, driftChart, marketChart, revenueChart;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDarkMode();
+            initializeUI();
+            initializeCharts();
+            setupEventListeners();
+            startSimulation();
+        });
+
+        function initializeUI() {
+            updateLogsDisplay();
+            updateLensMetrics();
+            generateInitialInsights();
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tab);
+                });
+            });
+        }
+
+        function initializeCharts() {
+            // Overview Chart
+            const overviewCtx = document.getElementById('overviewChart').getContext('2d');
+            overviewChart = new Chart(overviewCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue ($K)',
+                        data: [180, 210, 240, 280, 320, 400],
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Drift Chart
+            const driftCtx = document.getElementById('driftChart').getContext('2d');
+            driftChart = new Chart(driftCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'Drift %',
+                        data: generateDriftData(),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 30 } }
+                }
+            });
+
+            // Market Chart
+            const marketCtx = document.getElementById('marketChart').getContext('2d');
+            marketChart = new Chart(marketCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['AI Analytics', 'Business Intelligence', 'MLOps'],
+                    datasets: [{
+                        data: [47.2, 31.8, 15.6],
+                        backgroundColor: ['#5D5CDE', '#3B82F6', '#10B981']
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['2024', '2025', '2026', '2027'],
+                    datasets: [{
+                        label: 'Revenue ($M)',
+                        data: [2.4, 8.7, 24, 65],
+                        backgroundColor: ['#22c55e', '#3B82F6', '#8B5CF6', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function generateDriftData() {
+            const data = [];
+            let currentDrift = 5;
+            for (let i = 0; i < 24; i++) {
+                currentDrift += (Math.random() - 0.5) * 3;
+                currentDrift = Math.max(0, Math.min(25, currentDrift));
+                data.push(currentDrift);
+            }
+            return data;
+        }
+
+        function updateLogsDisplay() {
+            document.getElementById('cli-logs').textContent = logs.slice(0, 8).join('\n');
+        }
+
+        function updateLensMetrics() {
+            const confidenceBar = document.getElementById('confidence-bar');
+            const confidenceText = document.getElementById('confidence-text');
+            const driftBar = document.getElementById('drift-bar');
+            const driftText = document.getElementById('drift-text');
+            const driftWarning = document.getElementById('drift-warning');
+            const pipelineStatus = document.getElementById('pipeline-status');
+
+            // Update confidence
+            const confidencePercent = confidence * 100;
+            confidenceBar.style.width = `${confidencePercent}%`;
+            confidenceText.textContent = `${confidencePercent.toFixed(1)}%`;
+            
+            // Color coding for confidence
+            if (confidence > 0.8) {
+                confidenceBar.style.backgroundColor = '#22c55e';
+            } else if (confidence > 0.5) {
+                confidenceBar.style.backgroundColor = '#eab308';
+            } else {
+                confidenceBar.style.backgroundColor = '#ef4444';
+            }
+
+            // Update drift
+            const driftPercent = drift * 100;
+            driftBar.style.width = `${driftPercent}%`;
+            driftText.textContent = `${driftPercent.toFixed(1)}%`;
+            
+            // Update precision, recall, F1-score
+            document.getElementById('precision-value').textContent = `${(82.3 + Math.random() * 5).toFixed(1)}%`;
+            document.getElementById('recall-value').textContent = `${(74.1 + Math.random() * 4).toFixed(1)}%`;
+            document.getElementById('f1-value').textContent = `${(78.0 + Math.random() * 3).toFixed(1)}%`;
+            
+            // Drift warnings and status
+            if (drift > threshold) {
+                driftBar.style.backgroundColor = '#ef4444';
+                driftWarning.style.display = 'block';
+                pipelineStatus.innerHTML = '❌ Recalibration Running';
+                pipelineStatus.className = 'text-red-500 dark:text-red-400 font-medium';
+            } else {
+                driftBar.style.backgroundColor = '#22c55e';
+                driftWarning.style.display = 'none';
+                pipelineStatus.innerHTML = '✅ Healthy';
+                pipelineStatus.className = 'text-green-500 dark:text-green-400 font-medium';
+            }
+        }
+
+        function simulateUpdates() {
+            confidence = Math.max(0.4, Math.min(0.95, confidence + (Math.random() - 0.5) * 0.02));
+            drift = Math.max(0.02, Math.min(0.25, drift + (Math.random() - 0.5) * 0.01));
+            updateLensMetrics();
+            
+            // Update overview metrics
+            document.getElementById('revenue-metric').textContent = `$${(2.4 + Math.random() * 0.2).toFixed(1)}M`;
+            document.getElementById('users-metric').textContent = `${(15.2 + Math.random() * 1).toFixed(1)}K`;
+            document.getElementById('growth-metric').textContent = `+${(24 + Math.random() * 3).toFixed(0)}%`;
+            document.getElementById('efficiency-metric').textContent = `${(94 + Math.random() * 4).toFixed(0)}%`;
+        }
+
+        function startSimulation() {
+            setInterval(simulateUpdates, 5000);
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = btn.className.replace('tab-active', 'tab-inactive');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).className = 
+                document.querySelector(`[data-tab="${tabName}"]`).className.replace('tab-inactive', 'tab-active');
+        }
+
+        // Control Hub Functions
+        function triggerCICD() {
+            const timestamp = new Date().toLocaleTimeString();
+            const newLog = `${timestamp} - CI/CD Pipeline Triggered - Initiating build process`;
+            logs.unshift(newLog);
+            updateLogsDisplay();
+            showNotification('CI/CD Pipeline triggered successfully!', 'success');
+        }
+
+        function runCLIAudit() {
+            const timestamp = new Date().toLocaleTimeString();
+            const newLog = `${timestamp} - CLI Audit Started - Scanning codebase for vulnerabilities`;
+            logs.unshift(newLog);
+            updateLogsDisplay();
+            showNotification('CLI Audit initiated!', 'info');
+        }
+
+        function startMCPSession() {
+            const timestamp = new Date().toLocaleTimeString();
+            const newLog = `${timestamp} - MCP Session Initiated - AI remediation active`;
+            logs.unshift(newLog);
+            updateLogsDisplay();
+            showNotification('MCP Session started!', 'info');
+        }
+
+        function clearLogs() {
+            logs = [];
+            updateLogsDisplay();
+        }
+
+        function recalibrateModel() {
+            showNotification('Model recalibration started...', 'info');
+            confidence = 0.85 + Math.random() * 0.1;
+            drift = 0.05 + Math.random() * 0.03;
+            updateLensMetrics();
+        }
+
+        // AI-Powered Analysis Functions
+        async function analyzePerformance() {
+            showAnalysisLoading();
+            try {
+                await window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4.5 Analyze business performance metrics: Revenue: $2.4M, Users: 15.2K, Growth: 24%, Efficiency: 94%. Provide insights and recommendations in JSON format with fields: summary, strengths, weaknesses, recommendations.",
+                    {
+                        handler: "analysis-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                showAnalysisResult("Error: Unable to analyze performance at this time.");
+            }
+        }
+
+        async function predictTrends() {
+            showAnalysisLoading();
+            try {
+                await window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4.5 Based on current metrics (Revenue: $2.4M, Growth: 24%, Market: AI Analytics), predict business trends for next 6 months. Provide predictions in JSON format with fields: revenue_forecast, market_trends, risks, opportunities.",
+                    {
+                        handler: "analysis-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                showAnalysisResult("Error: Unable to predict trends at this time.");
+            }
+        }
+
+        async function optimizeResources() {
+            showAnalysisLoading();
+            try {
+                await window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4.5 Suggest resource optimization strategies for an AI analytics company with $2.4M revenue, 15.2K users, and 94% efficiency. Focus on cost reduction and performance improvement. Provide suggestions in JSON format.",
+                    {
+                        handler: "analysis-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                showAnalysisResult("Error: Unable to optimize resources at this time.");
+            }
+        }
+
+        async function generateReport() {
+            showAnalysisLoading();
+            try {
+                await window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4.5 Generate an executive summary report for an AI analytics platform with: Revenue $2.4M, Users 15.2K, Growth 24%, Efficiency 94%. Include key metrics, achievements, and next steps. Format as professional report.",
+                    {
+                        handler: "analysis-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                showAnalysisResult("Error: Unable to generate report at this time.");
+            }
+        }
+
+        function showAnalysisLoading() {
+            const resultsDiv = document.getElementById('analysis-results');
+            const contentDiv = document.getElementById('analysis-content');
+            resultsDiv.classList.remove('hidden');
+            contentDiv.innerHTML = '<div class="loading-spinner mx-auto"></div><p class="text-center mt-2">Analyzing with AI...</p>';
+        }
+
+        function showAnalysisResult(content) {
+            const resultsDiv = document.getElementById('analysis-results');
+            const contentDiv = document.getElementById('analysis-content');
+            resultsDiv.classList.remove('hidden');
+            contentDiv.innerHTML = content;
+        }
+
+        // Register AI analysis handler
+        window.Poe.registerHandler("analysis-handler", (result, context) => {
+            const msg = result.responses[0];
+            if (msg.status === "error") {
+                showAnalysisResult("Error: " + (msg.statusText || "Analysis failed"));
+            } else if (msg.status === "complete" || msg.status === "incomplete") {
+                let content = msg.content;
+                // If it's JSON, try to format it nicely
+                try {
+                    const jsonData = JSON.parse(content);
+                    content = '<pre class="whitespace-pre-wrap">' + JSON.stringify(jsonData, null, 2) + '</pre>';
+                } catch (e) {
+                    // Not JSON, use as-is with markdown
+                    content = marked.parse ? marked.parse(content) : content;
+                }
+                showAnalysisResult(content);
+            }
+        });
+
+        // Generate insights
+        async function generateInsights() {
+            const insightsDiv = document.getElementById('ai-insights');
+            insightsDiv.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    "@Claude-Sonnet-4.5 Generate 3 business insights for an AI analytics company with current metrics: Revenue $2.4M, Users 15.2K, Growth 24%, System efficiency 94%. Make insights actionable and specific. Format as numbered list.",
+                    {
+                        handler: "insights-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                insightsDiv.innerHTML = '<p class="text-red-500">Unable to generate insights at this time.</p>';
+            }
+        }
+
+        function generateInitialInsights() {
+            const insights = [
+                "🎯 Model accuracy is stable at 76% - consider A/B testing new algorithms",
+                "⚠️ Drift detection indicates need for data pipeline optimization", 
+                "📈 User engagement up 24% - expand marketing to similar demographics"
+            ];
+            
+            const insightsDiv = document.getElementById('ai-insights');
+            insightsDiv.innerHTML = insights.map(insight => 
+                `<div class="p-3 bg-gray-100 dark:bg-gray-900 rounded-lg text-sm">${insight}</div>`
+            ).join('');
+        }
+
+        // Register insights handler
+        window.Poe.registerHandler("insights-handler", (result, context) => {
+            const msg = result.responses[0];
+            const insightsDiv = document.getElementById('ai-insights');
+            
+            if (msg.status === "error") {
+                insightsDiv.innerHTML = '<p class="text-red-500">Error generating insights: ' + (msg.statusText || "Unknown error") + '</p>';
+            } else if (msg.status === "complete" || msg.status === "incomplete") {
+                const content = marked.parse ? marked.parse(msg.content) : msg.content;
+                insightsDiv.innerHTML = `<div class="prose dark:prose-invert text-sm">${content}</div>`;
+            }
+        });
+
+        // ToolBox SDK Functions
+        function testAPI() {
+            const url = document.getElementById('api-url').value;
+            const method = document.getElementById('api-method').value;
+            const responseDiv = document.getElementById('api-response');
+            
+            if (!url) {
+                responseDiv.textContent = 'Please enter an API URL';
+                return;
+            }
+            
+            responseDiv.textContent = 'Testing API...';
+            
+            // Simulate API test (in real app, would make actual request)
+            setTimeout(() => {
+                const mockResponse = {
+                    status: 200,
+                    method: method,
+                    url: url,
+                    response: {
+                        message: "API test successful",
+                        timestamp: new Date().toISOString(),
+                        data: { test: true }
+                    }
+                };
+                responseDiv.textContent = JSON.stringify(mockResponse, null, 2);
+            }, 1000);
+        }
+
+        async function analyzeCSV() {
+            const csvData = document.getElementById('csv-data').value;
+            const analysisDiv = document.getElementById('csv-analysis');
+            
+            if (!csvData) {
+                analysisDiv.textContent = 'Please enter CSV data to analyze';
+                return;
+            }
+            
+            analysisDiv.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4.5 Analyze this CSV data and provide statistical summary, insights, and recommendations. Data: ${csvData.substring(0, 1000)}... Provide analysis in structured format.`,
+                    {
+                        handler: "csv-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                analysisDiv.textContent = 'Error analyzing data: ' + error.message;
+            }
+        }
+
+        // Register CSV handler
+        window.Poe.registerHandler("csv-handler", (result, context) => {
+            const msg = result.responses[0];
+            const analysisDiv = document.getElementById('csv-analysis');
+            
+            if (msg.status === "error") {
+                analysisDiv.textContent = 'Error: ' + (msg.statusText || "Analysis failed");
+            } else if (msg.status === "complete") {
+                const content = marked.parse ? marked.parse(msg.content) : msg.content;
+                analysisDiv.innerHTML = content;
+            }
+        });
+
+        async function generateContent() {
+            const contentType = document.getElementById('content-type').value;
+            const prompt = document.getElementById('content-prompt').value;
+            const outputDiv = document.getElementById('generated-content');
+            
+            if (!prompt) {
+                outputDiv.textContent = 'Please enter a content description';
+                return;
+            }
+            
+            outputDiv.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4.5 Create ${contentType.replace('-', ' ')} content based on this prompt: ${prompt}. Make it professional and engaging.`,
+                    {
+                        handler: "content-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                outputDiv.textContent = 'Error generating content: ' + error.message;
+            }
+        }
+
+        // Register content handler
+        window.Poe.registerHandler("content-handler", (result, context) => {
+            const msg = result.responses[0];
+            const outputDiv = document.getElementById('generated-content');
+            
+            if (msg.status === "error") {
+                outputDiv.textContent = 'Error: ' + (msg.statusText || "Content generation failed");
+            } else if (msg.status === "complete" || msg.status === "incomplete") {
+                const content = marked.parse ? marked.parse(msg.content) : msg.content;
+                outputDiv.innerHTML = content;
+            }
+        });
+
+        async function generateBusinessPlan() {
+            const businessName = document.getElementById('business-name').value;
+            const industry = document.getElementById('business-industry').value;
+            const description = document.getElementById('business-description').value;
+            const outputDiv = document.getElementById('business-plan-output');
+            const contentDiv = document.getElementById('business-plan-content');
+            
+            if (!businessName || !industry || !description) {
+                showNotification('Please fill in all business plan fields', 'error');
+                return;
+            }
+            
+            outputDiv.classList.remove('hidden');
+            contentDiv.innerHTML = '<div class="loading-spinner mx-auto"></div>';
+            
+            try {
+                await window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4.5 Create a comprehensive business plan for: Business Name: ${businessName}, Industry: ${industry}, Description: ${description}. Include executive summary, market analysis, financial projections, and strategy. Format professionally.`,
+                    {
+                        handler: "business-plan-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                contentDiv.textContent = 'Error generating business plan: ' + error.message;
+            }
+        }
+
+        // Register business plan handler
+        window.Poe.registerHandler("business-plan-handler", (result, context) => {
+            const msg = result.responses[0];
+            const contentDiv = document.getElementById('business-plan-content');
+            
+            if (msg.status === "error") {
+                contentDiv.textContent = 'Error: ' + (msg.statusText || "Business plan generation failed");
+            } else if (msg.status === "complete" || msg.status === "incomplete") {
+                const content = marked.parse ? marked.parse(msg.content) : msg.content;
+                contentDiv.innerHTML = content;
+            }
+        });
+
+        // System controls
+        function toggleFeature(feature) {
+            const statusElement = document.getElementById(`${feature}-status`);
+            const isEnabled = statusElement.textContent.includes('✅');
+            
+            if (isEnabled) {
+                statusElement.innerHTML = '❌ Disabled';
+                statusElement.className = 'text-sm text-red-600 dark:text-red-400';
+            } else {
+                statusElement.innerHTML = '✅ Enabled';
+                statusElement.className = 'text-sm text-green-600 dark:text-green-400';
+            }
+            
+            showNotification(`${feature.replace('-', ' ')} ${isEnabled ? 'disabled' : 'enabled'}!`, 'info');
+        }
+
+        // Dark mode toggle function
+        function toggleDarkMode() {
+            try {
+                const isDark = document.documentElement.classList.contains('dark');
+                
+                if (isDark) {
+                    document.documentElement.classList.remove('dark');
+                    showNotification('Switched to Light Mode', 'info');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    showNotification('Switched to Dark Mode', 'info');
+                }
+            } catch (error) {
+                console.error('Error toggling dark mode:', error);
+            }
+        }
+
+        // Utility functions
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white max-w-sm ${
+                type === 'success' ? 'bg-green-600' :
+                type === 'error' ? 'bg-red-600' :
+                'bg-blue-600'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

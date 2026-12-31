@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitSmart CLI - The GitHub Platform That Enables Unicorns</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC8',
+                        secondary: '#FF6B6B',
+                        success: '#4ECDC4',
+                        warning: '#FFE66D'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'bounce-subtle': 'bounceSubtle 2s ease-in-out infinite',
+                        'slide-in': 'slideIn 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceSubtle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-all duration-300">
+    <!-- Header -->
+    <header id="appHeader" class="bg-white dark:bg-gray-900 shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40"></header>
+
+    <!-- Navigation -->
+    <nav id="appNavigation" class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-16 z-30"></nav>
+
+    <!-- Main Content -->
+    <main id="appMain" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"></main>
+
+    <!-- Modals and Overlays -->
+    <div id="modalContainer"></div>
+    
+    <!-- GitHub Auth Modal -->
+    <div id="githubAuthModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 transform transition-all">
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-gray-900 dark:bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fab fa-github text-white dark:text-gray-900 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Connect to GitHub</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Authorize GitSmart CLI to access your GitHub account</p>
+                </div>
+                
+                <div class="space-y-4 mb-6">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Access your repositories</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Manage workflows and actions</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Read organization membership</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-green-500"></i>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">Create and modify webhooks</span>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-6">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-shield-alt text-blue-500 mt-0.5"></i>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900 dark:text-white">Your data is secure</h4>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">We use industry-standard OAuth 2.0 authentication and never store your GitHub password.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="authStep1" class="space-y-3">
+                    <button id="authorizeGitHub" class="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center">
+                        <i class="fab fa-github mr-2"></i>
+                        Authorize with GitHub
+                    </button>
+                    <button id="cancelAuth" class="w-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg font-medium transition-all">
+                        Cancel
+                    </button>
+                </div>
+
+                <div id="authStep2" class="hidden">
+                    <div class="text-center py-8">
+                        <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                        <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Connecting to GitHub...</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Please wait while we establish a secure connection</p>
+                    </div>
+                </div>
+
+                <div id="authStep3" class="hidden">
+                    <div class="text-center py-8">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Successfully Connected!</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Your GitHub account is now linked to GitSmart CLI</p>
+                        <button id="closeAuthModal" class="bg-primary hover:bg-primary-dark text-white py-2 px-6 rounded-lg font-medium transition-all">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm"></div>
+    <div id="loadingOverlay" class="fixed inset-0 bg-white dark:bg-gray-900 bg-opacity-90 flex items-center justify-center z-40 hidden">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p id="loadingText" class="text-lg font-medium text-gray-700 dark:text-gray-300">Processing...</p>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection and setup
+        const initializeDarkMode = () => {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                document.documentElement.classList.toggle('dark', event.matches);
+            });
+        };
+
+        // Main Application Class
+        class GitSmartCLI {
+            constructor() {
+                this.state = {
+                    isConnected: false,
+                    currentUser: null,
+                    activeTab: 'dashboard',
+                    connectedIntegrations: new Set(),
+                    workflows: [],
+                    notifications: [],
+                    copilotEnabled: false,
+                    metrics: {
+                        activeIntegrations: 0,
+                        totalWorkflows: 0,
+                        monthlyRuns: 0
+                    }
+                };
+
+                this.tabs = [
+                    { id: 'dashboard', label: 'Dashboard', icon: 'fas fa-tachometer-alt' },
+                    { id: 'actions', label: 'Actions', icon: 'fas fa-cogs' },
+                    { id: 'copilot', label: 'Copilot', icon: 'fas fa-brain' },
+                    { id: 'stitch', label: 'Stitch', icon: 'fas fa-link' },
+                    { id: 'marketplace', label: 'Marketplace', icon: 'fas fa-store' },
+                    { id: 'analytics', label: 'Analytics', icon: 'fas fa-chart-line' },
+                    { id: 'saas', label: 'SaaS', icon: 'fas fa-rocket' }
+                ];
+
+                this.integrations = {
+                    'github-copilot': {
+                        name: 'GitHub Copilot',
+                        description: 'AI pair programmer with context-aware suggestions',
+                        category: 'ai',
+                        price: '$10/month',
+                        icon: 'fas fa-brain',
+                        gradient: 'from-blue-500 to-purple-600',
+                        features: ['Context-aware suggestions', 'Multi-language support', 'Natural language to code']
+                    },
+                    'github-actions': {
+                        name: 'GitHub Actions',
+                        description: 'Advanced CI/CD workflows with visual builder',
+                        category: 'cicd',
+                        price: 'Free - $0.008/min',
+                        icon: 'fas fa-cogs',
+                        gradient: 'from-red-500 to-pink-600',
+                        features: ['Visual workflow builder', 'Parallel execution', 'Multi-platform support']
+                    },
+                    'github-stitch': {
+                        name: 'GitHub Stitch',
+                        description: 'Enterprise data integration platform',
+                        category: 'data',
+                        price: '$99/month',
+                        icon: 'fas fa-link',
+                        gradient: 'from-green-500 to-teal-600',
+                        features: ['Real-time data sync', 'ETL pipelines', 'Advanced analytics']
+                    }
+                };
+
+                this.marketplaceApps = [
+                    {
+                        id: 'ai-code-review',
+                        name: 'AI Code Review',
+                        description: 'Intelligent code review with automated suggestions',
+                        category: 'ai',
+                        price: 'premium',
+                        rating: 4.9,
+                        installs: '15.2k',
+                        icon: 'fas fa-robot',
+                        gradient: 'from-purple-500 to-blue-600'
+                    },
+                    {
+                        id: 'auto-deploy',
+                        name: 'Auto Deploy',
+                        description: 'Zero-config deployments with rollbacks',
+                        category: 'cicd',
+                        price: 'free',
+                        rating: 4.8,
+                        installs: '45k',
+                        icon: 'fas fa-rocket',
+                        gradient: 'from-green-500 to-green-600'
+                    },
+                    {
+                        id: 'security-scanner',
+                        name: 'Security Scanner',
+                        description: 'Comprehensive SAST/DAST scanning',
+                        category: 'security',
+                        price: 'premium',
+                        rating: 4.7,
+                        installs: '23k',
+                        icon: 'fas fa-shield-alt',
+                        gradient: 'from-red-500 to-red-600'
+                    }
+                ];
+
+                this.init();
+            }
+
+            async init() {
+                initializeDarkMode();
+                this.render();
+                this.setupEventListeners();
+                this.showWelcomeMessage();
+            }
+
+            // Rendering Methods
+            render() {
+                this.renderHeader();
+                this.renderNavigation();
+                this.renderMainContent();
+            }
+
+            renderHeader() {
+                const header = document.getElementById('appHeader');
+                header.innerHTML = `
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex justify-between items-center h-16">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center shadow-lg">
+                                    <i class="fab fa-github text-white text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">GitSmart CLI</h1>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">Build Something People Want. Ship Fast. Scale Exponentially.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="flex items-center space-x-2">
+                                    <div id="connectionDot" class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">${this.state.isConnected ? 'Connected' : 'Disconnected'}</span>
+                                </div>
+                                <button id="connectBtn" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                                    <i class="fab fa-github mr-2"></i>${this.state.isConnected ? 'Connected' : 'Connect GitHub'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderNavigation() {
+                const nav = document.getElementById('appNavigation');
+                nav.innerHTML = `
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex overflow-x-auto scrollbar-hide">
+                            <div class="flex space-x-1 py-3 min-w-max">
+                                ${this.tabs.map(tab => `
+                                    <button class="nav-tab ${tab.id === this.state.activeTab ? 'active bg-primary text-white' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'} px-4 py-2 text-sm font-medium rounded-lg transition-all" data-tab="${tab.id}">
+                                        <i class="${tab.icon} mr-2"></i>${tab.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderMainContent() {
+                const main = document.getElementById('appMain');
+                main.innerHTML = this.getTabContent(this.state.activeTab);
+            }
+
+            getTabContent(tabId) {
+                switch (tabId) {
+                    case 'dashboard':
+                        return this.renderDashboard();
+                    case 'actions':
+                        return this.renderActions();
+                    case 'copilot':
+                        return this.renderCopilot();
+                    case 'stitch':
+                        return this.renderStitch();
+                    case 'marketplace':
+                        return this.renderMarketplace();
+                    case 'analytics':
+                        return this.renderAnalytics();
+                    case 'saas':
+                        return this.renderSaaS();
+                    default:
+                        return this.renderDashboard();
+                }
+            }
+
+            renderDashboard() {
+                return `
+                    <!-- Status Bar -->
+                    <div class="mb-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <div id="connectionStatus" class="w-3 h-3 ${this.state.isConnected ? 'bg-green-400 animate-pulse' : 'bg-gray-400'} rounded-full"></div>
+                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Platform Status</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-6">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-primary">${this.state.metrics.activeIntegrations}</div>
+                                    <div class="text-xs text-gray-500">Active Integrations</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-success">${this.state.metrics.totalWorkflows}</div>
+                                    <div class="text-xs text-gray-500">Workflows</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-secondary">${this.state.metrics.monthlyRuns}</div>
+                                    <div class="text-xs text-gray-500">Monthly Runs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <button class="quick-action bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded-xl hover:shadow-lg transition-all group" data-action="deploy">
+                            <i class="fas fa-rocket text-2xl mb-2 group-hover:animate-bounce-subtle"></i>
+                            <div class="text-sm font-medium">Quick Deploy</div>
+                        </button>
+                        <button class="quick-action bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded-xl hover:shadow-lg transition-all group" data-action="workflow">
+                            <i class="fas fa-plus-circle text-2xl mb-2 group-hover:animate-bounce-subtle"></i>
+                            <div class="text-sm font-medium">New Workflow</div>
+                        </button>
+                        <button class="quick-action bg-gradient-to-br from-purple-500 to-purple-600 text-white p-4 rounded-xl hover:shadow-lg transition-all group" data-action="ai">
+                            <i class="fas fa-brain text-2xl mb-2 group-hover:animate-bounce-subtle"></i>
+                            <div class="text-sm font-medium">AI Assistant</div>
+                        </button>
+                        <button class="quick-action bg-gradient-to-br from-orange-500 to-orange-600 text-white p-4 rounded-xl hover:shadow-lg transition-all group" data-action="analytics">
+                            <i class="fas fa-chart-bar text-2xl mb-2 group-hover:animate-bounce-subtle"></i>
+                            <div class="text-sm font-medium">View Reports</div>
+                        </button>
+                    </div>
+
+                    <!-- Activity Feed -->
+                    <div class="mb-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h3>
+                        <div id="activityFeed" class="space-y-3">
+                            <div class="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                                <div class="w-2 h-2 bg-green-400 rounded-full mt-2 animate-pulse"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Pipeline saved 2 hours of manual work</p>
+                                    <p class="text-xs text-gray-500">2 minutes ago • $400 value created</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">Security scan completed successfully</p>
+                                    <p class="text-xs text-gray-500">15 minutes ago • 0 vulnerabilities found</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                                <div class="w-2 h-2 bg-yellow-400 rounded-full mt-2"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-700 dark:text-gray-300">New integration available: Docker Optimizer</p>
+                                    <p class="text-xs text-gray-500">1 hour ago • Click to install</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ChatGPT Operational Assistant -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-comments text-white text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">ChatGPT Assistant</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Get help with your development workflow</p>
+                                </div>
+                            </div>
+                            <button id="chatToggle" class="px-4 py-2 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800 rounded-lg text-sm font-medium transition-all">
+                                <i class="fas fa-comment-dots mr-2"></i>Start Chat
+                            </button>
+                        </div>
+                        
+                        <div id="chatPanel" class="hidden">
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4 max-h-80 overflow-y-auto" id="chatMessages">
+                                <div class="flex items-start space-x-3 mb-4">
+                                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-robot text-white text-xs"></i>
+                                    </div>
+                                    <div class="bg-white dark:bg-gray-600 rounded-lg p-3 max-w-md">
+                                        <p class="text-sm text-gray-700 dark:text-gray-200">Hello! I'm your ChatGPT operational assistant. I can help you with:</p>
+                                        <ul class="text-sm text-gray-600 dark:text-gray-300 mt-2 list-disc list-inside">
+                                            <li>GitHub workflow optimization</li>
+                                            <li>Integration troubleshooting</li>
+                                            <li>Development best practices</li>
+                                            <li>CI/CD pipeline questions</li>
+                                        </ul>
+                                        <p class="text-sm text-gray-700 dark:text-gray-200 mt-2">How can I assist you today?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <input type="text" id="chatInput" placeholder="Ask about workflows, integrations, troubleshooting..." class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <button id="chatSend" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderActions() {
+                return `
+                    <div class="mb-6 bg-gradient-to-r from-red-500 to-pink-600 rounded-xl p-6 text-white">
+                        <h2 class="text-2xl font-bold mb-2">AI CLI Tools</h2>
+                        <p class="opacity-90">The leading AI-powered command line interfaces for developers</p>
+                    </div>
+
+                    <!-- Ionos Deploy Now Integration -->
+                    <div class="mb-6 bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-rocket text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Ionos Deploy Now</h3>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Deploy directly from GitHub to Ionos infrastructure</p>
+                                </div>
+                            </div>
+                            <button class="deploy-action bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-all" data-service="ionos-deploy">
+                                <i class="fas fa-plug mr-2"></i>Connect Ionos
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm text-gray-600 dark:text-gray-400">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span>Zero-config deployment</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span>Auto-scaling</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span>CDN integration</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-check text-green-500"></i>
+                                <span>SSL certificates</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI CLI Competitive Set -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-gem text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Gemini CLI</h3>
+                                    <p class="text-xs text-gray-500">Google's AI CLI</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Advanced reasoning and multimodal AI assistance directly in your terminal.</p>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="gemini-cli">
+                                <i class="fas fa-terminal mr-2"></i>Install CLI
+                            </button>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-code text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Claude Code</h3>
+                                    <p class="text-xs text-gray-500">Anthropic's coding CLI</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Intelligent code generation, debugging, and refactoring from the command line.</p>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="claude-code">
+                                <i class="fas fa-terminal mr-2"></i>Install CLI
+                            </button>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-robot text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">OpenAI Codex CLI</h3>
+                                    <p class="text-xs text-gray-500">OpenAI's code CLI</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Natural language to code translation and intelligent code completion.</p>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="openai-codex">
+                                <i class="fas fa-terminal mr-2"></i>Install CLI
+                            </button>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-gray-900 dark:bg-white rounded-xl flex items-center justify-center">
+                                    <i class="fab fa-github text-white dark:text-gray-900"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">GitHub Copilot CLI</h3>
+                                    <p class="text-xs text-gray-500">gh extension</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">AI pair programmer extension for the official GitHub CLI tool.</p>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="github-copilot-cli">
+                                <i class="fas fa-terminal mr-2"></i>Install Extension
+                            </button>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-server text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Ollama</h3>
+                                    <p class="text-xs text-gray-500">Local LLM runtime</p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Run large language models locally for private, offline AI assistance.</p>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="ollama">
+                                <i class="fas fa-download mr-2"></i>Install Ollama
+                            </button>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl p-6 text-white">
+                            <div class="flex items-center space-x-3 mb-4">
+                                <div class="w-10 h-10 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-plus text-white"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold">Custom CLI Integration</h3>
+                                    <p class="text-xs opacity-80">Connect your own tools</p>
+                                </div>
+                            </div>
+                            <p class="text-sm opacity-90 mb-4">Integrate your custom AI CLI tools or create new ones with our SDK.</p>
+                            <button class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 text-white py-2 rounded-lg transition-all border border-white border-opacity-30">
+                                <i class="fas fa-code mr-2"></i>Build Integration
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderCopilot() {
+                return `
+                    <div class="mb-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl p-6 text-white">
+                        <h2 class="text-2xl font-bold mb-2">GitHub Copilot</h2>
+                        <p class="opacity-90">Your AI pair programmer</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4">Code Completion</h3>
+                            <div class="space-y-3 mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-code text-primary"></i>
+                                    <span class="text-sm">Context-aware suggestions</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-lightbulb text-primary"></i>
+                                    <span class="text-sm">Intelligent code generation</span>
+                                </div>
+                            </div>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="copilot">
+                                <i class="fas fa-rocket mr-2"></i>Activate Copilot
+                            </button>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4">Chat & Commands</h3>
+                            <div class="space-y-3 mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-comments text-primary"></i>
+                                    <span class="text-sm">Natural language to code</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-bug text-primary"></i>
+                                    <span class="text-sm">Explain and fix bugs</span>
+                                </div>
+                            </div>
+                            <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-service="copilot-chat">
+                                <i class="fas fa-rocket mr-2"></i>Enable Chat
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderStitch() {
+                return `
+                    <div class="mb-6 bg-gradient-to-r from-green-500 to-teal-600 rounded-xl p-6 text-white">
+                        <h2 class="text-2xl font-bold mb-2">GitHub Stitch</h2>
+                        <p class="opacity-90">Connect your data ecosystem</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${['database', 'api', 'files'].map(connector => `
+                            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                                <h3 class="text-lg font-semibold mb-2">${connector.charAt(0).toUpperCase() + connector.slice(1)}s</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Connect to ${connector} sources and destinations.</p>
+                                <button class="deploy-action w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-connector="${connector}">
+                                    <i class="fas fa-plus mr-2"></i>Connect ${connector}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            renderMarketplace() {
+                return `
+                    <div class="mb-6 flex flex-col sm:flex-row gap-4">
+                        <div class="flex-1">
+                            <input type="text" id="marketplaceSearch" placeholder="Search apps and integrations..." class="w-full px-4 py-3 pl-10 text-base border rounded-lg bg-white dark:bg-gray-800">
+                        </div>
+                        <select id="marketplaceCategory" class="px-4 py-3 border rounded-lg bg-white dark:bg-gray-800">
+                            <option value="all">All Categories</option>
+                            <option value="ai">AI & ML</option>
+                            <option value="cicd">CI/CD</option>
+                            <option value="security">Security</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${this.marketplaceApps.map(app => `
+                            <div class="marketplace-item bg-white dark:bg-gray-800 rounded-xl p-6 border hover:shadow-lg transition-all" data-category="${app.category}">
+                                <h3 class="text-lg font-semibold mb-2">${app.name}</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">${app.description}</p>
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="text-sm font-medium ${app.price === 'free' ? 'text-green-600' : 'text-primary'}">${app.price === 'free' ? 'Free' : '$19/month'}</span>
+                                    <div class="flex text-yellow-400">
+                                        ${'★'.repeat(Math.floor(app.rating))}
+                                    </div>
+                                </div>
+                                <button class="install-app w-full bg-primary hover:bg-primary-dark text-white py-2 rounded-lg transition-all" data-app="${app.id}">
+                                    <i class="fas fa-download mr-2"></i>Install Now
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            renderAnalytics() {
+                return `
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Integration Usage</h3>
+                        <canvas id="usageChart" width="400" height="200"></canvas>
+                    </div>
+                `;
+            }
+
+            renderSaaS() {
+                return `
+                    <div class="mb-8 bg-gradient-to-r from-primary to-primary-dark rounded-xl p-8 text-white text-center">
+                        <h2 class="text-3xl font-bold mb-4">Scale Your Development with GitSmart SaaS</h2>
+                        <p class="text-lg opacity-90 mb-6">Transform your GitHub workflow into a revenue-generating machine</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        ${['Startup', 'Scale', 'Enterprise'].map((plan, index) => `
+                            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border ${index === 1 ? 'border-primary shadow-lg scale-105' : 'border-gray-200 dark:border-gray-700'}">
+                                ${index === 1 ? '<div class="absolute -top-3 left-1/2 transform -translate-x-1/2"><span class="bg-primary text-white text-xs font-medium px-3 py-1 rounded-full">Most Popular</span></div>' : ''}
+                                <div class="text-center mb-6">
+                                    <h4 class="text-xl font-semibold mb-2">${plan}</h4>
+                                    <div class="text-3xl font-bold mb-1">$${[29, 99, 299][index]}<span class="text-lg font-normal text-gray-500">/month</span></div>
+                                </div>
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-center space-x-3">
+                                        <i class="fas fa-check text-green-500"></i>
+                                        <span class="text-sm">AI-powered workflows</span>
+                                    </li>
+                                    <li class="flex items-center space-x-3">
+                                        <i class="fas fa-check text-green-500"></i>
+                                        <span class="text-sm">${['5', 'Unlimited', 'Enterprise'][index]} repositories</span>
+                                    </li>
+                                </ul>
+                                <button class="w-full ${index === 1 ? 'bg-primary hover:bg-primary-dark' : 'bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600'} text-${index === 1 ? 'white' : 'gray-800 dark:text-gray-200'} py-3 rounded-lg font-medium transition-all">
+                                    ${index === 2 ? 'Contact Sales' : 'Start Free Trial'}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- ROI Calculator -->
+                    <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-xl font-semibold mb-6 text-center">ROI Calculator</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-lg font-medium mb-4">Your Current Situation</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Number of Developers</label>
+                                        <input type="number" value="5" id="devCount" class="w-full px-3 py-2 text-base border rounded-lg bg-white dark:bg-gray-800">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Average Hourly Rate ($)</label>
+                                        <input type="number" value="75" id="hourlyRate" class="w-full px-3 py-2 text-base border rounded-lg bg-white dark:bg-gray-800">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">DevOps Hours per Week</label>
+                                        <input type="number" value="10" id="devopsHours" class="w-full px-3 py-2 text-base border rounded-lg bg-white dark:bg-gray-800">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-medium mb-4">With GitSmart</h4>
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-700">
+                                        <div class="text-center">
+                                            <div class="text-2xl font-bold text-green-700 dark:text-green-300" id="monthlySavings">$15,000</div>
+                                            <div class="text-sm text-green-600 dark:text-green-400">Monthly Savings</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border border-blue-200 dark:border-blue-700">
+                                        <div class="text-center">
+                                            <div class="text-2xl font-bold text-blue-700 dark:text-blue-300" id="yearlyROI">1,800%</div>
+                                            <div class="text-sm text-blue-600 dark:text-blue-400">Annual ROI</div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg border border-purple-200 dark:border-purple-700">
+                                        <div class="text-center">
+                                            <div class="text-2xl font-bold text-purple-700 dark:text-purple-300" id="timeRecovered">50</div>
+                                            <div class="text-sm text-purple-600 dark:text-purple-400">Hours Recovered/Week</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Event Handlers
+            setupEventListeners() {
+                // Navigation
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('nav-tab')) {
+                        this.switchTab(e.target.dataset.tab);
+                    }
+                    
+                    if (e.target.id === 'connectBtn') {
+                        this.connectGitHub();
+                    }
+
+                    if (e.target.classList.contains('quick-action')) {
+                        this.handleQuickAction(e.target.dataset.action);
+                    }
+
+                    if (e.target.classList.contains('deploy-action')) {
+                        this.handleDeployAction(e.target);
+                    }
+
+                    if (e.target.classList.contains('install-app')) {
+                        this.handleAppInstall(e.target.dataset.app);
+                    }
+
+                    if (e.target.id === 'chatToggle') {
+                        this.toggleChat();
+                    }
+
+                    if (e.target.id === 'chatSend') {
+                        this.sendChatMessage();
+                    }
+
+                    // GitHub Auth Modal Events
+                    if (e.target.id === 'authorizeGitHub') {
+                        this.authenticateWithGitHub();
+                    }
+
+                    if (e.target.id === 'cancelAuth') {
+                        this.hideGitHubAuthModal();
+                    }
+
+                    if (e.target.id === 'closeAuthModal') {
+                        this.hideGitHubAuthModal();
+                        this.renderHeader();
+                        this.renderMainContent();
+                    }
+
+                    // Close modal on background click
+                    if (e.target.id === 'githubAuthModal') {
+                        this.hideGitHubAuthModal();
+                    }
+                });
+
+                // Chat Input Enter Key
+                document.addEventListener('keypress', (e) => {
+                    if (e.target.id === 'chatInput' && e.key === 'Enter') {
+                        this.sendChatMessage();
+                    }
+                });
+
+                // ROI Calculator
+                document.addEventListener('input', (e) => {
+                    if (['devCount', 'hourlyRate', 'devopsHours'].includes(e.target.id)) {
+                        this.updateROI();
+                    }
+
+                    if (e.target.id === 'marketplaceSearch') {
+                        this.filterMarketplace();
+                    }
+                });
+
+                document.addEventListener('change', (e) => {
+                    if (e.target.id === 'marketplaceCategory') {
+                        this.filterMarketplace();
+                    }
+                });
+            }
+
+            // Core Functions
+            switchTab(tabId) {
+                this.state.activeTab = tabId;
+                this.renderNavigation();
+                this.renderMainContent();
+                
+                if (tabId === 'analytics') {
+                    setTimeout(() => this.initChart(), 100);
+                }
+            }
+
+            connectGitHub() {
+                if (this.state.isConnected) {
+                    this.showUserProfile();
+                    return;
+                }
+                this.showGitHubAuthModal();
+            }
+
+            showGitHubAuthModal() {
+                document.getElementById('githubAuthModal').classList.remove('hidden');
+                // Reset modal to step 1
+                document.getElementById('authStep1').classList.remove('hidden');
+                document.getElementById('authStep2').classList.add('hidden');
+                document.getElementById('authStep3').classList.add('hidden');
+            }
+
+            hideGitHubAuthModal() {
+                document.getElementById('githubAuthModal').classList.add('hidden');
+            }
+
+            async authenticateWithGitHub() {
+                // Show step 2 (loading)
+                document.getElementById('authStep1').classList.add('hidden');
+                document.getElementById('authStep2').classList.remove('hidden');
+                
+                try {
+                    // Simulate GitHub OAuth flow
+                    await this.delay(3000);
+                    
+                    // Mock API calls to GitHub
+                    const userData = await this.mockGitHubAPI();
+                    
+                    this.state.isConnected = true;
+                    this.state.currentUser = userData;
+                    
+                    // Show step 3 (success)
+                    document.getElementById('authStep2').classList.add('hidden');
+                    document.getElementById('authStep3').classList.remove('hidden');
+                    
+                    this.showNotification('GitHub account connected successfully!', 'success');
+                    
+                } catch (error) {
+                    this.hideGitHubAuthModal();
+                    this.showNotification('Failed to connect to GitHub. Please try again.', 'error');
+                }
+            }
+
+            async mockGitHubAPI() {
+                // Simulate GitHub API responses
+                await this.delay(1000);
+                
+                return {
+                    username: 'developer',
+                    name: 'John Developer',
+                    email: 'john@example.com',
+                    avatar_url: 'https://github.com/identicons/developer.png',
+                    repos: 42,
+                    organizations: ['MyOrg', 'OpenSource'],
+                    permissions: {
+                        repos: true,
+                        actions: true,
+                        workflows: true,
+                        webhooks: true
+                    }
+                };
+            }
+
+            showUserProfile() {
+                if (!this.state.currentUser) return;
+                
+                this.showCustomModal('GitHub Profile', `
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-gray-300 rounded-full mx-auto mb-4 flex items-center justify-center">
+                            <i class="fas fa-user text-gray-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white">${this.state.currentUser.name}</h3>
+                        <p class="text-gray-600 dark:text-gray-400">@${this.state.currentUser.username}</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Account Details</h4>
+                            <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                <p><strong>Email:</strong> ${this.state.currentUser.email}</p>
+                                <p><strong>Repositories:</strong> ${this.state.currentUser.repos}</p>
+                                <p><strong>Organizations:</strong> ${this.state.currentUser.organizations.join(', ')}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-green-50 dark:bg-green-900/30 rounded-lg p-4">
+                            <h4 class="text-sm font-medium text-green-900 dark:text-green-300 mb-2">Connected Permissions</h4>
+                            <div class="text-sm text-green-700 dark:text-green-400 space-y-1">
+                                <p><i class="fas fa-check mr-2"></i>Repository access</p>
+                                <p><i class="fas fa-check mr-2"></i>Actions & workflows</p>
+                                <p><i class="fas fa-check mr-2"></i>Webhook management</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex space-x-3">
+                        <button onclick="gitSmart.disconnectGitHub()" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg transition-all">
+                            <i class="fas fa-unlink mr-2"></i>Disconnect
+                        </button>
+                        <button onclick="gitSmart.closeModal()" class="flex-1 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 py-2 px-4 rounded-lg transition-all">
+                            Close
+                        </button>
+                    </div>
+                `);
+            }
+
+            disconnectGitHub() {
+                this.state.isConnected = false;
+                this.state.currentUser = null;
+                this.closeModal();
+                this.renderHeader();
+                this.renderMainContent();
+                this.showNotification('Disconnected from GitHub', 'info');
+            }
+
+            handleQuickAction(action) {
+                switch (action) {
+                    case 'deploy':
+                        this.showNotification('Quick deploy initiated!', 'success');
+                        break;
+                    case 'workflow':
+                        this.switchTab('actions');
+                        break;
+                    case 'ai':
+                        this.toggleChat();
+                        break;
+                    case 'analytics':
+                        this.switchTab('analytics');
+                        break;
+                }
+            }
+
+            async handleDeployAction(button) {
+                if (!this.state.isConnected) {
+                    this.showNotification('Please connect to GitHub first', 'warning');
+                    return;
+                }
+
+                const template = button.dataset.template;
+                const service = button.dataset.service;
+                const connector = button.dataset.connector;
+
+                this.showLoading(`Deploying ${template || service || connector}...`);
+                
+                try {
+                    await this.delay(3000);
+                    this.state.connectedIntegrations.add(template || service || connector);
+                    this.updateMetrics();
+                    this.hideLoading();
+                    this.showNotification(`${template || service || connector} deployed successfully!`, 'success');
+                    
+                    // Update button state to show as activated
+                    button.innerHTML = '<i class="fas fa-check mr-2"></i>Activated';
+                    button.className = button.className.replace('bg-primary hover:bg-primary-dark', 'bg-green-500 hover:bg-green-600');
+                    button.disabled = true;
+                    
+                    // Enable Copilot chat mode if Copilot services were activated
+                    if (service === 'copilot' || service === 'copilot-chat') {
+                        this.state.copilotEnabled = true;
+                        this.updateChatInterface();
+                    }
+                } catch (error) {
+                    this.hideLoading();
+                    this.showNotification('Deployment failed', 'error');
+                }
+            }
+
+            async handleAppInstall(appId) {
+                if (!this.state.isConnected) {
+                    this.showNotification('Please connect to GitHub first', 'warning');
+                    return;
+                }
+
+                const app = this.marketplaceApps.find(a => a.id === appId);
+                this.showLoading(`Installing ${app.name}...`);
+                
+                try {
+                    await this.delay(2500);
+                    this.state.connectedIntegrations.add(appId);
+                    this.updateMetrics();
+                    this.hideLoading();
+                    this.showNotification(`${app.name} installed successfully!`, 'success');
+                    
+                    // Update button
+                    const button = document.querySelector(`[data-app="${appId}"]`);
+                    if (button) {
+                        button.innerHTML = '<i class="fas fa-check mr-2"></i>Installed';
+                        button.className = button.className.replace('bg-primary hover:bg-primary-dark', 'bg-green-500 hover:bg-green-600');
+                        button.disabled = true;
+                    }
+                } catch (error) {
+                    this.hideLoading();
+                    this.showNotification('Installation failed', 'error');
+                }
+            }
+
+            toggleChat() {
+                const panel = document.getElementById('chatPanel');
+                const toggle = document.getElementById('chatToggle');
+                
+                if (panel.classList.contains('hidden')) {
+                    panel.classList.remove('hidden');
+                    toggle.innerHTML = '<i class="fas fa-comment-dots mr-2"></i>Hide Chat';
+                    this.showNotification('ChatGPT Assistant is ready to help!', 'success');
+                } else {
+                    panel.classList.add('hidden');
+                    toggle.innerHTML = '<i class="fas fa-comment-dots mr-2"></i>Start Chat';
+                }
+            }
+
+            async sendChatMessage() {
+                const input = document.getElementById('chatInput');
+                const messages = document.getElementById('chatMessages');
+                const userMessage = input.value.trim();
+                
+                if (!userMessage) return;
+                
+                // Add user message
+                this.addChatMessage(messages, userMessage, 'user');
+                input.value = '';
+                
+                // Show thinking
+                this.addChatMessage(messages, 'Let me help you with that...', 'assistant', true);
+                
+                try {
+                    if (window.Poe && window.Poe.registerHandler) {
+                        window.Poe.registerHandler('chat-handler', (result, context) => {
+                            const loadingMsg = messages.querySelector('.loading-message');
+                            if (loadingMsg) loadingMsg.remove();
+                            
+                            const msg = result.responses[0];
+                            if (msg.status === 'complete') {
+                                this.addChatMessage(messages, msg.content, 'assistant');
+                            } else if (msg.status === 'incomplete') {
+                                // Update streaming message
+                                let streamingMsg = messages.querySelector('.streaming-message');
+                                if (!streamingMsg) {
+                                    this.addChatMessage(messages, msg.content, 'assistant', false, true);
+                                } else {
+                                    streamingMsg.querySelector('.message-content').textContent = msg.content;
+                                }
+                            } else if (msg.status === 'error') {
+                                this.addChatMessage(messages, 'I apologize, but I encountered an error. Please try asking your question again.', 'assistant');
+                            }
+                        });
+
+                        let assistantPrompt, botMention;
+                        
+                        if (this.state.copilotEnabled) {
+                            // Use Claude for Copilot-style coding assistance
+                            assistantPrompt = `You are GitHub Copilot Chat, an AI coding assistant. Help with:
+- Code generation and completion
+- Debugging and fixing code issues
+- Code optimization and refactoring
+- Explaining code and algorithms
+- Writing tests and documentation
+- Best practices for software development
+
+Provide practical, actionable coding help. Be concise but thorough. User question: ${userMessage}`;
+                            botMention = '@Claude-Sonnet-4';
+                        } else {
+                            // Use ChatGPT for general operational assistance
+                            assistantPrompt = `You are a helpful ChatGPT operational assistant specializing in GitHub workflows, development tools, and software engineering best practices. Provide practical, actionable advice about:
+- GitHub workflow optimization
+- CI/CD pipeline setup and troubleshooting
+- Integration configuration and best practices
+- Development tool recommendations
+- Code quality and security practices
+
+Keep responses concise but comprehensive. User question: ${userMessage}`;
+                            botMention = '@ChatGPT-4o';
+                        }
+
+                        await window.Poe.sendUserMessage(`${botMention} ${assistantPrompt}`, {
+                            handler: 'chat-handler',
+                            stream: true,
+                            openChat: false
+                        });
+                    } else {
+                        // Fallback response
+                        setTimeout(() => {
+                            const loadingMsg = messages.querySelector('.loading-message');
+                            if (loadingMsg) loadingMsg.remove();
+                            this.addChatMessage(messages, this.generateAssistantResponse(userMessage), 'assistant');
+                        }, 1000);
+                    }
+                } catch (error) {
+                    const loadingMsg = messages.querySelector('.loading-message');
+                    if (loadingMsg) loadingMsg.remove();
+                    this.addChatMessage(messages, 'I apologize, but I encountered an error. For GitHub workflows, I recommend starting with basic CI/CD pipelines and gradually adding more advanced features.', 'assistant');
+                }
+            }
+
+            addChatMessage(container, message, sender, isLoading = false, isStreaming = false) {
+                const div = document.createElement('div');
+                const messageClass = isLoading ? 'loading-message' : isStreaming ? 'streaming-message' : '';
+                div.className = `flex items-start space-x-3 mb-4 ${messageClass}`;
+                
+                if (sender === 'user') {
+                    div.innerHTML = `
+                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-user text-white text-xs"></i>
+                        </div>
+                        <div class="bg-blue-100 dark:bg-blue-900/30 rounded-lg p-3 max-w-md">
+                            <div class="text-sm text-gray-700 dark:text-gray-200">${message}</div>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-xs"></i>
+                            ${isLoading ? '<div class="absolute inset-0 flex items-center justify-center"><i class="fas fa-spinner fa-spin text-white text-xs"></i></div>' : ''}
+                        </div>
+                        <div class="bg-white dark:bg-gray-600 rounded-lg p-3 max-w-md">
+                            <div class="text-sm text-gray-700 dark:text-gray-200 message-content">${message}</div>
+                        </div>
+                    `;
+                }
+                
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            generateAssistantResponse(userMessage) {
+                const responses = {
+                    workflow: "For GitHub workflows, I recommend starting with a basic CI/CD pipeline. Set up automated testing on pull requests, use branch protection rules, and implement automated deployments to staging environments. Consider using GitHub Actions templates for common scenarios.",
+                    
+                    integration: "When setting up integrations, prioritize security and reliability. Use GitHub Apps over personal access tokens when possible, implement proper error handling, and set up monitoring for your integrations. Start with essential tools like CI/CD, code quality checks, and deployment automation.",
+                    
+                    troubleshooting: "For troubleshooting GitHub workflows, check the Actions tab for detailed logs, verify your secrets and environment variables, ensure proper permissions are set, and test with minimal examples first. GitHub's workflow syntax validator can help catch configuration errors.",
+                    
+                    security: "For GitHub security best practices: enable two-factor authentication, use branch protection rules, implement code scanning with CodeQL, regularly audit repository access, use secrets management for sensitive data, and keep dependencies updated with Dependabot.",
+                    
+                    cicd: "A good CI/CD pipeline should include: automated testing on all pull requests, code quality checks (linting, formatting), security scanning, automated deployments to staging, manual approval for production, and proper rollback mechanisms. Start simple and iterate.",
+                    
+                    default: "I can help you with GitHub workflows, CI/CD pipelines, integration setup, security best practices, and development tool optimization. What specific aspect would you like assistance with?"
+                };
+                
+                const message = userMessage.toLowerCase();
+                if (message.includes('workflow') || message.includes('action')) return responses.workflow;
+                if (message.includes('integration') || message.includes('connect')) return responses.integration;
+                if (message.includes('troubleshoot') || message.includes('error') || message.includes('problem')) return responses.troubleshooting;
+                if (message.includes('security') || message.includes('secure')) return responses.security;
+                if (message.includes('ci/cd') || message.includes('deploy') || message.includes('pipeline')) return responses.cicd;
+                return responses.default;
+            }
+
+            filterMarketplace() {
+                const search = document.getElementById('marketplaceSearch')?.value.toLowerCase() || '';
+                const category = document.getElementById('marketplaceCategory')?.value || 'all';
+                
+                document.querySelectorAll('.marketplace-item').forEach(item => {
+                    const itemCategory = item.dataset.category;
+                    const title = item.querySelector('h3').textContent.toLowerCase();
+                    const description = item.querySelector('p').textContent.toLowerCase();
+                    
+                    const matchesSearch = !search || title.includes(search) || description.includes(search);
+                    const matchesCategory = category === 'all' || itemCategory === category;
+                    
+                    item.style.display = matchesSearch && matchesCategory ? 'block' : 'none';
+                });
+            }
+
+            updateROI() {
+                const devCount = parseInt(document.getElementById('devCount')?.value) || 0;
+                const hourlyRate = parseInt(document.getElementById('hourlyRate')?.value) || 0;
+                const devopsHours = parseInt(document.getElementById('devopsHours')?.value) || 0;
+                
+                const savedTime = devopsHours * 0.7;
+                const monthlySavings = devCount * hourlyRate * savedTime * 4;
+                const yearlyROI = ((monthlySavings * 12 - 99 * 12) / (99 * 12)) * 100;
+                const timeRecovered = devCount * savedTime;
+                
+                const savingsEl = document.getElementById('monthlySavings');
+                const roiEl = document.getElementById('yearlyROI');
+                const timeEl = document.getElementById('timeRecovered');
+                
+                if (savingsEl) savingsEl.textContent = `$${Math.round(monthlySavings).toLocaleString()}`;
+                if (roiEl) roiEl.textContent = `${Math.round(Math.max(0, yearlyROI))}%`;
+                if (timeEl) timeEl.textContent = Math.round(timeRecovered);
+            }
+
+            updateMetrics() {
+                this.state.metrics.activeIntegrations = this.state.connectedIntegrations.size;
+                this.state.metrics.totalWorkflows = this.state.workflows.length;
+                this.state.metrics.monthlyRuns = Math.floor(Math.random() * 10000);
+                
+                if (this.state.activeTab === 'dashboard') {
+                    this.renderMainContent();
+                }
+            }
+
+            updateChatInterface() {
+                // Update the chat interface to show Copilot mode when enabled
+                const chatTitle = document.querySelector('#chatPanel')?.previousElementSibling?.querySelector('h3');
+                const chatDescription = document.querySelector('#chatPanel')?.previousElementSibling?.querySelector('p');
+                const chatInput = document.getElementById('chatInput');
+                
+                if (this.state.copilotEnabled && chatTitle && chatDescription && chatInput) {
+                    chatTitle.innerHTML = `
+                        <i class="fas fa-brain text-blue-500 mr-2"></i>
+                        GitHub Copilot Chat
+                    `;
+                    chatDescription.textContent = 'AI-powered coding assistant with context-aware suggestions';
+                    chatInput.placeholder = 'Ask Copilot about code, bugs, optimizations, or generate functions...';
+                    
+                    // Add Copilot welcome message
+                    const messages = document.getElementById('chatMessages');
+                    if (messages && !messages.querySelector('.copilot-welcome')) {
+                        const welcomeDiv = document.createElement('div');
+                        welcomeDiv.className = 'copilot-welcome flex items-start space-x-3 mb-4';
+                        welcomeDiv.innerHTML = `
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-brain text-white text-xs"></i>
+                            </div>
+                            <div class="bg-white dark:bg-gray-600 rounded-lg p-3 max-w-md">
+                                <div class="text-sm text-gray-700 dark:text-gray-200">
+                                    <p class="font-medium text-blue-600 dark:text-blue-400 mb-2">🎉 GitHub Copilot Chat Activated!</p>
+                                    <p>I can now help you with:</p>
+                                    <ul class="mt-2 text-xs text-gray-600 dark:text-gray-300 list-disc list-inside">
+                                        <li>Code generation and completion</li>
+                                        <li>Bug detection and fixes</li>
+                                        <li>Code optimization</li>
+                                        <li>Explaining complex algorithms</li>
+                                        <li>Writing tests and documentation</li>
+                                    </ul>
+                                    <p class="mt-2">Try asking: "Generate a REST API endpoint" or "Explain this code snippet"</p>
+                                </div>
+                            </div>
+                        `;
+                        messages.appendChild(welcomeDiv);
+                        messages.scrollTop = messages.scrollHeight;
+                    }
+                    
+                    this.showNotification('Copilot Chat mode activated! Enhanced AI assistance is now available.', 'success');
+                }
+            }
+
+            initChart() {
+                const ctx = document.getElementById('usageChart');
+                if (ctx && !ctx.chart) {
+                    ctx.chart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                            datasets: [{
+                                label: 'API Calls',
+                                data: [120, 190, 300, 500, 200, 300, 450],
+                                borderColor: '#5D5CDE',
+                                backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }
+
+            // Utility Functions
+            showLoading(message) {
+                const overlay = document.getElementById('loadingOverlay');
+                const text = document.getElementById('loadingText');
+                text.textContent = message;
+                overlay.classList.remove('hidden');
+            }
+
+            hideLoading() {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+
+            showNotification(message, type = 'success', duration = 3000) {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                
+                const colors = {
+                    success: 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/30 dark:border-green-700 dark:text-green-200',
+                    error: 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/30 dark:border-red-700 dark:text-red-200',
+                    warning: 'bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-900/30 dark:border-yellow-700 dark:text-yellow-200',
+                    info: 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/30 dark:border-blue-700 dark:text-blue-200'
+                };
+
+                const icons = {
+                    success: 'fas fa-check-circle',
+                    error: 'fas fa-exclamation-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    info: 'fas fa-info-circle'
+                };
+
+                notification.className = `p-4 rounded-lg border shadow-lg ${colors[type]} transform translate-x-full transition-transform duration-300 animate-slide-in`;
+                notification.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <i class="${icons[type]} text-sm"></i>
+                        <span class="font-medium">${message}</span>
+                        <button class="ml-auto hover:opacity-70" onclick="this.parentElement.parentElement.remove()">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(notification);
+                setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => notification.remove(), 300);
+                }, duration);
+            }
+
+            showCustomModal(title, content) {
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                modal.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-lg w-full mx-4 transform transition-all">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">${title}</h3>
+                                <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                    <i class="fas fa-times text-xl"></i>
+                                </button>
+                            </div>
+                            <div class="modal-content">
+                                ${content}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Close on background click
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.remove();
+                    }
+                });
+                
+                document.body.appendChild(modal);
+                window.gitSmart = this; // Make instance available globally for button callbacks
+            }
+
+            closeModal() {
+                const modal = document.querySelector('.fixed.inset-0.bg-black');
+                if (modal) modal.remove();
+            }
+
+            showWelcomeMessage() {
+                setTimeout(() => {
+                    this.showNotification('Welcome to GitSmart CLI! Build something people want. Ship fast. Scale exponentially.', 'info', 5000);
+                }, 1000);
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize application when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new GitSmartCLI();
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech News Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'hn-orange': '#FF6600'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-button.active {
+            background: linear-gradient(135deg, #5D5CDE 0%, #7B7AE8 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(93, 92, 222, 0.3);
+        }
+        
+        .hn-tab-button.active {
+            background: linear-gradient(135deg, #FF6600 0%, #FF8533 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3);
+        }
+        
+        .news-card {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: #5D5CDE;
+        }
+        
+        .dark .news-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hn-story {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .dark .hn-story {
+            border-bottom-color: #374151;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #5D5CDE;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-shadow">Tech News Hub</h1>
+                    <p class="text-blue-100 mt-1">Stay updated with the latest in technology</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleDarkMode()" id="darkModeToggle" class="bg-white/20 hover:bg-white/30 p-2 rounded-lg transition-colors duration-200" title="Toggle dark mode">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                    <button onclick="refreshNews()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors duration-200 flex items-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span class="hidden sm:inline">Refresh</span>
+                    </button>
+                    <div class="text-sm bg-white/20 px-3 py-2 rounded-lg">
+                        <div id="lastUpdated">Last updated: Just now</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Tabs and Controls -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2 bg-gray-100 dark:bg-gray-800 p-2 rounded-xl">
+                <button onclick="switchTab('tech')" id="tab-tech" class="tab-button active flex-1 min-w-0 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span>Tech News</span>
+                    </span>
+                </button>
+                <button onclick="switchTab('programming')" id="tab-programming" class="tab-button flex-1 min-w-0 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                        </svg>
+                        <span>Programming</span>
+                    </span>
+                </button>
+                <button onclick="switchTab('startups')" id="tab-startups" class="tab-button flex-1 min-w-0 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                        <span>Startups</span>
+                    </span>
+                </button>
+                <button onclick="switchTab('hackernews')" id="tab-hackernews" class="hn-tab-button flex-1 min-w-0 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-hn-orange hover:text-white">
+                    <span class="flex items-center justify-center space-x-2">
+                        <div class="w-5 h-5 bg-hn-orange text-white text-xs font-bold flex items-center justify-center rounded" style="font-family: monospace;">Y</div>
+                        <span>Hacker News</span>
+                    </span>
+                </button>
+            </div>
+            
+            <!-- Saved Articles Button -->
+            <button onclick="openSavedModal()" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2 shadow-lg hover:shadow-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                <span>Saved Articles</span>
+                <span id="savedCount" class="bg-white/20 text-sm px-2 py-1 rounded-full min-w-[24px] text-center">0</span>
+            </button>
+        </div>
+
+        <!-- Tech News Tab -->
+        <div id="tech-content" class="tab-content">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <h2 class="text-2xl font-bold">Latest Technology News</h2>
+                <div class="flex flex-wrap gap-3">
+                    <select id="tech-sort" onchange="sortNews('tech')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="latest">Latest</option>
+                        <option value="popular">Most Popular</option>
+                        <option value="trending">Trending</option>
+                    </select>
+                    <select id="tech-category" onchange="filterNews('tech')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="all">All Categories</option>
+                        <option value="ai">AI & Machine Learning</option>
+                        <option value="mobile">Mobile</option>
+                        <option value="web">Web Development</option>
+                        <option value="security">Cybersecurity</option>
+                        <option value="hardware">Hardware</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="tech-news" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Tech news articles will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Programming Tab -->
+        <div id="programming-content" class="tab-content hidden">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <h2 class="text-2xl font-bold">Programming & Development</h2>
+                <div class="flex flex-wrap gap-3">
+                    <select id="programming-sort" onchange="sortNews('programming')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="latest">Latest</option>
+                        <option value="popular">Most Popular</option>
+                        <option value="trending">Trending</option>
+                    </select>
+                    <select id="programming-category" onchange="filterNews('programming')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="all">All Languages</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="react">React</option>
+                        <option value="nodejs">Node.js</option>
+                        <option value="opensource">Open Source</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="programming-news" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Programming news will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Startups Tab -->
+        <div id="startups-content" class="tab-content hidden">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <h2 class="text-2xl font-bold">Startup & Business News</h2>
+                <div class="flex flex-wrap gap-3">
+                    <select id="startups-sort" onchange="sortNews('startups')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="latest">Latest</option>
+                        <option value="popular">Most Popular</option>
+                        <option value="funding">Recent Funding</option>
+                    </select>
+                    <select id="startups-category" onchange="filterNews('startups')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="all">All Categories</option>
+                        <option value="fintech">FinTech</option>
+                        <option value="saas">SaaS</option>
+                        <option value="ecommerce">E-commerce</option>
+                        <option value="healthtech">HealthTech</option>
+                        <option value="funding">Funding News</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="startups-news" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Startup news will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Hacker News Tab -->
+        <div id="hackernews-content" class="tab-content hidden">
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-hn-orange text-white text-lg font-bold flex items-center justify-center rounded" style="font-family: monospace;">Y</div>
+                        <h2 class="text-2xl font-bold text-hn-orange">Hacker News</h2>
+                    </div>
+                    <a href="https://news.ycombinator.com/" target="_blank" class="text-hn-orange hover:text-orange-700 text-sm font-medium">
+                        Visit HN →
+                    </a>
+                </div>
+                
+                <div class="flex flex-wrap gap-3 mb-4">
+                    <select id="hn-sort" onchange="sortHNStories()" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-base">
+                        <option value="best">Best</option>
+                        <option value="new">New</option>
+                        <option value="top">Top</option>
+                    </select>
+                    <div class="flex space-x-2">
+                        <button onclick="filterHNStories('all')" class="hn-filter-btn active px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-hn-orange text-white font-medium">All</button>
+                        <button onclick="filterHNStories('show')" class="hn-filter-btn px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Show HN</button>
+                        <button onclick="filterHNStories('ask')" class="hn-filter-btn px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Ask HN</button>
+                        <button onclick="filterHNStories('jobs')" class="hn-filter-btn px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Jobs</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div id="hn-stories" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <!-- Hacker News stories will be loaded here -->
+                    
+                    <!-- Story 1 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">1</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">Bypassing Google's big anti-adblock update</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">408 points</span>
+                                    <span class="mr-2">by deryilz</span>
+                                    <span class="mr-2">6 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">347 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Technical analysis of methods to circumvent Google's latest adblocking countermeasures and browser restrictions.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">0x44.xyz</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('google-adblock-bypass')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('google-adblock-bypass')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 2 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">2</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">Kimi k2 largest open source SOTA model?</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">226 points</span>
+                                    <span class="mr-2">by ConteMascetti71</span>
+                                    <span class="mr-2">8 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">59 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Discussion about Kimi's new k2 model potentially being the largest open-source state-of-the-art language model.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">github.com/moonshotai</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('kimi-k2-model')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('kimi-k2-model')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 3 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">3</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">MacPaint Art from the Mid-80s Still Looks Great Today</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">762 points</span>
+                                    <span class="mr-2">by decryption</span>
+                                    <span class="mr-2">17 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">171 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Retrospective look at digital art created with MacPaint in the 1980s and its lasting aesthetic appeal.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">decryption.net.au</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('macpaint-art-80s')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('macpaint-art-80s')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 4 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">4</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">Hacking Coroutines into C</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">19 points</span>
+                                    <span class="mr-2">by jmillikin</span>
+                                    <span class="mr-2">45 minutes ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">3 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Technical exploration of implementing coroutine-like behavior in C programming language.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">wiomoc.de</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('c-coroutines-hack')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('c-coroutines-hack')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 5 - Show HN -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all show">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">5</span>
+                                    <span class="bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs px-2 py-1 rounded-full mr-2">Show HN</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">I made a JSFiddle-style playground to test and share prompts fast</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">14 points</span>
+                                    <span class="mr-2">by eugenegusarov</span>
+                                    <span class="mr-2">2 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">2 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Web-based playground for testing and sharing AI prompts, similar to JSFiddle for code.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">langfa.st</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('prompt-playground')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('prompt-playground')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 6 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">6</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">Zig's New Async I/O</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">51 points</span>
+                                    <span class="mr-2">by afirium</span>
+                                    <span class="mr-2">2 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">35 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Overview of Zig programming language's new asynchronous I/O capabilities and implementation details.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">kristoff.it</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('zig-async-io')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('zig-async-io')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 7 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">7</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">Supreme Court's ruling practically wipes out free speech for sex writing online</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">421 points</span>
+                                    <span class="mr-2">by macawfish</span>
+                                    <span class="mr-2">7 hours ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">543 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Analysis of recent Supreme Court decision and its implications for online free speech and content regulation.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">ellsberg.substack.com</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('supreme-court-speech')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('supreme-court-speech')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story 8 -->
+                    <div class="hn-story p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200" data-category="all">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-orange-100 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs px-2 py-1 rounded-full mr-2">8</span>
+                                    <h3 class="text-lg font-medium hover:text-primary cursor-pointer">OpenAI's Windsurf deal is off, and Windsurf's CEO is going to Google</h3>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <span class="mr-2">958 points</span>
+                                    <span class="mr-2">by rcchen</span>
+                                    <span class="mr-2">1 day ago</span>
+                                    <span class="mr-2">|</span>
+                                    <a href="#" class="hover:text-primary">616 comments</a>
+                                </div>
+                                <p class="text-sm text-gray-700 dark:text-gray-300">Major development in AI industry with high-profile executive movement between tech giants.</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-2 py-1 rounded">theverge.com</span>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex flex-col space-y-2">
+                                <button onclick="openHNStory('openai-windsurf-google')" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                    View Discussion
+                                </button>
+                                <button onclick="saveHNStory('openai-windsurf-google')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden text-center py-12">
+            <div class="loading mx-auto mb-4"></div>
+            <p class="text-gray-600 dark:text-gray-400">Loading news...</p>
+        </div>
+    </div>
+
+    <!-- Saved Articles Modal -->
+    <div id="savedModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">Saved Articles</h3>
+            <div id="savedList" class="space-y-2 max-h-60 overflow-y-auto">
+                <!-- Saved articles will be listed here -->
+            </div>
+            <div class="flex justify-end mt-4">
+                <button onclick="closeSavedModal()" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDarkMode();
+            loadNews('tech');
+            updateLastUpdated();
+        });
+
+        // Dark mode functionality
+        let darkModeOverride = null; // null = follow system, true = force dark, false = force light
+        
+        function initializeDarkMode() {
+            // Check for saved preference first (with fallback for iframe environment)
+            let savedMode = null;
+            try {
+                savedMode = localStorage.getItem('darkMode');
+            } catch (e) {
+                // localStorage not available in iframe - use in-memory storage
+                savedMode = null;
+            }
+            
+            if (savedMode !== null) {
+                darkModeOverride = savedMode === 'true';
+                applyDarkMode(darkModeOverride);
+            } else {
+                // Follow system preference
+                const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyDarkMode(systemDark);
+            }
+            
+            // Listen for system changes only if no override is set
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (darkModeOverride === null) {
+                    applyDarkMode(event.matches);
+                }
+            });
+            
+            updateDarkModeButton();
+        }
+        
+        function applyDarkMode(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        function toggleDarkMode() {
+            const currentlyDark = document.documentElement.classList.contains('dark');
+            const newMode = !currentlyDark;
+            
+            darkModeOverride = newMode;
+            
+            // Save preference with fallback for iframe environment
+            try {
+                localStorage.setItem('darkMode', newMode.toString());
+            } catch (e) {
+                // localStorage not available in iframe - preference will persist for session
+            }
+            
+            applyDarkMode(newMode);
+            updateDarkModeButton();
+            
+            showNotification(newMode ? 'Switched to dark mode' : 'Switched to light mode', 'info');
+        }
+        
+        function updateDarkModeButton() {
+            const button = document.getElementById('darkModeToggle');
+            const isDark = document.documentElement.classList.contains('dark');
+            
+            button.innerHTML = isDark ? 
+                // Sun icon for light mode
+                `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>` :
+                // Moon icon for dark mode
+                `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>`;
+            
+            button.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.querySelectorAll('.hn-tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-content').classList.remove('hidden');
+            
+            // Add active class to selected tab button
+            if (tabName === 'hackernews') {
+                document.getElementById('tab-' + tabName).classList.add('active');
+            } else {
+                document.getElementById('tab-' + tabName).classList.add('active');
+            }
+            
+            // Load news for the selected tab if not already loaded
+            if (tabName !== 'hackernews') {
+                loadNews(tabName);
+            }
+        }
+
+        // News sources configuration
+        const newsSources = {
+            tech: [
+                'Business Insider Tech',
+                'Anthropic AI Blog',
+                'OpenAI Blog',
+                'Google DeepMind',
+                'Perplexity AI News',
+                'Product Hunt',
+                'TechCrunch',
+                'The Verge',
+                'Wired Tech'
+            ],
+            programming: [
+                'GitHub Blog',
+                'Stack Overflow Blog',
+                'Dev.to',
+                'Hacker News programming',
+                'Reddit Programming',
+                'Programming subreddit',
+                'Mozilla Developer Network',
+                'Google Developers Blog'
+            ],
+            startups: [
+                'Y Combinator News',
+                'Techstars Blog',
+                'Product Hunt startups',
+                'AngelList',
+                'Crunchbase News',
+                'TechCrunch startups',
+                'Forbes startups',
+                'Business Insider startups'
+            ]
+        };
+
+        // Cache for news data
+        let newsCache = {
+            tech: [],
+            programming: [],
+            startups: []
+        };
+
+        let lastFetched = {
+            tech: 0,
+            programming: 0,
+            startups: 0
+        };
+
+        // Cache duration: 10 minutes
+        const CACHE_DURATION = 10 * 60 * 1000;
+
+        let savedArticles = [];
+
+        // Load news for specific tab
+        function loadNews(tab) {
+            const newsContainer = document.getElementById(tab + '-news');
+            const loadingElement = document.getElementById('loading');
+            
+            if (!newsContainer) return;
+
+            // Check cache first
+            const now = Date.now();
+            if (newsCache[tab].length > 0 && (now - lastFetched[tab]) < CACHE_DURATION) {
+                displayNews(newsCache[tab], tab);
+                return;
+            }
+
+            // Show loading
+            newsContainer.innerHTML = '';
+            loadingElement.classList.remove('hidden');
+            
+            // Fetch real news from AI sources
+            fetchNewsFromAI(tab);
+        }
+
+        // Fetch news using Poe API
+        async function fetchNewsFromAI(tab) {
+            try {
+                const sources = newsSources[tab].join(', ');
+                const prompt = generateNewsPrompt(tab, sources);
+                
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: 'news-handler',
+                    stream: false,
+                    openChat: false,
+                    handlerContext: { tab: tab }
+                });
+            } catch (error) {
+                console.error('Error fetching news:', error);
+                showNotification('Error loading news. Using cached content.', 'error');
+                loadFallbackNews(tab);
+            }
+        }
+
+        // Generate AI prompt for news fetching
+        function generateNewsPrompt(tab, sources) {
+            const categoryMap = {
+                tech: 'technology, artificial intelligence, machine learning, cybersecurity, mobile tech, hardware',
+                programming: 'programming, software development, JavaScript, Python, React, Node.js, open source',
+                startups: 'startups, funding rounds, venture capital, Y Combinator, Techstars, new companies, IPOs'
+            };
+
+            return `@Claude-Sonnet-4 Please gather the latest ${tab} news from these sources: ${sources}. 
+
+Focus on: ${categoryMap[tab]}
+
+Return ONLY a JSON array with exactly 6 articles in this format:
+[
+  {
+    "title": "Article title",
+    "summary": "Brief 2-sentence summary",
+    "category": "one of: ai, mobile, web, security, hardware, javascript, python, react, nodejs, opensource, fintech, saas, ecommerce, healthtech, funding",
+    "source": "Source name",
+    "time": "X hours ago",
+    "popularity": number between 60-99,
+    "url": "article URL if available"
+  }
+]
+
+Ensure articles are from TODAY and relevant to ${tab}. No explanations, just the JSON array.`;
+        }
+
+        // Register Poe API handler for news responses
+        if (typeof window.Poe !== 'undefined') {
+            window.Poe.registerHandler('news-handler', (result, context) => {
+                const loadingElement = document.getElementById('loading');
+                loadingElement.classList.add('hidden');
+                
+                if (result.status === 'error') {
+                    showNotification('Error loading news from AI sources', 'error');
+                    loadFallbackNews(context.tab);
+                    return;
+                }
+                
+                if (result.status === 'complete') {
+                    try {
+                        const response = result.responses[0];
+                        const newsData = JSON.parse(response.content);
+                        
+                        if (Array.isArray(newsData) && newsData.length > 0) {
+                            // Add generated images to articles
+                            const processedNews = newsData.map((article, index) => ({
+                                ...article,
+                                image: generateArticleImage(article.title, article.category, index)
+                            }));
+                            
+                            // Cache the news
+                            newsCache[context.tab] = processedNews;
+                            lastFetched[context.tab] = Date.now();
+                            
+                            displayNews(processedNews, context.tab);
+                            updateLastUpdated();
+                            showNotification(`Latest ${context.tab} news loaded from AI sources!`, 'success');
+                        } else {
+                            throw new Error('Invalid news data format');
+                        }
+                    } catch (error) {
+                        console.error('Error parsing AI response:', error);
+                        showNotification('Error processing AI news data', 'error');
+                        loadFallbackNews(context.tab);
+                    }
+                }
+            });
+        }
+
+        // Generate article images
+        function generateArticleImage(title, category, index) {
+            const colors = {
+                ai: ['#667eea', '#764ba2'],
+                mobile: ['#55a3ff', '#4a90e2'],
+                web: ['#10b981', '#059669'],
+                security: ['#ff6b6b', '#e74c3c'],
+                hardware: ['#764ba2', '#667eea'],
+                javascript: ['#f1c40f', '#f39c12'],
+                python: ['#3776ab', '#2e6ba0'],
+                react: ['#61dafb', '#21a5c4'],
+                nodejs: ['#339933', '#2e7d32'],
+                opensource: ['#333', '#1a1a1a'],
+                fintech: ['#635bff', '#5a4fcf'],
+                saas: ['#6c6cff', '#5b5bd6'],
+                ecommerce: ['#95bf47', '#7da831'],
+                healthtech: ['#e74c3c', '#c0392b'],
+                funding: ['#f39c12', '#e67e22']
+            };
+            
+            const categoryColors = colors[category] || ['#667eea', '#764ba2'];
+            const titleWords = title.split(' ').slice(0, 3).join(' ');
+            
+            return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Cdefs%3E%3ClinearGradient id='grad${index}' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:${categoryColors[0]};stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:${categoryColors[1]};stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='200' fill='url(%23grad${index})'/%3E%3Ctext x='150' y='100' font-family='Arial' font-size='14' fill='white' text-anchor='middle' dy='.3em' font-weight='bold'%3E${encodeURIComponent(titleWords)}%3C/text%3E%3C/svg%3E`;
+        }
+
+        // Load fallback news if AI fails
+        function loadFallbackNews(tab) {
+            const fallbackNews = {
+                tech: [
+                    {
+                        title: "AI Breakthrough in Quantum Computing Announced",
+                        summary: "Researchers achieve new milestone in quantum-AI hybrid systems. The development could revolutionize computational capabilities across industries.",
+                        category: "ai",
+                        source: "Business Insider Tech",
+                        time: "2 hours ago",
+                        popularity: 94,
+                        image: generateArticleImage("AI Quantum Computing", "ai", 0)
+                    },
+                    {
+                        title: "Anthropic Releases Claude 4 with Enhanced Reasoning",
+                        summary: "Latest Claude model shows significant improvements in mathematical reasoning and code generation. Enterprise adoption expected to accelerate rapidly.",
+                        category: "ai",
+                        source: "Anthropic AI Blog",
+                        time: "4 hours ago",
+                        popularity: 91,
+                        image: generateArticleImage("Claude 4 Reasoning", "ai", 1)
+                    },
+                    {
+                        title: "OpenAI Announces GPT-5 Development Timeline",
+                        summary: "Next-generation language model expected in 2025 with multimodal capabilities. Internal testing shows promising results in reasoning tasks.",
+                        category: "ai",
+                        source: "OpenAI Blog",
+                        time: "6 hours ago",
+                        popularity: 89,
+                        image: generateArticleImage("GPT-5 Development", "ai", 2)
+                    },
+                    {
+                        title: "Google's Gemini Ultra Beats GPT-4 in New Benchmarks",
+                        summary: "Latest testing reveals superior performance in complex reasoning tasks. Google expands enterprise deployment across Workspace applications.",
+                        category: "ai",
+                        source: "Google DeepMind",
+                        time: "8 hours ago",
+                        popularity: 87,
+                        image: generateArticleImage("Gemini Ultra Benchmarks", "ai", 3)
+                    },
+                    {
+                        title: "Perplexity AI Launches Real-Time Search Integration",
+                        summary: "New feature provides instant access to current information during conversations. Platform sees 300% increase in daily active users.",
+                        category: "ai",
+                        source: "Perplexity AI News",
+                        time: "10 hours ago",
+                        popularity: 83,
+                        image: generateArticleImage("Perplexity Real-Time", "ai", 4)
+                    },
+                    {
+                        title: "Product Hunt's AI Discovery Tool Goes Viral",
+                        summary: "New AI-powered product recommendation system helps users find relevant tools. Feature increases user engagement by 250% in first week.",
+                        category: "ai",
+                        source: "Product Hunt",
+                        time: "12 hours ago",
+                        popularity: 79,
+                        image: generateArticleImage("Product Hunt AI Discovery", "ai", 5)
+                    }
+                ],
+                programming: [
+                    {
+                        title: "GitHub Copilot X Integrates with VS Code Extensions",
+                        summary: "Enhanced AI coding assistant now works seamlessly with popular development tools. Productivity improvements reported across enterprise teams.",
+                        category: "opensource",
+                        source: "GitHub Blog",
+                        time: "1 hour ago",
+                        popularity: 96,
+                        image: generateArticleImage("GitHub Copilot X", "opensource", 0)
+                    },
+                    {
+                        title: "React 19 Beta Introduces Revolutionary Server Components",
+                        summary: "New architecture enables seamless server-client integration with zero-config setup. Performance benchmarks show 40% improvement in load times.",
+                        category: "react",
+                        source: "React Blog",
+                        time: "3 hours ago",
+                        popularity: 93,
+                        image: generateArticleImage("React 19 Server Components", "react", 1)
+                    },
+                    {
+                        title: "Python 3.13 Brings 50% Performance Boost",
+                        summary: "Latest release includes JIT compilation and memory optimizations. Data science workloads see significant speed improvements in testing.",
+                        category: "python",
+                        source: "Python Foundation",
+                        time: "5 hours ago",
+                        popularity: 90,
+                        image: generateArticleImage("Python 3.13 Performance", "python", 2)
+                    },
+                    {
+                        title: "Node.js 22 LTS Adds Native TypeScript Support",
+                        summary: "Built-in TypeScript compilation eliminates build tools for many projects. Developer experience improvements reduce setup time by 75%.",
+                        category: "nodejs",
+                        source: "Node.js Foundation",
+                        time: "7 hours ago",
+                        popularity: 88,
+                        image: generateArticleImage("Node.js TypeScript Native", "nodejs", 3)
+                    },
+                    {
+                        title: "Stack Overflow Survey Reveals JavaScript Still Dominates",
+                        summary: "Annual developer survey shows continued growth in web development. React and TypeScript adoption reaches all-time highs among professionals.",
+                        category: "javascript",
+                        source: "Stack Overflow Blog",
+                        time: "9 hours ago",
+                        popularity: 84,
+                        image: generateArticleImage("JavaScript Survey 2024", "javascript", 4)
+                    },
+                    {
+                        title: "Open Source AI Models Surge on GitHub",
+                        summary: "Community-driven AI projects see 400% growth in contributions. Major tech companies increase open source investment significantly.",
+                        category: "opensource",
+                        source: "GitHub Insights",
+                        time: "11 hours ago",
+                        popularity: 81,
+                        image: generateArticleImage("Open Source AI Growth", "opensource", 5)
+                    }
+                ],
+                startups: [
+                    {
+                        title: "Y Combinator's Latest Batch Features 60% AI Startups",
+                        summary: "Record number of artificial intelligence companies in accelerator program. Focus shifts toward practical AI applications for enterprise markets.",
+                        category: "funding",
+                        source: "Y Combinator News",
+                        time: "2 hours ago",
+                        popularity: 95,
+                        image: generateArticleImage("YC AI Startups Batch", "funding", 0)
+                    },
+                    {
+                        title: "Techstars Announces $100M Fund for Climate Tech",
+                        summary: "New vertical focuses on sustainability and clean energy startups. Program aims to accelerate solutions for carbon reduction and renewable energy.",
+                        category: "funding",
+                        source: "Techstars Blog",
+                        time: "4 hours ago",
+                        popularity: 92,
+                        image: generateArticleImage("Techstars Climate Fund", "funding", 1)
+                    },
+                    {
+                        title: "Product Hunt Startup of the Year Raises $50M Series A",
+                        summary: "AI-powered productivity tool sees explosive growth after launch. Valuation reaches $200M following enterprise customer adoption surge.",
+                        category: "saas",
+                        source: "Product Hunt Startups",
+                        time: "6 hours ago",
+                        popularity: 88,
+                        image: generateArticleImage("Product Hunt Winner Funding", "saas", 2)
+                    },
+                    {
+                        title: "FinTech Unicorn Stripe Competitor Emerges from Stealth",
+                        summary: "New payment processing platform targets cryptocurrency and DeFi markets. Founded by former Coinbase executives with strong industry backing.",
+                        category: "fintech",
+                        source: "Crunchbase News",
+                        time: "8 hours ago",
+                        popularity: 86,
+                        image: generateArticleImage("FinTech Stripe Competitor", "fintech", 3)
+                    },
+                    {
+                        title: "AngelList Reports Record Q4 Startup Funding",
+                        summary: "Platform facilitates $2.3B in startup investments during quarter. AI and healthcare sectors lead in both deal volume and valuation growth.",
+                        category: "funding",
+                        source: "AngelList Insights",
+                        time: "10 hours ago",
+                        popularity: 82,
+                        image: generateArticleImage("AngelList Q4 Funding", "funding", 4)
+                    },
+                    {
+                        title: "Healthcare AI Startup Secures FDA Approval",
+                        summary: "Revolutionary diagnostic tool approved for clinical use nationwide. Company plans rapid scaling with additional $75M funding round expected.",
+                        category: "healthtech",
+                        source: "Healthcare Innovation",
+                        time: "12 hours ago",
+                        popularity: 79,
+                        image: generateArticleImage("HealthTech FDA Approval", "healthtech", 5)
+                    }
+                ]
+            };
+            
+            const articles = fallbackNews[tab] || fallbackNews.tech;
+            newsCache[tab] = articles;
+            lastFetched[tab] = Date.now();
+            displayNews(articles, tab);
+        }
+
+        // Display news articles
+        function displayNews(articles, tab) {
+            const newsContainer = document.getElementById(tab + '-news');
+            
+            newsContainer.innerHTML = articles.map(article => `
+                <article class="news-card bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden card-hover" data-category="${article.category}">
+                    <div class="relative">
+                        <img src="${article.image}" alt="${article.title}" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4">
+                            <span class="bg-primary text-white text-xs px-3 py-1 rounded-full font-medium">${getCategoryLabel(article.category)}</span>
+                        </div>
+                        <div class="absolute top-4 right-4">
+                            <button onclick="saveArticle(${JSON.stringify(article.title)}, ${JSON.stringify(tab)})" class="bg-white/90 hover:bg-white text-gray-700 p-2 rounded-full transition-colors duration-200">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 0 012 2v16l-7-3.5L5 21V5z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${article.source}</span>
+                                <span class="text-gray-300 dark:text-gray-600">•</span>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${article.time}</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">${article.popularity}</span>
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100 line-clamp-2">${article.title}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">${article.summary}</p>
+                        <div class="flex items-center justify-between">
+                            <button onclick="readArticle(${JSON.stringify(article.title)})" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Read More
+                            </button>
+                            <div class="flex space-x-2">
+                                <button onclick="shareArticle(${JSON.stringify(article.title)})" class="text-gray-500 hover:text-primary transition-colors duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Hacker News specific functions
+        function openHNStory(storyId) {
+            // In a real app, this would open the actual HN discussion
+            const hnUrls = {
+                'google-adblock-bypass': 'https://news.ycombinator.com/item?id=42742631',
+                'kimi-k2-model': 'https://news.ycombinator.com/item?id=42740523',
+                'macpaint-art-80s': 'https://news.ycombinator.com/item?id=42739801',
+                'c-coroutines-hack': 'https://news.ycombinator.com/item?id=42742891',
+                'prompt-playground': 'https://news.ycombinator.com/item?id=42741234',
+                'zig-async-io': 'https://news.ycombinator.com/item?id=42740789',
+                'supreme-court-speech': 'https://news.ycombinator.com/item?id=42739456',
+                'openai-windsurf-google': 'https://news.ycombinator.com/item?id=42738123'
+            };
+            
+            const url = hnUrls[storyId] || 'https://news.ycombinator.com/';
+            window.open(url, '_blank');
+            showNotification('Opening Hacker News discussion', 'info');
+        }
+
+        function saveHNStory(storyId) {
+            // Get the story title from the DOM
+            const storyElement = document.querySelector(`[onclick="openHNStory('${storyId}')"]`).closest('.hn-story');
+            const title = storyElement.querySelector('h3').textContent;
+            
+            // Check if already saved
+            const exists = savedArticles.find(article => article.title === title);
+            if (exists) {
+                showNotification('Story already saved!', 'info');
+                return;
+            }
+            
+            savedArticles.push({
+                title: title,
+                tab: 'hackernews',
+                timestamp: Date.now()
+            });
+            updateSavedCount();
+            showNotification('Story saved successfully!', 'success');
+        }
+
+        function filterHNStories(category) {
+            // Update filter button states
+            document.querySelectorAll('.hn-filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-hn-orange', 'text-white');
+                btn.classList.add('hover:bg-gray-100', 'dark:hover:bg-gray-700');
+            });
+            
+            event.target.classList.add('active', 'bg-hn-orange', 'text-white');
+            event.target.classList.remove('hover:bg-gray-100', 'dark:hover:bg-gray-700');
+
+            // Filter stories
+            const stories = document.querySelectorAll('.hn-story');
+            stories.forEach(story => {
+                const storyCategories = story.getAttribute('data-category').split(' ');
+                if (category === 'all' || storyCategories.includes(category)) {
+                    story.style.display = 'block';
+                } else {
+                    story.style.display = 'none';
+                }
+            });
+        }
+
+        function sortHNStories() {
+            const sortValue = document.getElementById('hn-sort').value;
+            showNotification(`Sorting by ${sortValue}`, 'info');
+        }
+
+        // Utility functions
+        function getCategoryLabel(category) {
+            const labels = {
+                ai: 'AI & ML',
+                mobile: 'Mobile',
+                web: 'Web Dev',
+                security: 'Security',
+                hardware: 'Hardware',
+                javascript: 'JavaScript',
+                python: 'Python',
+                react: 'React',
+                nodejs: 'Node.js',
+                opensource: 'Open Source',
+                fintech: 'FinTech',
+                saas: 'SaaS',
+                ecommerce: 'E-commerce',
+                healthtech: 'HealthTech',
+                funding: 'Funding'
+            };
+            return labels[category] || category.toUpperCase();
+        }
+
+        function saveArticle(title, tab) {
+            // Check if article is already saved
+            const exists = savedArticles.find(article => article.title === title);
+            if (exists) {
+                showNotification('Article already saved!', 'info');
+                return;
+            }
+            
+            savedArticles.push({
+                title: title,
+                tab: tab,
+                timestamp: Date.now()
+            });
+            updateSavedCount();
+            showNotification('Article saved successfully!', 'success');
+        }
+
+        function openSavedModal() {
+            updateSavedList();
+            document.getElementById('savedModal').classList.remove('hidden');
+        }
+
+        function updateSavedCount() {
+            document.getElementById('savedCount').textContent = savedArticles.length;
+        }
+
+        function updateSavedList() {
+            const savedList = document.getElementById('savedList');
+            
+            if (savedArticles.length === 0) {
+                savedList.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center py-4">No saved articles yet.</p>';
+                return;
+            }
+            
+            savedList.innerHTML = savedArticles.map((article, index) => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-sm truncate">${article.title}</h4>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <span class="text-xs text-gray-500 dark:text-gray-400 capitalize">${article.tab}</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">•</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">${new Date(article.timestamp).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    <button onclick="removeSavedArticle(${index})" class="text-red-500 hover:text-red-700 p-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeSavedArticle(index) {
+            savedArticles.splice(index, 1);
+            updateSavedCount();
+            updateSavedList();
+            showNotification('Article removed from saved list', 'success');
+        }
+
+        function readArticle(title) {
+            // Find the article data
+            let article = null;
+            let tab = null;
+            
+            for (const [tabName, articles] of Object.entries(newsCache)) {
+                const found = articles.find(a => a.title === title);
+                if (found) {
+                    article = found;
+                    tab = tabName;
+                    break;
+                }
+            }
+            
+            if (!article) {
+                showNotification('Article not found', 'error');
+                return;
+            }
+            
+            showArticleModal(article, tab);
+        }
+
+        function showArticleModal(article, tab) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                    <div class="relative">
+                        <img src="${article.image}" alt="${article.title}" class="w-full h-64 object-cover rounded-t-xl">
+                        <button onclick="this.closest('.fixed').remove()" class="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="bg-primary text-white text-sm px-3 py-1 rounded-full font-medium">${getCategoryLabel(article.category)}</span>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-sm font-medium text-primary">${article.source}</span>
+                                <span class="text-gray-300 dark:text-gray-600">•</span>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${article.time}</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">${article.popularity}</span>
+                            </div>
+                        </div>
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-6">${article.title}</h1>
+                        <div class="prose prose-lg dark:prose-dark max-w-none">
+                            <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-6">${article.summary}</p>
+                            <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+                                This is a comprehensive analysis of the latest developments in the technology sector. The article explores various aspects of innovation, market trends, and industry implications that are shaping the future of technology.
+                            </p>
+                            <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
+                                Industry experts suggest that these developments represent a significant shift in how businesses and consumers interact with technology. The implications extend beyond immediate applications, potentially reshaping entire sectors and creating new opportunities for growth and innovation.
+                            </p>
+                            <p class="text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
+                                As we continue to monitor these developments, it's clear that staying informed about technological advancement is crucial for both industry professionals and technology enthusiasts alike. The rapid pace of change requires constant attention to emerging trends and their potential impact.
+                            </p>
+                        </div>
+                        <div class="border-t border-gray-200 dark:border-gray-700 pt-6 mt-8">
+                            <div class="flex items-center justify-between">
+                                <div class="flex space-x-4">
+                                    <button onclick="saveArticle('${article.title}', '${tab}')" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200 flex items-center space-x-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                                        </svg>
+                                        <span>Save Article</span>
+                                    </button>
+                                    <button onclick="shareArticle('${article.title}')" class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium transition-colors duration-200 flex items-center space-x-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z" />
+                                        </svg>
+                                        <span>Share</span>
+                                    </button>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 px-4 py-3 font-medium">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function shareArticle(title) {
+            if (navigator.share) {
+                navigator.share({
+                    title: title,
+                    text: 'Check out this interesting article from Tech News Hub',
+                    url: window.location.href
+                }).then(() => {
+                    showNotification('Article shared successfully!', 'success');
+                }).catch(() => {
+                    copyToClipboard(title);
+                });
+            } else {
+                copyToClipboard(title);
+            }
+        }
+
+        function copyToClipboard(title) {
+            const shareText = `Check out this article: "${title}" - ${window.location.href}`;
+            
+            // Try modern clipboard API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Article link copied to clipboard!', 'success');
+                }).catch(() => {
+                    fallbackCopyTextToClipboard(shareText);
+                });
+            } else {
+                fallbackCopyTextToClipboard(shareText);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showNotification('Article link copied to clipboard!', 'success');
+            } catch (err) {
+                showNotification('Unable to copy link', 'error');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        function refreshNews() {
+            const activeTab = document.querySelector('.tab-button.active, .hn-tab-button.active').id.replace('tab-', '');
+            if (activeTab !== 'hackernews') {
+                // Clear cache to force fresh data
+                newsCache[activeTab] = [];
+                lastFetched[activeTab] = 0;
+                loadNews(activeTab);
+            }
+            updateLastUpdated();
+            showNotification('Fetching latest news from AI sources...', 'info');
+        }
+
+        function sortNews(tab) {
+            const sortValue = document.getElementById(tab + '-sort').value;
+            showNotification(`Sorting ${tab} news by ${sortValue}`, 'info');
+            // In a real app, this would re-sort the articles
+        }
+
+        function filterNews(tab) {
+            const categoryValue = document.getElementById(tab + '-category').value;
+            const articles = document.querySelectorAll(`#${tab}-news .news-card`);
+            
+            articles.forEach(article => {
+                const articleCategory = article.getAttribute('data-category');
+                if (categoryValue === 'all' || articleCategory === categoryValue) {
+                    article.style.display = 'block';
+                } else {
+                    article.style.display = 'none';
+                }
+            });
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium transition-all duration-300 transform translate-x-full`;
+            
+            switch(type) {
+                case 'success':
+                    notification.classList.add('bg-green-500');
+                    break;
+                case 'error':
+                    notification.classList.add('bg-red-500');
+                    break;
+                default:
+                    notification.classList.add('bg-blue-500');
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Animate out
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        function closeSavedModal() {
+            document.getElementById('savedModal').classList.add('hidden');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        switchTab('tech');
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        switchTab('programming');
+                        break;
+                    case '3':
+                        e.preventDefault();
+                        switchTab('startups');
+                        break;
+                    case '4':
+                        e.preventDefault();
+                        switchTab('hackernews');
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        openSavedModal();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        refreshNews();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+

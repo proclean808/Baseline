@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vercel to Ionos Deploy Now - Configuration Mock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        body.dark .card {
+            background: #2a2a3e;
+            color: #e0e0e0;
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .icon {
+            font-size: 1.8rem;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #667eea;
+        }
+        .code-block {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            padding-top: 40px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            transition: background 0.3s ease, color 0.3s ease;
+            position: relative;
+        }
+        body.dark .code-block {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        .copy-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+        .copy-btn.copied {
+            background: #28a745;
+        }
+        /* Collapsible sections */
+        .collapsible-header {
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            transition: opacity 0.3s;
+        }
+        .collapsible-header:hover {
+            opacity: 0.8;
+        }
+        .collapsible-toggle {
+            display: inline-block;
+            transition: transform 0.3s;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+        .collapsible-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        .collapsible-content {
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            max-height: 5000px;
+            opacity: 1;
+        }
+        .collapsible-content.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+        .file-path {
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        .step-list {
+            list-style: none;
+        }
+        .step-list li {
+            padding: 12px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+        body.dark .step-list li {
+            color: #c0c0c0;
+        }
+        .step-list li:before {
+            content: attr(data-step);
+            position: absolute;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .step-list li:nth-child(1):before { content: "1"; }
+        .step-list li:nth-child(2):before { content: "2"; }
+        .step-list li:nth-child(3):before { content: "3"; }
+        .step-list li:nth-child(4):before { content: "4"; }
+        .step-list li:nth-child(5):before { content: "5"; }
+        .step-list li:nth-child(6):before { content: "6"; }
+        .workflow {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+        body.dark .workflow {
+            background: #1a1a2e;
+        }
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        .workflow-step:last-child {
+            margin-bottom: 0;
+        }
+        .workflow-badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 100px;
+            text-align: center;
+        }
+        .workflow-badge.ionos {
+            background: #FF6B00;
+        }
+        .arrow {
+            color: #999;
+            font-size: 1.2rem;
+        }
+        .env-vars {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            transition: background 0.3s ease;
+        }
+        body.dark .env-vars {
+            background: #1a1a2e;
+        }
+        .env-var {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+        .env-var:last-child {
+            border-bottom: none;
+        }
+        .env-key {
+            font-weight: 600;
+            color: #667eea;
+        }
+        .env-val {
+            color: #999;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: #856404;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            color: #155724;
+            margin-bottom: 15px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.8;
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        body.dark .modal-content {
+            background-color: #2a2a3e;
+            color: #e0e0e0;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 {
+            color: #667eea;
+            margin: 0;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .modal-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+        body.dark .modal-close:hover {
+            background: #3a3a4e;
+            color: #e0e0e0;
+        }
+        .modal-body {
+            color: #555;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+        body.dark .modal-body {
+            color: #c0c0c0;
+        }
+        .modal-body ol {
+            padding-left: 20px;
+        }
+        .modal-body li {
+            margin-bottom: 10px;
+        }
+        .modal-body code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        body.dark .modal-body code {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .modal-body a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .modal-body a:hover {
+            text-decoration: underline;
+        }
+        body.dark .modal-body a {
+            color: #9ca3ff;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.3s;
+            z-index: 2000;
+        }
+        .toast.active {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Vercel → Ionos Deploy Now</h1>
+            <p class="subtitle">Complete Pipeline Configuration Mock-Up</p>
+        </header>
+
+        <div class="grid">
+            <!-- VERCEL SIDE -->
+            <div class="card">
+                <h2><span class="icon">⚡</span> Vercel Build Configuration</h2>
+
+                <div class="section">
+                    <div class="section-title">Build Settings</div>
+                    <div class="code-block">
+<span class="file-path">vercel.json</span>
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Package Scripts</div>
+                    <div class="code-block">
+<span class="file-path">package.json</span>
+{
+  "scripts": {
+    "build": "next build",
+    "start": "next start",
+    "dev": "next dev",
+    "export-static": "next build && next export"
+  }
+}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Vercel Build Output</div>
+                    <div class="env-vars">
+                        <div class="env-var">
+                            <span class="env-key">Build Artifacts:</span>
+                            <span class="env-val">.next/ (Server)</span>
+                        </div>
+                        <div class="env-var">
+                            <span class="env-key">Static Files:</span>
+                            <span class="env-val">public/ (CDN)</span>
+                        </div>
+                        <div class="env-var">
+                            <span class="env-key">Runtime:</span>
+                            <span class="env-val">Node.js 18+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note">
+                    ⚠️ <strong>Note:</strong> For Ionos compatibility, export as static HTML or use Node.js server mode. Vercel's serverless functions won't work on Ionos.
+                </div>
+            </div>
+
+            <!-- IONOS SIDE -->
+            <div class="card">
+                <h2><span class="icon">🌐</span> Ionos Deploy Now Config</h2>
+
+                <div class="section">
+                    <div class="section-title">Deployment Settings</div>
+                    <div class="code-block">
+<span class="file-path">.ionos/deploy.yml</span>
+name: Deploy to Ionos
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+      - run: npm ci
+      - run: npm run build
+      - uses: ionos-deploy-now/deploy-action@v1
+        with:
+          service-host: ${{ secrets.IONOS_HOST }}
+          ssh-key: ${{ secrets.IONOS_SSH_KEY }}</span>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Ionos Environment</div>
+                    <div class="env-vars">
+                        <div class="env-var">
+                            <span class="env-key">Host:</span>
+                            <span class="env-val">your-domain.ionos.com</span>
+                        </div>
+                        <div class="env-var">
+                            <span class="env-key">Port:</span>
+                            <span class="env-val">22 (SSH)</span>
+                        </div>
+                        <div class="env-var">
+                            <span class="env-key">Deploy Dir:</span>
+                            <span class="env-val">/htdocs/ (cPanel)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">File Transfer</div>
+                    <div class="code-block">
+<span class="file-path">SCP Command</span>
+scp -r .next/static/* \
+  user@your-domain.ionos.com:/htdocs/</span>
+                    </div>
+                </div>
+
+                <div class="success">
+                    ✅ <strong>Ready:</strong> Ionos environment prepared for deployment
+                </div>
+            </div>
+        </div>
+
+        <!-- DEPLOYMENT WORKFLOW -->
+        <div class="card">
+            <h2><span class="icon">🔄</span> Complete Deployment Workflow</h2>
+
+            <div class="workflow">
+                <div class="workflow-step">
+                    <div class="workflow-badge">1. Git Push</div>
+                    <div class="arrow">→</div>
+                    <div>Push code to GitHub/GitLab</div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="workflow-badge">2. Vercel Build</div>
+                    <div class="arrow">→</div>
+                    <div>Builds optimized Next.js project</div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="workflow-badge">3. Artifact Export</div>
+                    <div class="arrow">→</div>
+                    <div>Generate static HTML or Node.js server</div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="workflow-badge">4. GitHub Actions</div>
+                    <div class="arrow">→</div>
+                    <div>Trigger Ionos Deploy Now workflow</div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="workflow-badge ionos">5. Ionos Deploy</div>
+                    <div class="arrow">→</div>
+                    <div>SSH transfer & restart Node server</div>
+                </div>
+
+                <div class="workflow-step">
+                    <div class="workflow-badge ionos">6. Live Site</div>
+                    <div class="arrow">→</div>
+                    <div>Your domain is live on Ionos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GITHUB ACTIONS SETUP -->
+        <div class="card">
+            <h2><span class="icon">⚙️</span> GitHub Actions Setup Instructions</h2>
+
+            <div class="section">
+                <div class="section-title">Step-by-Step Configuration</div>
+                <ul class="step-list">
+                    <li>Go to GitHub repository → Settings → Secrets and variables → Actions</li>
+                    <li>Add secret <code>IONOS_HOST</code>: your-domain.ionos.com</li>
+                    <li>Add secret <code>IONOS_SSH_KEY</code>: (private SSH key from Ionos cPanel)</li>
+                    <li>Add secret <code>IONOS_USERNAME</code>: your Ionos FTP/SSH username</li>
+                    <li>Create file <code>.github/workflows/deploy.yml</code> in repository</li>
+                    <li>Commit and push to trigger automated deployment</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <div class="section-title">GitHub Actions Workflow File</div>
+                <div class="code-block">
+<span class="file-path">.github/workflows/deploy.yml</span>
+name: Vercel → Ionos Deploy
+
+on:
+  push:
+    branches: [main, production]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with Vercel
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Deploy to Ionos via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.IONOS_HOST }}
+          username: ${{ secrets.IONOS_USERNAME }}
+          key: ${{ secrets.IONOS_SSH_KEY }}
+          port: 22
+          script: |
+            cd /var/www/html
+            git pull origin main
+            npm ci --production
+            npm run build
+            pm2 restart app || pm2 start npm --name "app"
+
+      - name: Deploy static files via SCP
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.IONOS_SSH_KEY }}" > ~/.ssh/ionos_key
+          chmod 600 ~/.ssh/ionos_key
+          scp -r -i ~/.ssh/ionos_key \
+            .next/static/* \
+            ${{ secrets.IONOS_USERNAME }}@${{ secrets.IONOS_HOST }}:/htdocs/
+
+      - name: Notify deployment
+        if: success()
+        run: echo "✅ Deployment successful at ${{ secrets.IONOS_HOST }}"</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENVIRONMENT VARIABLES -->
+        <div class="card">
+            <h2><span class="icon">🔐</span> Environment Variables Reference</h2>
+
+            <div class="section">
+                <div class="section-title">Vercel Env (for build)</div>
+                <div class="env-vars">
+                    <div class="env-var">
+                        <span class="env-key">NEXT_PUBLIC_API_URL:</span>
+                        <span class="env-val">https://api.your-domain.com</span>
+                    </div>
+                    <div class="env-var">
+                        <span class="env-key">DATABASE_URL:</span>
+                        <span class="env-val">(from your DB provider)</span>
+                    </div>
+                    <div class="env-var">
+                        <span class="env-key">NODE_ENV:</span>
+                        <span class="env-val">production</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">GitHub Secrets (for Ionos deploy)</div>
+                <div class="env-vars">
+                    <div class="env-var">
+                        <span class="env-key">IONOS_HOST:</span>
+                        <span class="env-val">your-domain.ionos.com</span>
+                    </div>
+                    <div class="env-var">
+                        <span class="env-key">IONOS_USERNAME:</span>
+                        <span class="env-val">ftp/ssh username</span>
+                    </div>
+                    <div class="env-var">
+                        <span class="env-key">IONOS_SSH_KEY:</span>
+                        <span class="env-val">(private key content)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEXT.JS STATIC EXPORT OPTION -->
+        <div class="card">
+            <h2><span class="icon">📦</span> Alternative: Static Export Setup</h2>
+
+            <div class="section">
+                <p style="color: #555; margin-bottom: 15px;">For maximum Ionos compatibility, export Next.js as static HTML:</p>
+                <div class="code-block">
+<span class="file-path">next.config.js</span>
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  output: 'export', // Static export
+  trailingSlash: true,
+  images: {
+    unoptimized: true, // Required for static export
+  },
+}
+
+module.exports = nextConfig</span>
+                </div>
+
+                <div class="code-block">
+<span class="file-path">package.json</span>
+{
+  "scripts": {
+    "build": "next build",
+    "export": "npm run build && echo 'Static export ready in ./out/'"
+  }
+}</span>
+                </div>
+
+                <div class="success">
+                    ✅ <strong>Result:</strong> <code>./out/</code> folder contains pure HTML/CSS/JS ready for any host
+                </div>
+            </div>
+        </div>
+
+        <!-- TROUBLESHOOTING -->
+        <div class="card">
+            <div class="collapsible-header" onclick="toggleCollapse(this)">
+                <span class="collapsible-toggle">▼</span>
+                <h2 style="margin: 0;"><span class="icon">🔧</span> Common Issues & Solutions</h2>
+            </div>
+            <div class="collapsible-content">
+
+            <div class="section">
+                <div class="section-title">SSH Key Permission Denied</div>
+                <div class="code-block">
+# On Ionos server:
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">SCP: No Such File or Directory</div>
+                <div class="note">
+                    Ensure <code>/htdocs/</code> exists on Ionos. SSH in and run: <code>mkdir -p /htdocs/</code>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Node.js Runtime Not Available</div>
+                <div class="code-block">
+# Check Ionos Node.js version:
+ssh user@domain.ionos.com "node --version"</div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Git Not Found on Ionos Server</div>
+                <div class="code-block">
+# Alternative: Use scp instead of git pull
+scp -r dist/* user@domain:/htdocs/</div>
+            </div>
+
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="card" style="text-align: center;">
+            <h2><span class="icon">✨</span> Ready to Deploy?</h2>
+            <p style="color: #555; margin-bottom: 20px;">Follow this configuration to automate your Vercel → Ionos deployment pipeline</p>
+            <div class="button-group">
+                <button class="btn btn-primary">📋 Copy Workflow YAML</button>
+                <button class="btn btn-primary">🔐 Setup Secrets Guide</button>
+                <button class="btn btn-secondary">📚 Read Full Docs</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Vercel to Ionos Deploy Now Configuration Mock-Up • 2025</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Customize all paths, domains, and credentials for your specific setup</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="secretsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔐 Setup GitHub Secrets Guide</h3>
+                <button class="modal-close" onclick="closeModal('secretsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Follow these steps to configure GitHub Secrets:</strong></p>
+                <ol>
+                    <li>Navigate to your GitHub repository</li>
+                    <li>Click <strong>Settings</strong> tab</li>
+                    <li>In the left sidebar, click <strong>Secrets and variables</strong> → <strong>Actions</strong></li>
+                    <li>Click <strong>New repository secret</strong></li>
+                    <li>Add the following secrets one by one:
+                        <ul style="margin-top: 10px;">
+                            <li><code>IONOS_HOST</code> - Your Ionos domain (e.g., your-domain.ionos.com)</li>
+                            <li><code>IONOS_USERNAME</code> - Your FTP/SSH username from Ionos cPanel</li>
+                            <li><code>IONOS_SSH_KEY</code> - Your private SSH key content (entire key file)</li>
+                        </ul>
+                    </li>
+                    <li>Click <strong>Add secret</strong> for each one</li>
+                    <li>Verify all three secrets are listed in the Secrets page</li>
+                </ol>
+                <p style="margin-top: 20px;"><strong>Getting your SSH key from Ionos:</strong></p>
+                <ol>
+                    <li>Log in to Ionos cPanel</li>
+                    <li>Go to <strong>SSH Access</strong> or <strong>FTP Accounts</strong></li>
+                    <li>Generate a new SSH key pair or download existing private key</li>
+                    <li>Copy the <strong>entire private key</strong> including the header and footer lines</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div id="docsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📚 Documentation Links</h3>
+                <button class="modal-close" onclick="closeModal('docsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Official Documentation Resources:</strong></p>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 15px;">
+                        <strong>🔷 Vercel Documentation</strong><br>
+                        <a href="https://vercel.com/docs" target="_blank" rel="noopener noreferrer">https://vercel.com/docs</a><br>
+                        <small style="color: #999;">Build configuration, deployment, and environment variables</small>
+                    </li>
+                    <li style="margin-bottom: 15px;">
+                        <strong>🔶 Next.js Documentation</strong><br>
+                        <a href="https://nextjs.org/docs" target="_blank" rel="noopener noreferrer">https://nextjs.org/docs</a><br>
+                        <small style="color: #999;">Static exports, deployment, and optimization</small>
+                    </li>
+                    <li style="margin-bottom: 15px;">
+                        <strong>🟧 Ionos Deploy Now</strong><br>
+                        <a href="https://www.ionos.com/hosting/deploy-now" target="_blank" rel="noopener noreferrer">https://www.ionos.com/hosting/deploy-now</a><br>
+                        <small style="color: #999;">Ionos deployment platform and configuration</small>
+                    </li>
+                    <li style="margin-bottom: 15px;">
+                        <strong>⚫ GitHub Actions</strong><br>
+                        <a href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer">https://docs.github.com/en/actions</a><br>
+                        <small style="color: #999;">Workflow syntax, secrets, and CI/CD setup</small>
+                    </li>
+                    <li style="margin-bottom: 15px;">
+                        <strong>🔑 SSH Action for GitHub</strong><br>
+                        <a href="https://github.com/appleboy/ssh-action" target="_blank" rel="noopener noreferrer">https://github.com/appleboy/ssh-action</a><br>
+                        <small style="color: #999;">SSH deployment action used in the workflow</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span id="toastMessage">✅ Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Dark mode detection and handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.body.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.remove('dark');
+            }
+        });
+
+        // Modal functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Copy YAML workflow to clipboard
+        function copyWorkflowYAML() {
+            const yamlContent = `name: Vercel → Ionos Deploy
+
+on:
+  push:
+    branches: [main, production]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with Vercel
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Deploy to Ionos via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: \${{ secrets.IONOS_HOST }}
+          username: \${{ secrets.IONOS_USERNAME }}
+          key: \${{ secrets.IONOS_SSH_KEY }}
+          port: 22
+          script: |
+            cd /var/www/html
+            git pull origin main
+            npm ci --production
+            npm run build
+            pm2 restart app || pm2 start npm --name "app"
+
+      - name: Deploy static files via SCP
+        run: |
+          mkdir -p ~/.ssh
+          echo "\${{ secrets.IONOS_SSH_KEY }}" > ~/.ssh/ionos_key
+          chmod 600 ~/.ssh/ionos_key
+          scp -r -i ~/.ssh/ionos_key \\
+            .next/static/* \\
+            \${{ secrets.IONOS_USERNAME }}@\${{ secrets.IONOS_HOST }}:/htdocs/
+
+      - name: Notify deployment
+        if: success()
+        run: echo "✅ Deployment successful at \${{ secrets.IONOS_HOST }}"`;
+
+            navigator.clipboard.writeText(yamlContent).then(() => {
+                showToast('✅ Workflow YAML copied to clipboard!');
+            }).catch(err => {
+                showToast('❌ Failed to copy. Please try again.');
+                console.error('Copy failed:', err);
+            });
+        }
+
+        // Copy code block content to clipboard
+        function copyCodeBlock(button, codeText) {
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✓ Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                button.textContent = '✗ Failed';
+                console.error('Copy failed:', err);
+                setTimeout(() => {
+                    button.textContent = '📋 Copy';
+                }, 2000);
+            });
+        }
+
+        // Add copy buttons to all code blocks
+        function addCopyButtonsToCodeBlocks() {
+            const codeBlocks = document.querySelectorAll('.code-block');
+            codeBlocks.forEach(block => {
+                // Create copy button
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.textContent = '📋 Copy';
+
+                // Get the text content, excluding the file path
+                const filePath = block.querySelector('.file-path');
+                let codeText;
+                if (filePath) {
+                    // Clone the block, remove the file path, then get text
+                    const clone = block.cloneNode(true);
+                    const filePathClone = clone.querySelector('.file-path');
+                    if (filePathClone) {
+                        filePathClone.remove();
+                    }
+                    codeText = clone.textContent.trim();
+                } else {
+                    codeText = block.textContent.trim();
+                }
+
+                // Add click handler
+                copyBtn.onclick = () => copyCodeBlock(copyBtn, codeText);
+
+                // Insert button into code block
+                block.style.position = 'relative';
+                block.insertBefore(copyBtn, block.firstChild);
+            });
+        }
+
+        // Toggle collapsible section
+        function toggleCollapse(header) {
+            const toggle = header.querySelector('.collapsible-toggle');
+            const content = header.nextElementSibling;
+
+            if (content && content.classList.contains('collapsible-content')) {
+                content.classList.toggle('collapsed');
+                toggle.classList.toggle('collapsed');
+            }
+        }
+
+        // Attach event listeners to buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                const text = button.textContent;
+                if (text.includes('Copy Workflow YAML')) {
+                    button.onclick = copyWorkflowYAML;
+                } else if (text.includes('Setup Secrets Guide')) {
+                    button.onclick = () => openModal('secretsModal');
+                } else if (text.includes('Read Full Docs')) {
+                    button.onclick = () => openModal('docsModal');
+                }
+            });
+
+            // Add copy buttons to all code blocks
+            addCopyButtonsToCodeBlocks();
+        });
+    </script>
+</body>
+</html>
+

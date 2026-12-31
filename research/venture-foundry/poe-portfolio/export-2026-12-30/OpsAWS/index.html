@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS XR Bridge - No-Code XR Orchestrator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300f5a0'%3E%3Cpath d='M12 2L2 7v10c0 5.55 3.84 9.74 9 11 5.16-1.26 9-5.45 9-11V7l-10-5z'/%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #0b0f17;
+            --panel: #121826;
+            --muted: #1c2436;
+            --text: #e8eefc;
+            --accent: #00f5a0;
+            --accent2: #25b1ff;
+            --warn: #ff8a00;
+            --danger: #ff3b3b;
+            --border: #2a3441;
+            --hover: rgba(0, 245, 160, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "⚡";
+            font-size: 1.2em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav-tab:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .nav-tab.active {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            background: #00e591;
+        }
+
+        .btn-subtle {
+            background: var(--muted);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-subtle:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid transparent;
+        }
+
+        .btn-ghost:hover {
+            background: var(--hover);
+            border-color: var(--accent);
+        }
+
+        .main-content {
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-online {
+            background: rgba(0, 245, 160, 0.2);
+            color: var(--accent);
+        }
+
+        .status-warning {
+            background: rgba(255, 138, 0, 0.2);
+            color: var(--warn);
+        }
+
+        .status-error {
+            background: rgba(255, 59, 59, 0.2);
+            color: var(--danger);
+        }
+
+        .pipeline-canvas {
+            background: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .pipeline-canvas:active {
+            cursor: grabbing;
+        }
+
+        .node {
+            position: absolute;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-width: 150px;
+            cursor: move;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .node:hover {
+            border-color: var(--accent);
+        }
+
+        .node.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 245, 160, 0.3);
+        }
+
+        .node-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .node-ports {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .port {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .port:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 8px var(--accent2);
+        }
+
+        .connections-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connection {
+            stroke: var(--accent2);
+            stroke-width: 2;
+            fill: none;
+            opacity: 0.8;
+        }
+
+        .sidebar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(0, 245, 160, 0.2);
+        }
+
+        .sparkline {
+            height: 40px;
+            width: 100%;
+        }
+
+        .sparkline-path {
+            stroke: var(--accent);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            max-width: 300px;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 1.5rem;
+        }
+
+        .asset-browser {
+            background: var(--muted);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .asset-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+
+        .asset-item:hover {
+            background: var(--hover);
+        }
+
+        .asset-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent2);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--bg);
+        }
+
+        .log-panel {
+            background: var(--muted);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .log-level {
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .log-info {
+            background: rgba(37, 177, 255, 0.2);
+            color: var(--accent2);
+        }
+
+        .log-warn {
+            background: rgba(255, 138, 0, 0.2);
+            color: var(--warn);
+        }
+
+        .log-error {
+            background: rgba(255, 59, 59, 0.2);
+            color: var(--danger);
+        }
+
+        .recipe-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--muted);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(20px);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                order: 3;
+                width: 100%;
+            }
+            
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">AWS XR Bridge</div>
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-tab" data-tab="pipelines">XR Pipelines</button>
+            <button class="nav-tab" data-tab="assets">Assets & S3</button>
+            <button class="nav-tab" data-tab="streams">Real-Time Streams</button>
+            <button class="nav-tab" data-tab="orchestration">Orchestration</button>
+            <button class="nav-tab" data-tab="recipes">Recipes & Blueprints</button>
+        </nav>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="Pipeline.newFlow()">New Flow</button>
+            <button class="btn btn-subtle" onclick="App.importBlueprint()">Import</button>
+            <button class="btn btn-subtle" onclick="App.exportBlueprint()">Export</button>
+            <div class="toggle">
+                <span>Mock Mode</span>
+                <div class="toggle-switch active" onclick="App.toggleMockMode()">
+                    <div class="toggle-slider"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Status</h3>
+                        <span class="status-badge status-online">All Systems Operational</span>
+                    </div>
+                    <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div style="text-align: center;">
+                            <div style="font-weight: 600; color: var(--accent);">us-west-2</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">23ms</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: 600; color: var(--accent);">us-east-1</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">45ms</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: 600; color: var(--accent);">eu-central-1</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">67ms</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">XR Project Overview</h3>
+                    </div>
+                    <div id="project-table">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-weight: 600;">
+                            <div>Project</div>
+                            <div>Assets</div>
+                            <div>Last Run</div>
+                            <div>Success Rate</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; padding: 0.5rem 0;">
+                            <div>AR Product Demo</div>
+                            <div>24</div>
+                            <div>2h ago</div>
+                            <div style="color: var(--accent);">98%</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; padding: 0.5rem 0;">
+                            <div>Factory Digital Twin</div>
+                            <div>156</div>
+                            <div>1d ago</div>
+                            <div style="color: var(--accent);">95%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Costs (Simulated)</h3>
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label>S3 Storage (GB): <span id="s3-cost">100</span></label>
+                        <input type="range" min="0" max="1000" value="100" style="width: 100%; margin: 0.5rem 0;" onchange="Dashboard.updateCosts()">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label>IVS Hours: <span id="ivs-cost">50</span></label>
+                        <input type="range" min="0" max="200" value="50" style="width: 100%; margin: 0.5rem 0;" onchange="Dashboard.updateCosts()">
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--accent);">
+                        Monthly Estimate: $<span id="total-cost">245</span>
+                    </div>
+                    <svg class="sparkline" id="cost-sparkline">
+                        <path class="sparkline-path" d="M0,30 Q20,25 40,20 T80,15 T120,10"></path>
+                    </svg>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="btn btn-primary" onclick="Pipeline.newFlow()">Create New Flow</button>
+                        <button class="btn btn-subtle" onclick="App.importBlueprint()">Import Blueprint</button>
+                        <button class="btn btn-subtle" onclick="Assets.openLibrary()">Open Asset Library</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- XR Pipelines Tab -->
+        <div class="tab-content" id="pipelines">
+            <div class="two-column">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Pipeline Builder</h2>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-primary" onclick="Pipeline.runSimulation()">Run Simulation</button>
+                            <button class="btn btn-subtle" onclick="Pipeline.saveBlueprint()">Save Blueprint</button>
+                            <button class="btn btn-ghost" onclick="Pipeline.clearCanvas()">Clear</button>
+                        </div>
+                    </div>
+                    <div class="pipeline-canvas" id="pipeline-canvas">
+                        <svg class="connections-svg" id="connections-svg"></svg>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h3 style="margin-bottom: 0.5rem;">Add Nodes</h3>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button class="btn btn-subtle" onclick="Pipeline.addNode('Source/USDLoad')">USD Load</button>
+                            <button class="btn btn-subtle" onclick="Pipeline.addNode('Process/MeshDecimate')">Mesh Decimate</button>
+                            <button class="btn btn-subtle" onclick="Pipeline.addNode('Process/USD2GLTF')">USD→GLTF</button>
+                            <button class="btn btn-subtle" onclick="Pipeline.addNode('Storage/S3Put')">S3 Put</button>
+                            <button class="btn btn-subtle" onclick="Pipeline.addNode('Publish/WebXR')">WebXR Bundle</button>
+                        </div>
+                    </div>
+                    <div class="log-panel" id="log-panel" style="margin-top: 1rem;">
+                        <div class="log-entry">
+                            <span class="log-level log-info">INFO</span>
+                            <span>Pipeline builder ready</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 1rem;">Node Configuration</h3>
+                    <div id="node-config">
+                        <p style="opacity: 0.7;">Select a node to configure</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assets & S3 Tab -->
+        <div class="tab-content" id="assets">
+            <div class="two-column">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Asset Browser</h2>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" placeholder="Search assets..." class="form-input" style="width: 200px;" id="asset-search">
+                            <button class="btn btn-primary" onclick="Assets.uploadAsset()">Upload</button>
+                        </div>
+                    </div>
+                    <div class="asset-browser" id="asset-browser">
+                        <!-- Assets will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="sidebar">
+                    <h3 style="margin-bottom: 1rem;">Asset Details</h3>
+                    <div id="asset-details">
+                        <p style="opacity: 0.7;">Select an asset to view details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-Time Streams Tab -->
+        <div class="tab-content" id="streams">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Stream Profiles</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Streams.selectProfile('ar-assist')">
+                            <h4>AR Remote Assist</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">Low latency video with AR overlay support</p>
+                        </div>
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Streams.selectProfile('model-swap')">
+                            <h4>Live Model Swap</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">Dynamic 3D model replacement in real-time</p>
+                        </div>
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Streams.selectProfile('sensor-overlay')">
+                            <h4>Sensor Overlay</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">IoT data visualization on video stream</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Session Configuration</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Region</label>
+                        <select class="form-select">
+                            <option>us-west-2</option>
+                            <option>us-east-1</option>
+                            <option>eu-central-1</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Channel Name</label>
+                        <input type="text" class="form-input" value="xr-demo-channel" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Stream Key</label>
+                        <input type="text" class="form-input" value="demo-key-12345" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Latency Target</label>
+                        <select class="form-select">
+                            <option>Ultra Low (< 1s)</option>
+                            <option>Low (1-3s)</option>
+                            <option>Standard (3-8s)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="Streams.startSession()">Start Session</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Live Metrics</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <div style="font-weight: 600; color: var(--accent);">Latency</div>
+                            <div style="font-size: 1.5rem;">234ms</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--accent);">Bitrate</div>
+                            <div style="font-size: 1.5rem;">2.1 Mbps</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--accent);">Viewers</div>
+                            <div style="font-size: 1.5rem;">47</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--accent);">Uptime</div>
+                            <div style="font-size: 1.5rem;">2h 15m</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orchestration Tab -->
+        <div class="tab-content" id="orchestration">
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Event Rules</h3>
+                        <button class="btn btn-primary" onclick="Orchestration.addRule()">Add Rule</button>
+                    </div>
+                    <div id="event-rules">
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; margin-bottom: 1rem;">
+                            <h4>AssetUploaded → Auto-Index</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">When: S3 object created | Action: OpenSearch index</p>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="status-badge status-online">Active</span>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; margin-bottom: 1rem;">
+                            <h4>FlowCompleted → Notify</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">When: Pipeline success | Action: SNS notification</p>
+                            <div style="margin-top: 0.5rem;">
+                                <span class="status-badge status-online">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Runbook Library</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Orchestration.runRunbook('nightly')">
+                            <h4>Nightly Optimize</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">Batch optimize all USD files uploaded today</p>
+                            <div style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.7;">Last run: 6 hours ago</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Orchestration.runRunbook('cleanup')">
+                            <h4>Weekly Cleanup</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">Remove temporary files and old versions</p>
+                            <div style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.7;">Last run: 2 days ago</div>
+                        </div>
+                        <div style="padding: 1rem; background: var(--muted); border-radius: 0.5rem; cursor: pointer;" onclick="Orchestration.runRunbook('publish')">
+                            <h4>On-Demand Publish</h4>
+                            <p style="opacity: 0.8; font-size: 0.9rem;">Deploy approved models to CDN</p>
+                            <div style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.7;">Available</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipes & Blueprints Tab -->
+        <div class="tab-content" id="recipes">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>Recipe Gallery</h2>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-primary" onclick="Recipes.importRecipe()">Import Recipe</button>
+                        <button class="btn btn-subtle" onclick="Recipes.exportAll()">Export All</button>
+                    </div>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card recipe-card" onclick="Recipes.useRecipe('ar-tryOn')">
+                        <div class="card-header">
+                            <h3 class="card-title">AR Product Try-On</h3>
+                        </div>
+                        <p style="opacity: 0.8; margin-bottom: 1rem;">GLB optimization pipeline for AR commerce applications with real-time preview</p>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="background: var(--accent); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">GLB</span>
+                            <span style="background: var(--accent2); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">WebXR</span>
+                        </div>
+                    </div>
+
+                    <div class="card recipe-card" onclick="Recipes.useRecipe('digital-twin')">
+                        <div class="card-header">
+                            <h3 class="card-title">Factory Digital Twin</h3>
+                        </div>
+                        <p style="opacity: 0.8; margin-bottom: 1rem;">Complete USD stage management for industrial digital twins with sensor integration</p>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="background: var(--accent); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">USD</span>
+                            <span style="background: var(--warn); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">IoT</span>
+                        </div>
+                    </div>
+
+                    <div class="card recipe-card" onclick="Recipes.useRecipe('remote-assist')">
+                        <div class="card-header">
+                            <h3 class="card-title">Field Repair Remote Assist</h3>
+                        </div>
+                        <p style="opacity: 0.8; margin-bottom: 1rem;">Live video streaming with AR overlay instructions for field technicians</p>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="background: var(--accent2); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">IVS</span>
+                            <span style="background: var(--accent); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">AR</span>
+                        </div>
+                    </div>
+
+                    <div class="card recipe-card" onclick="Recipes.useRecipe('scan-optimize')">
+                        <div class="card-header">
+                            <h3 class="card-title">3D Scan → Optimize → WebXR CDN</h3>
+                        </div>
+                        <p style="opacity: 0.8; margin-bottom: 1rem;">End-to-end pipeline from 3D scan to web-ready optimized model deployment</p>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <span style="background: var(--accent); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">Scan</span>
+                            <span style="background: var(--accent2); color: var(--bg); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem;">CDN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <div id="toast-message"></div>
+    </div>
+
+    <script>
+        // Global State Management
+        const AppState = {
+            currentTab: 'dashboard',
+            mockMode: true,
+            selectedNode: null,
+            pipeline: {
+                nodes: [],
+                connections: [],
+                nextId: 1
+            },
+            assets: [],
+            blueprints: [],
+            logs: []
+        };
+
+        // Demo Data
+        const DEMO_ASSETS = [
+            {id: 1, bucket: "demo-bucket", key: "models/robot.usd", type: "USD", size: "12.4MB", tags: ["robot", "v1"]},
+            {id: 2, bucket: "demo-bucket", key: "models/robot.glb", type: "GLB", size: "6.8MB", tags: ["optimized"]},
+            {id: 3, bucket: "media", key: "textures/robot_albedo.png", type: "PNG", size: "1.2MB", tags: ["texture"]},
+            {id: 4, bucket: "demo-bucket", key: "scenes/factory.usd", type: "USD", size: "45.2MB", tags: ["scene", "factory"]},
+            {id: 5, bucket: "media", key: "models/chair.glb", type: "GLB", size: "3.1MB", tags: ["furniture"]}
+        ];
+
+        const DEMO_BLUEPRINTS = [
+            {
+                schema: "aws-xrbridge/v1",
+                name: "USD-Optimize-Publish",
+                version: "1.0.0",
+                nodes: [
+                    {id: "n1", type: "Source/USDLoad", config: {path: "demo/robot.usd"}},
+                    {id: "n2", type: "Process/MeshDecimate", config: {targetRatio: 0.5}},
+                    {id: "n3", type: "Process/USD2GLTF", config: {draco: true}},
+                    {id: "n4", type: "Storage/S3Put", config: {bucket: "demo-bucket", key: "models/robot.glb"}},
+                    {id: "n5", type: "Publish/WebXRBundle", config: {cdn: "mock://cdn/webxr/robot"}}
+                ],
+                edges: [
+                    {from: "n1", to: "n2"},
+                    {from: "n2", to: "n3"},
+                    {from: "n3", to: "n4"},
+                    {from: "n4", to: "n5"}
+                ],
+                metadata: {author: "demo", createdAt: new Date().toISOString()}
+            }
+        ];
+
+        // Utility Functions
+        function toast(message, type = 'info') {
+            const toastEl = document.getElementById('toast');
+            const messageEl = document.getElementById('toast-message');
+            messageEl.textContent = message;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 3000);
+        }
+
+        function modal(content) {
+            const modalEl = document.getElementById('modal');
+            const bodyEl = document.getElementById('modal-body');
+            bodyEl.innerHTML = content;
+            modalEl.classList.add('show');
+            modalEl.onclick = (e) => {
+                if (e.target === modalEl) modalEl.classList.remove('show');
+            };
+        }
+
+        function confirm(message, callback) {
+            modal(`
+                <h3 style="margin-bottom: 1rem;">Confirm Action</h3>
+                <p style="margin-bottom: 2rem;">${message}</p>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-subtle" onclick="document.getElementById('modal').classList.remove('show')">Cancel</button>
+                    <button class="btn btn-primary" onclick="document.getElementById('modal').classList.remove('show'); (${callback})()">Confirm</button>
+                </div>
+            `);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                toast('Copied to clipboard');
+            });
+        }
+
+        function downloadJSON(data, filename) {
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function uploadJSON(callback) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = JSON.parse(e.target.result);
+                            callback(data);
+                        } catch (err) {
+                            toast('Invalid JSON file', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function log(message, level = 'INFO') {
+            const timestamp = new Date().toLocaleTimeString();
+            AppState.logs.push({timestamp, level, message});
+            const logPanel = document.getElementById('log-panel');
+            if (logPanel) {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                entry.innerHTML = `
+                    <span class="log-level log-${level.toLowerCase()}">${level}</span>
+                    <span>[${timestamp}] ${message}</span>
+                `;
+                logPanel.appendChild(entry);
+                logPanel.scrollTop = logPanel.scrollHeight;
+            }
+        }
+
+        // Tab Management
+        function switchTab(tabName) {
+            // Update nav
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === tabName);
+            });
+            
+            AppState.currentTab = tabName;
+            
+            // Initialize tab-specific content
+            switch(tabName) {
+                case 'assets':
+                    Assets.render();
+                    break;
+                case 'pipelines':
+                    Pipeline.render();
+                    break;
+            }
+        }
+
+        // App Module
+        const App = {
+            init() {
+                this.loadState();
+                this.setupEventListeners();
+                Assets.render();
+                Pipeline.render();
+            },
+
+            setupEventListeners() {
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+                });
+            },
+
+            loadState() {
+                const savedAssets = localStorage.getItem('xrbridge_assets');
+                const savedBlueprints = localStorage.getItem('xrbridge_blueprints');
+                
+                AppState.assets = savedAssets ? JSON.parse(savedAssets) : DEMO_ASSETS;
+                AppState.blueprints = savedBlueprints ? JSON.parse(savedBlueprints) : DEMO_BLUEPRINTS;
+            },
+
+            saveState() {
+                localStorage.setItem('xrbridge_assets', JSON.stringify(AppState.assets));
+                localStorage.setItem('xrbridge_blueprints', JSON.stringify(AppState.blueprints));
+            },
+
+            toggleMockMode() {
+                AppState.mockMode = !AppState.mockMode;
+                const toggle = document.querySelector('.toggle-switch');
+                toggle.classList.toggle('active', AppState.mockMode);
+                toast(`Mock Mode ${AppState.mockMode ? 'enabled' : 'disabled'}`);
+            },
+
+            importBlueprint() {
+                uploadJSON((data) => {
+                    if (this.validateBlueprint(data)) {
+                        AppState.blueprints.push(data);
+                        this.saveState();
+                        toast('Blueprint imported successfully');
+                    } else {
+                        toast('Invalid blueprint format', 'error');
+                    }
+                });
+            },
+
+            exportBlueprint() {
+                if (AppState.pipeline.nodes.length === 0) {
+                    toast('No pipeline to export', 'warn');
+                    return;
+                }
+                
+                const blueprint = Pipeline.toBlueprint();
+                downloadJSON(blueprint, `${blueprint.name}.json`);
+            },
+
+            validateBlueprint(blueprint) {
+                return blueprint.schema && blueprint.name && blueprint.nodes && blueprint.edges;
+            }
+        };
+
+        // Dashboard Module
+        const Dashboard = {
+            updateCosts() {
+                const s3Value = document.querySelector('input[type="range"]').value;
+                const ivsValue = document.querySelectorAll('input[type="range"]')[1].value;
+                
+                document.getElementById('s3-cost').textContent = s3Value;
+                document.getElementById('ivs-cost').textContent = ivsValue;
+                
+                const total = (s3Value * 0.023) + (ivsValue * 2.4) + 125;
+                document.getElementById('total-cost').textContent = Math.round(total);
+            }
+        };
+
+        // Pipeline Module
+        const Pipeline = {
+            dragState: {
+                isDragging: false,
+                dragNode: null,
+                offset: {x: 0, y: 0}
+            },
+
+            render() {
+                const canvas = document.getElementById('pipeline-canvas');
+                if (!canvas) return;
+                
+                // Clear existing nodes
+                canvas.querySelectorAll('.node').forEach(node => node.remove());
+                
+                // Render nodes
+                AppState.pipeline.nodes.forEach(node => {
+                    this.renderNode(node);
+                });
+                
+                // Render connections
+                this.renderConnections();
+            },
+
+            renderNode(nodeData) {
+                const canvas = document.getElementById('pipeline-canvas');
+                const node = document.createElement('div');
+                node.className = 'node';
+                node.dataset.nodeId = nodeData.id;
+                node.style.left = nodeData.x + 'px';
+                node.style.top = nodeData.y + 'px';
+                
+                node.innerHTML = `
+                    <div class="node-title">${nodeData.type.split('/')[1] || nodeData.type}</div>
+                    <div style="font-size: 0.8rem; opacity: 0.7;">${nodeData.type.split('/')[0]}</div>
+                    <div class="node-ports">
+                        <div class="port port-input" data-port="input"></div>
+                        <div class="port port-output" data-port="output"></div>
+                    </div>
+                `;
+                
+                // Add event listeners
+                node.addEventListener('mousedown', (e) => this.startDrag(e, nodeData));
+                node.addEventListener('click', () => this.selectNode(nodeData));
+                
+                canvas.appendChild(node);
+            },
+
+            startDrag(e, nodeData) {
+                this.dragState.isDragging = true;
+                this.dragState.dragNode = nodeData;
+                this.dragState.offset = {
+                    x: e.clientX - nodeData.x,
+                    y: e.clientY - nodeData.y
+                };
+                
+                document.addEventListener('mousemove', this.handleDrag.bind(this));
+                document.addEventListener('mouseup', this.endDrag.bind(this));
+            },
+
+            handleDrag(e) {
+                if (!this.dragState.isDragging) return;
+                
+                const node = this.dragState.dragNode;
+                node.x = e.clientX - this.dragState.offset.x;
+                node.y = e.clientY - this.dragState.offset.y;
+                
+                // Snap to grid
+                node.x = Math.round(node.x / 8) * 8;
+                node.y = Math.round(node.y / 8) * 8;
+                
+                const element = document.querySelector(`[data-node-id="${node.id}"]`);
+                element.style.left = node.x + 'px';
+                element.style.top = node.y + 'px';
+                
+                this.renderConnections();
+            },
+
+            endDrag() {
+                this.dragState.isDragging = false;
+                document.removeEventListener('mousemove', this.handleDrag.bind(this));
+                document.removeEventListener('mouseup', this.endDrag.bind(this));
+            },
+
+            selectNode(nodeData) {
+                AppState.selectedNode = nodeData;
+                
+                // Update visual selection
+                document.querySelectorAll('.node').forEach(node => {
+                    node.classList.toggle('selected', node.dataset.nodeId === nodeData.id);
+                });
+                
+                // Update config panel
+                this.renderNodeConfig(nodeData);
+            },
+
+            renderNodeConfig(nodeData) {
+                const configPanel = document.getElementById('node-config');
+                configPanel.innerHTML = `
+                    <div class="form-group">
+                        <label class="form-label">Node Type</label>
+                        <input type="text" class="form-input" value="${nodeData.type}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Configuration (JSON)</label>
+                        <textarea class="form-textarea" rows="10" onchange="Pipeline.updateNodeConfig('${nodeData.id}', this.value)">${JSON.stringify(nodeData.config || {}, null, 2)}</textarea>
+                    </div>
+                    <button class="btn btn-subtle" onclick="Pipeline.deleteNode('${nodeData.id}')">Delete Node</button>
+                `;
+            },
+
+            updateNodeConfig(nodeId, configJson) {
+                try {
+                    const config = JSON.parse(configJson);
+                    const node = AppState.pipeline.nodes.find(n => n.id === nodeId);
+                    if (node) {
+                        node.config = config;
+                        log(`Updated configuration for ${node.type}`);
+                    }
+                } catch (err) {
+                    toast('Invalid JSON configuration', 'error');
+                }
+            },
+
+            deleteNode(nodeId) {
+                AppState.pipeline.nodes = AppState.pipeline.nodes.filter(n => n.id !== nodeId);
+                AppState.pipeline.connections = AppState.pipeline.connections.filter(c => c.from !== nodeId && c.to !== nodeId);
+                this.render();
+                document.getElementById('node-config').innerHTML = '<p style="opacity: 0.7;">Select a node to configure</p>';
+            },
+
+            renderConnections() {
+                const svg = document.getElementById('connections-svg');
+                svg.innerHTML = '';
+                
+                AppState.pipeline.connections.forEach(conn => {
+                    const fromNode = document.querySelector(`[data-node-id="${conn.from}"]`);
+                    const toNode = document.querySelector(`[data-node-id="${conn.to}"]`);
+                    
+                    if (fromNode && toNode) {
+                        const fromRect = fromNode.getBoundingClientRect();
+                        const toRect = toNode.getBoundingClientRect();
+                        const canvasRect = svg.getBoundingClientRect();
+                        
+                        const x1 = fromRect.right - canvasRect.left - 10;
+                        const y1 = fromRect.top + fromRect.height/2 - canvasRect.top;
+                        const x2 = toRect.left - canvasRect.left + 10;
+                        const y2 = toRect.top + toRect.height/2 - canvasRect.top;
+                        
+                        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                        const d = `M${x1},${y1} Q${x1 + (x2-x1)/2},${y1} ${x2},${y2}`;
+                        path.setAttribute('d', d);
+                        path.setAttribute('class', 'connection');
+                        svg.appendChild(path);
+                    }
+                });
+            },
+
+            addNode(type) {
+                const node = {
+                    id: 'n' + AppState.pipeline.nextId++,
+                    type: type,
+                    x: 100 + Math.random() * 200,
+                    y: 100 + Math.random() * 200,
+                    config: {}
+                };
+                
+                AppState.pipeline.nodes.push(node);
+                this.renderNode(node);
+                log(`Added ${type} node`);
+            },
+
+            newFlow() {
+                AppState.pipeline = {
+                    nodes: [],
+                    connections: [],
+                    nextId: 1
+                };
+                this.render();
+                log('Created new flow');
+            },
+
+            clearCanvas() {
+                confirm('Clear all nodes and connections?', () => {
+                    this.newFlow();
+                });
+            },
+
+            runSimulation() {
+                if (AppState.pipeline.nodes.length === 0) {
+                    toast('No nodes to simulate', 'warn');
+                    return;
+                }
+                
+                log('Starting pipeline simulation', 'INFO');
+                
+                // Simulate processing each node
+                AppState.pipeline.nodes.forEach((node, index) => {
+                    setTimeout(() => {
+                        log(`Processing ${node.type}...`, 'INFO');
+                        setTimeout(() => {
+                            log(`Completed ${node.type}`, 'INFO');
+                        }, 1000);
+                    }, index * 2000);
+                });
+                
+                setTimeout(() => {
+                    log('Pipeline simulation completed', 'INFO');
+                    toast('Simulation completed successfully');
+                }, AppState.pipeline.nodes.length * 2000 + 1000);
+            },
+
+            saveBlueprint() {
+                if (AppState.pipeline.nodes.length === 0) {
+                    toast('No pipeline to save', 'warn');
+                    return;
+                }
+                
+                modal(`
+                    <h3 style="margin-bottom: 1rem;">Save Blueprint</h3>
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-input" id="blueprint-name" placeholder="My Pipeline">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Version</label>
+                        <input type="text" class="form-input" id="blueprint-version" value="1.0.0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="blueprint-description" placeholder="Describe your pipeline..."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button class="btn btn-subtle" onclick="document.getElementById('modal').classList.remove('show')">Cancel</button>
+                        <button class="btn btn-primary" onclick="Pipeline.confirmSaveBlueprint()">Save</button>
+                    </div>
+                `);
+            },
+
+            confirmSaveBlueprint() {
+                const name = document.getElementById('blueprint-name').value || 'Untitled Pipeline';
+                const version = document.getElementById('blueprint-version').value || '1.0.0';
+                const description = document.getElementById('blueprint-description').value || '';
+                
+                const blueprint = this.toBlueprint(name, version, description);
+                AppState.blueprints.push(blueprint);
+                App.saveState();
+                
+                document.getElementById('modal').classList.remove('show');
+                toast('Blueprint saved successfully');
+            },
+
+            toBlueprint(name = 'Untitled Pipeline', version = '1.0.0', description = '') {
+                return {
+                    schema: 'aws-xrbridge/v1',
+                    name,
+                    version,
+                    description,
+                    nodes: AppState.pipeline.nodes.map(node => ({
+                        id: node.id,
+                        type: node.type,
+                        config: node.config || {}
+                    })),
+                    edges: AppState.pipeline.connections,
+                    metadata: {
+                        author: 'user',
+                        createdAt: new Date().toISOString()
+                    }
+                };
+            }
+        };
+
+        // Assets Module
+        const Assets = {
+            render() {
+                const browser = document.getElementById('asset-browser');
+                if (!browser) return;
+                
+                browser.innerHTML = '';
+                
+                AppState.assets.forEach(asset => {
+                    const item = document.createElement('div');
+                    item.className = 'asset-item';
+                    item.onclick = () => this.selectAsset(asset);
+                    
+                    const ext = asset.type.toLowerCase();
+                    item.innerHTML = `
+                        <div class="asset-icon">${ext.charAt(0).toUpperCase()}</div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600;">${asset.key.split('/').pop()}</div>
+                            <div style="font-size: 0.8rem; opacity: 0.7;">${asset.bucket}/${asset.key}</div>
+                            <div style="font-size: 0.8rem; color: var(--accent);">${asset.size}</div>
+                        </div>
+                    `;
+                    
+                    browser.appendChild(item);
+                });
+            },
+
+            selectAsset(asset) {
+                const details = document.getElementById('asset-details');
+                details.innerHTML = `
+                    <h4 style="margin-bottom: 1rem;">${asset.key.split('/').pop()}</h4>
+                    <div class="form-group">
+                        <label class="form-label">Bucket</label>
+                        <input type="text" class="form-input" value="${asset.bucket}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Key</label>
+                        <input type="text" class="form-input" value="${asset.key}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <input type="text" class="form-input" value="${asset.type}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Size</label>
+                        <input type="text" class="form-input" value="${asset.size}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tags</label>
+                        <input type="text" class="form-input" value="${asset.tags.join(', ')}" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mock URL</label>
+                        <input type="text" class="form-input" value="s3://${asset.bucket}/${asset.key}" readonly>
+                    </div>
+                    <button class="btn btn-subtle" onclick="copyToClipboard('s3://${asset.bucket}/${asset.key}')">Copy URL</button>
+                `;
+            },
+
+            uploadAsset() {
+                modal(`
+                    <h3 style="margin-bottom: 1rem;">Upload Asset</h3>
+                    <div class="form-group">
+                        <label class="form-label">Bucket</label>
+                        <select class="form-select" id="upload-bucket">
+                            <option>demo-bucket</option>
+                            <option>media</option>
+                            <option>temp</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Key</label>
+                        <input type="text" class="form-input" id="upload-key" placeholder="path/to/file.ext">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="upload-type">
+                            <option>USD</option>
+                            <option>GLB</option>
+                            <option>PNG</option>
+                            <option>JPG</option>
+                            <option>JSON</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tags (comma separated)</label>
+                        <input type="text" class="form-input" id="upload-tags" placeholder="tag1, tag2">
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button class="btn btn-subtle" onclick="document.getElementById('modal').classList.remove('show')">Cancel</button>
+                        <button class="btn btn-primary" onclick="Assets.confirmUpload()">Upload</button>
+                    </div>
+                `);
+            },
+
+            confirmUpload() {
+                const bucket = document.getElementById('upload-bucket').value;
+                const key = document.getElementById('upload-key').value;
+                const type = document.getElementById('upload-type').value;
+                const tags = document.getElementById('upload-tags').value.split(',').map(t => t.trim());
+                
+                if (!key) {
+                    toast('Please enter a key', 'warn');
+                    return;
+                }
+                
+                const asset = {
+                    id: Date.now(),
+                    bucket,
+                    key,
+                    type,
+                    size: Math.floor(Math.random() * 50) + 1 + 'MB',
+                    tags
+                };
+                
+                AppState.assets.push(asset);
+                App.saveState();
+                this.render();
+                
+                document.getElementById('modal').classList.remove('show');
+                toast('Asset uploaded successfully');
+            },
+
+            openLibrary() {
+                switchTab('assets');
+            }
+        };
+
+        // Streams Module
+        const Streams = {
+            selectProfile(profile) {
+                log(`Selected profile: ${profile}`, 'INFO');
+                toast(`Selected ${profile} profile`);
+            },
+
+            startSession() {
+                log('Starting streaming session...', 'INFO');
+                toast('Streaming session started');
+                
+                // Simulate metrics updates
+                setInterval(() => {
+                    const latency = 200 + Math.floor(Math.random() * 100);
+                    const bitrate = 1.8 + Math.random() * 0.6;
+                    document.querySelector('.card:nth-child(3) div:nth-child(1) div:nth-child(2)').textContent = latency + 'ms';
+                    document.querySelector('.card:nth-child(3) div:nth-child(2) div:nth-child(2)').textContent = bitrate.toFixed(1) + ' Mbps';
+                }, 5000);
+            }
+        };
+
+        // Orchestration Module
+        const Orchestration = {
+            addRule() {
+                modal(`
+                    <h3 style="margin-bottom: 1rem;">Add Event Rule</h3>
+                    <div class="form-group">
+                        <label class="form-label">Event Source</label>
+                        <select class="form-select">
+                            <option>S3 Object Created</option>
+                            <option>Pipeline Completed</option>
+                            <option>Asset Tagged</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Action</label>
+                        <select class="form-select">
+                            <option>OpenSearch Index</option>
+                            <option>SNS Notification</option>
+                            <option>Start Pipeline</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                        <button class="btn btn-subtle" onclick="document.getElementById('modal').classList.remove('show')">Cancel</button>
+                        <button class="btn btn-primary" onclick="document.getElementById('modal').classList.remove('show'); toast('Event rule added')">Add Rule</button>
+                    </div>
+                `);
+            },
+
+            runRunbook(type) {
+                log(`Running ${type} runbook...`, 'INFO');
+                toast(`${type} runbook started`);
+            }
+        };
+
+        // Recipes Module
+        const Recipes = {
+            useRecipe(recipeId) {
+                const recipes = {
+                    'ar-tryOn': {
+                        name: 'AR Product Try-On',
+                        nodes: [
+                            {id: 'n1', type: 'Source/GLBLoad', x: 50, y: 100},
+                            {id: 'n2', type: 'Process/MeshOptimize', x: 250, y: 100},
+                            {id: 'n3', type: 'Publish/WebXR', x: 450, y: 100}
+                        ],
+                        connections: [{from: 'n1', to: 'n2'}, {from: 'n2', to: 'n3'}]
+                    },
+                    'digital-twin': {
+                        name: 'Factory Digital Twin',
+                        nodes: [
+                            {id: 'n1', type: 'Source/USDLoad', x: 50, y: 100},
+                            {id: 'n2', type: 'Process/SceneGraph', x: 250, y: 100},
+                            {id: 'n3', type: 'Storage/S3Put', x: 450, y: 100}
+                        ],
+                        connections: [{from: 'n1', to: 'n2'}, {from: 'n2', to: 'n3'}]
+                    },
+                    'remote-assist': {
+                        name: 'Field Repair Remote Assist',
+                        nodes: [
+                            {id: 'n1', type: 'Source/WebRTC', x: 50, y: 100},
+                            {id: 'n2', type: 'Process/AROverlay', x: 250, y: 100},
+                            {id: 'n3', type: 'Publish/IVSStream', x: 450, y: 100}
+                        ],
+                        connections: [{from: 'n1', to: 'n2'}, {from: 'n2', to: 'n3'}]
+                    },
+                    'scan-optimize': {
+                        name: '3D Scan Optimize',
+                        nodes: [
+                            {id: 'n1', type: 'Source/3DScan', x: 50, y: 100},
+                            {id: 'n2', type: 'Process/MeshDecimate', x: 250, y: 100},
+                            {id: 'n3', type: 'Process/USD2GLTF', x: 450, y: 100},
+                            {id: 'n4', type: 'Publish/CDN', x: 650, y: 100}
+                        ],
+                        connections: [{from: 'n1', to: 'n2'}, {from: 'n2', to: 'n3'}, {from: 'n3', to: 'n4'}]
+                    }
+                };
+                
+                const recipe = recipes[recipeId];
+                if (recipe) {
+                    AppState.pipeline.nodes = recipe.nodes.map(node => ({
+                        ...node,
+                        config: {}
+                    }));
+                    AppState.pipeline.connections = recipe.connections;
+                    AppState.pipeline.nextId = recipe.nodes.length + 1;
+                    
+                    switchTab('pipelines');
+                    Pipeline.render();
+                    toast(`Loaded ${recipe.name} recipe`);
+                }
+            },
+
+            importRecipe() {
+                uploadJSON((data) => {
+                    if (App.validateBlueprint(data)) {
+                        this.useRecipeFromBlueprint(data);
+                        toast('Recipe imported successfully');
+                    } else {
+                        toast('Invalid recipe format', 'error');
+                    }
+                });
+            },
+
+            useRecipeFromBlueprint(blueprint) {
+                AppState.pipeline.nodes = blueprint.nodes.map((node, index) => ({
+                    ...node,
+                    x: 100 + (index * 200),
+                    y: 100
+                }));
+                AppState.pipeline.connections = blueprint.edges || [];
+                AppState.pipeline.nextId = blueprint.nodes.length + 1;
+                
+                switchTab('pipelines');
+                Pipeline.render();
+            },
+
+            exportAll() {
+                downloadJSON(AppState.blueprints, 'all-blueprints.json');
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+            log('AWS XR Bridge initialized', 'INFO');
+        });
+    </script>
+</body>
+</html>

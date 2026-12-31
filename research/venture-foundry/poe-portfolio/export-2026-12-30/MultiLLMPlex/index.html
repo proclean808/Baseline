@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MultiLLMPlex</title>
+<style>
+:root{
+  --bg:#07111d;--panel:#0d1b2d;--card:#122238;--line:#294462;
+  --text:#eef5ff;--muted:#92a8c2;--blue:#5aa9ff;--green:#44d89d;
+  --cyan:#43ded4;--violet:#af8cff;--amber:#fac25a;--red:#ff7484;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{height:100vh;display:grid;grid-template-rows:64px 1fr;overflow:hidden}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#5aa9ff,#ad8dff);font-weight:900}
+.brand{font-size:17px;font-weight:850;letter-spacing:-.4px}
+.sub{font-size:11px;color:var(--muted)}
+.status{margin-left:auto;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+
+.shell{min-height:0;display:grid;grid-template-columns:245px minmax(0,1fr) 330px}
+.sidebar{min-height:0;overflow:auto;padding:14px;background:var(--panel);border-right:1px solid var(--line)}
+.inspector{border-left:1px solid var(--line);border-right:0}
+.section{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+h3{margin:4px 0 11px;color:var(--muted);font-size:11px;letter-spacing:1.35px;text-transform:uppercase}
+.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.cap{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin:7px 0}
+.cap:hover{border-color:var(--blue)}
+.cap small{display:block;margin-top:3px;color:var(--muted)}
+
+.workspace{min-width:0;min-height:0;display:grid;grid-template-rows:auto 1fr auto}
+.toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0a1727;border-bottom:1px solid var(--line)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);padding:8px 11px;font-size:12px;font-weight:750}
+.btn:hover{border-color:var(--blue)}
+.run{color:#062118;background:var(--green);border-color:var(--green)}
+.run:disabled{opacity:.55;cursor:not-allowed}
+.reset{color:#ff9ba8}
+
+.mobile-brief{display:none}
+.viewport{min-width:0;min-height:0;overflow:auto;background:radial-gradient(circle at 1px 1px,#213852 1px,transparent 1.4px) 0 0/20px 20px}
+.stage{position:relative;width:1260px;height:640px;margin:0 auto}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wire{fill:none;stroke:#42688f;stroke-width:2}
+.wire.live{stroke:var(--green);stroke-dasharray:8 5;animation:dash .8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+
+.node{position:absolute;width:165px;min-height:106px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 12px 28px #0005;overflow:hidden}
+.node-head{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line);cursor:grab}
+.node-head:active{cursor:grabbing}
+.node-icon{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;font-size:11px;font-weight:900}
+.node-title{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node-body{padding:10px;color:var(--muted);font-size:11px;line-height:1.42}
+.node-state{margin-top:8px;font:10px ui-monospace,SFMono-Regular,Menlo,monospace}
+.node-remove{position:absolute;bottom:6px;right:7px;border:0;background:none;color:var(--muted);font-size:18px}
+.node-remove:hover{color:var(--red)}
+.input{border-top:3px solid var(--amber)}
+.fan{border-top:3px solid var(--cyan)}
+.model{border-top:3px solid var(--green)}
+.merge{border-top:3px solid var(--violet)}
+.record{border-top:3px solid var(--blue)}
+
+.results{max-height:235px;overflow:auto;padding:10px 14px;background:#0a1727;border-top:1px solid var(--line)}
+.result{margin:7px 0;padding:9px 10px;background:#0d1b2d;border-left:3px solid var(--line);border-radius:0 8px 8px 0}
+.result.ok{border-color:var(--green)}
+.result.error{border-color:var(--red)}
+.result.running{border-color:var(--amber)}
+.result-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}
+.result pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;color:var(--muted);font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+
+label{display:block;margin:12px 0 6px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+textarea,select{width:100%;color:var(--text);background:#091625;border:1px solid var(--line);border-radius:9px;padding:10px}
+textarea{min-height:150px;resize:vertical;line-height:1.45}
+textarea:focus,select:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+
+@media(max-width:980px){
+  .app{height:auto;min-height:100vh;overflow:visible}
+  .shell{display:block}
+  .sidebar,.inspector{display:none}
+  .workspace{min-height:calc(100vh - 64px);grid-template-rows:auto auto 1fr auto}
+  .toolbar{position:sticky;top:0;z-index:10;overflow-x:auto;white-space:nowrap}
+  .mobile-brief{display:block;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mobile-brief textarea{min-height:88px}
+  .stage{width:100%;height:1080px;margin:0}
+  .node{width:calc(100vw - 32px);left:16px!important}
+  .node-head{cursor:default}
+  .viewport{overflow-x:hidden;overflow-y:auto}
+  .status{font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">M</div>
+    <div>
+      <div class="brand">MultiLLMPlex</div>
+      <div class="sub">Poe-native multi-model workflow canvas</div>
+    </div>
+    <div class="status" id="status">READY · POE CANVAS</div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="section">
+        <h3>Multi-Model Chain</h3>
+        <div class="hint">This Poe Canvas executes real Poe model calls only. It preserves each returned output, merges them, then runs a final synthesis.</div>
+      </div>
+
+      <div class="section">
+        <h3>Add Model</h3>
+        <button class="cap" data-model="GPT-5.4">GPT-5.4<small>General reasoning</small></button>
+        <button class="cap" data-model="Claude-Sonnet-4.6">Claude Sonnet 4.6<small>Product and implementation analysis</small></button>
+        <button class="cap" data-model="Gemini-3.1-Pro">Gemini 3.1 Pro<small>Independent systems perspective</small></button>
+      </div>
+
+      <div class="section">
+        <h3>Scope</h3>
+        <div class="hint">No simulated device actions, Automate export, browser control, or external API execution is included in this Poe version.</div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="toolbar">
+        <button class="btn" id="arrange">Auto Arrange</button>
+        <button class="btn" id="resetView">Reset View</button>
+        <button class="btn reset" id="reset">Reset Chain</button>
+        <div class="spacer"></div>
+        <button class="btn" id="copy">Copy Run JSON</button>
+        <button class="btn run" id="run">▶ Run Chain</button>
+      </div>
+
+      <div class="mobile-brief">
+        <textarea id="briefMobile" placeholder="Founder brief: objective, audience, constraints, and what you need decided."></textarea>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <div class="stage" id="stage">
+          <svg id="wires" viewBox="0 0 1260 1080"></svg>
+        </div>
+      </div>
+
+      <section class="results" id="results">
+        <div class="hint">Enter a founder brief and press Run Chain.</div>
+      </section>
+    </main>
+
+    <aside class="sidebar inspector">
+      <div class="section">
+        <h3>Founder Brief</h3>
+        <textarea id="brief" placeholder="Objective, audience, constraints, and desired output."></textarea>
+      </div>
+
+      <div class="section">
+        <h3>Synthesis</h3>
+        <label for="synthModel">Synthesis model</label>
+        <select id="synthModel">
+          <option value="Claude-Sonnet-4.6">Claude Sonnet 4.6</option>
+          <option value="GPT-5.4">GPT-5.4</option>
+          <option value="Gemini-3.1-Pro">Gemini 3.1 Pro</option>
+        </select>
+
+        <label for="instruction">Instruction</label>
+        <textarea id="instruction">Merge the independent outputs into one practical decision document. State agreements, disagreements, assumptions, risks, and next actions. Do not invent facts or claim actions were executed.</textarea>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const MODELS = {
+    "GPT-5.4": {
+      title: "GPT-5.4",
+      prompt: "Analyze this founder brief independently. Provide concrete options, risks, and recommended next actions."
+    },
+    "Claude-Sonnet-4.6": {
+      title: "Claude Sonnet 4.6",
+      prompt: "Analyze this founder brief independently. Focus on product clarity, implementation sequence, and failure modes."
+    },
+    "Gemini-3.1-Pro": {
+      title: "Gemini 3.1 Pro",
+      prompt: "Analyze this founder brief independently. Focus on systems design, market position, and execution dependencies."
+    }
+  };
+
+  const state = {
+    models: ["GPT-5.4", "Claude-Sonnet-4.6", "Gemini-3.1-Pro"],
+    outputs: {},
+    running: false,
+    lastRun: null
+  };
+
+  const desktop = {
+    input: [32, 265],
+    fan: [220, 265],
+    models: [[425, 75], [425, 265], [425, 455]],
+    merge: [670, 265],
+    synth: [865, 265],
+    record: [1060, 265]
+  };
+
+  function mobile() {
+    return window.matchMedia("(max-width: 980px)").matches;
+  }
+
+  function setStatus(text, color = "#92a8c2") {
+    $("status").textContent = text;
+    $("status").style.color = color;
+  }
+
+  function briefValue() {
+    return mobile() ? $("briefMobile").value.trim() : $("brief").value.trim();
+  }
+
+  function synchronizeBriefs() {
+    $("brief").addEventListener("input", () => $("briefMobile").value = $("brief").value);
+    $("briefMobile").addEventListener("input", () => $("brief").value = $("briefMobile").value);
+  }
+
+  function addNode(id, type, title, detail, x, y, accent, removable = false) {
+    const el = document.createElement("article");
+    el.id = `node-${id}`;
+    el.className = `node ${type}`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+
+    el.innerHTML = `
+      <div class="node-head">
+        <div class="node-icon" style="background:${accent}22;color:${accent}">${type === "model" ? "AI" : type.slice(0,1).toUpperCase()}</div>
+        <div class="node-title">${title}</div>
+      </div>
+      <div class="node-body">
+        ${detail}
+        <div class="node-state" id="state-${id}">idle</div>
+      </div>
+      ${removable ? `<button class="node-remove" data-remove="${id}" title="Remove model">×</button>` : ""}
+    `;
+
+    if (!mobile()) makeDraggable(el);
+    return el;
+  }
+
+  function render() {
+    const stage = $("stage");
+    stage.querySelectorAll(".node").forEach(el => el.remove());
+
+    const vertical = mobile();
+    const modelY = vertical ? [288, 416, 544] : desktop.models.map(p => p[1]);
+
+    const pos = {
+      input: vertical ? [16, 32] : desktop.input,
+      fan: vertical ? [16, 160] : desktop.fan,
+      merge: vertical ? [16, 672] : desktop.merge,
+      synth: vertical ? [16, 800] : desktop.synth,
+      record: vertical ? [16, 928] : desktop.record
+    };
+
+    stage.append(
+      addNode("input", "input", "Founder Brief", "Typed intent and constraints", ...pos.input, "#fac25a"),
+      addNode("fan", "fan", "Fan Out", `${state.models.length} selected model${state.models.length === 1 ? "" : "s"}`, ...pos.fan, "#43ded4")
+    );
+
+    state.models.forEach((model, index) => {
+      const x = vertical ? 16 : desktop.models[index][0];
+      const y = modelY[index];
+      stage.append(addNode(`model-${index}`, "model", MODELS[model].title, "Independent analysis", x, y, "#44d89d", true));
+    });
+
+    stage.append(
+      addNode("merge", "merge", "Merge", "Preserves raw outputs", ...pos.merge, "#af8cff"),
+      addNode("synth", "model", "Synthesis", $("synthModel").value, ...pos.synth, "#44d89d"),
+      addNode("record", "record", "Record", "Output and run receipt", ...pos.record, "#5aa9ff")
+    );
+
+    document.querySelectorAll("[data-remove]").forEach(button => {
+      button.onclick = () => {
+        const index = Number(button.dataset.remove.replace("model-", ""));
+        state.models.splice(index, 1);
+        state.outputs = {};
+        render();
+      };
+    });
+
+    drawWires();
+  }
+
+  function port(id, side = "right") {
+    const el = $(`node-${id}`);
+    return {
+      x: el.offsetLeft + (side === "left" ? 0 : el.offsetWidth),
+      y: el.offsetTop + el.offsetHeight / 2
+    };
+  }
+
+  function wire(a, b, live) {
+    const vertical = mobile();
+    if (vertical) {
+      const y1 = a.y + 48;
+      const y2 = b.y - 48;
+      return `<path class="wire ${live ? "live" : ""}" d="M${a.x},${a.y} C${a.x},${y1} ${b.x},${y2} ${b.x},${b.y}"/>`;
+    }
+    const dx = Math.max(52, (b.x - a.x) * .45);
+    return `<path class="wire ${live ? "live" : ""}" d="M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}"/>`;
+  }
+
+  function drawWires() {
+    const left = mobile() ? "right" : "left";
+    let html = wire(port("input"), port("fan", left), state.running);
+
+    state.models.forEach((_, index) => {
+      html += wire(port("fan"), port(`model-${index}`, left), state.running);
+      html += wire(port(`model-${index}`), port("merge", left), state.running);
+    });
+
+    html += wire(port("merge"), port("synth", left), state.running);
+    html += wire(port("synth"), port("record", left), state.running);
+    $("wires").innerHTML = html;
+  }
+
+  function makeDraggable(el) {
+    const handle = el.querySelector(".node-head");
+    let drag = null;
+
+    handle.addEventListener("pointerdown", event => {
+      drag = { x: event.clientX - el.offsetLeft, y: event.clientY - el.offsetTop };
+      handle.setPointerCapture(event.pointerId);
+    });
+
+    handle.addEventListener("pointermove", event => {
+      if (!drag) return;
+      el.style.left = `${Math.max(4, Math.min(1080, event.clientX - drag.x))}px`;
+      el.style.top = `${Math.max(4, Math.min(525, event.clientY - drag.y))}px`;
+      drawWires();
+    });
+
+    handle.addEventListener("pointerup", () => { drag = null; });
+  }
+
+  function setNodeState(id, text, color = "#92a8c2") {
+    const el = $(`state-${id}`);
+    if (el) {
+      el.textContent = text;
+      el.style.color = color;
+    }
+  }
+
+  function result(title, content, type = "ok") {
+    const box = document.createElement("div");
+    box.className = `result ${type}`;
+
+    const header = document.createElement("div");
+    header.className = "result-head";
+
+    const label = document.createElement("span");
+    label.textContent = title;
+
+    const time = document.createElement("span");
+    time.textContent = new Date().toLocaleTimeString();
+
+    const output = document.createElement("pre");
+    output.textContent = content;
+
+    header.append(label, time);
+    box.append(header, output);
+    $("results").append(box);
+    $("results").scrollTop = $("results").scrollHeight;
+  }
+
+  function poeCall(bot, prompt) {
+    if (!window.Poe?.sendUserMessage || !window.Poe?.registerHandler) {
+      return Promise.reject(new Error("This HTML must run in a Poe Canvas app."));
+    }
+
+    return new Promise((resolve, reject) => {
+      const handler = `multillmplex-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+      const unregister = window.Poe.registerHandler(handler, event => {
+        const response = event.responses?.[event.responses.length - 1];
+        if (!response) return;
+
+        if (response.status === "error") {
+          unregister?.();
+          reject(new Error(response.statusText || "Poe model request failed."));
+        }
+
+        if (response.status === "complete") {
+          unregister?.();
+          resolve(response.content || "");
+        }
+      });
+
+      window.Poe.sendUserMessage(`@${bot} ${prompt}`, {
+        handler,
+        stream: false,
+        openChat: false
+      }).then(request => {
+        if (request?.success === false) {
+          unregister?.();
+          reject(new Error("Poe did not accept the request."));
+        }
+      }).catch(error => {
+        unregister?.();
+        reject(error);
+      });
+    });
+  }
+
+  async function runChain() {
+    const brief = briefValue();
+
+    if (!brief) {
+      setStatus("FOUNDER BRIEF REQUIRED", "#ff7484");
+      if (mobile()) $("briefMobile").focus(); else $("brief").focus();
+      return;
+    }
+
+    if (!state.models.length) {
+      setStatus("SELECT AT LEAST ONE MODEL", "#ff7484");
+      return;
+    }
+
+    state.running = true;
+    state.outputs = {};
+    $("run").disabled = true;
+    $("results").innerHTML = "";
+    setStatus("RUNNING · POE REQUESTS IN FLIGHT", "#fac25a");
+
+    state.models.forEach((model, index) => {
+      setNodeState(`model-${index}`, "requesting Poe…", "#fac25a");
+      result(MODELS[model].title, "Request sent to Poe.", "running");
+    });
+
+    drawWires();
+
+    const runs = await Promise.allSettled(
+      state.models.map(model => poeCall(model, `${MODELS[model].prompt}
+
+Founder brief:
+${brief}`))
+    );
+
+    const successful = [];
+
+    runs.forEach((run, index) => {
+      const model = state.models[index];
+
+      if (run.status === "fulfilled") {
+        state.outputs[model] = run.value;
+        successful.push({ model, output: run.value });
+        setNodeState(`model-${index}`, "completed", "#44d89d");
+        result(MODELS[model].title, run.value, "ok");
+      } else {
+        setNodeState(`model-${index}`, "failed", "#ff7484");
+        result(MODELS[model].title, run.reason?.message || "Unknown failure.", "error");
+      }
+    });
+
+    setNodeState("merge", `${successful.length} output(s) retained`, "#af8cff");
+
+    if (successful.length) {
+      const synthesisModel = $("synthModel").value;
+      const sourceOutputs = successful.map(({ model, output }) =>
+        `MODEL: ${model}\nOUTPUT:\n${output}`
+      ).join("\n\n===== INDEPENDENT OUTPUT =====\n\n");
+
+      setNodeState("synth", "synthesizing…", "#fac25a");
+
+      try {
+        const synthesis = await poeCall(synthesisModel, `${$("instruction").value.trim()}
+
+Founder brief:
+${brief}
+
+Independent model outputs:
+${sourceOutputs}`);
+
+        state.outputs.synthesis = synthesis;
+        setNodeState("synth", "completed", "#44d89d");
+        setNodeState("record", "receipt created", "#5aa9ff");
+        result(`Synthesis · ${synthesisModel}`, synthesis, "ok");
+      } catch (error) {
+        setNodeState("synth", "failed", "#ff7484");
+        result(`Synthesis · ${synthesisModel}`, error.message, "error");
+      }
+    } else {
+      setNodeState("merge", "no successful outputs", "#ff7484");
+      setNodeState("synth", "not run");
+    }
+
+    state.lastRun = {
+      schemaVersion: "1.0",
+      product: "MultiLLMPlex",
+      executionSurface: "Poe Canvas",
+      runAt: new Date().toISOString(),
+      founderBrief: brief,
+      selectedModels: state.models,
+      synthesisModel: $("synthModel").value,
+      outputs: state.outputs
+    };
+
+    state.running = false;
+    $("run").disabled = false;
+    drawWires();
+    setStatus("COMPLETE · OUTPUTS RETAINED", "#44d89d");
+  }
+
+  document.querySelectorAll("[data-model]").forEach(button => {
+    button.onclick = () => {
+      const model = button.dataset.model;
+      if (state.models.includes(model)) return;
+      if (state.models.length >= 3) {
+        setStatus("MAXIMUM THREE PARALLEL MODELS", "#fac25a");
+        return;
+      }
+      state.models.push(model);
+      render();
+    };
+  });
+
+  $("run").onclick = runChain;
+
+  $("arrange").onclick = () => {
+    render();
+    setStatus("CHAIN ARRANGED");
+  };
+
+  $("resetView").onclick = () => {
+    $("viewport").scrollTo({ left: 0, top: 0, behavior: "smooth" });
+  };
+
+  $("reset").onclick = () => {
+    state.models = ["GPT-5.4", "Claude-Sonnet-4.6", "Gemini-3.1-Pro"];
+    state.outputs = {};
+    state.lastRun = null;
+    $("results").innerHTML = `<div class="hint">Chain reset. No simulated output retained.</div>`;
+    render();
+    setStatus("READY · POE CANVAS");
+  };
+
+  $("copy").onclick = async () => {
+    if (!state.lastRun) {
+      setStatus("RUN THE CHAIN BEFORE COPYING JSON", "#fac25a");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(state.lastRun, null, 2));
+      setStatus("RUN JSON COPIED", "#44d89d");
+    } catch {
+      setStatus("CLIPBOARD ACCESS UNAVAILABLE", "#ff7484");
+    }
+  };
+
+  $("synthModel").onchange = render;
+  window.addEventListener("resize", render);
+
+  synchronizeBriefs();
+  render();
+})();
+</script>
+</body>
+</html>

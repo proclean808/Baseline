@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VibeTunnel - Mac Emulator & Collaborative Coding</title>
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root {
+      --bg: #1e1e1e; 
+      --bg-2: #252526; 
+      --muted: #858585; 
+      --text: #cccccc; 
+      --brand: #007acc; 
+      --accent: #00d4aa; 
+      --border: #3c3c3c;
+      --success: #4ec9b0;
+      --error: #f44747;
+      --warning: #ffcc02;
+      --mac-red: #ff5f56;
+      --mac-yellow: #ffbd2e;
+      --mac-green: #27ca3f;
+    }
+    
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    
+    body {
+      margin: 0;
+      font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg), var(--bg-2));
+      min-height: 100vh;
+    }
+    
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fef7ed;
+        --bg-2: #fffbeb;
+        --muted: #6b7280;
+        --text: #111827;
+        --border: #d1d5db;
+      }
+    }
+    
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Shell */
+    .app { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: linear-gradient(180deg, rgba(10, 5, 20, 0.95), rgba(10, 5, 20, 0.8));
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 0 16px 16px;
+    }
+    
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+    }
+    
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      box-shadow: 0 0 20px rgba(0, 122, 204, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .logo-badge::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: var(--bg);
+      border-radius: 6px;
+    }
+    
+    .logo-badge::after {
+      content: '⌘';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand);
+      font-size: 16px;
+      font-weight: bold;
+      z-index: 1;
+    }
+    
+    .title {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .muted { color: var(--muted); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 0;
+    }
+    
+    .tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(26, 15, 46, 0.6);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .tab:hover {
+      background: rgba(26, 15, 46, 0.8);
+      border-color: var(--accent);
+    }
+    
+    .tab[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(139, 92, 246, 0.2));
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3) inset;
+    }
+
+    /* Panels */
+    .panel { display: none; padding: 20px 0; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(26, 15, 46, 0.4), rgba(10, 5, 20, 0.6));
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.15);
+    }
+
+    /* KPI Grid */
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    
+    .kpi .card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+    
+    .kpi .value {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .kpi .label {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* Assistant */
+    .assistant-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(26, 15, 46, 0.6);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .btn:hover {
+      border-color: var(--accent);
+      background: rgba(26, 15, 46, 0.8);
+    }
+    
+    .btn.primary {
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      border-color: var(--brand);
+      color: white;
+    }
+    
+    .btn.primary:hover {
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .embed-wrap {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(10, 5, 20, 0.8);
+      min-height: 70vh;
+    }
+    
+    iframe {
+      width: 100%;
+      height: 80vh;
+      border: 0;
+      display: block;
+    }
+    
+    .fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      background: linear-gradient(135deg, rgba(10, 5, 20, 0.9), rgba(26, 15, 46, 0.9));
+    }
+
+    /* Vibe Elements */
+    .vibe-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .vibe-chill {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+    
+    .vibe-energy {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--brand);
+    }
+    
+    .vibe-focus {
+      background: rgba(139, 92, 246, 0.2);
+      color: var(--accent);
+    }
+
+    /* Terminal Animation */
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app { padding: 12px; }
+      .header-inner { flex-direction: column; text-align: center; gap: 8px; }
+      .kpi { grid-template-columns: 1fr; }
+      .tabs { justify-content: center; }
+      input, textarea, select { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="app header-inner">
+      <div class="logo" role="img" aria-label="VibeTunnel logo">
+        <div class="logo-badge"></div>
+        <div>
+          <div class="title">VibeTunnel</div>
+          <div class="muted">Mac Emulator & Cross-OS Collaborative Coding • AI Assistant: <strong>Claude</strong></div>
+        </div>
+      </div>
+      <div style="margin-left: auto;" class="muted mono">v2.0 • live</div>
+    </div>
+    <div class="app">
+      <div class="tabs" role="tablist" aria-label="Primary Navigation">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="panel-emulator" id="tab-emulator">Emulator</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-collaborate" id="tab-collaborate">Vibe Code</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-terminal" id="tab-terminal">Terminal</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-assistant" id="tab-assistant">AI Assistant</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app">
+    <!-- Emulator -->
+    <section class="panel active" id="panel-emulator" role="tabpanel" aria-labelledby="tab-emulator">
+      <div class="kpi">
+        <div class="card">
+          <div class="label">Emulator Status</div>
+          <div class="value" style="color: var(--success);">●</div>
+          <div class="muted">macOS Ventura 13.4 Running</div>
+        </div>
+        <div class="card">
+          <div class="label">Active Sessions</div>
+          <div class="value">3</div>
+          <div class="muted">Cross-platform devs online</div>
+        </div>
+        <div class="card">
+          <div class="label">Sync Status</div>
+          <div class="value" style="color: var(--success);">✓</div>
+          <div class="muted">Real-time two-way sync</div>
+        </div>
+        <div class="card">
+          <div class="label">Performance</div>
+          <div class="value">87%</div>
+          <div class="muted">CPU: 4.2GHz • RAM: 8GB</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 20px;">
+        <div style="font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+          <div class="mac-window-controls">
+            <span style="color: var(--mac-red);">●</span>
+            <span style="color: var(--mac-yellow);">●</span>
+            <span style="color: var(--mac-green);">●</span>
+          </div>
+          VibeTunnel Mac Emulator
+        </div>
+        <p class="muted">Cross-platform Mac emulation for collaborative development. Run macOS applications, tools, and environments seamlessly across Windows, Linux, and web platforms. Perfect for teams working on iOS/macOS development from different operating systems.</p>
+        <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn primary">Launch Xcode</button>
+          <button class="btn">Terminal</button>
+          <button class="btn">Finder</button>
+          <button class="btn">VS Code</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vibe Code -->
+    <section class="panel" id="panel-collaborate" role="tabpanel" aria-labelledby="tab-collaborate">
+      <div class="card">
+        <div style="font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--success);">●</span>
+          Active Collaborative Sessions
+        </div>
+        <div style="display: grid; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+            <div>
+              <div style="font-weight: 500;">iOS App Development</div>
+              <div class="muted">3 developers • Windows, Linux, macOS</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: var(--success); font-size: 12px;">●</span>
+              <span class="muted">Live</span>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+            <div>
+              <div style="font-weight: 500;">React Native Project</div>
+              <div class="muted">2 developers • Cross-platform sync</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: var(--warning); font-size: 12px;">●</span>
+              <span class="muted">Sync pending</span>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+            <div>
+              <div style="font-weight: 500;">Flutter Workspace</div>
+              <div class="muted">1 developer • Solo session</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="color: var(--accent); font-size: 12px;">●</span>
+              <span class="muted">Ready</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn primary">Start New Session</button>
+          <button class="btn">Join Session</button>
+          <button class="btn">Share Screen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal -->
+    <section class="panel" id="panel-terminal" role="tabpanel" aria-labelledby="tab-terminal">
+      <div class="card">
+        <div style="font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <div class="mac-window-controls">
+            <span style="color: var(--mac-red);">●</span>
+            <span style="color: var(--mac-yellow);">●</span>
+            <span style="color: var(--mac-green);">●</span>
+          </div>
+          Terminal - zsh
+        </div>
+        <div style="background: #000; border-radius: 8px; padding: 16px; font-family: var(--mono); color: #00ff00; font-size: 12px; min-height: 400px;">
+          <div>VibeTunnel:~ developer$ ls -la</div>
+          <div>total 24</div>
+          <div>drwxr-xr-x   6 developer  staff   192 Dec 12 10:30 .</div>
+          <div>drwxr-xr-x   4 developer  staff   128 Dec 12 10:25 ..</div>
+          <div>-rw-r--r--   1 developer  staff  1024 Dec 12 10:30 .vibe_config</div>
+          <div>drwxr-xr-x   3 developer  staff    96 Dec 12 10:28 ios_project/</div>
+          <div>drwxr-xr-x   4 developer  staff   128 Dec 12 10:29 shared_workspace/</div>
+          <div>-rwxr-xr-x   1 developer  staff   512 Dec 12 10:27 sync_session.sh</div>
+          <div style="margin-top: 12px;">VibeTunnel:~ developer$ ./sync_session.sh start</div>
+          <div style="color: var(--success);">✓ Cross-platform sync initialized</div>
+          <div style="color: var(--success);">✓ Connected to Windows dev environment</div>
+          <div style="color: var(--success);">✓ Connected to Linux dev environment</div>
+          <div style="color: var(--accent);">→ Two-way sync active - all changes will be shared</div>
+          <div style="margin-top: 12px;">VibeTunnel:~ developer$ <span style="animation: blink 1s infinite;">_</span></div>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn primary">Open in VS Code</button>
+          <button class="btn">New Terminal Tab</button>
+          <button class="btn">Split Horizontal</button>
+          <button class="btn">Clear Session</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assistant -->
+    <section class="panel" id="panel-assistant" role="tabpanel" aria-labelledby="tab-assistant">
+      <div class="assistant-toolbar">
+        <a class="btn primary" id="openPoe" href="https://poe.com/Claude-Sonnet-4" target="_blank" rel="noopener noreferrer">Open Claude Assistant</a>
+        <button class="btn" id="reloadFrame">Reload</button>
+        <button class="btn" id="popOut">Pop Out</button>
+        <span class="muted">Your AI development assistant for Mac emulation & cross-platform coding</span>
+      </div>
+      <div class="embed-wrap">
+        <iframe id="poeFrame"
+                src="https://poe.com/Claude-Sonnet-4"
+                title="Claude AI Assistant"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
+        <div class="fallback" id="embedFallback" hidden>
+          <div>
+            <div style="font-weight: 700; font-size: 20px; margin-bottom: 8px;">Assistant Unavailable in Embed</div>
+            <p class="muted">Due to security restrictions, the AI assistant cannot be embedded directly. Click the button above to open Claude in a new tab for development assistance, emulation troubleshooting, and collaborative coding help.</p>
+          </div>
+        </div>
+      </div>
+      <div class="muted" style="margin-top: 12px;">
+        <strong>Try asking:</strong> "Help debug Xcode build errors" • "Set up cross-platform development workflow" • "Troubleshoot Mac emulation performance"
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dark mode detection
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+
+    // Tab navigation with persistence
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.panel'));
+
+    function activate(id) {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t.id === 'tab-' + id)));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+      try {
+        localStorage.setItem('vibetunnel-activeTab', id);
+      } catch (e) {
+        // Handle storage errors gracefully
+      }
+      
+      // Focus management for accessibility
+      const activeTab = document.getElementById('tab-' + id);
+      if (activeTab) activeTab.focus({ preventScroll: true });
+    }
+
+    tabs.forEach(t => t.addEventListener('click', () => activate(t.id.replace('tab-', ''))));
+
+    // Keyboard navigation
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          const nextIndex = (index + 1) % tabs.length;
+          tabs[nextIndex].click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const prevIndex = (index - 1 + tabs.length) % tabs.length;
+          tabs[prevIndex].click();
+        }
+      });
+    });
+
+    // Restore last active tab
+    let savedTab = 'emulator';
+    try {
+      savedTab = localStorage.getItem('vibetunnel-activeTab') || 'emulator';
+    } catch (e) {
+      // Handle storage errors gracefully
+    }
+    activate(savedTab);
+
+    // Assistant controls
+    const frame = document.getElementById('poeFrame');
+    const fallback = document.getElementById('embedFallback');
+    const reloadBtn = document.getElementById('reloadFrame');
+    const popBtn = document.getElementById('popOut');
+
+    reloadBtn.addEventListener('click', () => {
+      frame.src = 'https://poe.com/Claude-Sonnet-4?t=' + Date.now();
+      fallback.hidden = true;
+    });
+
+    popBtn.addEventListener('click', () => {
+      window.open('https://poe.com/Claude-Sonnet-4', '_blank', 'noopener,noreferrer');
+    });
+
+    // Detect iframe load issues
+    let loaded = false;
+    frame.addEventListener('load', () => {
+      loaded = true;
+    });
+    
+    frame.addEventListener('error', () => {
+      fallback.hidden = false;
+    });
+
+    setTimeout(() => {
+      if (!loaded) {
+        fallback.hidden = false;
+      }
+    }, 4000);
+  </script>
+</body>
+</html>

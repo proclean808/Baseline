@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentOrchestrator - PolyBot Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        dark: {
+                            bg: '#181818',
+                            surface: '#2a2a2a',
+                            text: '#e5e5e5'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-dark-bg transition-colors duration-300">
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-dark-surface shadow-lg border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center animate-pulse-slow">
+                            <span class="text-white font-bold text-sm">AO</span>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">AgentOrchestrator</h1>
+                        <span class="bg-green-500 text-white px-2 py-1 rounded text-xs animate-pulse">PolyBot Control</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Active Agents:</span>
+                            <span id="agentCount" class="font-bold text-primary">0</span>
+                        </div>
+                        <div id="systemStatus" class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">System Online</span>
+                        </div>
+                        <button id="refreshBtn" class="p-2 text-gray-500 hover:text-primary transition-colors" title="Refresh System">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Actions -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <button id="deployJoyceBtn" class="bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-xl">🧠</span>
+                        <span>Deploy JoyceGPT</span>
+                    </div>
+                </button>
+                <button id="deploySkraperBtn" class="bg-purple-600 hover:bg-purple-700 text-white p-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-xl">🕷️</span>
+                        <span>Deploy SkRaperGPT</span>
+                    </div>
+                </button>
+                <button id="deployTrickBtn" class="bg-orange-600 hover:bg-orange-700 text-white p-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-xl">🎭</span>
+                        <span>Deploy TrickGPT</span>
+                    </div>
+                </button>
+                <button id="emergencyBtn" class="bg-red-600 hover:bg-red-700 text-white p-4 rounded-lg font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                    <div class="flex items-center justify-center space-x-2">
+                        <span class="text-xl">🚨</span>
+                        <span>Emergency Stop</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Active Agents Panel -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-dark-surface rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Active Agent Fleet</h2>
+                            <div class="flex space-x-2">
+                                <button id="selectAllAgentsBtn" class="text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                    Select All
+                                </button>
+                                <button id="bulkActionBtn" class="text-sm bg-primary text-white px-3 py-1 rounded hover:bg-primary/90 transition-colors disabled:opacity-50" disabled>
+                                    Bulk Action
+                                </button>
+                            </div>
+                        </div>
+                        <div id="agentGrid" class="p-6 max-h-96 overflow-y-auto">
+                            <div id="emptyAgentsState" class="text-center py-8 text-gray-500 dark:text-gray-400">
+                                <div class="text-4xl mb-4">🤖</div>
+                                <p>No agents deployed. Deploy your first agent to get started.</p>
+                                <button id="quickStartBtn" class="mt-4 bg-primary text-white px-4 py-2 rounded hover:bg-primary/90 transition-colors">
+                                    Quick Start Guide
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="space-y-6">
+                    <!-- Agent Deployment -->
+                    <div class="bg-white dark:bg-dark-surface rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Deploy New Agent</h3>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Agent Type</label>
+                                <select id="agentType" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                                    <option value="JoyceGPT">JoyceGPT - Founder Advisor</option>
+                                    <option value="SkRaperGPT">SkRaperGPT - Data Harvester</option>
+                                    <option value="TrickGPT">TrickGPT - Testing Agent</option>
+                                    <option value="YCDecompiler">YCDecompiler - Analyzer</option>
+                                    <option value="ChAInSaw">ChAInSaw - Web3 Agent</option>
+                                    <option value="MediaGPT">MediaGPT - Content Creator</option>
+                                    <option value="CodeShepherd">CodeShepherd - Development Assistant</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Agent Name</label>
+                                <input type="text" id="agentName" placeholder="e.g., Joyce-001" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white dark:placeholder-gray-400">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Auto-generated if left empty</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Mission Parameters</label>
+                                <textarea id="missionParams" rows="3" placeholder="Describe the agent's mission..." class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white dark:placeholder-gray-400"></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Priority</label>
+                                    <select id="agentPriority" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="critical">Critical</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Auto-Execute</label>
+                                    <label class="flex items-center space-x-2 pt-2">
+                                        <input type="checkbox" id="autoExecute" class="rounded text-primary focus:ring-primary">
+                                        <span class="text-sm text-gray-600 dark:text-gray-400">Enable auto-task execution</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <button id="deployAgentBtn" class="w-full bg-primary hover:bg-primary/90 text-white py-2 px-4 rounded-md font-medium transition-colors flex items-center justify-center space-x-2">
+                                <span>🚀</span>
+                                <span>Deploy Agent</span>
+                                <div id="deploySpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- System Metrics -->
+                    <div class="bg-white dark:bg-dark-surface rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">System Metrics</h3>
+                            <button id="metricsRefreshBtn" class="text-sm text-primary hover:text-primary/80 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">CPU Usage</span>
+                                <span id="cpuUsage" class="font-medium text-gray-900 dark:text-white">23%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div id="cpuBar" class="bg-primary h-2 rounded-full transition-all duration-500" style="width: 23%"></div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Memory</span>
+                                <span id="memoryUsage" class="font-medium text-gray-900 dark:text-white">1.2GB</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div id="memoryBar" class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: 45%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 pt-2">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-primary" id="tasksCompleted">0</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Tasks Completed</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-green-500" id="uptime">0h 0m</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Uptime</div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-blue-500" id="queuedTasks">0</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Queued</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-yellow-500" id="activeTasks">0</div>
+                                    <div class="text-xs text-gray-500 dark:text-gray-400">Active</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Queue -->
+            <div class="mt-8">
+                <div class="bg-white dark:bg-dark-surface rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Task Queue</h2>
+                        <div class="flex space-x-2">
+                            <select id="taskFilter" class="text-sm border border-gray-300 dark:border-gray-600 rounded px-2 py-1 dark:bg-dark-bg dark:text-white">
+                                <option value="all">All Tasks</option>
+                                <option value="queued">Queued</option>
+                                <option value="executing">Executing</option>
+                                <option value="completed">Completed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                            <button id="clearCompletedBtn" class="text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                                Clear Completed
+                            </button>
+                            <button id="addTaskBtn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md font-medium transition-colors flex items-center space-x-1">
+                                <span>➕</span>
+                                <span>Add Task</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="taskQueue" class="p-6 max-h-96 overflow-y-auto">
+                        <div id="emptyTasksState" class="text-center py-8 text-gray-500 dark:text-gray-400">
+                            <div class="text-4xl mb-4">📋</div>
+                            <p>No tasks queued. Add a task to get started.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fade-in">
+        <div class="bg-white dark:bg-dark-surface p-6 rounded-lg shadow-lg max-w-md w-full mx-4 animate-slide-up">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Add New Task</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Task Type</label>
+                    <select id="taskType" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                        <option value="analysis">Data Analysis</option>
+                        <option value="research">Research Task</option>
+                        <option value="generation">Content Generation</option>
+                        <option value="testing">Security Testing</option>
+                        <option value="monitoring">System Monitoring</option>
+                        <option value="custom">Custom Task</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Assign to Agent</label>
+                    <select id="taskAgent" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                        <option value="">Auto-assign best agent</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Task Description</label>
+                    <textarea id="taskDescription" rows="3" placeholder="Describe the task in detail..." class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white dark:placeholder-gray-400"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Priority</label>
+                        <select id="taskPriority" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Expected Duration</label>
+                        <select id="taskDuration" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-bg dark:text-white">
+                            <option value="short">< 5 minutes</option>
+                            <option value="medium" selected>5-30 minutes</option>
+                            <option value="long">30+ minutes</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="flex items-center space-x-2">
+                        <input type="checkbox" id="taskScheduled" class="rounded text-primary focus:ring-primary">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Schedule for later execution</span>
+                    </label>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button id="cancelTaskBtn" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors">Cancel</button>
+                <button id="submitTaskBtn" class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded transition-colors flex items-center space-x-2">
+                    <span>Add Task</span>
+                    <div id="taskSubmitSpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Details Modal -->
+    <div id="agentModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-dark-surface p-6 rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Agent Details</h3>
+                <button id="closeAgentModal" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="agentDetails" class="space-y-4">
+                <!-- Agent details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Start Guide Modal -->
+    <div id="quickStartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-dark-surface p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Start Guide</h3>
+            <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+                <div class="flex items-start space-x-2">
+                    <span class="text-primary font-bold">1.</span>
+                    <span>Deploy an agent using the quick action buttons or custom deployment form</span>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-primary font-bold">2.</span>
+                    <span>Add tasks to the queue and assign them to agents</span>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-primary font-bold">3.</span>
+                    <span>Monitor agent performance and task completion in real-time</span>
+                </div>
+                <div class="flex items-start space-x-2">
+                    <span class="text-primary font-bold">4.</span>
+                    <span>Use the emergency stop for immediate system shutdown if needed</span>
+                </div>
+            </div>
+            <div class="flex justify-end mt-6">
+                <button id="closeQuickStartBtn" class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded transition-colors">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Enhanced State Management
+        let state = {
+            agents: [],
+            tasks: [],
+            startTime: Date.now(),
+            selectedAgents: new Set(),
+            metrics: {
+                cpu: 23,
+                memory: 45,
+                tasksCompleted: 0,
+                queuedTasks: 0,
+                activeTasks: 0
+            },
+            isLoading: false
+        };
+
+        // Enhanced Agent Templates
+        const agentTemplates = {
+            JoyceGPT: {
+                icon: '🧠',
+                color: 'blue',
+                defaultName: 'Joyce-001',
+                description: 'AI advisor for Y Combinator founders',
+                capabilities: ['startup_advice', 'fundraising', 'product_strategy'],
+                botMention: '@Claude-Sonnet-4'
+            },
+            SkRaperGPT: {
+                icon: '🕷️',
+                color: 'purple',
+                defaultName: 'Skraper-001',
+                description: 'Data harvesting and intelligence gathering',
+                capabilities: ['web_scraping', 'data_analysis', 'market_research'],
+                botMention: '@Claude-Sonnet-4'
+            },
+            TrickGPT: {
+                icon: '🎭',
+                color: 'orange',
+                defaultName: 'Trick-001',
+                description: 'Adversarial testing and security analysis',
+                capabilities: ['security_testing', 'vulnerability_assessment', 'penetration_testing'],
+                botMention: '@Claude-Sonnet-4'
+            },
+            YCDecompiler: {
+                icon: '🔍',
+                color: 'green',
+                defaultName: 'Decompiler-001',
+                description: 'Startup analysis and pattern recognition',
+                capabilities: ['pattern_analysis', 'business_intelligence', 'competitive_analysis'],
+                botMention: '@Claude-Sonnet-4'
+            },
+            ChAInSaw: {
+                icon: '⛓️',
+                color: 'red',
+                defaultName: 'Chain-001',
+                description: 'Web3 and blockchain operations',
+                capabilities: ['blockchain_analysis', 'smart_contracts', 'defi_operations'],
+                botMention: '@Claude-Sonnet-4'
+            },
+            MediaGPT: {
+                icon: '🎨',
+                color: 'pink',
+                defaultName: 'Media-001',
+                description: 'Content creation and media generation',
+                capabilities: ['content_creation', 'image_generation', 'video_production'],
+                botMention: '@GPT-Image-1'
+            },
+            CodeShepherd: {
+                icon: '💻',
+                color: 'indigo',
+                defaultName: 'Shepherd-001',
+                description: 'Development assistance and code optimization',
+                capabilities: ['code_review', 'debugging', 'optimization'],
+                botMention: '@Claude-Sonnet-4'
+            }
+        };
+
+        // Enhanced Poe API Integration
+        if (window.Poe) {
+            window.Poe.registerHandler("agent-orchestrator-handler", (result, context) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    showNotification(`Agent Error: ${msg.statusText}`, "error");
+                    updateAgentStatus(context.agentId, 'error', msg.statusText);
+                } else if (msg.status === "incomplete") {
+                    updateAgentStatus(context.agentId, 'processing', msg.content);
+                    updateTaskProgress(context.taskId, msg.content);
+                } else if (msg.status === "complete") {
+                    updateAgentStatus(context.agentId, 'active', 'Task completed successfully');
+                    completeTask(context.taskId, msg.content);
+                    showNotification(`Agent ${context.agentId} completed task`, "success");
+                    state.metrics.tasksCompleted++;
+                    updateMetricsDisplay();
+                }
+            });
+        }
+
+        // UI Elements
+        const elements = {
+            agentGrid: document.getElementById('agentGrid'),
+            agentCount: document.getElementById('agentCount'),
+            taskQueue: document.getElementById('taskQueue'),
+            taskModal: document.getElementById('taskModal'),
+            agentModal: document.getElementById('agentModal'),
+            quickStartModal: document.getElementById('quickStartModal'),
+            emptyAgentsState: document.getElementById('emptyAgentsState'),
+            emptyTasksState: document.getElementById('emptyTasksState'),
+            deploySpinner: document.getElementById('deploySpinner'),
+            taskSubmitSpinner: document.getElementById('taskSubmitSpinner'),
+            notificationContainer: document.getElementById('notificationContainer')
+        };
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            // Quick Deploy Buttons
+            document.getElementById('deployJoyceBtn').addEventListener('click', () => deployQuickAgent('JoyceGPT'));
+            document.getElementById('deploySkraperBtn').addEventListener('click', () => deployQuickAgent('SkRaperGPT'));
+            document.getElementById('deployTrickBtn').addEventListener('click', () => deployQuickAgent('TrickGPT'));
+
+            // Emergency Stop
+            document.getElementById('emergencyBtn').addEventListener('click', emergencyStop);
+
+            // Custom Agent Deployment
+            document.getElementById('deployAgentBtn').addEventListener('click', deployCustomAgent);
+
+            // Task Management
+            document.getElementById('addTaskBtn').addEventListener('click', openTaskModal);
+            document.getElementById('cancelTaskBtn').addEventListener('click', closeTaskModal);
+            document.getElementById('submitTaskBtn').addEventListener('click', addTask);
+
+            // Agent Management
+            document.getElementById('selectAllAgentsBtn').addEventListener('click', toggleSelectAllAgents);
+            document.getElementById('bulkActionBtn').addEventListener('click', showBulkActionMenu);
+
+            // Modals
+            document.getElementById('closeAgentModal').addEventListener('click', () => elements.agentModal.classList.add('hidden'));
+            document.getElementById('closeQuickStartBtn').addEventListener('click', () => elements.quickStartModal.classList.add('hidden'));
+            document.getElementById('quickStartBtn').addEventListener('click', () => elements.quickStartModal.classList.remove('hidden'));
+
+            // Filters and Controls
+            document.getElementById('taskFilter').addEventListener('change', filterTasks);
+            document.getElementById('clearCompletedBtn').addEventListener('click', clearCompletedTasks);
+
+            // Refresh Controls
+            document.getElementById('refreshBtn').addEventListener('click', refreshSystem);
+            document.getElementById('metricsRefreshBtn').addEventListener('click', updateMetricsDisplay);
+
+            // Form Auto-Updates
+            document.getElementById('agentType').addEventListener('change', updateAgentForm);
+            document.getElementById('taskType').addEventListener('change', updateTaskForm);
+
+            // Click outside modal to close
+            [elements.taskModal, elements.agentModal, elements.quickStartModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // Enhanced Agent Management Functions
+        async function deployQuickAgent(type) {
+            const template = agentTemplates[type];
+            if (!template) return;
+
+            const agent = createAgent({
+                type: type,
+                name: template.defaultName,
+                mission: `Quick deployment of ${type} with standard configuration`,
+                priority: 'medium',
+                autoExecute: true
+            });
+
+            await deployAgent(agent);
+        }
+
+        async function deployCustomAgent() {
+            const type = document.getElementById('agentType').value;
+            const name = document.getElementById('agentName').value.trim();
+            const mission = document.getElementById('missionParams').value.trim();
+            const priority = document.getElementById('agentPriority').value;
+            const autoExecute = document.getElementById('autoExecute').checked;
+
+            if (!name) {
+                showNotification('Agent name is required', 'error');
+                return;
+            }
+
+            if (state.agents.find(a => a.name === name)) {
+                showNotification('Agent name already exists', 'error');
+                return;
+            }
+
+            const agent = createAgent({
+                type: type,
+                name: name,
+                mission: mission || `Custom ${type} deployment`,
+                priority: priority,
+                autoExecute: autoExecute
+            });
+
+            await deployAgent(agent);
+        }
+
+        function createAgent(config) {
+            const template = agentTemplates[config.type];
+            return {
+                id: `${config.type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                type: config.type,
+                name: config.name,
+                status: 'initializing',
+                deployed: new Date().toLocaleTimeString(),
+                tasks: 0,
+                completedTasks: 0,
+                lastActivity: 'Initializing...',
+                mission: config.mission,
+                priority: config.priority,
+                autoExecute: config.autoExecute,
+                capabilities: template.capabilities,
+                botMention: template.botMention,
+                logs: [],
+                performance: {
+                    uptime: 0,
+                    successRate: 100,
+                    avgResponseTime: 0
+                }
+            };
+        }
+
+        async function deployAgent(agent) {
+            try {
+                elements.deploySpinner.classList.remove('hidden');
+                state.isLoading = true;
+
+                // Simulate deployment process
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                agent.status = 'active';
+                agent.lastActivity = 'Successfully deployed and ready for tasks';
+                state.agents.push(agent);
+
+                renderAgents();
+                updateTaskAgentSelect();
+                showNotification(`${agent.name} deployed successfully`, 'success');
+
+                // Clear form
+                document.getElementById('agentName').value = '';
+                document.getElementById('missionParams').value = '';
+
+                // Auto-assign queued tasks if enabled
+                if (agent.autoExecute) {
+                    autoAssignTasks(agent);
+                }
+
+            } catch (error) {
+                showNotification(`Deployment failed: ${error.message}`, 'error');
+            } finally {
+                elements.deploySpinner.classList.add('hidden');
+                state.isLoading = false;
+            }
+        }
+
+        function renderAgents() {
+            elements.agentCount.textContent = state.agents.length;
+
+            if (state.agents.length === 0) {
+                elements.emptyAgentsState.classList.remove('hidden');
+                elements.agentGrid.innerHTML = '';
+                return;
+            }
+
+            elements.emptyAgentsState.classList.add('hidden');
+            elements.agentGrid.innerHTML = state.agents.map(agent => {
+                const template = agentTemplates[agent.type];
+                const statusColors = {
+                    'active': 'green',
+                    'processing': 'yellow',
+                    'error': 'red',
+                    'terminated': 'gray',
+                    'initializing': 'blue'
+                };
+                const statusColor = statusColors[agent.status] || 'gray';
+
+                return `
+                    <div class="bg-gray-50 dark:bg-dark-bg rounded-lg p-4 border border-gray-200 dark:border-gray-600 mb-4 hover:shadow-md transition-all duration-300 ${state.selectedAgents.has(agent.id) ? 'ring-2 ring-primary' : ''}">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-3">
+                                <input type="checkbox" class="agent-checkbox rounded text-primary focus:ring-primary" data-agent-id="${agent.id}" ${state.selectedAgents.has(agent.id) ? 'checked' : ''}>
+                                <span class="text-2xl">${template.icon}</span>
+                                <div>
+                                    <h3 class="font-semibold text-gray-900 dark:text-white">${agent.name}</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">${agent.type}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-${statusColor}-500 rounded-full ${agent.status === 'processing' ? 'animate-pulse' : ''}"></div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400 capitalize">${agent.status}</span>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mb-3 space-y-1">
+                            <div class="flex justify-between">
+                                <span>Deployed:</span>
+                                <span>${agent.deployed}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Tasks:</span>
+                                <span>${agent.completedTasks}/${agent.tasks}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Success Rate:</span>
+                                <span>${agent.performance.successRate}%</span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <p class="text-xs text-gray-500 dark:text-gray-400 italic">${agent.lastActivity}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${agent.capabilities.map(cap => `
+                                <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded">${cap}</span>
+                            `).join('')}
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="assignTask('${agent.id}')" class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors">Assign Task</button>
+                            <button onclick="viewAgent('${agent.id}')" class="text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">View Details</button>
+                            <button onclick="terminateAgent('${agent.id}')" class="text-xs bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 px-2 py-1 rounded hover:bg-red-200 dark:hover:bg-red-800 transition-colors">Terminate</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Attach event listeners to checkboxes
+            document.querySelectorAll('.agent-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const agentId = e.target.dataset.agentId;
+                    if (e.target.checked) {
+                        state.selectedAgents.add(agentId);
+                    } else {
+                        state.selectedAgents.delete(agentId);
+                    }
+                    updateBulkActionButton();
+                });
+            });
+        }
+
+        // Enhanced Task Management Functions
+        function openTaskModal() {
+            updateTaskAgentSelect();
+            elements.taskModal.classList.remove('hidden');
+        }
+
+        function closeTaskModal() {
+            elements.taskModal.classList.add('hidden');
+            // Clear form
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskScheduled').checked = false;
+        }
+
+        async function addTask() {
+            const taskType = document.getElementById('taskType').value;
+            const agentId = document.getElementById('taskAgent').value;
+            const description = document.getElementById('taskDescription').value.trim();
+            const priority = document.getElementById('taskPriority').value;
+            const duration = document.getElementById('taskDuration').value;
+            const scheduled = document.getElementById('taskScheduled').checked;
+
+            if (!description) {
+                showNotification('Task description is required', 'error');
+                return;
+            }
+
+            try {
+                elements.taskSubmitSpinner.classList.remove('hidden');
+
+                // Create task
+                const task = {
+                    id: Date.now(),
+                    type: taskType,
+                    agentId: agentId || autoAssignAgent(taskType),
+                    description: description,
+                    priority: priority,
+                    duration: duration,
+                    status: scheduled ? 'scheduled' : 'queued',
+                    created: new Date().toLocaleTimeString(),
+                    progress: 0,
+                    logs: [],
+                    estimatedCompletion: null
+                };
+
+                state.tasks.push(task);
+                renderTasks();
+                closeTaskModal();
+                showNotification('Task added successfully', 'success');
+
+                // Execute task if not scheduled
+                if (!scheduled) {
+                    await executeTask(task);
+                }
+
+            } catch (error) {
+                showNotification(`Failed to add task: ${error.message}`, 'error');
+            } finally {
+                elements.taskSubmitSpinner.classList.add('hidden');
+            }
+        }
+
+        async function executeTask(task) {
+            if (!window.Poe) {
+                showNotification('Poe API not available', 'error');
+                return;
+            }
+
+            const agent = state.agents.find(a => a.id === task.agentId);
+            if (!agent) {
+                showNotification('Agent not found', 'error');
+                return;
+            }
+
+            try {
+                task.status = 'executing';
+                agent.status = 'processing';
+                agent.tasks++;
+                state.metrics.activeTasks++;
+                renderAgents();
+                renderTasks();
+
+                const prompt = `${agent.botMention} Acting as ${agent.type} agent "${agent.name}" with capabilities: ${agent.capabilities.join(', ')}.
+
+Mission: ${agent.mission}
+
+Task Type: ${task.type}
+Task Description: ${task.description}
+Priority: ${task.priority}
+
+Please execute this task and provide a detailed response on how it would be completed, including specific steps, expected outcomes, and any relevant insights based on your role as ${agent.type}.`;
+
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "agent-orchestrator-handler",
+                    stream: true,
+                    openChat: false,
+                    handlerContext: { agentId: agent.id, taskId: task.id }
+                });
+
+            } catch (error) {
+                task.status = 'failed';
+                agent.status = 'active';
+                state.metrics.activeTasks--;
+                showNotification(`Task execution failed: ${error.message}`, 'error');
+                renderAgents();
+                renderTasks();
+            }
+        }
+
+        function renderTasks() {
+            const filter = document.getElementById('taskFilter').value;
+            const filteredTasks = filter === 'all' ? state.tasks : state.tasks.filter(t => t.status === filter);
+
+            // Update metrics
+            state.metrics.queuedTasks = state.tasks.filter(t => t.status === 'queued').length;
+            state.metrics.activeTasks = state.tasks.filter(t => t.status === 'executing').length;
+            updateMetricsDisplay();
+
+            if (filteredTasks.length === 0) {
+                elements.emptyTasksState.classList.remove('hidden');
+                elements.taskQueue.innerHTML = '';
+                return;
+            }
+
+            elements.emptyTasksState.classList.add('hidden');
+            elements.taskQueue.innerHTML = filteredTasks.map(task => {
+                const agent = state.agents.find(a => a.id === task.agentId);
+                const priorityColors = {
+                    'urgent': 'red',
+                    'high': 'orange',
+                    'medium': 'blue',
+                    'low': 'gray'
+                };
+                const priorityColor = priorityColors[task.priority] || 'gray';
+
+                const statusColors = {
+                    'queued': 'gray',
+                    'executing': 'yellow',
+                    'completed': 'green',
+                    'failed': 'red',
+                    'scheduled': 'purple'
+                };
+                const statusColor = statusColors[task.status] || 'gray';
+
+                return `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-dark-bg rounded-lg mb-3 border border-gray-200 dark:border-gray-600 hover:shadow-md transition-all duration-300">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span class="bg-${priorityColor}-100 dark:bg-${priorityColor}-900 text-${priorityColor}-800 dark:text-${priorityColor}-200 px-2 py-1 rounded text-xs capitalize font-medium">${task.priority}</span>
+                                <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">${task.type}</span>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${agent?.name || 'Auto-assigned'}</span>
+                            </div>
+                            <p class="text-sm text-gray-900 dark:text-white font-medium mb-1">${task.description}</p>
+                            <div class="flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
+                                <span>Created: ${task.created}</span>
+                                <span>Duration: ${task.duration}</span>
+                                ${task.progress > 0 ? `<span>Progress: ${task.progress}%</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 ml-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-${statusColor}-500 rounded-full ${task.status === 'executing' ? 'animate-pulse' : ''}"></div>
+                                <span class="text-sm capitalize text-${statusColor}-600 dark:text-${statusColor}-400 font-medium">${task.status}</span>
+                            </div>
+                            <div class="flex space-x-1">
+                                ${task.status === 'queued' ? `<button onclick="executeTask(state.tasks.find(t => t.id === ${task.id}))" class="text-green-600 hover:text-green-800 p-1" title="Execute Now">▶️</button>` : ''}
+                                <button onclick="viewTaskDetails(${task.id})" class="text-blue-600 hover:text-blue-800 p-1" title="View Details">👁️</button>
+                                <button onclick="removeTask(${task.id})" class="text-red-600 hover:text-red-800 p-1" title="Remove Task">❌</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Utility Functions
+        function updateAgentStatus(agentId, status, lastActivity = null) {
+            const agent = state.agents.find(a => a.id === agentId);
+            if (agent) {
+                agent.status = status;
+                if (lastActivity) {
+                    agent.lastActivity = lastActivity.length > 50 ? lastActivity.substring(0, 50) + '...' : lastActivity;
+                    agent.logs.push({
+                        timestamp: new Date().toLocaleTimeString(),
+                        message: lastActivity,
+                        type: 'info'
+                    });
+                }
+                renderAgents();
+            }
+        }
+
+        function completeTask(taskId, result) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.status = 'completed';
+                task.result = result;
+                task.completedAt = new Date().toLocaleTimeString();
+                
+                const agent = state.agents.find(a => a.id === task.agentId);
+                if (agent) {
+                    agent.completedTasks++;
+                    agent.status = 'active';
+                    agent.lastActivity = 'Task completed successfully';
+                }
+                
+                state.metrics.activeTasks--;
+                renderTasks();
+                renderAgents();
+            }
+        }
+
+        function updateTaskProgress(taskId, content) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (task && content) {
+                // Estimate progress based on content length (simple heuristic)
+                const estimatedProgress = Math.min(90, Math.floor(content.length / 10));
+                task.progress = estimatedProgress;
+                renderTasks();
+            }
+        }
+
+        function autoAssignAgent(taskType) {
+            // Find best agent for task type based on capabilities
+            const suitableAgents = state.agents.filter(agent => 
+                agent.status === 'active' && 
+                agent.capabilities.some(cap => taskType.includes(cap.split('_')[0]))
+            );
+            
+            if (suitableAgents.length === 0) {
+                return state.agents.find(a => a.status === 'active')?.id || null;
+            }
+            
+            // Return agent with lowest task count
+            return suitableAgents.reduce((best, current) => 
+                current.tasks < best.tasks ? current : best
+            ).id;
+        }
+
+        function autoAssignTasks(agent) {
+            const unassignedTasks = state.tasks.filter(t => !t.agentId && t.status === 'queued');
+            unassignedTasks.forEach(task => {
+                task.agentId = agent.id;
+                executeTask(task);
+            });
+        }
+
+        function updateTaskAgentSelect() {
+            const select = document.getElementById('taskAgent');
+            select.innerHTML = '<option value="">Auto-assign best agent</option>' + 
+                state.agents.filter(a => a.status === 'active').map(agent => 
+                    `<option value="${agent.id}">${agent.name} (${agent.type})</option>`
+                ).join('');
+        }
+
+        function updateAgentForm() {
+            const type = document.getElementById('agentType').value;
+            const template = agentTemplates[type];
+            if (template) {
+                document.getElementById('agentName').placeholder = template.defaultName;
+                document.getElementById('missionParams').placeholder = `${template.description} mission parameters...`;
+            }
+        }
+
+        function updateTaskForm() {
+            const taskType = document.getElementById('taskType').value;
+            const descriptions = {
+                'analysis': 'Analyze data patterns and provide insights...',
+                'research': 'Research the specified topic and compile findings...',
+                'generation': 'Generate content based on requirements...',
+                'testing': 'Perform security testing and vulnerability assessment...',
+                'monitoring': 'Monitor system performance and generate reports...',
+                'custom': 'Describe your custom task requirements...'
+            };
+            document.getElementById('taskDescription').placeholder = descriptions[taskType] || 'Describe the task...';
+        }
+
+        function toggleSelectAllAgents() {
+            const checkboxes = document.querySelectorAll('.agent-checkbox');
+            const allSelected = state.selectedAgents.size === state.agents.length;
+            
+            if (allSelected) {
+                state.selectedAgents.clear();
+                checkboxes.forEach(cb => cb.checked = false);
+            } else {
+                state.agents.forEach(agent => state.selectedAgents.add(agent.id));
+                checkboxes.forEach(cb => cb.checked = true);
+            }
+            updateBulkActionButton();
+        }
+
+        function updateBulkActionButton() {
+            const bulkBtn = document.getElementById('bulkActionBtn');
+            bulkBtn.disabled = state.selectedAgents.size === 0;
+            bulkBtn.textContent = `Bulk Action (${state.selectedAgents.size})`;
+        }
+
+        function showBulkActionMenu() {
+            const actions = ['Terminate Selected', 'Assign Batch Task', 'Export Logs'];
+            showCustomDialog('Bulk Actions', 'Select an action for the selected agents:', actions, (action) => {
+                switch(action) {
+                    case 'Terminate Selected':
+                        showConfirmDialog(`Terminate ${state.selectedAgents.size} selected agents?`, () => {
+                            state.selectedAgents.forEach(agentId => terminateAgent(agentId, false));
+                            state.selectedAgents.clear();
+                            updateBulkActionButton();
+                        });
+                        break;
+                    case 'Assign Batch Task':
+                        openTaskModal();
+                        break;
+                    case 'Export Logs':
+                        exportAgentLogs();
+                        break;
+                }
+            });
+        }
+
+        function filterTasks() {
+            renderTasks();
+        }
+
+        function clearCompletedTasks() {
+            const completedCount = state.tasks.filter(t => t.status === 'completed').length;
+            if (completedCount === 0) {
+                showNotification('No completed tasks to clear', 'info');
+                return;
+            }
+            
+            showConfirmDialog(`Clear ${completedCount} completed tasks?`, () => {
+                state.tasks = state.tasks.filter(t => t.status !== 'completed');
+                renderTasks();
+                showNotification(`${completedCount} tasks cleared`, 'success');
+            });
+        }
+
+        function refreshSystem() {
+            showNotification('Refreshing system...', 'info');
+            renderAgents();
+            renderTasks();
+            updateMetricsDisplay();
+            showNotification('System refreshed', 'success');
+        }
+
+        function updateMetricsDisplay() {
+            const elapsed = Date.now() - state.startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            
+            // Update uptime
+            document.getElementById('uptime').textContent = `${hours}h ${minutes}m`;
+            
+            // Update task counts
+            document.getElementById('tasksCompleted').textContent = state.metrics.tasksCompleted;
+            document.getElementById('queuedTasks').textContent = state.metrics.queuedTasks;
+            document.getElementById('activeTasks').textContent = state.metrics.activeTasks;
+            
+            // Simulate varying metrics
+            const cpuVariation = Math.floor(Math.random() * 20) - 10;
+            state.metrics.cpu = Math.max(10, Math.min(90, state.metrics.cpu + cpuVariation));
+            
+            const memoryVariation = Math.floor(Math.random() * 10) - 5;
+            state.metrics.memory = Math.max(20, Math.min(80, state.metrics.memory + memoryVariation));
+            
+            document.getElementById('cpuUsage').textContent = `${state.metrics.cpu}%`;
+            document.getElementById('cpuBar').style.width = `${state.metrics.cpu}%`;
+            
+            document.getElementById('memoryUsage').textContent = `${(state.metrics.memory * 0.05).toFixed(1)}GB`;
+            document.getElementById('memoryBar').style.width = `${state.metrics.memory}%`;
+        }
+
+        // Global Functions (called from HTML)
+        window.assignTask = function(agentId) {
+            document.getElementById('taskAgent').value = agentId;
+            openTaskModal();
+        };
+
+        window.viewAgent = function(agentId) {
+            const agent = state.agents.find(a => a.id === agentId);
+            if (!agent) return;
+
+            const template = agentTemplates[agent.type];
+            document.getElementById('agentDetails').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-4xl">${template.icon}</span>
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-900 dark:text-white">${agent.name}</h4>
+                            <p class="text-gray-600 dark:text-gray-400">${agent.type}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 dark:bg-dark-bg p-3 rounded">
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Status</div>
+                            <div class="font-medium capitalize">${agent.status}</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-dark-bg p-3 rounded">
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Tasks Completed</div>
+                            <div class="font-medium">${agent.completedTasks}</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-dark-bg p-3 rounded">
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Success Rate</div>
+                            <div class="font-medium">${agent.performance.successRate}%</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-dark-bg p-3 rounded">
+                            <div class="text-sm text-gray-500 dark:text-gray-400">Priority</div>
+                            <div class="font-medium capitalize">${agent.priority}</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-medium text-gray-900 dark:text-white mb-2">Mission</h5>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-dark-bg p-3 rounded">${agent.mission}</p>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-medium text-gray-900 dark:text-white mb-2">Capabilities</h5>
+                        <div class="flex flex-wrap gap-2">
+                            ${agent.capabilities.map(cap => `
+                                <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-sm">${cap}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-medium text-gray-900 dark:text-white mb-2">Recent Activity</h5>
+                        <div class="bg-gray-50 dark:bg-dark-bg p-3 rounded max-h-32 overflow-y-auto">
+                            ${agent.logs.length > 0 ? agent.logs.slice(-5).map(log => `
+                                <div class="text-sm mb-1">
+                                    <span class="text-gray-500 dark:text-gray-400">[${log.timestamp}]</span>
+                                    <span class="text-gray-900 dark:text-white">${log.message}</span>
+                                </div>
+                            `).join('') : '<p class="text-sm text-gray-500 dark:text-gray-400">No recent activity</p>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+            elements.agentModal.classList.remove('hidden');
+        };
+
+        window.terminateAgent = function(agentId, confirm = true) {
+            const agent = state.agents.find(a => a.id === agentId);
+            if (!agent) return;
+
+            const doTerminate = () => {
+                state.agents = state.agents.filter(a => a.id !== agentId);
+                state.tasks = state.tasks.filter(t => t.agentId !== agentId);
+                state.selectedAgents.delete(agentId);
+                renderAgents();
+                renderTasks();
+                updateBulkActionButton();
+                showNotification(`${agent.name} terminated`, 'success');
+            };
+
+            if (confirm) {
+                showConfirmDialog(`Are you sure you want to terminate ${agent.name}?`, doTerminate);
+            } else {
+                doTerminate();
+            }
+        };
+
+        window.removeTask = function(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            showConfirmDialog('Are you sure you want to remove this task?', () => {
+                state.tasks = state.tasks.filter(t => t.id !== taskId);
+                renderTasks();
+                showNotification('Task removed', 'success');
+            });
+        };
+
+        window.viewTaskDetails = function(taskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            showCustomDialog('Task Details', '', [], null, `
+                <div class="space-y-3">
+                    <div><strong>Type:</strong> ${task.type}</div>
+                    <div><strong>Priority:</strong> ${task.priority}</div>
+                    <div><strong>Status:</strong> ${task.status}</div>
+                    <div><strong>Description:</strong> ${task.description}</div>
+                    <div><strong>Created:</strong> ${task.created}</div>
+                    ${task.result ? `<div><strong>Result:</strong> <div class="bg-gray-100 dark:bg-gray-800 p-2 rounded text-sm mt-1">${task.result.substring(0, 200)}...</div></div>` : ''}
+                </div>
+            `);
+        };
+
+        function emergencyStop() {
+            showConfirmDialog('Emergency stop will terminate all active agents and cancel all tasks. Are you sure?', () => {
+                state.agents.forEach(agent => {
+                    agent.status = 'terminated';
+                });
+                state.tasks.forEach(task => {
+                    if (task.status === 'executing' || task.status === 'queued') {
+                        task.status = 'cancelled';
+                    }
+                });
+                state.selectedAgents.clear();
+                renderAgents();
+                renderTasks();
+                updateBulkActionButton();
+                showNotification('Emergency stop executed - all agents terminated', 'error');
+            });
+        }
+
+        function exportAgentLogs() {
+            const logs = state.agents.map(agent => ({
+                agent: agent.name,
+                type: agent.type,
+                status: agent.status,
+                logs: agent.logs
+            }));
+            
+            const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agent-logs-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Logs exported successfully', 'success');
+        }
+
+        // Enhanced Notification System
+        function showNotification(message, type = 'info', duration = 3000) {
+            const notification = document.createElement('div');
+            notification.className = `p-4 rounded-lg shadow-lg z-50 animate-slide-up ${
+                type === 'error' ? 'bg-red-500 text-white' :
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'warning' ? 'bg-yellow-500 text-white' :
+                type === 'info' ? 'bg-blue-500 text-white' :
+                'bg-gray-500 text-white'
+            }`;
+            
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">✕</button>
+                </div>
+            `;
+            
+            elements.notificationContainer.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, duration);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fade-in';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-dark-surface p-6 rounded-lg shadow-lg max-w-sm w-full mx-4 animate-slide-up">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded transition-colors" onclick="this.closest('.fixed').remove(); (${onConfirm})()">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showCustomDialog(title, message, actions = [], onAction = null, customContent = '') {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 animate-fade-in';
+            
+            const actionsHtml = actions.length > 0 ? `
+                <div class="flex justify-end space-x-3 mt-4">
+                    <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors" onclick="this.closest('.fixed').remove()">Cancel</button>
+                    ${actions.map(action => `
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded transition-colors" onclick="this.closest('.fixed').remove(); (${onAction})('${action}')">${action}</button>
+                    `).join('')}
+                </div>
+            ` : `
+                <div class="flex justify-end mt-4">
+                    <button class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded transition-colors" onclick="this.closest('.fixed').remove()">Close</button>
+                </div>
+            `;
+
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-dark-surface p-6 rounded-lg shadow-lg max-w-md w-full mx-4 animate-slide-up">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">${title}</h3>
+                    ${message ? `<p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>` : ''}
+                    ${customContent}
+                    ${actionsHtml}
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Initialize Application
+        function initializeApp() {
+            setupEventListeners();
+            renderAgents();
+            renderTasks();
+            updateMetricsDisplay();
+            
+            // Start periodic updates
+            setInterval(updateMetricsDisplay, 5000);
+            
+            // Show welcome message
+            setTimeout(() => {
+                showNotification('AgentOrchestrator initialized successfully', 'success');
+            }, 1000);
+        }
+
+        // Start the application when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeApp);
+        } else {
+            initializeApp();
+        }
+    </script>
+</body>
+</html>

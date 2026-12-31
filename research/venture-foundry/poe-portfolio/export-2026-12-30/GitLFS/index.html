@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git LFS Configuration Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .category-header {
+            @apply text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide mb-2;
+        }
+        .file-type-item {
+            @apply flex items-center space-x-2 py-1;
+        }
+        .checkbox {
+            @apply w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:focus:ring-primary dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600;
+        }
+        .preview-area {
+            @apply bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 font-mono text-sm overflow-auto;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <div class="min-h-screen p-4">
+        <div class="max-w-7xl mx-auto">
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                    Git LFS Configuration Generator
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Create custom .gitattributes files for your ML projects. Select file types to be managed by Git LFS.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Configuration Panel -->
+                <div class="space-y-6">
+                    <!-- Presets -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Quick Presets</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="applyPreset('ml')" class="preset-btn">
+                                🤖 Machine Learning
+                            </button>
+                            <button onclick="applyPreset('data')" class="preset-btn">
+                                📊 Data Science
+                            </button>
+                            <button onclick="applyPreset('media')" class="preset-btn">
+                                🎬 Media Files
+                            </button>
+                            <button onclick="applyPreset('full')" class="preset-btn">
+                                🔧 Full Setup
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Type Categories -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">File Types</h2>
+                            <div class="flex space-x-2">
+                                <button onclick="selectAll()" class="text-sm text-primary hover:text-primary/80">
+                                    Select All
+                                </button>
+                                <button onclick="clearAll()" class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+                                    Clear All
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6 max-h-96 overflow-y-auto">
+                            <!-- ML Models -->
+                            <div>
+                                <div class="category-header">🤖 Machine Learning Models</div>
+                                <div class="grid grid-cols-2 gap-2 ml-4">
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="pt" class="checkbox" onchange="updatePreview()">
+                                        <label for="pt" class="text-sm">.pt (PyTorch)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="pth" class="checkbox" onchange="updatePreview()">
+                                        <label for="pth" class="text-sm">.pth (PyTorch)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="safetensors" class="checkbox" onchange="updatePreview()">
+                                        <label for="safetensors" class="text-sm">.safetensors</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="onnx" class="checkbox" onchange="updatePreview()">
+                                        <label for="onnx" class="text-sm">.onnx</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="pb" class="checkbox" onchange="updatePreview()">
+                                        <label for="pb" class="text-sm">.pb (TensorFlow)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="h5" class="checkbox" onchange="updatePreview()">
+                                        <label for="h5" class="text-sm">.h5 (Keras)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="ckpt" class="checkbox" onchange="updatePreview()">
+                                        <label for="ckpt" class="text-sm">.ckpt</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="model" class="checkbox" onchange="updatePreview()">
+                                        <label for="model" class="text-sm">.model</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="mlmodel" class="checkbox" onchange="updatePreview()">
+                                        <label for="mlmodel" class="text-sm">.mlmodel</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="tflite" class="checkbox" onchange="updatePreview()">
+                                        <label for="tflite" class="text-sm">.tflite</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Files -->
+                            <div>
+                                <div class="category-header">📊 Data Files</div>
+                                <div class="grid grid-cols-2 gap-2 ml-4">
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="parquet" class="checkbox" onchange="updatePreview()">
+                                        <label for="parquet" class="text-sm">.parquet</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="arrow" class="checkbox" onchange="updatePreview()">
+                                        <label for="arrow" class="text-sm">.arrow</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="npy" class="checkbox" onchange="updatePreview()">
+                                        <label for="npy" class="text-sm">.npy (NumPy)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="npz" class="checkbox" onchange="updatePreview()">
+                                        <label for="npz" class="text-sm">.npz (NumPy)</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="pickle" class="checkbox" onchange="updatePreview()">
+                                        <label for="pickle" class="text-sm">.pickle</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="pkl" class="checkbox" onchange="updatePreview()">
+                                        <label for="pkl" class="text-sm">.pkl</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="joblib" class="checkbox" onchange="updatePreview()">
+                                        <label for="joblib" class="text-sm">.joblib</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="msgpack" class="checkbox" onchange="updatePreview()">
+                                        <label for="msgpack" class="text-sm">.msgpack</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Archives -->
+                            <div>
+                                <div class="category-header">📦 Archives</div>
+                                <div class="grid grid-cols-2 gap-2 ml-4">
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="zip" class="checkbox" onchange="updatePreview()">
+                                        <label for="zip" class="text-sm">.zip</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="tar" class="checkbox" onchange="updatePreview()">
+                                        <label for="tar" class="text-sm">.tar</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="gz" class="checkbox" onchange="updatePreview()">
+                                        <label for="gz" class="text-sm">.gz</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="bz2" class="checkbox" onchange="updatePreview()">
+                                        <label for="bz2" class="text-sm">.bz2</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="7z" class="checkbox" onchange="updatePreview()">
+                                        <label for="7z" class="text-sm">.7z</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="rar" class="checkbox" onchange="updatePreview()">
+                                        <label for="rar" class="text-sm">.rar</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="tgz" class="checkbox" onchange="updatePreview()">
+                                        <label for="tgz" class="text-sm">.tgz</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="xz" class="checkbox" onchange="updatePreview()">
+                                        <label for="xz" class="text-sm">.xz</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="zst" class="checkbox" onchange="updatePreview()">
+                                        <label for="zst" class="text-sm">.zst</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Other Files -->
+                            <div>
+                                <div class="category-header">🔧 Other Files</div>
+                                <div class="grid grid-cols-2 gap-2 ml-4">
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="bin" class="checkbox" onchange="updatePreview()">
+                                        <label for="bin" class="text-sm">.bin</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="wasm" class="checkbox" onchange="updatePreview()">
+                                        <label for="wasm" class="text-sm">.wasm</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="ftz" class="checkbox" onchange="updatePreview()">
+                                        <label for="ftz" class="text-sm">.ftz</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="ot" class="checkbox" onchange="updatePreview()">
+                                        <label for="ot" class="text-sm">.ot</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="tokenizer_json" class="checkbox" onchange="updatePreview()">
+                                        <label for="tokenizer_json" class="text-sm">tokenizer.json</label>
+                                    </div>
+                                    <div class="file-type-item">
+                                        <input type="checkbox" id="tfevents" class="checkbox" onchange="updatePreview()">
+                                        <label for="tfevents" class="text-sm">*tfevents*</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Extensions -->
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">Custom Extensions</h2>
+                        <div class="flex space-x-2 mb-3">
+                            <input 
+                                type="text" 
+                                id="customExtension" 
+                                placeholder="e.g., .custom or *.pattern*"
+                                class="flex-1 px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent"
+                                onkeypress="if(event.key==='Enter') addCustomExtension()"
+                            >
+                            <button 
+                                onclick="addCustomExtension()"
+                                class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+                            >
+                                Add
+                            </button>
+                        </div>
+                        <div id="customExtensionsList" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- Preview Panel -->
+                <div class="space-y-6">
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">Preview</h2>
+                            <div class="flex space-x-2">
+                                <button 
+                                    onclick="copyToClipboard()"
+                                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm"
+                                >
+                                    📋 Copy
+                                </button>
+                                <button 
+                                    onclick="downloadFile()"
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+                                >
+                                    💾 Download
+                                </button>
+                            </div>
+                        </div>
+                        <div class="preview-area">
+                            <pre id="previewContent" class="whitespace-pre-wrap"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Info Panel -->
+                    <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-2">
+                            💡 How to Use
+                        </h3>
+                        <ul class="space-y-2 text-sm text-blue-700 dark:text-blue-300">
+                            <li>• Save the generated content as <code class="bg-blue-100 dark:bg-blue-800 px-1 rounded">.gitattributes</code> in your repository root</li>
+                            <li>• Run <code class="bg-blue-100 dark:bg-blue-800 px-1 rounded">git lfs install</code> to enable Git LFS</li>
+                            <li>• Commit and push the .gitattributes file</li>
+                            <li>• Large files matching these patterns will be stored in LFS</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Add preset button styles
+        const style = document.createElement('style');
+        style.textContent = `
+            .preset-btn {
+                @apply px-4 py-2 text-sm bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-left;
+            }
+        `;
+        document.head.appendChild(style);
+
+        let customExtensions = [];
+
+        const presets = {
+            ml: ['pt', 'pth', 'safetensors', 'onnx', 'pb', 'h5', 'ckpt', 'model', 'tokenizer_json'],
+            data: ['parquet', 'arrow', 'npy', 'npz', 'pickle', 'pkl', 'joblib'],
+            media: ['zip', 'tar', 'gz', 'bz2', '7z', 'rar'],
+            full: ['pt', 'pth', 'safetensors', 'onnx', 'pb', 'h5', 'ckpt', 'model', 'mlmodel', 'tflite', 
+                   'parquet', 'arrow', 'npy', 'npz', 'pickle', 'pkl', 'joblib', 'msgpack',
+                   'zip', 'tar', 'gz', 'bz2', '7z', 'rar', 'tgz', 'xz', 'zst',
+                   'bin', 'wasm', 'ftz', 'ot', 'tokenizer_json', 'tfevents']
+        };
+
+        function applyPreset(presetName) {
+            clearAll();
+            const extensions = presets[presetName];
+            extensions.forEach(ext => {
+                const checkbox = document.getElementById(ext);
+                if (checkbox) {
+                    checkbox.checked = true;
+                }
+            });
+            updatePreview();
+        }
+
+        function selectAll() {
+            const checkboxes = document.querySelectorAll('.checkbox');
+            checkboxes.forEach(cb => cb.checked = true);
+            updatePreview();
+        }
+
+        function clearAll() {
+            const checkboxes = document.querySelectorAll('.checkbox');
+            checkboxes.forEach(cb => cb.checked = false);
+            updatePreview();
+        }
+
+        function addCustomExtension() {
+            const input = document.getElementById('customExtension');
+            const extension = input.value.trim();
+            
+            if (extension && !customExtensions.includes(extension)) {
+                customExtensions.push(extension);
+                input.value = '';
+                renderCustomExtensions();
+                updatePreview();
+            }
+        }
+
+        function removeCustomExtension(extension) {
+            customExtensions = customExtensions.filter(ext => ext !== extension);
+            renderCustomExtensions();
+            updatePreview();
+        }
+
+        function renderCustomExtensions() {
+            const list = document.getElementById('customExtensionsList');
+            list.innerHTML = customExtensions.map(ext => `
+                <div class="flex items-center justify-between bg-white dark:bg-gray-700 p-2 rounded border">
+                    <span class="font-mono text-sm">${ext}</span>
+                    <button 
+                        onclick="removeCustomExtension('${ext}')"
+                        class="text-red-500 hover:text-red-700 text-sm"
+                    >
+                        ✕
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updatePreview() {
+            const selectedExtensions = [];
+            
+            // Get checked standard extensions
+            const checkboxes = document.querySelectorAll('.checkbox:checked');
+            checkboxes.forEach(cb => {
+                const id = cb.id;
+                let pattern;
+                
+                switch(id) {
+                    case 'tokenizer_json':
+                        pattern = 'tokenizer.json';
+                        break;
+                    case 'tfevents':
+                        pattern = '*tfevents*';
+                        break;
+                    default:
+                        pattern = `*.${id}`;
+                }
+                selectedExtensions.push(pattern);
+            });
+            
+            // Add custom extensions
+            selectedExtensions.push(...customExtensions);
+            
+            // Generate .gitattributes content
+            let content = '';
+            if (selectedExtensions.length > 0) {
+                selectedExtensions.sort().forEach(ext => {
+                    content += `${ext} filter=lfs diff=lfs merge=lfs -text\n`;
+                });
+                
+                // Add saved_model pattern if any TensorFlow related files are selected
+                if (selectedExtensions.some(ext => ext.includes('pb') || ext.includes('h5'))) {
+                    content += 'saved_model/**/* filter=lfs diff=lfs merge=lfs -text\n';
+                }
+            } else {
+                content = '# No file types selected\n# Add Git LFS patterns above this line\n';
+            }
+            
+            document.getElementById('previewContent').textContent = content;
+        }
+
+        async function copyToClipboard() {
+            const content = document.getElementById('previewContent').textContent;
+            try {
+                await navigator.clipboard.writeText(content);
+                // Simple feedback without alert()
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+            }
+        }
+
+        function downloadFile() {
+            const content = document.getElementById('previewContent').textContent;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '.gitattributes';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Initialize with ML preset
+        document.addEventListener('DOMContentLoaded', () => {
+            applyPreset('ml');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXLab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .animate-pulse-dot {
+            animation: pulseDot 2s infinite;
+        }
+        
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @keyframes slideOutLeft {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .animate-slide-in-left {
+            animation: slideInLeft 0.3s ease-out;
+        }
+        
+        .animate-slide-out-left {
+            animation: slideOutLeft 0.3s ease-out;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        .status-running { @apply bg-green-500; }
+        .status-building { @apply bg-yellow-500; }
+        .status-error { @apply bg-red-500; }
+        .status-stopped { @apply bg-gray-500; }
+        
+        .sidebar-item.active {
+            @apply bg-[#5D5CDE] text-white shadow-lg;
+        }
+        
+        .sidebar-item:not(.active):hover {
+            @apply bg-gray-800 text-white transform scale-105;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(93, 92, 222, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(93, 92, 222, 0.2);
+        }
+        
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid #30363d;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #404040;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #606060;
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+        
+        .notification-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification-popup.show {
+            transform: translateX(0);
+        }
+        
+        .agent-card {
+            transition: all 0.2s ease;
+        }
+        
+        .agent-card:hover {
+            transform: translateX(4px);
+            background: rgba(93, 92, 222, 0.1);
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 2px rgba(93, 92, 222, 0.3);
+        }
+        
+        /* Mobile sidebar overlay */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .sidebar-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+            .notification-popup {
+                right: 10px;
+                top: 10px;
+                max-width: calc(100vw - 20px);
+            }
+            
+            .metric-card:hover {
+                transform: none;
+            }
+            
+            .sidebar-item:not(.active):hover {
+                transform: none;
+                @apply bg-gray-800 text-white;
+            }
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans antialiased overflow-hidden">
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Notification Popup -->
+    <div id="notification" class="notification-popup bg-gray-900 border border-gray-700 rounded-lg p-4 shadow-lg max-w-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-green-400">
+                    <polyline points="20,6 9,17 4,12"/>
+                </svg>
+            </div>
+            <div>
+                <p class="font-medium text-sm" id="notificationTitle">Success</p>
+                <p class="text-xs text-gray-400" id="notificationMessage">Operation completed successfully</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div id="sidebar" class="fixed md:relative w-64 bg-gray-900 border-r border-gray-800 flex flex-col z-50 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="p-4 md:p-6 border-b border-gray-800">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Ctext x='10' y='28' font-family='Inter, sans-serif' font-size='24' font-weight='700' fill='%235D5CDE'%3EAXLab%3C/text%3E%3C/svg%3E" alt="AXLab" class="h-8">
+                        <span class="text-xs bg-[#5D5CDE]/20 text-[#5D5CDE] px-2 py-1 rounded">BETA</span>
+                    </div>
+                    <!-- Close button for mobile -->
+                    <button id="closeSidebarBtn" class="md:hidden p-2 text-gray-400 hover:text-white" onclick="closeSidebar()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="p-4">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search..." class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-3 text-base text-white placeholder-gray-400 focus:outline-none search-input">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="absolute right-3 top-3.5 text-gray-400">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2 custom-scrollbar overflow-y-auto" id="navigation">
+                <a href="#" class="sidebar-item active" data-view="dashboard">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"/>
+                            <rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/>
+                            <rect x="3" y="14" width="7" height="7"/>
+                        </svg>
+                        Dashboard
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="agents">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7h10v5h-1l9-5V2z"/>
+                            <path d="M13 13v8l-9-5V8l9 5z"/>
+                        </svg>
+                        Agents
+                        <span class="ml-auto bg-[#5D5CDE] text-white text-xs px-2 py-1 rounded-full" id="agentCount">3</span>
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="deployments">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 20h20"/>
+                            <path d="M5 20V4l8 6 8-6v16"/>
+                        </svg>
+                        Deployments
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="sandboxes">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        Sandboxes
+                        <span class="ml-auto bg-gray-700 text-gray-300 text-xs px-2 py-1 rounded-full">5</span>
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="mcp">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v4"/>
+                            <path d="M12 18v4"/>
+                            <path d="M4.93 4.93l2.83 2.83"/>
+                            <path d="M16.24 16.24l2.83 2.83"/>
+                            <path d="M2 12h4"/>
+                            <path d="M18 12h4"/>
+                            <path d="M4.93 19.07l2.83-2.83"/>
+                            <path d="M16.24 7.76l2.83-2.83"/>
+                        </svg>
+                        MCP Servers
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="observability">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                        </svg>
+                        Observability
+                    </div>
+                </a>
+                <a href="#" class="sidebar-item" data-view="gateway">
+                    <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                        Model Gateway
+                    </div>
+                </a>
+                
+                <div class="pt-4 border-t border-gray-800 mt-4">
+                    <a href="#" class="sidebar-item" data-view="settings">
+                        <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-base text-gray-400 transition-all duration-200">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                            Settings
+                        </div>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-[#5D5CDE] rounded-full flex items-center justify-center text-white text-base font-medium">
+                        JD
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-base font-medium">John Doe</div>
+                        <div class="text-sm text-gray-400 truncate">john@axlab.dev</div>
+                    </div>
+                    <button class="text-gray-400 hover:text-white tooltip p-2" data-tooltip="Logout">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16,17 21,12 16,7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden md:ml-0">
+            <!-- Header -->
+            <header class="bg-gray-900/50 border-b border-gray-800 p-4 md:p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <!-- Mobile hamburger menu -->
+                        <button id="mobileMenuBtn" class="md:hidden p-2 text-gray-400 hover:text-white" onclick="openSidebar()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="3" y1="6" x2="21" y2="6"/>
+                                <line x1="3" y1="12" x2="21" y2="12"/>
+                                <line x1="3" y1="18" x2="21" y2="18"/>
+                            </svg>
+                        </button>
+                        <div>
+                            <h1 class="text-xl md:text-2xl font-bold" id="pageTitle">Dashboard</h1>
+                            <p class="text-gray-400 text-sm mt-1 hidden md:block" id="pageDescription">Monitor your AI agents and infrastructure</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 md:gap-4">
+                        <!-- Filter Dropdown -->
+                        <div class="relative hidden md:block">
+                            <select id="timeFilter" class="bg-gray-800 text-white px-3 py-2 rounded-lg text-sm border border-gray-700 focus:outline-none focus:border-[#5D5CDE]">
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Notification -->
+                        <button class="relative p-2 text-gray-400 hover:text-white transition-colors tooltip" data-tooltip="Notifications" id="notificationBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" id="notificationDot"></span>
+                        </button>
+                        
+                        <!-- Deploy Button -->
+                        <button id="deployBtn" class="bg-[#5D5CDE] hover:bg-[#5D5CDE]/90 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+                            </svg>
+                            <span class="hidden md:inline">Deploy Agent</span>
+                            <span class="md:hidden">Deploy</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <main class="flex-1 overflow-auto custom-scrollbar">
+                <div id="mainContent" class="p-4 md:p-6 space-y-6">
+                    <!-- Dashboard View -->
+                    <div id="dashboardView" class="view-content">
+                        <!-- Metrics Grid -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                            <div class="metric-card p-4 md:p-6 rounded-xl border border-gray-800 cursor-pointer" data-metric="agents">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-400 text-xs md:text-sm">Active Agents</p>
+                                        <p class="text-xl md:text-2xl font-bold text-white" id="activeAgents">3</p>
+                                        <p class="text-green-400 text-xs mt-1">+1 from last week</p>
+                                    </div>
+                                    <div class="w-8 h-8 md:w-10 md:h-10 bg-green-500/20 rounded-full flex items-center justify-center">
+                                        <div class="w-2 h-2 md:w-3 md:h-3 bg-green-500 rounded-full animate-pulse-dot"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card p-4 md:p-6 rounded-xl border border-gray-800 cursor-pointer" data-metric="requests">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-400 text-xs md:text-sm">Total Requests</p>
+                                        <p class="text-xl md:text-2xl font-bold text-white" id="totalRequests">1,247</p>
+                                        <p class="text-green-400 text-xs mt-1">+12% this month</p>
+                                    </div>
+                                    <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                                        <svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-400">
+                                            <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card p-4 md:p-6 rounded-xl border border-gray-800 cursor-pointer" data-metric="sandboxes">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-400 text-xs md:text-sm">Sandboxes</p>
+                                        <p class="text-xl md:text-2xl font-bold text-white" id="totalSandboxes">5</p>
+                                        <p class="text-gray-400 text-xs mt-1">2 active</p>
+                                    </div>
+                                    <div class="w-8 h-8 md:w-10 md:h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
+                                        <svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-400">
+                                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                                            <line x1="8" y1="21" x2="16" y2="21"/>
+                                            <line x1="12" y1="17" x2="12" y2="21"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card p-4 md:p-6 rounded-xl border border-gray-800 cursor-pointer" data-metric="success">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-gray-400 text-xs md:text-sm">Success Rate</p>
+                                        <p class="text-xl md:text-2xl font-bold text-white" id="successRate">99.2%</p>
+                                        <p class="text-green-400 text-xs mt-1">+0.3% uptime</p>
+                                    </div>
+                                    <div class="w-8 h-8 md:w-10 md:h-10 bg-green-500/20 rounded-full flex items-center justify-center">
+                                        <svg width="16" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-green-400">
+                                            <polyline points="20,6 9,17 4,12"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Agents and Activity -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- Recent Agents -->
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-lg font-semibold">Recent Agents</h2>
+                                    <button class="text-[#5D5CDE] hover:text-[#5D5CDE]/80 text-sm font-medium" onclick="switchView('agents')">View all</button>
+                                </div>
+                                <div class="space-y-4" id="recentAgents">
+                                    <!-- Agent cards will be populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h2 class="text-lg font-semibold">Recent Activity</h2>
+                                    <button class="text-[#5D5CDE] hover:text-[#5D5CDE]/80 text-sm font-medium" onclick="switchView('observability')">View logs</button>
+                                </div>
+                                <div class="space-y-4" id="recentActivity">
+                                    <!-- Activity items will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Chart -->
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+                                <h2 class="text-lg font-semibold">Request Volume</h2>
+                                <div class="flex items-center gap-2 overflow-x-auto">
+                                    <button class="text-sm px-3 py-1 rounded bg-[#5D5CDE] text-white whitespace-nowrap" data-chart="requests">Requests</button>
+                                    <button class="text-sm px-3 py-1 rounded bg-gray-700 text-gray-300 whitespace-nowrap" data-chart="errors">Errors</button>
+                                    <button class="text-sm px-3 py-1 rounded bg-gray-700 text-gray-300 whitespace-nowrap" data-chart="latency">Latency</button>
+                                </div>
+                            </div>
+                            <div class="h-48 md:h-64 relative">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-6">Quick Actions</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <button class="p-4 bg-[#5D5CDE]/10 border border-[#5D5CDE]/20 rounded-lg hover:bg-[#5D5CDE]/20 transition-all duration-200 text-left" onclick="openModal()">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-[#5D5CDE]/20 rounded-full flex items-center justify-center">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#5D5CDE]">
+                                                <polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">Deploy New Agent</p>
+                                            <p class="text-sm text-gray-400">From template or custom code</p>
+                                        </div>
+                                    </div>
+                                </button>
+                                
+                                <button class="p-4 bg-purple-500/10 border border-purple-500/20 rounded-lg hover:bg-purple-500/20 transition-all duration-200 text-left" onclick="createSandbox()">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-400">
+                                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                                                <line x1="8" y1="21" x2="16" y2="21"/>
+                                                <line x1="12" y1="17" x2="12" y2="21"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">Create Sandbox</p>
+                                            <p class="text-sm text-gray-400">Spin up new compute environment</p>
+                                        </div>
+                                    </div>
+                                </button>
+                                
+                                <button class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg hover:bg-blue-500/20 transition-all duration-200 text-left" onclick="switchView('mcp')">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-blue-400">
+                                                <path d="M12 2v4"/>
+                                                <path d="M12 18v4"/>
+                                                <path d="M4.93 4.93l2.83 2.83"/>
+                                                <path d="M16.24 16.24l2.83 2.83"/>
+                                                <path d="M2 12h4"/>
+                                                <path d="M18 12h4"/>
+                                                <path d="M4.93 19.07l2.83-2.83"/>
+                                                <path d="M16.24 7.76l2.83-2.83"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium">Browse MCP Store</p>
+                                            <p class="text-sm text-gray-400">Add tools to your agents</p>
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agents View -->
+                    <div id="agentsView" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+                                <h2 class="text-lg font-semibold">All Agents</h2>
+                                <button class="bg-[#5D5CDE] hover:bg-[#5D5CDE]/90 text-white px-4 py-2 rounded-lg text-sm font-medium" onclick="openModal()">Deploy New Agent</button>
+                            </div>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="agentsList">
+                                <!-- Agents will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Views -->
+                    <div id="deployments" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">Deployments</h2>
+                            <p class="text-gray-400">Deployment management coming soon...</p>
+                        </div>
+                    </div>
+
+                    <div id="sandboxes" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">Sandboxes</h2>
+                            <p class="text-gray-400">Sandbox management coming soon...</p>
+                        </div>
+                    </div>
+
+                    <div id="mcp" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">MCP Servers</h2>
+                            <p class="text-gray-400">MCP server management coming soon...</p>
+                        </div>
+                    </div>
+
+                    <div id="observability" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">Observability</h2>
+                            <p class="text-gray-400">Monitoring and logging coming soon...</p>
+                        </div>
+                    </div>
+
+                    <div id="gateway" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">Model Gateway</h2>
+                            <p class="text-gray-400">Model gateway configuration coming soon...</p>
+                        </div>
+                    </div>
+
+                    <div id="settings" class="view-content hidden">
+                        <div class="bg-gray-900/50 rounded-xl border border-gray-800 p-4 md:p-6">
+                            <h2 class="text-lg font-semibold mb-4">Settings</h2>
+                            <p class="text-gray-400">System settings coming soon...</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Deploy Modal -->
+    <div id="deployModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-gray-900 rounded-xl border border-gray-800 w-full max-w-2xl max-h-[90vh] overflow-auto animate-slide-in">
+            <div class="p-4 md:p-6 border-b border-gray-800">
+                <h2 class="text-xl font-bold">Deploy New Agent</h2>
+                <p class="text-gray-400 text-sm mt-1">Deploy from template or upload your own code</p>
+            </div>
+            <div class="p-4 md:p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 border border-gray-700 rounded-lg hover:border-[#5D5CDE] transition-all duration-200 cursor-pointer" onclick="deployTemplate('research')">
+                        <div class="text-3xl mb-2">🔬</div>
+                        <h3 class="font-medium mb-1">Deep Research</h3>
+                        <p class="text-sm text-gray-400">LangGraph research agent with web search</p>
+                    </div>
+                    <div class="p-4 border border-gray-700 rounded-lg hover:border-[#5D5CDE] transition-all duration-200 cursor-pointer" onclick="deployTemplate('knowledge')">
+                        <div class="text-3xl mb-2">🏢</div>
+                        <h3 class="font-medium mb-1">Knowledge Base</h3>
+                        <p class="text-sm text-gray-400">Corporate Q&A system with RAG</p>
+                    </div>
+                    <div class="p-4 border border-gray-700 rounded-lg hover:border-[#5D5CDE] transition-all duration-200 cursor-pointer" onclick="deployTemplate('sales')">
+                        <div class="text-3xl mb-2">📊</div>
+                        <h3 class="font-medium mb-1">Sales Assistant</h3>
+                        <p class="text-sm text-gray-400">AI-powered sales automation</p>
+                    </div>
+                    <div class="p-4 border border-gray-700 rounded-lg hover:border-[#5D5CDE] transition-all duration-200 cursor-pointer" onclick="deployTemplate('support')">
+                        <div class="text-3xl mb-2">🎧</div>
+                        <h3 class="font-medium mb-1">Support Bot</h3>
+                        <p class="text-sm text-gray-400">Customer support automation</p>
+                    </div>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-800">
+                    <button class="w-full p-4 border-2 border-dashed border-gray-600 rounded-lg hover:border-[#5D5CDE] transition-all duration-200 text-center">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mx-auto mb-2 text-gray-400">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <p class="text-gray-400">Upload custom agent code</p>
+                    </button>
+                </div>
+            </div>
+            <div class="p-4 md:p-6 border-t border-gray-800 flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-400 hover:text-white transition-colors">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentView = 'dashboard';
+        let agents = [
+            { id: 1, name: 'deep-research-agent', framework: 'LangGraph', env: 'Production', status: 'running', requests: 342 },
+            { id: 2, name: 'corporate-knowledge-bot', framework: 'CrewAI', env: 'Staging', status: 'building', requests: 0 },
+            { id: 3, name: 'sales-kpi-reporter', framework: 'Custom', env: 'Production', status: 'running', requests: 89 }
+        ];
+
+        let activities = [
+            { type: 'success', message: 'Agent deployed successfully', detail: 'deep-research-agent • 5 minutes ago' },
+            { type: 'info', message: 'New sandbox created', detail: '8F7D6C5E • 12 minutes ago' },
+            { type: 'warning', message: 'Build started', detail: 'corporate-knowledge-bot • 15 minutes ago' },
+            { type: 'info', message: 'MCP server connected', detail: 'Web Search MCP • 23 minutes ago' },
+            { type: 'success', message: 'API key rotated', detail: 'Model Gateway • 1 hour ago' }
+        ];
+
+        let chart;
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNavigation();
+            initializeChart();
+            populateAgents();
+            populateActivity();
+            initializeSearch();
+            startRealTimeUpdates();
+        });
+
+        // Mobile sidebar functions
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('animate-slide-in-left');
+            overlay.classList.add('show');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('animate-slide-in-left');
+            overlay.classList.remove('show');
+        }
+
+        // Navigation functionality
+        function initializeNavigation() {
+            const navLinks = document.querySelectorAll('.sidebar-item');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const view = this.getAttribute('data-view');
+                    if (view) {
+                        switchView(view);
+                        // Close mobile sidebar when navigating
+                        if (window.innerWidth < 768) {
+                            closeSidebar();
+                        }
+                    }
+                });
+            });
+
+            // Chart filter buttons
+            const chartButtons = document.querySelectorAll('[data-chart]');
+            chartButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    chartButtons.forEach(b => {
+                        b.classList.remove('bg-[#5D5CDE]', 'text-white');
+                        b.classList.add('bg-gray-700', 'text-gray-300');
+                    });
+                    this.classList.add('bg-[#5D5CDE]', 'text-white');
+                    this.classList.remove('bg-gray-700', 'text-gray-300');
+                    updateChart(this.getAttribute('data-chart'));
+                });
+            });
+
+            // Metric cards
+            const metricCards = document.querySelectorAll('[data-metric]');
+            metricCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const metric = this.getAttribute('data-metric');
+                    showNotification('Info', `Viewing ${metric} details`);
+                });
+            });
+        }
+
+        function switchView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Show selected view
+            const targetView = document.getElementById(viewName + 'View') || document.getElementById(viewName);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+                targetView.classList.add('animate-fade-in');
+            }
+
+            // Update navigation
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-view') === viewName) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Update page title
+            const titles = {
+                dashboard: 'Dashboard',
+                agents: 'Agents',
+                deployments: 'Deployments',
+                sandboxes: 'Sandboxes',
+                mcp: 'MCP Servers',
+                observability: 'Observability',
+                gateway: 'Model Gateway',
+                settings: 'Settings'
+            };
+
+            const descriptions = {
+                dashboard: 'Monitor your AI agents and infrastructure',
+                agents: 'Manage and monitor your AI agents',
+                deployments: 'View and manage deployments',
+                sandboxes: 'Manage compute environments',
+                mcp: 'Configure and manage MCP servers',
+                observability: 'Monitor system performance and logs',
+                gateway: 'Configure model routing and scaling',
+                settings: 'System configuration and preferences'
+            };
+
+            document.getElementById('pageTitle').textContent = titles[viewName] || 'AXLab';
+            const descriptionEl = document.getElementById('pageDescription');
+            if (descriptionEl) {
+                descriptionEl.textContent = descriptions[viewName] || '';
+            }
+
+            currentView = viewName;
+        }
+
+        // Chart functionality
+        function initializeChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Generate sample data
+            const labels = [];
+            const data = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                data.push(Math.floor(Math.random() * 200) + 50);
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Requests',
+                        data: data,
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#9CA3AF'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#9CA3AF'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(type) {
+            if (!chart) return;
+            
+            const datasets = {
+                requests: { label: 'Requests', color: '#5D5CDE', data: [65, 87, 123, 156, 189, 234, 287] },
+                errors: { label: 'Errors', color: '#EF4444', data: [2, 1, 3, 0, 2, 1, 4] },
+                latency: { label: 'Latency (ms)', color: '#F59E0B', data: [45, 52, 48, 61, 55, 67, 58] }
+            };
+
+            const dataset = datasets[type];
+            chart.data.datasets[0].label = dataset.label;
+            chart.data.datasets[0].borderColor = dataset.color;
+            chart.data.datasets[0].backgroundColor = dataset.color + '20';
+            chart.data.datasets[0].data = dataset.data;
+            chart.update('active');
+        }
+
+        // Populate dynamic content
+        function populateAgents() {
+            const recentAgentsContainer = document.getElementById('recentAgents');
+            const agentsListContainer = document.getElementById('agentsList');
+            
+            agents.forEach(agent => {
+                const statusColor = agent.status === 'running' ? 'green' : agent.status === 'building' ? 'yellow' : 'red';
+                
+                // Recent agents (limited view)
+                const recentAgentEl = document.createElement('div');
+                recentAgentEl.className = 'agent-card flex items-center justify-between p-4 bg-gray-800/50 rounded-lg';
+                recentAgentEl.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-${statusColor}-500/20 rounded-full flex items-center justify-center">
+                            <div class="w-2 h-2 bg-${statusColor}-500 rounded-full status-${agent.status}"></div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-sm md:text-base">${agent.name}</p>
+                            <p class="text-xs md:text-sm text-gray-400">${agent.framework} • ${agent.env}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs md:text-sm font-medium">${agent.status === 'building' ? 'Building...' : agent.requests + ' requests'}</p>
+                        <p class="text-xs text-gray-400">${agent.status === 'building' ? '2m 30s' : 'Last 24h'}</p>
+                    </div>
+                `;
+                recentAgentsContainer.appendChild(recentAgentEl);
+
+                // Full agents list
+                const fullAgentEl = document.createElement('div');
+                fullAgentEl.className = 'agent-card p-4 bg-gray-800/50 rounded-lg border border-gray-700 hover:border-[#5D5CDE]';
+                fullAgentEl.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-${statusColor}-500/20 rounded-full flex items-center justify-center">
+                                <div class="w-3 h-3 bg-${statusColor}-500 rounded-full status-${agent.status}"></div>
+                            </div>
+                            <div>
+                                <p class="font-medium">${agent.name}</p>
+                                <p class="text-sm text-gray-400">${agent.framework} • ${agent.env}</p>
+                            </div>
+                        </div>
+                        <button class="text-gray-400 hover:text-white p-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="1"/>
+                                <circle cx="19" cy="12" r="1"/>
+                                <circle cx="5" cy="12" r="1"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-400">Requests (24h):</span>
+                        <span class="font-medium">${agent.requests}</span>
+                    </div>
+                `;
+                agentsListContainer.appendChild(fullAgentEl);
+            });
+        }
+
+        function populateActivity() {
+            const activityContainer = document.getElementById('recentActivity');
+            
+            activities.forEach(activity => {
+                const colors = {
+                    success: 'green',
+                    info: 'blue',
+                    warning: 'yellow',
+                    error: 'red'
+                };
+                
+                const activityEl = document.createElement('div');
+                activityEl.className = 'flex items-start gap-3';
+                activityEl.innerHTML = `
+                    <div class="w-2 h-2 bg-${colors[activity.type]}-500 rounded-full mt-2"></div>
+                    <div>
+                        <p class="text-sm font-medium">${activity.message}</p>
+                        <p class="text-xs text-gray-400">${activity.detail}</p>
+                    </div>
+                `;
+                activityContainer.appendChild(activityEl);
+            });
+        }
+
+        // Search functionality
+        function initializeSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                // Implement search functionality here
+                console.log('Searching for:', query);
+            });
+        }
+
+        // Modal functionality
+        function openModal() {
+            document.getElementById('deployModal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('deployModal').classList.add('hidden');
+        }
+
+        function deployTemplate(template) {
+            closeModal();
+            showNotification('Success', `Deploying ${template} agent template...`);
+            
+            // Simulate deployment
+            setTimeout(() => {
+                const newAgent = {
+                    id: agents.length + 1,
+                    name: `${template}-agent-${Date.now()}`,
+                    framework: 'LangGraph',
+                    env: 'Production',
+                    status: 'running',
+                    requests: 0
+                };
+                agents.push(newAgent);
+                
+                // Update UI
+                document.getElementById('activeAgents').textContent = agents.filter(a => a.status === 'running').length;
+                document.getElementById('agentCount').textContent = agents.length;
+                
+                showNotification('Success', `${template} agent deployed successfully!`);
+            }, 2000);
+        }
+
+        function createSandbox() {
+            showNotification('Info', 'Creating new sandbox environment...');
+            setTimeout(() => {
+                showNotification('Success', 'Sandbox created successfully!');
+            }, 1500);
+        }
+
+        // Notification system
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notificationTitle');
+            const messageEl = document.getElementById('notificationMessage');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Real-time updates
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                // Update metrics with slight variations
+                const currentRequests = parseInt(document.getElementById('totalRequests').textContent.replace(',', ''));
+                const newRequests = currentRequests + Math.floor(Math.random() * 10) + 1;
+                document.getElementById('totalRequests').textContent = newRequests.toLocaleString();
+                
+                // Animate pulse dots
+                const dots = document.querySelectorAll('.animate-pulse-dot');
+                dots.forEach(dot => {
+                    dot.style.opacity = dot.style.opacity === '0.3' ? '1' : '0.3';
+                });
+            }, 5000);
+        }
+
+        // Event listeners
+        document.getElementById('deployBtn').addEventListener('click', openModal);
+        document.getElementById('notificationBtn').addEventListener('click', () => {
+            showNotification('Info', 'No new notifications');
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('deployModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Time filter (only on desktop)
+        const timeFilter = document.getElementById('timeFilter');
+        if (timeFilter) {
+            timeFilter.addEventListener('change', function(e) {
+                showNotification('Info', `Filter changed to ${e.target.options[e.target.selectedIndex].text}`);
+            });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                // Desktop - ensure sidebar is visible
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('show');
+            } else {
+                // Mobile - ensure sidebar is hidden unless explicitly opened
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    closeSidebar();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

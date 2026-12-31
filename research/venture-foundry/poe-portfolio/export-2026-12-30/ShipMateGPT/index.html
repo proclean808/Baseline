@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipMate - Deployment Control Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0a0f14; --card:rgba(15,23,32,.92); --border:rgba(45,212,191,.20);
+      --cyan:#2dd4bf; --mag:#ec4899; --purp:#8b5cf6; --yel:#fbbf24; --grn:#10b981; --red:#ef4444;
+      --t:#fff; --t2:rgba(255,255,255,.72); --t3:rgba(255,255,255,.42);
+      --btn:rgba(30,41,55,.8); --btnb:rgba(55,65,81,.5); --mono:rgba(0,0,0,.30);
+    }
+    :root[data-theme="light"]{
+      --bg:#f7fafc; --card:rgba(255,255,255,.95); --border:rgba(15,23,42,.12);
+      --t:#0b1220; --t2:rgba(11,18,32,.75); --t3:rgba(11,18,32,.45);
+      --btn:rgba(255,255,255,.92); --btnb:rgba(15,23,42,.14); --mono:rgba(15,23,42,.06);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Rajdhani,system-ui;background:var(--bg);color:var(--t);min-height:100vh;padding:18px 14px 34px}
+    .container{max-width:420px;margin:0 auto}
+    .header{position:relative;text-align:center;margin-bottom:14px}
+    .topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
+    .chip{background:var(--btn);border:1px solid var(--btnb);color:var(--t2);padding:6px 12px;border-radius:16px;font-weight:700;font-size:12px;cursor:pointer;user-select:none}
+    .rocket{font-size:40px;margin-bottom:6px;filter:drop-shadow(0 0 14px rgba(45,212,191,.22))}
+    .logo{font-family:Orbitron,system-ui;font-size:30px;font-weight:900;letter-spacing:3px;
+      background:linear-gradient(135deg,var(--cyan),var(--purp),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{font-size:10px;letter-spacing:2.4px;color:var(--t3);text-transform:uppercase;margin-top:6px}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 6px;text-align:center}
+    .sv{font-family:Orbitron;font-weight:900;color:var(--cyan);font-size:18px}
+    .sl{font-size:8px;letter-spacing:.9px;color:var(--t3);text-transform:uppercase;margin-top:4px}
+
+    .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .tierBtn{all:unset;cursor:pointer;display:block;border-radius:12px}
+    .tier{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 10px;position:relative;height:100%;
+      transition:transform .12s ease,border-color .12s ease}
+    .tier:hover{transform:translateY(-1px);border-color:rgba(45,212,191,.42)}
+    .tier.pop{border-color:var(--cyan)}
+    .badge{position:absolute;top:0;right:8px;background:linear-gradient(135deg,var(--cyan),var(--purp));
+      font-size:7px;font-weight:900;padding:3px 6px;border-radius:0 0 4px 4px;color:#fff;letter-spacing:.6px}
+    .pn{font-weight:800;color:var(--t2);font-size:12px;margin-bottom:6px}
+    .pp{font-family:Orbitron;font-weight:900;color:var(--cyan);font-size:22px;margin-bottom:10px}
+    .feat{list-style:none}
+    .feat li{display:flex;gap:6px;align-items:center;color:var(--t2);font-size:10px;margin-bottom:6px}
+    .ok{color:var(--cyan)} .no{color:var(--t3)}
+    .ctaRow{display:flex;justify-content:center;margin-top:10px}
+    .mini{background:var(--btn);border:1px solid var(--btnb);color:var(--t2);padding:6px 10px;border-radius:8px;font-size:10px;font-weight:900;letter-spacing:.4px}
+    .mini.pri{border:none;background:linear-gradient(135deg,var(--cyan),var(--mag));color:#fff}
+
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+    .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .pt{font-family:Orbitron;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:var(--t2);display:flex;gap:8px;align-items:center}
+    .pill{font-size:9px;font-weight:900;padding:3px 8px;border-radius:999px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+    .pill.ok{background:rgba(16,185,129,.18);color:var(--grn)}
+    .pill.warn{background:rgba(251,191,36,.18);color:var(--yel)}
+    .pill.bad{background:rgba(239,68,68,.18);color:var(--red)}
+    .pill.info{background:rgba(45,212,191,.14);color:var(--cyan)}
+
+    .tabs{display:flex;gap:8px;margin:10px 0 12px}
+    .tab{background:var(--btn);border:1px solid var(--btnb);color:var(--t2);padding:6px 10px;border-radius:10px;font-size:10px;font-weight:900;cursor:pointer}
+    .tab.active{border-color:rgba(45,212,191,.45);color:var(--t)}
+    .row{display:flex;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--mono);margin-bottom:8px}
+    .r1{min-width:0}
+    .r1 .h{font-weight:900;color:var(--t2);font-size:11px}
+    .r1 .s{color:var(--t3);font-size:10px;margin-top:2px}
+    .r2{text-align:right;white-space:nowrap}
+    .amt{font-family:"JetBrains Mono";font-size:11px;color:var(--t2);margin-top:6px}
+
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .item{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .left{display:flex;gap:8px;align-items:center;min-width:0}
+    .dot{width:8px;height:8px;border-radius:50%}
+    .dot.p{background:var(--yel)} .dot.c{background:var(--grn)} .dot.f{background:var(--red)}
+    .lab{font-size:11px;font-weight:800;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+    .st{font-size:10px;color:var(--t3);white-space:nowrap}
+    .st.c{color:var(--grn)} .st.f{color:var(--red)}
+    .btn{width:100%;margin-top:12px;padding:12px;border:none;border-radius:8px;font-family:Orbitron;font-weight:900;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;display:flex;gap:8px;justify-content:center;align-items:center}
+    .btn.primary{background:linear-gradient(135deg,var(--mag),#f97316);color:#fff}
+    .btn.secondary{background:linear-gradient(135deg,var(--cyan),var(--mag));color:#fff}
+    .btn.ghost{background:var(--btn);border:1px solid var(--btnb);color:var(--t2)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+
+    .prog{margin-top:10px}
+    .phead{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:6px}
+    .bar{height:4px;background:rgba(255,255,255,.10);border-radius:2px;overflow:hidden}
+    :root[data-theme="light"] .bar{background:rgba(15,23,42,.12)}
+    .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--mag));transition:width .25s ease}
+
+    .log{background:var(--mono);border-radius:8px;border-left:3px solid var(--cyan);padding:12px;font-family:"JetBrains Mono";font-size:10px;max-height:210px;overflow:auto}
+    .entry{display:flex;gap:10px;margin-bottom:6px;align-items:center}
+    .entry:last-child{margin-bottom:0}
+    .time{min-width:56px;color:var(--t3)}
+    .tag{min-width:46px;text-align:center;border-radius:3px;padding:2px 5px;font-size:8px;font-weight:900;letter-spacing:.6px}
+    .tag.i{background:rgba(45,212,191,.18);color:var(--cyan)}
+    .tag.e{background:rgba(239,68,68,.18);color:var(--red)}
+    .tag.w{background:rgba(251,191,36,.18);color:var(--yel)}
+    .msg{color:var(--t2)}
+    .logActions{display:flex;gap:10px}
+    .linkBtn{background:transparent;border:none;color:var(--t3);font-weight:900;font-size:10px;cursor:pointer}
+    .linkBtn:hover{color:var(--cyan)}
+
+    .note{font-size:10px;color:var(--t3);line-height:1.5;margin-top:10px}
+    .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;
+      background:rgba(16,185,129,.92);color:#fff;font-weight:900;opacity:0;transition:opacity .22s ease;z-index:999;max-width:92vw;text-align:center}
+    .toast.show{opacity:1}
+    .toast.err{background:rgba(239,68,68,.92)}
+
+    @media (max-width:420px){
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .pricing{grid-template-columns:1fr}
+      .two{grid-template-columns:1fr}
+      .lab{max-width:260px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="topbar">
+        <button class="chip" id="themeToggle">🌙 Dark</button>
+      </div>
+      <div class="rocket">🚀</div>
+      <div class="logo">SHIPMATE</div>
+      <div class="sub">Deployment Control Center for SideKick</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="sv" id="deployments">1</div><div class="sl">Deployments</div></div>
+      <div class="stat"><div class="sv" id="uptime">99.9%</div><div class="sl">Uptime</div></div>
+      <div class="stat"><div class="sv" id="passed">0</div><div class="sl">Checks Passed</div></div>
+      <div class="stat"><div class="sv" id="errors">0</div><div class="sl">Errors Found</div></div>
+    </div>
+
+    <div class="pricing" id="pricing">
+      <button class="tierBtn" data-plan="free" aria-label="Select Free">
+        <div class="tier">
+          <div class="pn">ShipMate Free</div><div class="pp">$0</div>
+          <ul class="feat">
+            <li><span class="ok">✓</span> Basic validation</li>
+            <li><span class="ok">✓</span> Manual deployment</li>
+            <li><span class="ok">✓</span> Error detection</li>
+            <li><span class="no">✕</span> Billing workflows</li>
+          </ul>
+          <div class="ctaRow"><span class="mini">View</span></div>
+        </div>
+      </button>
+
+      <button class="tierBtn" data-plan="pro" aria-label="Select Pro">
+        <div class="tier pop">
+          <div class="badge">Popular</div>
+          <div class="pn">ShipMate Pro</div><div class="pp">$49</div>
+          <ul class="feat">
+            <li><span class="ok">✓</span> Advanced validation</li>
+            <li><span class="ok">✓</span> One-click deploy</li>
+            <li><span class="ok">✓</span> Health monitoring</li>
+            <li><span class="ok">✓</span> Billing workflows</li>
+          </ul>
+          <div class="ctaRow"><span class="mini pri">Upgrade</span></div>
+        </div>
+      </button>
+
+      <button class="tierBtn" data-plan="enterprise" aria-label="Select Enterprise">
+        <div class="tier">
+          <div class="pn">ShipMate Enterprise</div><div class="pp">$199</div>
+          <ul class="feat">
+            <li><span class="ok">✓</span> Everything in Pro</li>
+            <li><span class="ok">✓</span> White-label</li>
+            <li><span class="ok">✓</span> Priority support</li>
+            <li><span class="ok">✓</span> Custom integrations</li>
+          </ul>
+          <div class="ctaRow"><span class="mini pri">Contact</span></div>
+        </div>
+      </button>
+    </div>
+
+    <div class="panel" id="billingPanel">
+      <div class="ph">
+        <div class="pt">💳 Billing & Transactions</div>
+        <div class="pill info" id="billingState">Sandbox</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="bill">Billing</div>
+        <div class="tab" data-tab="tx">Transactions</div>
+      </div>
+
+      <div id="billTab">
+        <div class="row">
+          <div class="r1">
+            <div class="h">Current Plan</div>
+            <div class="s" id="planText">Free · $0/mo</div>
+          </div>
+          <div class="r2">
+            <span class="pill ok" id="planPill">active</span>
+            <div class="amt" id="planAmt">$0.00</div>
+          </div>
+        </div>
+
+        <button class="btn ghost" id="manageBilling">⚙️ Manage Billing</button>
+        <button class="btn secondary" id="openCheckout">🔒 Open Stripe Checkout</button>
+
+        <div class="note">
+          PO-safe wiring: use Stripe Payment Links (no secrets) or a future server endpoint (/api/checkout).
+        </div>
+      </div>
+
+      <div id="txTab" style="display:none;">
+        <div id="txList"></div>
+        <button class="btn ghost" id="addTx">➕ Add Mock Transaction</button>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">🔍 Pre-Flight Checks</div>
+          <div class="pill ok" id="preflightState">Ready</div>
+        </div>
+        <div class="list" id="preflight"></div>
+        <button class="btn primary" id="validate">▶ Run Validation</button>
+      </div>
+
+      <div class="panel">
+        <div class="ph">
+          <div class="pt">🚀 Deployment Status</div>
+          <div class="pill info" id="deployState">0/5 Complete</div>
+        </div>
+        <div class="list" id="deploy"></div>
+
+        <div class="prog">
+          <div class="phead"><span>Overall Progress</span><span id="pct">0%</span></div>
+          <div class="bar"><div class="fill" id="fill"></div></div>
+        </div>
+
+        <button class="btn secondary" id="deployNext">☁️ Deploy Next Integration</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">
+        <div class="pt">📋 Deployment Log</div>
+        <div class="logActions">
+          <button class="linkBtn" id="export">⬆ Export</button>
+          <button class="linkBtn" id="clear">🗑 Clear</button>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      // Optional: set Stripe Payment Link URLs here (safe, no secrets).
+      const STRIPE_LINKS = { pro: "", enterprise: "" };
+
+      const $ = (id)=>document.getElementById(id);
+      const el = {
+        themeToggle: $("themeToggle"),
+        pricing: $("pricing"),
+        billingState: $("billingState"),
+        planText: $("planText"),
+        planPill: $("planPill"),
+        planAmt: $("planAmt"),
+        manageBilling: $("manageBilling"),
+        openCheckout: $("openCheckout"),
+        billTab: $("billTab"),
+        txTab: $("txTab"),
+        txList: $("txList"),
+        addTx: $("addTx"),
+        preflightState: $("preflightState"),
+        preflight: $("preflight"),
+        deployState: $("deployState"),
+        deploy: $("deploy"),
+        pct: $("pct"),
+        fill: $("fill"),
+        validate: $("validate"),
+        deployNext: $("deployNext"),
+        log: $("log"),
+        export: $("export"),
+        clear: $("clear"),
+        toast: $("toast"),
+        deployments: $("deployments"),
+        uptime: $("uptime"),
+        passed: $("passed"),
+        errors: $("errors")
+      };
+
+      const Status = { P:"pending", C:"complete", F:"failed" };
+      const state = {
+        theme: document.documentElement.getAttribute("data-theme") || "dark",
+        plan: "free",
+        stats: { deployments: 1, passed: 0, errors: 0 },
+        preflight: [
+          { id:"api", label:"API Routes", s:Status.P, block:true },
+          { id:"cors", label:"CORS Config", s:Status.P, block:true },
+          { id:"env", label:"Environment Vars", s:Status.P, block:true },
+          { id:"db", label:"DB Connection", s:Status.P, block:false },
+          { id:"deps", label:"Dependencies", s:Status.P, block:false },
+          { id:"sec", label:"Security Scan", s:Status.P, block:true }
+        ],
+        deploy: [
+          { id:"ext", label:"Chrome Extension", s:Status.C, v:"v2.0.0" },
+          { id:"email", label:"Email Integration", s:Status.P },
+          { id:"slack", label:"Slack Bot", s:Status.P },
+          { id:"crm", label:"CRM Sync", s:Status.P },
+          { id:"ai", label:"Multi-Model AI", s:Status.P }
+        ],
+        logs: [],
+        tx: [
+          { id:"tx_1001", when:"2026-02-06 10:14", plan:"Pro", st:"paid", amt:49.00 },
+          { id:"tx_1002", when:"2026-02-07 09:03", plan:"Pro", st:"paid", amt:49.00 },
+          { id:"tx_1003", when:"2026-02-08 01:22", plan:"Enterprise", st:"pending", amt:199.00 }
+        ]
+      };
+
+      function toast(msg, err=false){
+        el.toast.textContent = msg;
+        el.toast.className = "toast show" + (err ? " err" : "");
+        setTimeout(()=>el.toast.classList.remove("show"), 2200);
+      }
+
+      function nowTime(){
+        const d=new Date();
+        return d.toTimeString().slice(0,8);
+      }
+
+      function log(tag,msg){
+        state.logs.push({ t: nowTime(), tag, msg });
+        renderLog();
+      }
+
+      function setTheme(next){
+        state.theme = next;
+        document.documentElement.setAttribute("data-theme", next);
+        el.themeToggle.textContent = next==="dark" ? "🌙 Dark" : "☀️ Light";
+        log("INFO", "Theme set: " + next);
+      }
+
+      function setPlan(plan){
+        state.plan = plan;
+
+        if(plan==="free"){
+          el.planText.textContent = "Free · $0/mo";
+          el.planPill.className = "pill ok"; el.planPill.textContent = "active";
+          el.planAmt.textContent = "$0.00";
+          el.billingState.className = "pill info"; el.billingState.textContent = "Sandbox";
+        } else if(plan==="pro"){
+          el.planText.textContent = "Pro · $49/mo";
+          el.planPill.className = "pill ok"; el.planPill.textContent = "ready";
+          el.planAmt.textContent = "$49.00";
+          el.billingState.className = "pill info"; el.billingState.textContent = "Ready";
+        } else {
+          el.planText.textContent = "Enterprise · $199/mo";
+          el.planPill.className = "pill warn"; el.planPill.textContent = "review";
+          el.planAmt.textContent = "$199.00";
+          el.billingState.className = "pill info"; el.billingState.textContent = "Review";
+        }
+
+        document.getElementById("billingPanel").scrollIntoView({behavior:"smooth", block:"start"});
+        log("INFO","Plan selected: " + plan.toUpperCase());
+      }
+
+      function dotClass(s){ return s===Status.C ? "c" : s===Status.F ? "f" : "p"; }
+      function stText(s){ return s===Status.C ? "Passed" : s===Status.F ? "Failed" : "Pending"; }
+      function stClass(s){ return s===Status.C ? "c" : s===Status.F ? "f" : ""; }
+
+      function renderPreflight(){
+        el.preflight.innerHTML = "";
+        state.preflight.forEach(c=>{
+          const row=document.createElement("div");
+          row.className="item";
+          row.innerHTML = `
+            <div class="left">
+              <div class="dot ${dotClass(c.s)}"></div>
+              <div class="lab">${c.label}</div>
+            </div>
+            <div class="st ${stClass(c.s)}">${stText(c.s)}</div>
+          `;
+          el.preflight.appendChild(row);
+        });
+
+        const failed = state.preflight.some(x=>x.s===Status.F);
+        const done = state.preflight.every(x=>x.s===Status.C);
+
+        if(failed){ el.preflightState.className="pill bad"; el.preflightState.textContent="Blocked"; }
+        else if(done){ el.preflightState.className="pill ok"; el.preflightState.textContent="All Passed"; }
+        else { el.preflightState.className="pill ok"; el.preflightState.textContent="Ready"; }
+
+        renderProgress();
+      }
+
+      function renderDeploy(){
+        el.deploy.innerHTML = "";
+        state.deploy.forEach(c=>{
+          const row=document.createElement("div");
+          row.className="item";
+          const right = c.s===Status.C ? `${c.v} ✓` : stText(c.s);
+          const rclass = c.s===Status.C ? "c" : c.s===Status.F ? "f" : "";
+          row.innerHTML = `
+            <div class="left">
+              <div class="dot ${dotClass(c.s)}"></div>
+              <div class="lab">${c.label}</div>
+            </div>
+            <div class="st ${rclass}">${right}</div>
+          `;
+          el.deploy.appendChild(row);
+        });
+
+        renderProgress();
+      }
+
+      function renderProgress(){
+        const completed = state.deploy.filter(x=>x.s===Status.C).length;
+        const total = state.deploy.length;
+        const pct = total ? Math.round((completed/total)*100) : 0;
+        el.deployState.textContent = `${completed}/${total} Complete`;
+        el.pct.textContent = pct + "%";
+        el.fill.style.width = pct + "%";
+
+        const blocked = state.preflight.some(x=>x.block && x.s===Status.F);
+        el.deployNext.disabled = blocked;
+      }
+
+      function renderTx(){
+        el.txList.innerHTML = "";
+        state.tx.slice().reverse().forEach(tx=>{
+          const pill = tx.st==="paid" ? "ok" : tx.st==="failed" ? "bad" : "warn";
+          const row=document.createElement("div");
+          row.className="row";
+          row.innerHTML = `
+            <div class="r1">
+              <div class="h">${tx.id} · ${tx.plan}</div>
+              <div class="s">${tx.when}</div>
+            </div>
+            <div class="r2">
+              <span class="pill ${pill}">${tx.st}</span>
+              <div class="amt">$${tx.amt.toFixed(2)}</div>
+            </div>
+          `;
+          el.txList.appendChild(row);
+        });
+      }
+
+      function renderLog(){
+        el.log.innerHTML = "";
+        state.logs.forEach(l=>{
+          const row=document.createElement("div");
+          const cls = l.tag==="ERROR" ? "e" : l.tag==="WARN" ? "w" : "i";
+          row.className="entry";
+          row.innerHTML = `
+            <div class="time">${l.t}</div>
+            <div class="tag ${cls}">${l.tag}</div>
+            <div class="msg">${l.msg}</div>
+          `;
+          el.log.appendChild(row);
+        });
+        el.log.scrollTop = el.log.scrollHeight;
+      }
+
+      async function runValidation(){
+        el.validate.disabled = true;
+        el.validate.textContent = "VALIDATING...";
+
+        state.stats.passed = 0;
+        state.stats.errors = 0;
+
+        state.preflight.forEach(c=>c.s=Status.P);
+        renderPreflight();
+        log("INFO","Validation started");
+
+        // Paid tiers demand env readiness (realistic pressure)
+        const failEnv = state.plan !== "free";
+
+        for(let i=0;i<state.preflight.length;i++){
+          await new Promise(r=>setTimeout(r,220));
+          const c = state.preflight[i];
+
+          const shouldFail = (c.id==="env" && failEnv);
+          if(shouldFail){
+            c.s=Status.F; state.stats.errors++; log("ERROR","Preflight failed: " + c.label);
+          } else {
+            c.s=Status.C; state.stats.passed++; log("INFO","Preflight passed: " + c.label);
+          }
+
+          el.passed.textContent = String(state.stats.passed);
+          el.errors.textContent = String(state.stats.errors);
+          renderPreflight();
+        }
+
+        if(state.stats.errors>0) toast("Validation blocked. Fix env vars.", true);
+        else toast("All checks passed. Deployment is green.");
+
+        el.validate.disabled = false;
+        el.validate.textContent = "▶ Run Validation";
+      }
+
+      function buildId(){
+        const d=new Date();
+        const p=(n)=>String(n).padStart(2,"0");
+        return `v${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+      }
+
+      function deployNext(){
+        const blocked = state.preflight.some(x=>x.block && x.s===Status.F);
+        if(blocked){ toast("Deployment blocked by preflight failures.", true); log("ERROR","Deploy aborted: blocked"); return; }
+
+        const idx = state.deploy.findIndex(x=>x.s===Status.P);
+        if(idx===-1){ toast("All integrations deployed."); log("INFO","Deploy noop: complete"); return; }
+
+        state.deploy[idx].s = Status.C;
+        state.deploy[idx].v = buildId();
+        state.stats.deployments++;
+
+        el.deployments.textContent = String(state.stats.deployments);
+        log("INFO", "Deployed: " + state.deploy[idx].label + " (" + state.deploy[idx].v + ")");
+        toast("Deployed " + state.deploy[idx].label);
+        renderDeploy();
+      }
+
+      function openCheckout(){
+        if(state.plan==="free"){ toast("Select Pro or Enterprise first.", true); log("WARN","Checkout blocked: Free plan"); return; }
+        const link = STRIPE_LINKS[state.plan] || "";
+        if(link){
+          window.open(link, "_blank", "noopener,noreferrer");
+          toast("Opening Stripe Checkout…");
+          log("INFO","Opening Stripe Payment Link for " + state.plan.toUpperCase());
+        } else {
+          toast("Stripe link not configured yet (PO build).", true);
+          log("WARN","Stripe Payment Link missing. Set STRIPE_LINKS." );
+        }
+      }
+
+      function manageBilling(){
+        toast("Billing portal is a LIVE wiring step (server-side).");
+        log("INFO","Manage Billing clicked (future: Customer Portal / /api/checkout)");
+      }
+
+      function exportLog(){
+        const text = state.logs.map(l=>`[${l.t}] ${l.tag}: ${l.msg}`).join("\n");
+        const blob = new Blob([text], {type:"text/plain"});
+        const url = URL.createObjectURL(blob);
+        const a=document.createElement("a");
+        a.href=url; a.download="shipmate-deployment-log.txt";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        log("INFO","Log exported");
+        toast("Log exported");
+      }
+
+      function clearLog(){
+        state.logs = [];
+        renderLog();
+        log("INFO","Log cleared");
+        toast("Log cleared");
+      }
+
+      function setTab(name){
+        document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===name));
+        el.billTab.style.display = name==="bill" ? "" : "none";
+        el.txTab.style.display = name==="tx" ? "" : "none";
+        log("INFO","Billing tab: " + (name==="bill" ? "Billing" : "Transactions"));
+      }
+
+      function addMockTx(){
+        const id = "tx_" + Math.floor(1000 + Math.random()*9000);
+        const d=new Date();
+        const p=(n)=>String(n).padStart(2,"0");
+        const when = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        const plan = state.plan==="enterprise" ? "Enterprise" : "Pro";
+        const amt = plan==="Enterprise" ? 199 : 49;
+        const st = Math.random()>0.2 ? "paid" : "failed";
+        state.tx.push({id, when, plan, st, amt});
+        renderTx();
+        log(st==="paid" ? "INFO" : "ERROR", "Mock transaction " + id + " (" + st + ")");
+        toast("Mock transaction added");
+      }
+
+      function bind(){
+        el.themeToggle.addEventListener("click", ()=>setTheme(state.theme==="dark" ? "light" : "dark"));
+
+        el.pricing.addEventListener("click",(e)=>{
+          const btn = e.target.closest(".tierBtn");
+          if(!btn) return;
+          setPlan(btn.dataset.plan);
+          toast("Selected " + btn.dataset.plan.toUpperCase());
+        });
+
+        document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click", ()=>setTab(t.dataset.tab)));
+
+        el.openCheckout.addEventListener("click", openCheckout);
+        el.manageBilling.addEventListener("click", manageBilling);
+        el.addTx.addEventListener("click", addMockTx);
+
+        el.validate.addEventListener("click", runValidation);
+        el.deployNext.addEventListener("click", deployNext);
+
+        el.export.addEventListener("click", exportLog);
+        el.clear.addEventListener("click", clearLog);
+      }
+
+      function init(){
+        setTheme(state.theme);
+        renderPreflight();
+        renderDeploy();
+        renderTx();
+        renderLog();
+        setPlan("free");
+        setTab("bill");
+        log("INFO","ShipMate initialized (lean build, deterministic)");
+        bind();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

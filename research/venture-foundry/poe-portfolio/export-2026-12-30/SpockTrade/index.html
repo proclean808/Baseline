@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spock Trade - Trading Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'spock-blue': '#0066CC',
+                        'spock-gold': '#FFD700',
+                        'vulcan-green': '#22C55E',
+                        'klingon-red': '#DC2626'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+</head>
+<body class="h-full bg-gradient-to-br from-blue-50 to-slate-100 dark:from-gray-900 dark:to-blue-900">
+    <!-- Header -->
+    <header class="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="px-4 py-3">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl">🖖</div>
+                    <h1 class="text-xl lg:text-2xl font-bold text-spock-blue dark:text-spock-gold">Spock Trade</h1>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Trading Platform</span>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm font-semibold text-gray-800 dark:text-white">$50,247.83</div>
+                    <div class="text-xs text-vulcan-green">+2.4% today</div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-1 overflow-x-auto">
+                <button class="tab-btn active px-4 py-2 text-sm font-medium rounded-lg transition-colors" data-tab="charts">
+                    📊 Charts
+                </button>
+                <button class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-colors" data-tab="alerts">
+                    🔔 Alerts
+                </button>
+                <button class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-colors" data-tab="watchlist">
+                    👁️ Watchlist
+                </button>
+                <button class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-colors" data-tab="portfolio">
+                    💼 Portfolio
+                </button>
+                <button class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-colors" data-tab="orders">
+                    📋 Orders
+                </button>
+                <button class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-colors bg-yellow-500 text-white" onclick="runFunctionalityTest()">
+                    🧪 Test All
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Test Results Modal -->
+    <div id="testModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Functionality Test Results</h3>
+                <button onclick="closeTestModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">✕</button>
+            </div>
+            <div id="testResults" class="space-y-2 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 lg:p-6">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Charts Tab -->
+            <div id="charts-tab" class="tab-content">
+                <!-- Chart Controls -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Symbol</label>
+                            <input type="text" id="chartSymbol" value="AAPL" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Timeframe</label>
+                            <div class="grid grid-cols-3 gap-1 p-1 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all" data-timeframe="1m">1m</button>
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all" data-timeframe="5m">5m</button>
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all" data-timeframe="1h">1h</button>
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all active bg-spock-blue text-white" data-timeframe="1d">1D</button>
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all" data-timeframe="1w">1W</button>
+                                <button class="timeframe-btn px-3 py-2 text-sm rounded-md transition-all" data-timeframe="1M">1M</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Chart Style</label>
+                            <div class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                                <button id="lineChartBtn" class="chart-type-btn flex-1 px-4 py-2 text-sm rounded-md transition-all bg-spock-blue text-white" data-type="line">
+                                    📈 Line
+                                </button>
+                                <button id="candlestickBtn" class="chart-type-btn flex-1 px-4 py-2 text-sm rounded-md transition-all text-gray-600 dark:text-gray-400" data-type="candlestick">
+                                    🕯️ Candles
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Chart Area -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center">
+                                <span class="mr-2">📈</span>
+                                <span id="chartTitle">AAPL - Apple Inc.</span>
+                                <span class="ml-4 text-sm bg-spock-blue text-white px-2 py-1 rounded-full">LIVE</span>
+                            </h3>
+                            <div class="text-right">
+                                <div class="text-2xl font-bold text-gray-800 dark:text-white" id="currentPrice">$178.45</div>
+                                <div class="text-sm text-vulcan-green" id="priceChange">+$2.35 (+1.33%)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <canvas id="mainChart" width="800" height="400"></canvas>
+                    </div>
+                </div>
+
+                <!-- Technical Analysis -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">Technical Indicators</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">RSI (14)</span>
+                                <span class="text-sm font-semibold text-gray-800 dark:text-white" id="rsiValue">45.6</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">MACD</span>
+                                <span class="text-sm font-semibold text-vulcan-green" id="macdValue">+2.34</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Volume</span>
+                                <span class="text-sm font-semibold text-spock-gold" id="volumeValue">145%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">Support & Resistance</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Resistance</span>
+                                <span class="text-sm font-semibold text-klingon-red">$185.20</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Current</span>
+                                <span class="text-sm font-semibold text-gray-800 dark:text-white">$178.45</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Support</span>
+                                <span class="text-sm font-semibold text-vulcan-green">$172.80</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h4 class="font-semibold text-gray-800 dark:text-white mb-4">Trading Signal</h4>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-vulcan-green mb-2">BUY</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Strong bullish momentum</div>
+                            <div class="mt-3">
+                                <span class="px-3 py-1 text-xs bg-vulcan-green text-white rounded-full">Confidence: 78%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts-tab" class="tab-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white flex items-center">
+                            <span class="mr-2">🔔</span>
+                            Price Alerts
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <input type="text" id="alertSymbol" placeholder="Symbol (e.g., AAPL)" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white uppercase">
+                            <input type="number" id="alertPrice" placeholder="Target price" step="0.01" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                            <select id="alertCondition" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                                <option value="above">Above</option>
+                                <option value="below">Below</option>
+                            </select>
+                            <button id="createAlert" class="w-full px-4 py-3 bg-vulcan-green hover:bg-vulcan-green/80 text-white rounded-lg transition-colors font-medium">
+                                🔔 Create Alert
+                            </button>
+                        </div>
+                        <div id="alertsList" class="space-y-3">
+                            <!-- Alerts will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watchlist Tab -->
+            <div id="watchlist-tab" class="tab-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white">My Watchlist</h3>
+                            <div class="flex space-x-2">
+                                <input type="text" id="newSymbol" placeholder="Add symbol" class="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white uppercase">
+                                <button id="addSymbol" class="px-4 py-2 bg-spock-blue hover:bg-spock-blue/80 text-white rounded-lg transition-colors text-sm">
+                                    + Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div id="watchlistItems" class="space-y-3">
+                            <!-- Watchlist items will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portfolio Tab -->
+            <div id="portfolio-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-center">
+                        <div class="text-2xl font-bold text-gray-800 dark:text-white">$50,247.83</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Total Value</div>
+                        <div class="text-sm text-vulcan-green">+2.4% today</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-center">
+                        <div class="text-2xl font-bold text-vulcan-green">+$1,247</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Day P&L</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">7 trades</div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-center">
+                        <div class="text-2xl font-bold text-gray-800 dark:text-white">12</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Positions</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">3 pending</div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Positions</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-600">
+                                        <th class="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">Symbol</th>
+                                        <th class="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">Qty</th>
+                                        <th class="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">Avg Cost</th>
+                                        <th class="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">Current</th>
+                                        <th class="text-left py-3 text-sm font-medium text-gray-700 dark:text-gray-300">P&L</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="positionsTable">
+                                    <!-- Positions will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div id="orders-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Order Entry -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Place Order</h3>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <input type="text" id="orderSymbol" placeholder="Symbol" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white uppercase">
+                                <input type="number" id="orderQty" placeholder="Quantity" min="1" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <select id="orderType" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                                    <option value="market">Market</option>
+                                    <option value="limit">Limit</option>
+                                </select>
+                                <input type="number" id="orderPrice" placeholder="Price (for limit)" step="0.01" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <button id="buyBtn" class="px-4 py-3 bg-vulcan-green hover:bg-vulcan-green/80 text-white rounded-lg transition-colors font-medium">
+                                    🟢 BUY
+                                </button>
+                                <button id="sellBtn" class="px-4 py-3 bg-klingon-red hover:bg-red-700 text-white rounded-lg transition-colors font-medium">
+                                    🔴 SELL
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Info -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Account</h3>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-gray-800 dark:text-white">$25,673</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Buying Power</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-gray-800 dark:text-white">3</div>
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Open Orders</div>
+                                </div>
+                            </div>
+                            <div id="marketQuote" class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Select a symbol for market data</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Recent Orders</h3>
+                    </div>
+                    <div class="p-6">
+                        <div id="orderHistory" class="space-y-3">
+                            <!-- Order history will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Chart variables
+        let priceChart;
+        let currentChartType = 'line';
+        let currentTimeframe = '1d';
+
+        // Sample data
+        const stockData = {
+            'AAPL': { price: 178.45, change: 2.35, name: 'Apple Inc.' },
+            'TSLA': { price: 242.15, change: -2.08, name: 'Tesla Inc.' },
+            'NVDA': { price: 456.30, change: 9.62, name: 'NVIDIA Corp.' },
+            'SPY': { price: 425.30, change: 3.58, name: 'SPDR S&P 500' },
+            'META': { price: 305.50, change: -1.25, name: 'Meta Platforms' }
+        };
+
+        let watchlist = ['AAPL', 'TSLA', 'NVDA', 'SPY'];
+        let alerts = [];
+        let orders = [];
+
+        // Functionality Test System
+        function runFunctionalityTest() {
+            const testResults = [];
+            document.getElementById('testModal').classList.remove('hidden');
+            
+            // Test 1: Tab Navigation
+            testResults.push(testTabNavigation());
+            
+            // Test 2: Chart Symbol Input
+            testResults.push(testChartSymbolInput());
+            
+            // Test 3: Timeframe Buttons
+            testResults.push(testTimeframeButtons());
+            
+            // Test 4: Chart Type Buttons
+            testResults.push(testChartTypeButtons());
+            
+            // Test 5: Watchlist Functions
+            testResults.push(testWatchlistFunctions());
+            
+            // Test 6: Alert Functions
+            testResults.push(testAlertFunctions());
+            
+            // Test 7: Order Functions
+            testResults.push(testOrderFunctions());
+            
+            // Test 8: Market Quote Update
+            testResults.push(testMarketQuoteUpdate());
+            
+            displayTestResults(testResults);
+        }
+
+        function testTabNavigation() {
+            try {
+                const tabs = ['charts', 'alerts', 'watchlist', 'portfolio', 'orders'];
+                let passedTests = 0;
+                
+                tabs.forEach(tabId => {
+                    tabManager.switchTab(tabId);
+                    const isVisible = !document.getElementById(`${tabId}-tab`).classList.contains('hidden');
+                    if (isVisible) passedTests++;
+                });
+                
+                return {
+                    name: 'Tab Navigation',
+                    passed: passedTests === tabs.length,
+                    details: `${passedTests}/${tabs.length} tabs working`
+                };
+            } catch (e) {
+                return { name: 'Tab Navigation', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testChartSymbolInput() {
+            try {
+                const symbolInput = document.getElementById('chartSymbol');
+                const originalValue = symbolInput.value;
+                
+                symbolInput.value = 'TSLA';
+                symbolInput.dispatchEvent(new Event('input'));
+                
+                const titleUpdated = document.getElementById('chartTitle').textContent.includes('TSLA');
+                const priceUpdated = document.getElementById('currentPrice').textContent !== '$178.45';
+                
+                symbolInput.value = originalValue;
+                symbolInput.dispatchEvent(new Event('input'));
+                
+                return {
+                    name: 'Chart Symbol Input',
+                    passed: titleUpdated && priceUpdated,
+                    details: titleUpdated ? 'Chart updates correctly' : 'Chart not updating'
+                };
+            } catch (e) {
+                return { name: 'Chart Symbol Input', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testTimeframeButtons() {
+            try {
+                const timeframes = ['1m', '5m', '1h', '1w', '1M'];
+                let workingButtons = 0;
+                
+                timeframes.forEach(tf => {
+                    const btn = document.querySelector(`[data-timeframe="${tf}"]`);
+                    if (btn) {
+                        btn.click();
+                        if (currentTimeframe === tf) workingButtons++;
+                    }
+                });
+                
+                return {
+                    name: 'Timeframe Buttons',
+                    passed: workingButtons === timeframes.length,
+                    details: `${workingButtons}/${timeframes.length} buttons working`
+                };
+            } catch (e) {
+                return { name: 'Timeframe Buttons', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testChartTypeButtons() {
+            try {
+                const lineBtn = document.querySelector('[data-type="line"]');
+                const candleBtn = document.querySelector('[data-type="candlestick"]');
+                
+                candleBtn.click();
+                const candleWorks = currentChartType === 'candlestick';
+                
+                lineBtn.click();
+                const lineWorks = currentChartType === 'line';
+                
+                return {
+                    name: 'Chart Type Buttons',
+                    passed: candleWorks && lineWorks,
+                    details: `Line: ${lineWorks ? '✓' : '✗'}, Candlestick: ${candleWorks ? '✓' : '✗'}`
+                };
+            } catch (e) {
+                return { name: 'Chart Type Buttons', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testWatchlistFunctions() {
+            try {
+                const originalLength = watchlist.length;
+                
+                // Test adding symbol
+                document.getElementById('newSymbol').value = 'TEST';
+                addToWatchlist();
+                const addWorks = watchlist.includes('TEST');
+                
+                // Test removing symbol
+                if (addWorks) {
+                    removeFromWatchlist('TEST');
+                    const removeWorks = !watchlist.includes('TEST');
+                    
+                    return {
+                        name: 'Watchlist Functions',
+                        passed: addWorks && removeWorks,
+                        details: `Add: ${addWorks ? '✓' : '✗'}, Remove: ${removeWorks ? '✓' : '✗'}`
+                    };
+                }
+                
+                return {
+                    name: 'Watchlist Functions',
+                    passed: false,
+                    details: 'Add function failed'
+                };
+            } catch (e) {
+                return { name: 'Watchlist Functions', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testAlertFunctions() {
+            try {
+                const originalLength = alerts.length;
+                
+                // Test creating alert
+                document.getElementById('alertSymbol').value = 'TEST';
+                document.getElementById('alertPrice').value = '100';
+                createAlert();
+                const addWorks = alerts.length > originalLength;
+                
+                // Test removing alert
+                if (addWorks) {
+                    removeAlert(alerts.length - 1);
+                    const removeWorks = alerts.length === originalLength;
+                    
+                    return {
+                        name: 'Alert Functions',
+                        passed: addWorks && removeWorks,
+                        details: `Create: ${addWorks ? '✓' : '✗'}, Remove: ${removeWorks ? '✓' : '✗'}`
+                    };
+                }
+                
+                return {
+                    name: 'Alert Functions',
+                    passed: false,
+                    details: 'Create function failed'
+                };
+            } catch (e) {
+                return { name: 'Alert Functions', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testOrderFunctions() {
+            try {
+                const originalLength = orders.length;
+                
+                // Test buy order
+                document.getElementById('orderSymbol').value = 'TEST';
+                document.getElementById('orderQty').value = '10';
+                placeOrder('BUY');
+                const buyWorks = orders.length > originalLength && orders[0].side === 'BUY';
+                
+                // Test sell order
+                document.getElementById('orderSymbol').value = 'TEST2';
+                document.getElementById('orderQty').value = '5';
+                placeOrder('SELL');
+                const sellWorks = orders.length > originalLength + 1 && orders[0].side === 'SELL';
+                
+                return {
+                    name: 'Order Functions',
+                    passed: buyWorks && sellWorks,
+                    details: `Buy: ${buyWorks ? '✓' : '✗'}, Sell: ${sellWorks ? '✓' : '✗'}`
+                };
+            } catch (e) {
+                return { name: 'Order Functions', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function testMarketQuoteUpdate() {
+            try {
+                document.getElementById('orderSymbol').value = 'AAPL';
+                updateMarketQuote();
+                
+                const quoteDiv = document.getElementById('marketQuote');
+                const hasSymbol = quoteDiv.innerHTML.includes('AAPL');
+                const hasPrice = quoteDiv.innerHTML.includes('$178.45');
+                
+                return {
+                    name: 'Market Quote Update',
+                    passed: hasSymbol && hasPrice,
+                    details: hasSymbol && hasPrice ? 'Quote updates correctly' : 'Quote not updating'
+                };
+            } catch (e) {
+                return { name: 'Market Quote Update', passed: false, details: `Error: ${e.message}` };
+            }
+        }
+
+        function displayTestResults(results) {
+            const container = document.getElementById('testResults');
+            const passedTests = results.filter(r => r.passed).length;
+            const totalTests = results.length;
+            
+            container.innerHTML = `
+                <div class="mb-4 p-3 rounded-lg ${passedTests === totalTests ? 'bg-green-100 dark:bg-green-900' : 'bg-yellow-100 dark:bg-yellow-900'}">
+                    <strong>Overall Result: ${passedTests}/${totalTests} tests passed</strong>
+                </div>
+                ${results.map(result => `
+                    <div class="flex items-center justify-between p-2 rounded ${result.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}">
+                        <span class="font-medium">${result.name}</span>
+                        <span class="text-sm ${result.passed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+                            ${result.passed ? '✓ PASS' : '✗ FAIL'}
+                        </span>
+                    </div>
+                    <div class="text-xs text-gray-600 dark:text-gray-400 ml-4 mb-2">${result.details}</div>
+                `).join('')}
+            `;
+        }
+
+        function closeTestModal() {
+            document.getElementById('testModal').classList.add('hidden');
+        }
+
+        // Tab Management
+        class TabManager {
+            constructor() {
+                this.activeTab = 'charts';
+                this.initializeTabs();
+            }
+
+            initializeTabs() {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const tabId = btn.dataset.tab;
+                        if (tabId) {
+                            this.switchTab(tabId);
+                        }
+                    });
+                });
+                this.updateTabStyles();
+            }
+
+            switchTab(tabId) {
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                const selectedTab = document.getElementById(`${tabId}-tab`);
+                if (selectedTab) {
+                    selectedTab.classList.remove('hidden');
+                }
+
+                this.activeTab = tabId;
+                this.updateTabStyles();
+                this.loadTabData(tabId);
+            }
+
+            updateTabStyles() {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    const isActive = btn.dataset.tab === this.activeTab;
+                    if (isActive) {
+                        btn.classList.add('bg-spock-blue', 'text-white');
+                        btn.classList.remove('text-gray-700', 'dark:text-gray-300');
+                    } else {
+                        btn.classList.remove('bg-spock-blue', 'text-white');
+                        btn.classList.add('text-gray-700', 'dark:text-gray-300');
+                    }
+                });
+            }
+
+            loadTabData(tabId) {
+                switch(tabId) {
+                    case 'watchlist':
+                        this.loadWatchlist();
+                        break;
+                    case 'portfolio':
+                        this.loadPortfolio();
+                        break;
+                    case 'orders':
+                        this.loadOrders();
+                        break;
+                    case 'alerts':
+                        this.loadAlerts();
+                        break;
+                }
+            }
+
+            loadWatchlist() {
+                const container = document.getElementById('watchlistItems');
+                container.innerHTML = watchlist.map(symbol => {
+                    const data = stockData[symbol] || { price: 100, change: 0, name: 'Unknown' };
+                    return `
+                        <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                            <div>
+                                <div class="font-semibold text-gray-800 dark:text-white">${symbol}</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-300">${data.name}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-semibold text-gray-800 dark:text-white">$${data.price}</div>
+                                <div class="text-sm ${data.change >= 0 ? 'text-vulcan-green' : 'text-klingon-red'}">
+                                    ${data.change >= 0 ? '+' : ''}$${data.change}
+                                </div>
+                            </div>
+                            <button class="px-3 py-1 text-xs bg-klingon-red text-white rounded" onclick="removeFromWatchlist('${symbol}')">Remove</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            loadPortfolio() {
+                const positions = [
+                    { symbol: 'AAPL', qty: 100, avgCost: 175.20, current: 178.45 },
+                    { symbol: 'TSLA', qty: 50, avgCost: 245.80, current: 242.15 },
+                    { symbol: 'NVDA', qty: 25, avgCost: 440.60, current: 456.30 }
+                ];
+
+                const container = document.getElementById('positionsTable');
+                container.innerHTML = positions.map(pos => {
+                    const pl = (pos.current - pos.avgCost) * pos.qty;
+                    return `
+                        <tr class="border-b border-gray-100 dark:border-gray-700">
+                            <td class="py-3 font-semibold text-gray-800 dark:text-white">${pos.symbol}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300">${pos.qty}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300">$${pos.avgCost}</td>
+                            <td class="py-3 text-gray-600 dark:text-gray-300">$${pos.current}</td>
+                            <td class="py-3 ${pl >= 0 ? 'text-vulcan-green' : 'text-klingon-red'}">${pl >= 0 ? '+' : ''}$${pl.toFixed(2)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            loadOrders() {
+                const container = document.getElementById('orderHistory');
+                container.innerHTML = orders.map(order => `
+                    <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-semibold text-gray-800 dark:text-white">${order.symbol}</span>
+                                <span class="ml-2 px-2 py-1 text-xs rounded ${order.side === 'BUY' ? 'bg-vulcan-green text-white' : 'bg-klingon-red text-white'}">${order.side}</span>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-300">${order.status}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                            ${order.qty} shares @ $${order.price} • ${order.time}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            loadAlerts() {
+                const container = document.getElementById('alertsList');
+                container.innerHTML = alerts.map((alert, index) => `
+                    <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-gray-800 dark:text-white">${alert.symbol} ${alert.condition} $${alert.price}</span>
+                            <button class="text-red-600 hover:text-red-800" onclick="removeAlert(${index})">×</button>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">Price alert • Created ${alert.time}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Chart functions
+        function generateChartData() {
+            const data = [];
+            const symbol = document.getElementById('chartSymbol').value.toUpperCase();
+            const basePrice = stockData[symbol]?.price || 100;
+            
+            for (let i = 0; i < 50; i++) {
+                const variation = (Math.random() - 0.5) * basePrice * 0.02;
+                data.push((basePrice + variation).toFixed(2));
+            }
+            return data;
+        }
+
+        function generateTimeLabels() {
+            const labels = [];
+            for (let i = 49; i >= 0; i--) {
+                const date = new Date();
+                if (currentTimeframe.includes('m')) {
+                    date.setMinutes(date.getMinutes() - i * 5);
+                    labels.push(date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+                } else if (currentTimeframe.includes('d')) {
+                    date.setDate(date.getDate() - i);
+                    labels.push(date.toLocaleDateString([], {month: 'short', day: 'numeric'}));
+                } else {
+                    date.setMonth(date.getMonth() - i);
+                    labels.push(date.toLocaleDateString([], {month: 'short', year: '2-digit'}));
+                }
+            }
+            return labels;
+        }
+
+        function createChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (priceChart) {
+                priceChart.destroy();
+            }
+
+            const data = generateChartData();
+            const labels = generateTimeLabels();
+
+            if (currentChartType === 'candlestick') {
+                // Simplified candlestick using bar chart
+                priceChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Price',
+                            data: data.map((price, i) => {
+                                const open = i > 0 ? parseFloat(data[i-1]) : price;
+                                const close = parseFloat(price);
+                                const high = Math.max(open, close) * 1.002;
+                                const low = Math.min(open, close) * 0.998;
+                                return { o: open, h: high, l: low, c: close };
+                            }),
+                            backgroundColor: data.map((price, i) => {
+                                const open = i > 0 ? parseFloat(data[i-1]) : price;
+                                const close = parseFloat(price);
+                                return close >= open ? '#22C55E' : '#DC2626';
+                            }),
+                            borderColor: '#0066CC',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { position: 'right' }
+                        }
+                    }
+                });
+            } else {
+                // Line chart
+                priceChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Price',
+                            data: data,
+                            borderColor: '#0066CC',
+                            backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 0,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { position: 'right' }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateChart() {
+            const symbol = document.getElementById('chartSymbol').value.toUpperCase();
+            const data = stockData[symbol] || { price: 100, change: 0, name: 'Unknown Company' };
+            
+            document.getElementById('chartTitle').textContent = `${symbol} - ${data.name}`;
+            document.getElementById('currentPrice').textContent = `$${data.price}`;
+            document.getElementById('priceChange').textContent = `${data.change >= 0 ? '+' : ''}$${data.change} (${((data.change/data.price)*100).toFixed(2)}%)`;
+            document.getElementById('priceChange').className = `text-sm ${data.change >= 0 ? 'text-vulcan-green' : 'text-klingon-red'}`;
+            
+            createChart();
+            updateTechnicalIndicators();
+        }
+
+        function updateTechnicalIndicators() {
+            document.getElementById('rsiValue').textContent = (Math.random() * 60 + 20).toFixed(1);
+            const macd = (Math.random() * 4 - 2).toFixed(2);
+            document.getElementById('macdValue').textContent = macd >= 0 ? `+${macd}` : macd;
+            document.getElementById('macdValue').className = `text-sm font-semibold ${macd >= 0 ? 'text-vulcan-green' : 'text-klingon-red'}`;
+            document.getElementById('volumeValue').textContent = `${(Math.random() * 200 + 50).toFixed(0)}%`;
+        }
+
+        // Event handlers
+        function addToWatchlist() {
+            const symbol = document.getElementById('newSymbol').value.toUpperCase().trim();
+            if (symbol && !watchlist.includes(symbol)) {
+                watchlist.push(symbol);
+                document.getElementById('newSymbol').value = '';
+                if (tabManager.activeTab === 'watchlist') {
+                    tabManager.loadWatchlist();
+                }
+                showNotification(`${symbol} added to watchlist`, 'success');
+            }
+        }
+
+        function removeFromWatchlist(symbol) {
+            watchlist = watchlist.filter(s => s !== symbol);
+            tabManager.loadWatchlist();
+            showNotification(`${symbol} removed from watchlist`, 'info');
+        }
+
+        function createAlert() {
+            const symbol = document.getElementById('alertSymbol').value.toUpperCase().trim();
+            const price = parseFloat(document.getElementById('alertPrice').value);
+            const condition = document.getElementById('alertCondition').value;
+            
+            if (symbol && price) {
+                alerts.push({
+                    symbol,
+                    price,
+                    condition,
+                    time: new Date().toLocaleTimeString()
+                });
+                
+                document.getElementById('alertSymbol').value = '';
+                document.getElementById('alertPrice').value = '';
+                
+                if (tabManager.activeTab === 'alerts') {
+                    tabManager.loadAlerts();
+                }
+                showNotification(`Alert created for ${symbol}`, 'success');
+            }
+        }
+
+        function removeAlert(index) {
+            alerts.splice(index, 1);
+            tabManager.loadAlerts();
+            showNotification('Alert removed', 'info');
+        }
+
+        function placeOrder(side) {
+            const symbol = document.getElementById('orderSymbol').value.toUpperCase().trim();
+            const qty = parseInt(document.getElementById('orderQty').value);
+            const type = document.getElementById('orderType').value;
+            const price = parseFloat(document.getElementById('orderPrice').value) || stockData[symbol]?.price || 0;
+            
+            if (symbol && qty && price) {
+                orders.unshift({
+                    symbol,
+                    side,
+                    qty,
+                    type,
+                    price,
+                    status: 'Filled',
+                    time: new Date().toLocaleTimeString()
+                });
+                
+                document.getElementById('orderSymbol').value = '';
+                document.getElementById('orderQty').value = '';
+                document.getElementById('orderPrice').value = '';
+                
+                if (tabManager.activeTab === 'orders') {
+                    tabManager.loadOrders();
+                }
+                showNotification(`${side} order placed for ${symbol}`, 'success');
+            }
+        }
+
+        function updateMarketQuote() {
+            const symbol = document.getElementById('orderSymbol').value.toUpperCase();
+            const quoteDiv = document.getElementById('marketQuote');
+            
+            if (symbol && stockData[symbol]) {
+                const data = stockData[symbol];
+                quoteDiv.innerHTML = `
+                    <div class="font-semibold text-gray-800 dark:text-white">${symbol}</div>
+                    <div class="text-lg font-bold text-gray-800 dark:text-white">$${data.price}</div>
+                    <div class="text-sm ${data.change >= 0 ? 'text-vulcan-green' : 'text-klingon-red'}">
+                        ${data.change >= 0 ? '+' : ''}$${data.change}
+                    </div>
+                `;
+            } else {
+                quoteDiv.innerHTML = '<div class="text-sm text-gray-600 dark:text-gray-400">Select a symbol for market data</div>';
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transition-all duration-300 ${
+                type === 'success' ? 'bg-vulcan-green text-white' :
+                type === 'error' ? 'bg-klingon-red text-white' :
+                'bg-spock-blue text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Initialize everything
+        const tabManager = new TabManager();
+
+        // Event listeners
+        document.getElementById('chartSymbol').addEventListener('input', updateChart);
+        document.getElementById('addSymbol').addEventListener('click', addToWatchlist);
+        document.getElementById('newSymbol').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addToWatchlist();
+        });
+        document.getElementById('createAlert').addEventListener('click', createAlert);
+        document.getElementById('buyBtn').addEventListener('click', () => placeOrder('BUY'));
+        document.getElementById('sellBtn').addEventListener('click', () => placeOrder('SELL'));
+        document.getElementById('orderSymbol').addEventListener('input', updateMarketQuote);
+
+        // Timeframe buttons
+        document.querySelectorAll('.timeframe-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.timeframe-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-spock-blue', 'text-white');
+                    b.classList.add('text-gray-600', 'dark:text-gray-400');
+                });
+                
+                btn.classList.add('active', 'bg-spock-blue', 'text-white');
+                btn.classList.remove('text-gray-600', 'dark:text-gray-400');
+                
+                currentTimeframe = btn.dataset.timeframe;
+                createChart();
+            });
+        });
+
+        // Chart type buttons
+        document.querySelectorAll('.chart-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.chart-type-btn').forEach(b => {
+                    b.classList.remove('bg-spock-blue', 'text-white');
+                    b.classList.add('text-gray-600', 'dark:text-gray-400');
+                });
+                
+                btn.classList.add('bg-spock-blue', 'text-white');
+                btn.classList.remove('text-gray-600', 'dark:text-gray-400');
+                
+                currentChartType = btn.dataset.type;
+                createChart();
+            });
+        });
+
+        // Initialize chart
+        setTimeout(() => {
+            createChart();
+            updateTechnicalIndicators();
+        }, 100);
+
+        console.log('🖖 Spock Trade Platform Ready! Click "Test All" to run functionality tests.');
+    </script>
+
+    <style>
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .tab-content {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</body>
+</html>

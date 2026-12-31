@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manus AI Agent Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <h1 class="text-xl font-semibold">Manus AI Agent</h1>
+                        <span class="text-xs bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 px-2 py-1 rounded-full">Demo Mockup</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-gray-500 dark:text-gray-400" id="status">Ready</span>
+                        <div class="w-3 h-3 bg-green-500 rounded-full" id="statusDot"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Agent Interface -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Goal Input -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h2 class="text-lg font-semibold mb-4 flex items-center">
+                            <i data-lucide="target" class="w-5 h-5 mr-2 text-primary"></i>
+                            Agent Goal
+                        </h2>
+                        <div class="space-y-4">
+                            <textarea 
+                                id="goalInput" 
+                                placeholder="Enter your goal for the AI agent (e.g., 'Create a Next.js app with a login page')"
+                                class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base resize-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                                rows="3"
+                            ></textarea>
+                            <div class="flex flex-wrap items-center gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Max Steps</label>
+                                    <input 
+                                        type="number" 
+                                        id="maxSteps" 
+                                        value="12" 
+                                        min="1" 
+                                        max="50"
+                                        class="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded text-base bg-white dark:bg-gray-700"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">
+                                        <input type="checkbox" id="requireApproval" class="mr-2">
+                                        Require Approval for Dangerous Tools
+                                    </label>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button 
+                                        id="runAgent" 
+                                        class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>
+                                        Run Agent
+                                    </button>
+                                    <button 
+                                        id="stopAgent" 
+                                        class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed hidden"
+                                    >
+                                        <i data-lucide="square" class="w-4 h-4 mr-2 inline"></i>
+                                        Stop
+                                    </button>
+                                    <button 
+                                        id="templateBtn" 
+                                        class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors font-medium"
+                                        title="Load Template"
+                                    >
+                                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Execution Log -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                            <h2 class="text-lg font-semibold flex items-center">
+                                <i data-lucide="scroll-text" class="w-5 h-5 mr-2 text-primary"></i>
+                                Execution Log
+                            </h2>
+                        </div>
+                        <div class="p-6">
+                            <div id="executionLog" class="space-y-4 min-h-96 max-h-96 overflow-y-auto">
+                                <div class="text-center text-gray-500 dark:text-gray-400 py-8">
+                                    No execution in progress. Enter a goal and click "Run Agent" to start.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Final Answer -->
+                    <div id="finalAnswerSection" class="bg-green-50 dark:bg-green-900/20 rounded-lg shadow-sm border border-green-200 dark:border-green-800 p-6 hidden">
+                        <h2 class="text-lg font-semibold text-green-800 dark:text-green-200 mb-4 flex items-center">
+                            <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
+                            Final Answer
+                        </h2>
+                        <div id="finalAnswer" class="text-green-700 dark:text-green-300"></div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Available Tools -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i data-lucide="wrench" class="w-5 h-5 mr-2 text-primary"></i>
+                            Available Tools
+                        </h3>
+                        <div id="toolsList" class="space-y-3">
+                            <!-- Tools will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5 mr-2 text-primary"></i>
+                                Session Stats
+                            </h3>
+                            <button id="exportBtn" class="text-sm text-gray-500 hover:text-primary" title="Export Log">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Total Runs</span>
+                                <span id="totalRuns" class="text-sm font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Successful Runs</span>
+                                <span id="successfulRuns" class="text-sm font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Average Steps</span>
+                                <span id="averageSteps" class="text-sm font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Execution Time</span>
+                                <span id="executionTime" class="text-sm font-medium">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Execution History -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i data-lucide="history" class="w-5 h-5 mr-2 text-primary"></i>
+                            Recent Executions
+                        </h3>
+                        <div id="executionHistory" class="space-y-2 max-h-64 overflow-y-auto">
+                            <div class="text-center text-gray-500 dark:text-gray-400 py-4 text-sm">
+                                No executions yet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Tool definitions
+        const tools = [
+            { name: "shell", description: "Execute shell commands", dangerous: true, icon: "terminal" },
+            { name: "http", description: "HTTP client for API calls", dangerous: false, icon: "globe" },
+            { name: "fs", description: "File system operations", dangerous: false, icon: "folder" },
+            { name: "git", description: "Git operations", dangerous: false, icon: "git-branch" },
+            { name: "app_scaffold", description: "Create Next.js apps", dangerous: false, icon: "layout-template" },
+            { name: "deploy", description: "Deploy applications", dangerous: true, icon: "rocket" }
+        ];
+
+        // Statistics and history
+        let stats = { totalRuns: 0, successfulRuns: 0, totalSteps: 0 };
+        let executionHistory = [];
+        let currentExecutionStartTime = null;
+
+        // Goal templates
+        const goalTemplates = [
+            { name: "Next.js App", goal: "Create a Next.js application with authentication, user dashboard, and responsive design" },
+            { name: "REST API", goal: "Build a REST API with Node.js, Express, user authentication, and MongoDB integration" },
+            { name: "React Component", goal: "Create a reusable React component library with TypeScript and Storybook documentation" },
+            { name: "Deploy App", goal: "Deploy an existing web application to production with CI/CD pipeline and monitoring" },
+            { name: "Database Setup", goal: "Set up a PostgreSQL database with migrations, seeding, and backup strategies" },
+            { name: "Testing Suite", goal: "Implement comprehensive testing suite with unit tests, integration tests, and E2E tests" }
+        ];
+
+        // Initialize the interface
+        function init() {
+            renderTools();
+            updateStats();
+            updateExecutionHistory();
+            
+            // Event listeners
+            document.getElementById('runAgent').addEventListener('click', runAgent);
+            document.getElementById('stopAgent').addEventListener('click', stopAgent);
+            document.getElementById('templateBtn').addEventListener('click', showTemplateDialog);
+            document.getElementById('exportBtn').addEventListener('click', exportExecutionLog);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+        }
+
+        function handleKeyboardShortcuts(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'Enter':
+                        e.preventDefault();
+                        if (!currentExecution.running) {
+                            runAgent();
+                        }
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        if (currentExecution.running) {
+                            stopAgent();
+                        }
+                        break;
+                    case 'e':
+                        e.preventDefault();
+                        exportExecutionLog();
+                        break;
+                }
+            }
+        }
+
+        function renderTools() {
+            const toolsList = document.getElementById('toolsList');
+            toolsList.innerHTML = tools.map(tool => `
+                <div class="flex items-center space-x-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700">
+                    <div class="w-8 h-8 ${tool.dangerous ? 'bg-orange-500' : 'bg-green-500'} rounded-full flex items-center justify-center">
+                        <i data-lucide="${tool.icon}" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-medium text-sm">${tool.name}</span>
+                            ${tool.dangerous ? '<span class="text-xs px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded-full">Dangerous</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">${tool.description}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            document.getElementById('totalRuns').textContent = stats.totalRuns;
+            document.getElementById('successfulRuns').textContent = stats.successfulRuns;
+            document.getElementById('averageSteps').textContent = stats.totalRuns > 0 ? Math.round(stats.totalSteps / stats.totalRuns) : 0;
+        }
+
+        function updateStatus(message, isError = false) {
+            document.getElementById('status').textContent = message;
+            document.getElementById('statusDot').className = `w-3 h-3 rounded-full ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+        }
+
+        function addLogEntry(step, stepNumber) {
+            const log = document.getElementById('executionLog');
+            const entry = document.createElement('div');
+            entry.className = 'border border-gray-200 dark:border-gray-600 rounded-lg p-4 bg-gray-50 dark:bg-gray-700';
+            
+            const tool = tools.find(t => t.name === step.tool);
+            const toolIcon = tool ? tool.icon : 'help-circle';
+            
+            entry.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-sm font-bold">${stepNumber}</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i data-lucide="${toolIcon}" class="w-4 h-4 text-gray-600 dark:text-gray-400"></i>
+                            <span class="font-medium">${step.tool || 'Thinking'}</span>
+                        </div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">${step.thought}</p>
+                        <div class="text-sm text-green-600 dark:text-green-400">✅ ${step.result}</div>
+                    </div>
+                </div>
+            `;
+            
+            log.appendChild(entry);
+            lucide.createIcons();
+            entry.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Global execution state
+        let currentExecution = {
+            running: false,
+            stepCount: 0,
+            maxSteps: 12,
+            requireApproval: false,
+            goal: '',
+            pendingApproval: null
+        };
+
+        // Register Poe handler for agent responses
+        if (window.Poe) {
+            window.Poe.registerHandler("agent-handler", handleAgentResponse);
+        }
+
+        function handleAgentResponse(result, context) {
+            if (result.status === "error") {
+                handleAgentError(result.responses[0]?.statusText || "Unknown error occurred");
+                return;
+            }
+
+            if (result.status === "incomplete") {
+                // Show streaming progress
+                updateStatus(`Agent thinking... (Step ${currentExecution.stepCount + 1})`, false);
+                return;
+            }
+
+            if (result.status === "complete") {
+                const response = result.responses[0]?.content;
+                if (response) {
+                    parseAndExecuteAgentStep(response);
+                }
+            }
+        }
+
+        function parseAndExecuteAgentStep(response) {
+            try {
+                // Look for structured agent output
+                const thoughtMatch = response.match(/THOUGHT:\s*(.*?)(?=\n|$)/i);
+                const toolMatch = response.match(/TOOL:\s*(.*?)(?=\n|$)/i);
+                const actionMatch = response.match(/ACTION:\s*(.*?)(?=\n|$)/i);
+                const finalMatch = response.match(/FINAL_ANSWER:\s*(.*)/is);
+
+                if (finalMatch) {
+                    // Agent has completed the task
+                    completeExecution(finalMatch[1].trim());
+                    return;
+                }
+
+                const thought = thoughtMatch ? thoughtMatch[1].trim() : "Analyzing the situation...";
+                const tool = toolMatch ? toolMatch[1].trim().toLowerCase() : null;
+                const action = actionMatch ? actionMatch[1].trim() : "Processing...";
+
+                currentExecution.stepCount++;
+
+                // Check if tool is dangerous and requires approval
+                if (tool && isDangerousTool(tool) && currentExecution.requireApproval) {
+                    showApprovalDialog(thought, tool, action);
+                    return;
+                }
+
+                // Execute the step
+                executeStep(thought, tool, action);
+
+            } catch (error) {
+                handleAgentError(`Failed to parse agent response: ${error.message}`);
+            }
+        }
+
+        function isDangerousTool(toolName) {
+            const dangerousTools = ['shell', 'deploy'];
+            return dangerousTools.includes(toolName);
+        }
+
+        function showApprovalDialog(thought, tool, action) {
+            currentExecution.pendingApproval = { thought, tool, action };
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+                    <div class="flex items-center mb-4">
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-orange-500 mr-2"></i>
+                        <h3 class="text-lg font-semibold">Approval Required</h3>
+                    </div>
+                    <div class="mb-4 p-3 bg-orange-50 dark:bg-orange-900/20 rounded border-l-4 border-orange-500">
+                        <p class="text-sm"><strong>Tool:</strong> ${tool}</p>
+                        <p class="text-sm"><strong>Action:</strong> ${action}</p>
+                        <p class="text-sm mt-2"><strong>Reasoning:</strong> ${thought}</p>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-6">This tool is marked as potentially dangerous. Do you want to approve this action?</p>
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="handleApproval(false)" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Deny</button>
+                        <button onclick="handleApproval(true)" class="px-4 py-2 bg-orange-500 text-white hover:bg-orange-600 rounded">Approve</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            lucide.createIcons();
+        }
+
+        function handleApproval(approved) {
+            const modal = document.querySelector('.fixed');
+            if (modal) modal.remove();
+
+            if (!currentExecution.pendingApproval) return;
+
+            if (approved) {
+                const { thought, tool, action } = currentExecution.pendingApproval;
+                executeStep(thought, tool, action);
+            } else {
+                addLogEntry({
+                    thought: currentExecution.pendingApproval.thought,
+                    tool: currentExecution.pendingApproval.tool,
+                    result: "❌ Action denied by user"
+                }, currentExecution.stepCount);
+                
+                // Continue with next step
+                continueAgentExecution();
+            }
+
+            currentExecution.pendingApproval = null;
+        }
+
+        function executeStep(thought, tool, action) {
+            // Simulate tool execution with realistic delays
+            const toolData = tools.find(t => t.name === tool);
+            const result = simulateToolExecution(tool, action);
+
+            addLogEntry({
+                thought: thought,
+                tool: tool,
+                result: result
+            }, currentExecution.stepCount);
+
+            // Continue to next step
+            setTimeout(() => {
+                continueAgentExecution();
+            }, 1000);
+        }
+
+        function simulateToolExecution(tool, action) {
+            const results = {
+                'shell': [`Executed: ${action}`, 'Command completed successfully', 'Process finished with exit code 0'],
+                'http': ['HTTP request sent', 'Response received (200 OK)', 'API call successful'],
+                'fs': ['File operation completed', 'Directory created successfully', 'Files read successfully'],
+                'git': ['Git operation completed', 'Changes committed', 'Repository updated'],
+                'app_scaffold': ['Application scaffolded', 'Dependencies installed', 'Project structure created'],
+                'deploy': ['Deployment initiated', 'Build completed', 'Application deployed successfully']
+            };
+            
+            const toolResults = results[tool] || ['Task completed', 'Operation successful', 'Action executed'];
+            return toolResults[Math.floor(Math.random() * toolResults.length)];
+        }
+
+        function continueAgentExecution() {
+            if (!currentExecution.running) return;
+
+            if (currentExecution.stepCount >= currentExecution.maxSteps) {
+                completeExecution("Maximum steps reached. Task may require manual completion.");
+                return;
+            }
+
+            // Send continuation prompt to agent
+            const continuePrompt = `@Claude-Sonnet-4 Continue executing the goal: "${currentExecution.goal}". 
+
+Current progress: ${currentExecution.stepCount} steps completed.
+Available tools: ${tools.map(t => t.name).join(', ')}
+
+Respond in this format:
+THOUGHT: [your reasoning about the next step]
+TOOL: [tool name or 'none' if thinking only]
+ACTION: [specific action to take]
+
+Or if the goal is complete:
+FINAL_ANSWER: [summary of what was accomplished]
+
+Continue working towards the goal.`;
+
+            if (window.Poe) {
+                window.Poe.sendUserMessage(continuePrompt, {
+                    handler: "agent-handler",
+                    stream: true,
+                    openChat: false
+                }).catch(error => {
+                    handleAgentError(`Failed to continue execution: ${error.message}`);
+                });
+            } else {
+                // Fallback for environments without Poe API
+                setTimeout(() => {
+                    completeExecution("Agent execution completed (limited functionality without Poe API)");
+                }, 2000);
+            }
+        }
+
+        function completeExecution(finalAnswer) {
+            currentExecution.running = false;
+            
+            document.getElementById('finalAnswer').textContent = finalAnswer;
+            document.getElementById('finalAnswerSection').classList.remove('hidden');
+
+            stats.successfulRuns++;
+            stats.totalSteps += currentExecution.stepCount;
+            updateStats();
+            updateStatus('Agent completed', false);
+
+            const runButton = document.getElementById('runAgent');
+            runButton.disabled = false;
+            runButton.innerHTML = '<i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>Run Agent';
+            lucide.createIcons();
+        }
+
+        function handleAgentError(errorMessage) {
+            currentExecution.running = false;
+            updateStatus(`Error: ${errorMessage}`, true);
+            
+            addLogEntry({
+                thought: "An error occurred during execution",
+                tool: null,
+                result: `❌ ${errorMessage}`
+            }, currentExecution.stepCount + 1);
+
+            const runButton = document.getElementById('runAgent');
+            runButton.disabled = false;
+            runButton.innerHTML = '<i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>Run Agent';
+            lucide.createIcons();
+        }
+
+        async function runAgent() {
+            const goal = document.getElementById('goalInput').value.trim();
+            if (!goal) {
+                showAlert('Please enter a goal for the agent.');
+                return;
+            }
+
+            const runButton = document.getElementById('runAgent');
+            const log = document.getElementById('executionLog');
+            
+            // Reset execution state
+            currentExecution = {
+                running: true,
+                stepCount: 0,
+                maxSteps: parseInt(document.getElementById('maxSteps').value) || 12,
+                requireApproval: document.getElementById('requireApproval').checked,
+                goal: goal,
+                pendingApproval: null
+            };
+            
+            runButton.disabled = true;
+            runButton.innerHTML = '<i data-lucide="loader" class="w-4 h-4 mr-2 inline animate-spin"></i>Running...';
+            log.innerHTML = '';
+            document.getElementById('finalAnswerSection').classList.add('hidden');
+            
+            updateStatus('Starting agent...', false);
+            stats.totalRuns++;
+            updateStats();
+
+            // Clear the goal input after starting
+            document.getElementById('goalInput').value = '';
+
+            const initialPrompt = `@Claude-Sonnet-4 You are an AI agent that can help accomplish various tasks. Your goal is: "${goal}"
+
+Available tools:
+- shell: Execute shell commands (dangerous)
+- http: Make HTTP requests to APIs
+- fs: File system operations (read/write files)
+- git: Git operations
+- app_scaffold: Create Next.js applications
+- deploy: Deploy applications (dangerous)
+
+Respond in this exact format for each step:
+THOUGHT: [your reasoning about what to do next]
+TOOL: [tool name or 'none' if just thinking]
+ACTION: [specific action you want to take]
+
+When you've completed the goal, respond with:
+FINAL_ANSWER: [summary of what was accomplished]
+
+Start by analyzing the goal and planning your first step.`;
+
+            if (window.Poe) {
+                try {
+                    await window.Poe.sendUserMessage(initialPrompt, {
+                        handler: "agent-handler",
+                        stream: true,
+                        openChat: false
+                    });
+                } catch (error) {
+                    handleAgentError(`Failed to start agent: ${error.message}`);
+                }
+            } else {
+                showAlert('Poe API not available. This demo requires the Poe environment to function fully.');
+                handleAgentError('Poe API not available');
+            }
+        }
+
+        function stopAgent() {
+            if (!currentExecution.running) return;
+            
+            currentExecution.running = false;
+            updateStatus('Agent stopped by user', true);
+            
+            addLogEntry({
+                thought: "Execution stopped by user",
+                tool: null,
+                result: "⏹️ Agent execution terminated"
+            }, currentExecution.stepCount + 1);
+
+            addToExecutionHistory(currentExecution.goal, currentExecution.stepCount, false, 'stopped');
+            
+            const runButton = document.getElementById('runAgent');
+            const stopButton = document.getElementById('stopAgent');
+            
+            runButton.disabled = false;
+            runButton.innerHTML = '<i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>Run Agent';
+            stopButton.classList.add('hidden');
+            
+            lucide.createIcons();
+        }
+
+        function showTemplateDialog() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold">Goal Templates</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        ${goalTemplates.map((template, index) => `
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors" onclick="selectTemplate(${index})">
+                                <h4 class="font-medium mb-2">${template.name}</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">${template.goal}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            lucide.createIcons();
+        }
+
+        function selectTemplate(index) {
+            const template = goalTemplates[index];
+            document.getElementById('goalInput').value = template.goal;
+            document.querySelector('.fixed').remove();
+        }
+
+        function exportExecutionLog() {
+            const log = document.getElementById('executionLog');
+            const entries = Array.from(log.querySelectorAll('.border')).map(entry => {
+                const stepNumber = entry.querySelector('.bg-blue-500 span')?.textContent || '';
+                const tool = entry.querySelector('.font-medium')?.textContent || '';
+                const thought = entry.querySelector('.text-gray-700')?.textContent || '';
+                const result = entry.querySelector('.text-green-600')?.textContent || '';
+                
+                return { stepNumber, tool, thought, result };
+            });
+
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                goal: currentExecution.goal || 'No goal specified',
+                maxSteps: currentExecution.maxSteps,
+                requireApproval: currentExecution.requireApproval,
+                totalSteps: entries.length,
+                entries: entries,
+                stats: stats
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `manus-agent-log-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function addToExecutionHistory(goal, steps, success, status = 'completed') {
+            const execution = {
+                id: Date.now(),
+                goal: goal.substring(0, 50) + (goal.length > 50 ? '...' : ''),
+                steps: steps,
+                success: success,
+                status: status,
+                timestamp: new Date().toISOString(),
+                duration: currentExecutionStartTime ? Date.now() - currentExecutionStartTime : 0
+            };
+            
+            executionHistory.unshift(execution);
+            if (executionHistory.length > 10) {
+                executionHistory = executionHistory.slice(0, 10);
+            }
+            
+            updateExecutionHistory();
+        }
+
+        function updateExecutionHistory() {
+            const historyEl = document.getElementById('executionHistory');
+            
+            if (executionHistory.length === 0) {
+                historyEl.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-4 text-sm">No executions yet</div>';
+                return;
+            }
+            
+            historyEl.innerHTML = executionHistory.map(exec => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer transition-colors" onclick="loadExecution('${exec.goal}')">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium truncate">${exec.goal}</p>
+                        <div class="flex items-center space-x-2 text-xs text-gray-500 dark:text-gray-400">
+                            <span>${exec.steps} steps</span>
+                            <span>•</span>
+                            <span>${formatDuration(exec.duration)}</span>
+                            <span>•</span>
+                            <span>${formatTime(exec.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        ${exec.success ? 
+                            '<i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>' : 
+                            '<i data-lucide="x-circle" class="w-4 h-4 text-red-500"></i>'
+                        }
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function loadExecution(goal) {
+            if (!currentExecution.running) {
+                document.getElementById('goalInput').value = goal;
+            }
+        }
+
+        function formatDuration(ms) {
+            if (ms < 1000) return '< 1s';
+            const seconds = Math.floor(ms / 1000);
+            if (seconds < 60) return `${seconds}s`;
+            const minutes = Math.floor(seconds / 60);
+            return `${minutes}m ${seconds % 60}s`;
+        }
+
+        function formatTime(timestamp) {
+            return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateExecutionTimer() {
+            if (currentExecutionStartTime && currentExecution.running) {
+                const elapsed = Date.now() - currentExecutionStartTime;
+                document.getElementById('executionTime').textContent = formatDuration(elapsed);
+            }
+        }
+
+        // Update timer every second
+        setInterval(updateExecutionTimer, 1000);
+
+        // Enhanced runAgent function to include timing and UI updates
+        function enhanceRunAgent() {
+            const originalRunAgent = runAgent;
+            runAgent = async function() {
+                currentExecutionStartTime = Date.now();
+                document.getElementById('stopAgent').classList.remove('hidden');
+                document.getElementById('runAgent').classList.add('hidden');
+                
+                try {
+                    await originalRunAgent();
+                } catch (error) {
+                    handleAgentError(error.message);
+                }
+            };
+        }
+
+        // Enhanced completeExecution to add to history
+        function enhanceCompleteExecution() {
+            const originalComplete = completeExecution;
+            completeExecution = function(finalAnswer) {
+                originalComplete(finalAnswer);
+                addToExecutionHistory(currentExecution.goal, currentExecution.stepCount, true);
+                
+                document.getElementById('stopAgent').classList.add('hidden');
+                document.getElementById('runAgent').classList.remove('hidden');
+                document.getElementById('executionTime').textContent = formatDuration(Date.now() - currentExecutionStartTime);
+            };
+        }
+
+        // Enhanced handleAgentError to add to history
+        function enhanceHandleAgentError() {
+            const originalError = handleAgentError;
+            handleAgentError = function(errorMessage) {
+                originalError(errorMessage);
+                addToExecutionHistory(currentExecution.goal, currentExecution.stepCount, false, 'error');
+                
+                document.getElementById('stopAgent').classList.add('hidden');
+                document.getElementById('runAgent').classList.remove('hidden');
+                if (currentExecutionStartTime) {
+                    document.getElementById('executionTime').textContent = formatDuration(Date.now() - currentExecutionStartTime);
+                }
+            };
+        }
+
+        function showAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-blue-600 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Apply enhancements
+        enhanceRunAgent();
+        enhanceCompleteExecution();
+        enhanceHandleAgentError();
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
+
+

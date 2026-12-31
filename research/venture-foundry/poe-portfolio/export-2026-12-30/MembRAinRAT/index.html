@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Memory Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #12151c;
+            --bg-card: rgba(18, 22, 30, 0.95);
+            --border: #2a2f3a;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #5f6368;
+
+            --accent-vector: #00ffc8;
+            --accent-episodic: #ff6b9d;
+            --accent-semantic: #7b68ee;
+            --accent-procedural: #ffa726;
+            --accent-short-term: #40c4ff;
+            --accent-retrieval: #e040fb;
+            --accent-reflection: #69f0ae;
+
+            --glow-vector: 0 0 20px rgba(0, 255, 200, 0.3);
+            --glow-episodic: 0 0 20px rgba(255, 107, 157, 0.3);
+            --glow-semantic: 0 0 20px rgba(123, 104, 238, 0.3);
+        }
+
+        .dark {
+            --bg-primary: #0a0c10;
+            --bg-secondary: #12151c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 255, 200, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 200, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridPulse 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-vector), var(--accent-semantic));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #000;
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-sub {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-vector);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 255, 200, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(0, 255, 200, 0); }
+        }
+
+        /* Main layout */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Vector Space Visualization */
+        .vector-space {
+            position: relative;
+            height: 300px;
+            background: radial-gradient(circle at center, rgba(0, 255, 200, 0.05) 0%, transparent 70%);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .vector-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .vector-legend {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            display: flex;
+            gap: 16px;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Memory Taxonomy */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .memory-block {
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .memory-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .memory-block:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-vector);
+        }
+
+        .memory-block.short-term::before { background: var(--accent-short-term); }
+        .memory-block.episodic::before { background: var(--accent-episodic); }
+        .memory-block.semantic::before { background: var(--accent-semantic); }
+        .memory-block.procedural::before { background: var(--accent-procedural); }
+
+        .memory-block.active {
+            border-color: var(--accent-vector);
+            box-shadow: var(--glow-vector);
+        }
+
+        .memory-label {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .memory-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .memory-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .memory-items {
+            margin-top: 12px;
+            max-height: 80px;
+            overflow-y: auto;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .memory-item {
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Retrieval Panel */
+        .retrieval-section {
+            margin-top: 16px;
+        }
+
+        .query-input-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .query-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            transition: border-color 0.3s;
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: var(--accent-vector);
+        }
+
+        .query-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent-vector), var(--accent-semantic));
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .query-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow-vector);
+        }
+
+        .query-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Scoring visualization */
+        .scoring-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .scoring-title {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .scoring-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .scoring-label {
+            width: 100px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .scoring-bar-container {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .scoring-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .scoring-value {
+            width: 50px;
+            text-align: right;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Retrieved memories */
+        .retrieved-memories {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .retrieved-memory {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--accent-retrieval);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .retrieved-memory-score {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .retrieved-memory-content {
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        /* Reflection Panel */
+        .reflection-log {
+            height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-type {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            flex-shrink: 0;
+        }
+
+        .log-type.raw { background: rgba(255, 107, 157, 0.2); color: var(--accent-episodic); }
+        .log-type.insight { background: rgba(105, 240, 174, 0.2); color: var(--accent-reflection); }
+        .log-type.system { background: rgba(64, 196, 255, 0.2); color: var(--accent-short-term); }
+
+        .log-message {
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        /* Insight card */
+        .insight-card {
+            margin-top: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(105, 240, 174, 0.1), rgba(123, 104, 238, 0.1));
+            border: 1px solid rgba(105, 240, 174, 0.3);
+            border-radius: 12px;
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent-reflection);
+        }
+
+        .insight-content {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        .insight-meta {
+            margin-top: 10px;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-item {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-vector), var(--accent-semantic));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* Full width card */
+        .card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-vector);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Operations indicators */
+        .ops-container {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .ops-indicator {
+            flex: 1;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ops-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .ops-info {
+            flex: 1;
+        }
+
+        .ops-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .ops-desc {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+
+        .ops-status {
+            font-size: 0.65rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(0, 255, 200, 0.1);
+            color: var(--accent-vector);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">λ</div>
+                <div>
+                    <div class="logo-text">Agentic Memory Architecture</div>
+                    <div class="logo-sub">LLM Persistence Layer v2.0</div>
+                </div>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span>VECTOR DB ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Stats Overview -->
+        <div class="card full-width">
+            <div class="card-body">
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-vectors">0</div>
+                        <div class="stat-label">Vector Embeddings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-memories">0</div>
+                        <div class="stat-label">Total Memories</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-insights">0</div>
+                        <div class="stat-label">Synthesized Insights</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-queries">0</div>
+                        <div class="stat-label">Retrieval Queries</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vector Space Visualization -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-dot" style="background: var(--accent-vector)"></div>
+                    Vector Embedding Space
+                </div>
+                <span style="font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">1536-D → 2D PROJECTION</span>
+            </div>
+            <div class="card-body">
+                <div class="vector-space">
+                    <canvas id="vectorCanvas" class="vector-canvas"></canvas>
+                    <div class="vector-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--accent-episodic)"></div>
+                            <span>Episodic</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--accent-semantic)"></div>
+                            <span>Semantic</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--accent-procedural)"></div>
+                            <span>Procedural</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Memory Taxonomy -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-dot" style="background: var(--accent-semantic)"></div>
+                    Memory Taxonomy
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="memory-grid">
+                    <div class="memory-block short-term" id="mem-short-term">
+                        <div class="memory-label">Short-Term</div>
+                        <div class="memory-value">Context Window</div>
+                        <div class="memory-desc">Active LLM context, high-fidelity but finite</div>
+                        <div class="memory-items" id="short-term-items"></div>
+                    </div>
+                    <div class="memory-block episodic" id="mem-episodic">
+                        <div class="memory-label">Episodic</div>
+                        <div class="memory-value">Event History</div>
+                        <div class="memory-desc">Discrete timestamped episodes</div>
+                        <div class="memory-items" id="episodic-items"></div>
+                    </div>
+                    <div class="memory-block semantic" id="mem-semantic">
+                        <div class="memory-label">Semantic</div>
+                        <div class="memory-value">Knowledge Graph</div>
+                        <div class="memory-desc">Generalized facts & relationships</div>
+                        <div class="memory-items" id="semantic-items"></div>
+                    </div>
+                    <div class="memory-block procedural" id="mem-procedural">
+                        <div class="memory-label">Procedural</div>
+                        <div class="memory-value">Tool Memory</div>
+                        <div class="memory-desc">API schemas & function patterns</div>
+                        <div class="memory-items" id="procedural-items"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Retrieval Algorithm -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-dot" style="background: var(--accent-retrieval)"></div>
+                    Retrieval Algorithm
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="query-input-container">
+                    <input type="text" class="query-input" id="queryInput" placeholder="Enter query to search memory..." value="server error logs">
+                    <button class="query-btn" id="queryBtn" onclick="executeRetrieval()">Retrieve</button>
+                </div>
+
+                <div class="scoring-container">
+                    <div class="scoring-title">WEIGHTED SCORING ALGORITHM</div>
+                    <div class="scoring-row">
+                        <div class="scoring-label" style="color: var(--accent-vector)">Relevance</div>
+                        <div class="scoring-bar-container">
+                            <div class="scoring-bar" id="bar-relevance" style="background: var(--accent-vector); width: 0%"></div>
+                        </div>
+                        <div class="scoring-value" id="val-relevance">0.00</div>
+                    </div>
+                    <div class="scoring-row">
+                        <div class="scoring-label" style="color: var(--accent-episodic)">Recency</div>
+                        <div class="scoring-bar-container">
+                            <div class="scoring-bar" id="bar-recency" style="background: var(--accent-episodic); width: 0%"></div>
+                        </div>
+                        <div class="scoring-value" id="val-recency">0.00</div>
+                    </div>
+                    <div class="scoring-row">
+                        <div class="scoring-label" style="color: var(--accent-procedural)">Importance</div>
+                        <div class="scoring-bar-container">
+                            <div class="scoring-bar" id="bar-importance" style="background: var(--accent-procedural); width: 0%"></div>
+                        </div>
+                        <div class="scoring-value" id="val-importance">0.00</div>
+                    </div>
+                </div>
+
+                <div class="retrieved-memories" id="retrievedMemories">
+                    <div style="text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.8rem;">
+                        Enter a query to search the memory space
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reflection & Synthesis -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-dot" style="background: var(--accent-reflection)"></div>
+                    Reflection & Synthesis
+                </div>
+                <button class="query-btn" style="padding: 8px 16px; font-size: 0.75rem;" onclick="triggerReflection()">Trigger Reflection</button>
+            </div>
+            <div class="card-body">
+                <div class="reflection-log" id="reflectionLog">
+                    <!-- Logs populate here -->
+                </div>
+
+                <div class="insight-card" id="insightCard" style="display: none;">
+                    <div class="insight-header">
+                        ⚡ Synthesized Insight
+                    </div>
+                    <div class="insight-content" id="insightContent"></div>
+                    <div class="insight-meta" id="insightMeta"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operational Challenges -->
+        <div class="card full-width">
+            <div class="card-header">
+                <div class="card-title">
+                    <div class="card-title-dot" style="background: var(--accent-short-term)"></div>
+                    Operational Systems
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="ops-container">
+                    <div class="ops-indicator">
+                        <div class="ops-icon" style="background: rgba(123, 104, 238, 0.2); color: var(--accent-semantic);">↕</div>
+                        <div class="ops-info">
+                            <div class="ops-title">Cross-Encoder Reranking</div>
+                            <div class="ops-desc">Mitigates "Lost in the Middle" by repositioning critical data</div>
+                        </div>
+                        <div class="ops-status" id="rerank-status">READY</div>
+                    </div>
+                    <div class="ops-indicator">
+                        <div class="ops-icon" style="background: rgba(255, 167, 38, 0.2); color: var(--accent-procedural);">⟳</div>
+                        <div class="ops-info">
+                            <div class="ops-title">Async Processing</div>
+                            <div class="ops-desc">Background thread for write operations</div>
+                        </div>
+                        <div class="ops-status" id="async-status">IDLE</div>
+                    </div>
+                    <div class="ops-indicator">
+                        <div class="ops-icon" style="background: rgba(0, 255, 200, 0.2); color: var(--accent-vector);">◎</div>
+                        <div class="ops-info">
+                            <div class="ops-title">HNSW Index</div>
+                            <div class="ops-desc">Approximate Nearest Neighbor search</div>
+                        </div>
+                        <div class="ops-status" id="hnsw-status">INDEXED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // ============================================
+        // MEMORY SYSTEM STATE
+        // ============================================
+        const memoryState = {
+            vectors: [],
+            episodic: [],
+            semantic: [],
+            procedural: [],
+            shortTerm: [],
+            insights: [],
+            queryCount: 0,
+            rawLogs: []
+        };
+
+        // Sample data
+        const sampleEpisodic = [
+            { id: 1, content: "User corrected JSON formatting preference", timestamp: Date.now() - 3600000, importance: 7 },
+            { id: 2, content: "HTTP 500 error on /api/users endpoint", timestamp: Date.now() - 7200000, importance: 9 },
+            { id: 3, content: "Deployment successful to production", timestamp: Date.now() - 1800000, importance: 6 },
+            { id: 4, content: "User requested concise responses", timestamp: Date.now() - 5400000, importance: 8 },
+            { id: 5, content: "Database connection timeout occurred", timestamp: Date.now() - 900000, importance: 9 },
+            { id: 6, content: "API rate limit exceeded", timestamp: Date.now() - 2700000, importance: 7 },
+            { id: 7, content: "User prefers dark mode in outputs", timestamp: Date.now() - 4500000, importance: 5 },
+            { id: 8, content: "Server failure during peak hours", timestamp: Date.now() - 1200000, importance: 10 }
+        ];
+
+        const sampleSemantic = [
+            { content: "Project Alpha uses Python 3.11", relation: "written_in" },
+            { content: "John manages Team Backend", relation: "manages" },
+            { content: "PostgreSQL is primary database", relation: "uses" },
+            { content: "AWS us-east-1 is production region", relation: "deployed_to" }
+        ];
+
+        const sampleProcedural = [
+            { content: "SELECT * FROM users WHERE id = ?", type: "SQL" },
+            { content: "git commit -m '' && git push origin main", type: "CLI" },
+            { content: "POST /api/v2/auth/token", type: "API" }
+        ];
+
+        // Initialize memory state
+        memoryState.episodic = [...sampleEpisodic];
+        memoryState.semantic = [...sampleSemantic];
+        memoryState.procedural = [...sampleProcedural];
+        memoryState.shortTerm = ["Current query context", "Last 5 messages"];
+
+        // ============================================
+        // VECTOR SPACE VISUALIZATION
+        // ============================================
+        const canvas = document.getElementById('vectorCanvas');
+        const ctx = canvas.getContext('2d');
+        let vectorPoints = [];
+        let animationId;
+
+        function initVectorCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // Generate initial vector points
+            vectorPoints = [];
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Episodic cluster (bottom-left)
+            for (let i = 0; i < 15; i++) {
+                vectorPoints.push({
+                    x: cx - 80 + (Math.random() - 0.5) * 100,
+                    y: cy + 40 + (Math.random() - 0.5) * 80,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    type: 'episodic',
+                    radius: 4 + Math.random() * 4,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Semantic cluster (top-right)
+            for (let i = 0; i < 12; i++) {
+                vectorPoints.push({
+                    x: cx + 60 + (Math.random() - 0.5) * 100,
+                    y: cy - 50 + (Math.random() - 0.5) * 80,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    type: 'semantic',
+                    radius: 4 + Math.random() * 4,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Procedural cluster (center-right)
+            for (let i = 0; i < 8; i++) {
+                vectorPoints.push({
+                    x: cx + 100 + (Math.random() - 0.5) * 60,
+                    y: cy + 20 + (Math.random() - 0.5) * 60,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    type: 'procedural',
+                    radius: 4 + Math.random() * 4,
+                    pulse: Math.random() * Math.PI * 2
+                });
+            }
+
+            memoryState.vectors = vectorPoints;
+            updateStats();
+            animateVectors();
+        }
+
+        function animateVectors() {
+            ctx.fillStyle = 'rgba(10, 12, 16, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const colors = {
+                episodic: '#ff6b9d',
+                semantic: '#7b68ee',
+                procedural: '#ffa726'
+            };
+
+            // Draw connections between nearby points
+            ctx.strokeStyle = 'rgba(0, 255, 200, 0.08)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < vectorPoints.length; i++) {
+                for (let j = i + 1; j < vectorPoints.length; j++) {
+                    const dx = vectorPoints[i].x - vectorPoints[j].x;
+                    const dy = vectorPoints[i].y - vectorPoints[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 80) {
+                        ctx.beginPath();
+                        ctx.moveTo(vectorPoints[i].x, vectorPoints[j].y);
+                        ctx.lineTo(vectorPoints[j].x, vectorPoints[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw and update points
+            vectorPoints.forEach(p => {
+                p.pulse += 0.05;
+                const pulseScale = 1 + Math.sin(p.pulse) * 0.2;
+
+                // Update position with gentle drift
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Boundary bounce
+                if (p.x < 20 || p.x > canvas.width - 20) p.vx *= -1;
+                if (p.y < 20 || p.y > canvas.height - 20) p.vy *= -1;
+
+                // Draw glow
+                const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 3);
+                gradient.addColorStop(0, colors[p.type] + '40');
+                gradient.addColorStop(1, 'transparent');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Draw point
+                ctx.fillStyle = colors[p.type];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * pulseScale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            animationId = requestAnimationFrame(animateVectors);
+        }
+
+        // ============================================
+        // RETRIEVAL ALGORITHM
+        // ============================================
+        function calculateCosineSimilarity(query, content) {
+            // Simplified semantic similarity simulation
+            const queryLower = query.toLowerCase();
+            const contentLower = content.toLowerCase();
+
+            const queryWords = queryLower.split(/\s+/);
+            const contentWords = contentLower.split(/\s+/);
+
+            let matches = 0;
+            queryWords.forEach(qw => {
+                contentWords.forEach(cw => {
+                    if (cw.includes(qw) || qw.includes(cw)) matches++;
+                });
+            });
+
+            // Semantic associations
+            const semanticPairs = {
+                'server': ['http', 'api', 'failure', 'error', '500', 'timeout', 'connection'],
+                'error': ['failure', '500', 'timeout', 'exception', 'bug'],
+                'database': ['sql', 'postgresql', 'connection', 'query', 'timeout'],
+                'user': ['preference', 'request', 'corrected', 'prefers'],
+                'log': ['error', 'server', 'debug', 'output']
+            };
+
+            queryWords.forEach(qw => {
+                if (semanticPairs[qw]) {
+                    semanticPairs[qw].forEach(related => {
+                        if (contentLower.includes(related)) matches += 0.5;
+                    });
+                }
+            });
+
+            return Math.min(1, matches / Math.max(queryWords.length, 1) * 0.3);
+        }
+
+        function calculateRecency(timestamp) {
+            const now = Date.now();
+            const ageMs = now - timestamp;
+            const decayRate = 0.0000001;
+            return Math.exp(-decayRate * ageMs);
+        }
+
+        function executeRetrieval() {
+            const query = document.getElementById('queryInput').value;
+            if (!query.trim()) return;
+
+            memoryState.queryCount++;
+            updateStats();
+
+            const btn = document.getElementById('queryBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span>';
+
+            document.getElementById('rerank-status').textContent = 'PROCESSING';
+            document.getElementById('async-status').textContent = 'WRITING';
+
+            // Calculate scores for all memories
+            const scoredMemories = memoryState.episodic.map(mem => {
+                const relevance = calculateCosineSimilarity(query, mem.content);
+                const recency = calculateRecency(mem.timestamp);
+                const importance = mem.importance / 10;
+
+                // Weighted sum
+                const totalScore = (relevance * 0.5) + (recency * 0.3) + (importance * 0.2);
+
+                return {
+                    ...mem,
+                    relevance,
+                    recency,
+                    importance,
+                    totalScore
+                };
+            });
+
+            // Sort by total score (descending)
+            scoredMemories.sort((a, b) => b.totalScore - a.totalScore);
+
+            // Animate scoring bars
+            let step = 0;
+            const animateScores = () => {
+                if (step < 3) {
+                    const topMem = scoredMemories[0];
+                    if (step === 0) {
+                        animateBar('relevance', topMem.relevance);
+                    } else if (step === 1) {
+                        animateBar('recency', topMem.recency);
+                    } else {
+                        animateBar('importance', topMem.importance);
+                    }
+                    step++;
+                    setTimeout(animateScores, 300);
+                } else {
+                    displayRetrievedMemories(scoredMemories.slice(0, 5));
+                    btn.disabled = false;
+                    btn.textContent = 'Retrieve';
+                    document.getElementById('rerank-status').textContent = 'READY';
+                    document.getElementById('async-status').textContent = 'IDLE';
+
+                    // Add to raw logs for reflection
+                    addRawLog(`Queried: "${query}"`);
+                    addRawLog(`Retrieved ${scoredMemories.slice(0, 5).length} memories`);
+                }
+            };
+
+            setTimeout(animateScores, 200);
+        }
+
+        function animateBar(type, value) {
+            const bar = document.getElementById(`bar-${type}`);
+            const val = document.getElementById(`val-${type}`);
+            bar.style.width = (value * 100) + '%';
+            val.textContent = value.toFixed(2);
+        }
+
+        function displayRetrievedMemories(memories) {
+            const container = document.getElementById('retrievedMemories');
+            container.innerHTML = '';
+
+            memories.forEach((mem, i) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = 'retrieved-memory';
+                    div.innerHTML = `
+                        <div class="retrieved-memory-score">
+                            <span>Score: ${mem.totalScore.toFixed(3)}</span>
+                            <span>R:${mem.relevance.toFixed(2)} | T:${mem.recency.toFixed(2)} | I:${(mem.importance).toFixed(1)}</span>
+                        </div>
+                        <div class="retrieved-memory-content">${mem.content}</div>
+                    `;
+                    container.appendChild(div);
+
+                    // Highlight corresponding vector
+                    flashVector(i % vectorPoints.length);
+                }, i * 150);
+            });
+        }
+
+        function flashVector(index) {
+            if (vectorPoints[index]) {
+                const originalRadius = vectorPoints[index].radius;
+                vectorPoints[index].radius = originalRadius * 2;
+                setTimeout(() => {
+                    vectorPoints[index].radius = originalRadius;
+                }, 500);
+            }
+        }
+
+        // ============================================
+        // REFLECTION & SYNTHESIS
+        // ============================================
+        function addRawLog(message) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+
+            memoryState.rawLogs.push({
+                time: timeStr,
+                message,
+                type: 'raw'
+            });
+
+            updateReflectionLog();
+        }
+
+        function updateReflectionLog() {
+            const container = document.getElementById('reflectionLog');
+            container.innerHTML = '';
+
+            memoryState.rawLogs.slice(-15).forEach(log => {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                div.innerHTML = `
+                    <span class="log-time">${log.time}</span>
+                    <span class="log-type ${log.type}">${log.type.toUpperCase()}</span>
+                    <span class="log-message">${log.message}</span>
+                `;
+                container.appendChild(div);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function triggerReflection() {
+            if (memoryState.rawLogs.length < 3) {
+                addRawLog('Insufficient data for reflection. Need more interactions.');
+                return;
+            }
+
+            const systemLog = {
+                time: new Date().toLocaleTimeString('en-US', { hour12: false }),
+                message: 'Initiating reflection loop...',
+                type: 'system'
+            };
+            memoryState.rawLogs.push(systemLog);
+            updateReflectionLog();
+
+            // Simulate LLM analysis
+            setTimeout(() => {
+                const insights = [
+                    "User prefers concise, JSON-formatted responses for API outputs",
+                    "Server errors correlate with peak traffic hours - consider scaling",
+                    "User interaction pattern suggests preference for dark mode theming",
+                    "Database timeouts often precede HTTP 500 errors - check connection pooling"
+                ];
+
+                const selectedInsight = insights[memoryState.insights.length % insights.length];
+
+                memoryState.insights.push({
+                    content: selectedInsight,
+                    importance: 9,
+                    timestamp: Date.now(),
+                    compressedFrom: memoryState.rawLogs.length
+                });
+
+                // Add insight log
+                memoryState.rawLogs.push({
+                    time: new Date().toLocaleTimeString('en-US', { hour12: false }),
+                    message: 'Insight synthesized from ' + memoryState.rawLogs.length + ' raw logs',
+                    type: 'insight'
+                });
+                updateReflectionLog();
+
+                // Display insight card
+                const insightCard = document.getElementById('insightCard');
+                const insightContent = document.getElementById('insightContent');
+                const insightMeta = document.getElementById('insightMeta');
+
+                insightCard.style.display = 'block';
+                insightContent.textContent = selectedInsight;
+                insightMeta.textContent = `Importance: 9/10 | Compressed from ${memoryState.rawLogs.length} logs | Added to semantic memory`;
+
+                // Add to semantic memory
+                memoryState.semantic.push({
+                    content: selectedInsight,
+                    relation: 'insight'
+                });
+
+                updateStats();
+                updateMemoryBlocks();
+
+                // Add new vector point for the insight
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                vectorPoints.push({
+                    x: cx + 60 + (Math.random() - 0.5) * 100,
+                    y: cy - 50 + (Math.random() - 0.5) * 80,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    type: 'semantic',
+                    radius: 8,
+                    pulse: 0
+                });
+
+            }, 1500);
+        }
+
+        // ============================================
+        // MEMORY BLOCK UPDATES
+        // ============================================
+        function updateMemoryBlocks() {
+            // Short-term
+            const stContainer = document.getElementById('short-term-items');
+            stContainer.innerHTML = memoryState.shortTerm.map(item =>
+                `<div class="memory-item"><span>${item}</span></div>`
+            ).join('');
+
+            // Episodic
+            const epContainer = document.getElementById('episodic-items');
+            epContainer.innerHTML = memoryState.episodic.slice(-3).map(item => {
+                const age = Math.round((Date.now() - item.timestamp) / 60000);
+                return `<div class="memory-item"><span>${item.content.substring(0, 25)}...</span><span>${age}m ago</span></div>`;
+            }).join('');
+
+            // Semantic
+            const semContainer = document.getElementById('semantic-items');
+            semContainer.innerHTML = memoryState.semantic.slice(-3).map(item =>
+                `<div class="memory-item"><span>${item.content.substring(0, 30)}...</span></div>`
+            ).join('');
+
+            // Procedural
+            const procContainer = document.getElementById('procedural-items');
+            procContainer.innerHTML = memoryState.procedural.map(item =>
+                `<div class="memory-item"><span>[${item.type}]</span><span>${item.content.substring(0, 20)}...</span></div>`
+            ).join('');
+        }
+
+        // ============================================
+        // STATS & INITIALIZATION
+        // ============================================
+        function updateStats() {
+            document.getElementById('stat-vectors').textContent = memoryState.vectors.length;
+            document.getElementById('stat-memories').textContent =
+                memoryState.episodic.length + memoryState.semantic.length + memoryState.procedural.length;
+            document.getElementById('stat-insights').textContent = memoryState.insights.length;
+            document.getElementById('stat-queries').textContent = memoryState.queryCount;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            initVectorCanvas();
+            updateMemoryBlocks();
+
+            // Add initial logs
+            addRawLog('System initialized');
+            addRawLog('Vector DB connected: Pinecone (1536-dim)');
+            addRawLog('Memory modules loaded');
+        });
+
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(animationId);
+            initVectorCanvas();
+        });
+
+        // Enter key triggers retrieval
+        document.getElementById('queryInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') executeRetrieval();
+        });
+
+        // Memory block click interactions
+        document.querySelectorAll('.memory-block').forEach(block => {
+            block.addEventListener('click', () => {
+                document.querySelectorAll('.memory-block').forEach(b => b.classList.remove('active'));
+                block.classList.add('active');
+
+                const type = block.classList[1];
+                addRawLog(`Inspected ${type} memory module`);
+            });
+        });
+    </script>
+</body>
+</html>

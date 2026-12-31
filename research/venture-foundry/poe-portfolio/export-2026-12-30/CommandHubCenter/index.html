@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>PlatFormula.ONE | Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#0a0a0f;--bg-card:#111118;--bg-card-hover:#16161f;
+  --border:#1e1e2e;--border-glow:#10b98120;
+  --text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#475569;
+  --emerald:#10b981;--cyan:#06b6d4;--amber:#f59e0b;--rose:#f43f5e;
+  --purple:#a855f7;--blue:#3b82f6;--pink:#ec4899;
+  --emerald-dim:#10b98130;--cyan-dim:#06b6d430;--amber-dim:#f59e0b30;
+  --rose-dim:#f43f5e30;--purple-dim:#a855f730;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;background:var(--bg-primary);
+  color:var(--text-primary);min-height:100vh;overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg-primary)}
+::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+
+/* Header */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg,#0a0a0fcc 0%,#0a0a0f 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:12px 16px;
+}
+.header-inner{
+  max-width:1400px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--emerald),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#000;
+}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:-0.5px}
+.logo-text span{
+  background:linear-gradient(90deg,var(--emerald),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo-sub{font-size:10px;color:var(--text-muted);font-weight:500;letter-spacing:1px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:12px}
+.live-badge{
+  display:flex;align-items:center;gap:6px;
+  background:#10b98118;border:1px solid #10b98140;
+  border-radius:20px;padding:4px 12px;font-size:11px;color:var(--emerald);font-weight:600;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+.clock{font-size:12px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px var(--emerald-dim)}50%{box-shadow:0 0 20px var(--emerald-dim),0 0 40px #10b98110}}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes waveform{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes progressPulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* Stats Bar */
+.stats-bar{
+  max-width:1400px;margin:16px auto 0;padding:0 16px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;
+}
+.stat-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
+  padding:14px;text-align:center;animation:slideUp .5s ease both;
+  transition:border-color .3s,transform .2s;
+}
+.stat-card:active{transform:scale(.97)}
+.stat-value{font-size:26px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;font-weight:600}
+.stat-card.emerald .stat-value{color:var(--emerald)}
+.stat-card.emerald{border-color:var(--emerald-dim)}
+.stat-card.cyan .stat-value{color:var(--cyan)}
+.stat-card.cyan{border-color:var(--cyan-dim)}
+.stat-card.amber .stat-value{color:var(--amber)}
+.stat-card.amber{border-color:var(--amber-dim)}
+.stat-card.purple .stat-value{color:var(--purple)}
+.stat-card.purple{border-color:var(--purple-dim)}
+.stat-card.rose .stat-value{color:var(--rose)}
+.stat-card.rose{border-color:var(--rose-dim)}
+
+/* Tabs */
+.tabs{
+  max-width:1400px;margin:20px auto 0;padding:0 16px;
+  display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex-shrink:0;padding:10px 16px;border-radius:10px;border:none;
+  background:transparent;color:var(--text-muted);font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;
+  white-space:nowrap;
+}
+.tab:hover,.tab:active{background:var(--bg-card);color:var(--text-secondary)}
+.tab.active{background:var(--emerald);color:#000}
+
+/* Main Content */
+.main{max-width:1400px;margin:16px auto;padding:0 16px 80px}
+.tab-content{display:none;animation:slideUp .4s ease}
+.tab-content.active{display:block}
+
+/* Panel */
+.panel{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:18px;margin-bottom:14px;
+}
+.panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;flex-wrap:wrap;gap:8px;
+}
+.panel-title{
+  font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  display:flex;align-items:center;gap:8px;
+}
+.panel-title .icon{
+  width:28px;height:28px;border-radius:8px;display:flex;
+  align-items:center;justify-content:center;font-size:14px;
+}
+.panel-badge{
+  font-size:10px;padding:3px 10px;border-radius:12px;font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+}
+
+/* Grid layouts */
+.grid-2{display:grid;grid-template-columns:1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:768px){.grid-2{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+
+/* Agent Swarm */
+.swarm-group{margin-bottom:16px}
+.swarm-label{
+  font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.swarm-dots{display:flex;flex-wrap:wrap;gap:6px}
+.agent-dot{
+  width:12px;height:12px;border-radius:50%;position:relative;cursor:pointer;
+  transition:transform .2s;
+}
+.agent-dot:active{transform:scale(1.5)}
+.agent-dot.active{animation:pulse 2s infinite}
+.agent-dot-tooltip{
+  display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:#1a1a2e;border:1px solid var(--border);border-radius:8px;
+  padding:6px 10px;font-size:10px;white-space:nowrap;z-index:10;
+  font-family:'JetBrains Mono',monospace;
+}
+.agent-dot:hover .agent-dot-tooltip,.agent-dot:focus .agent-dot-tooltip{display:block}
+
+/* Model Cards */
+.model-card{
+  background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;
+  padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s;
+}
+.model-card.online{border-color:#10b98140}
+.model-card.degraded{border-color:#f59e0b40}
+.model-card.offline{border-color:#f43f5e40}
+.model-name{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.model-meta{display:flex;justify-content:space-between;align-items:center}
+.model-status{font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px}
+.model-status .dot{width:6px;height:6px;border-radius:50%}
+.model-latency-bar{height:4px;border-radius:2px;background:#1e1e2e;overflow:hidden}
+.model-latency-fill{height:100%;border-radius:2px;transition:width .8s ease}
+
+/* Integrations */
+.int-card{
+  background:var(--bg-primary);border:1px solid var(--border);border-radius:12px;
+  padding:14px;transition:border-color .3s,transform .2s;
+}
+.int-card:active{transform:scale(.98)}
+.int-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.int-icon{
+  width:36px;height:36px;border-radius:10px;display:flex;
+  align-items:center;justify-content:center;font-size:16px;
+}
+.int-name{font-size:13px;font-weight:700}
+.int-status{font-size:10px;font-weight:600}
+.int-features{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.int-feature{
+  font-size:9px;padding:3px 8px;border-radius:6px;
+  background:#ffffff08;color:var(--text-muted);font-family:'JetBrains Mono',monospace;
+}
+
+/* Pipelines */
+.pipeline{
+  background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;
+  padding:12px;margin-bottom:8px;
+}
+.pipeline-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pipeline-name{font-size:12px;font-weight:600}
+.pipeline-status{font-size:10px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.pipeline-bar{height:6px;border-radius:3px;background:#1e1e2e;overflow:hidden}
+.pipeline-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.pipeline-stages{display:flex;gap:3px;margin-top:6px}
+.pipeline-stage{
+  flex:1;height:3px;border-radius:2px;background:#1e1e2e;transition:background .5s;
+}
+
+/* Debate Radar */
+.radar-container{display:flex;flex-direction:column;align-items:center;gap:16px}
+.radar-canvas{max-width:100%;height:auto}
+.debate-agents{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.debate-agent{
+  font-size:10px;padding:5px 12px;border-radius:8px;font-weight:600;
+  border:1px solid var(--border);background:var(--bg-primary);
+  display:flex;align-items:center;gap:6px;
+}
+.debate-agent .dot{width:8px;height:8px;border-radius:50%}
+.debate-weights{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-width:400px;
+}
+.weight-item{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;padding:8px 12px;background:var(--bg-primary);
+  border-radius:8px;border:1px solid var(--border);
+}
+.weight-label{color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.weight-value{font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--cyan)}
+.recommendation{
+  width:100%;background:linear-gradient(135deg,#10b98115,#06b6d415);
+  border:1px solid #10b98130;border-radius:12px;padding:16px;text-align:center;
+}
+.rec-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.rec-value{font-size:18px;font-weight:800;color:var(--emerald)}
+.rec-confidence{font-size:12px;color:var(--cyan);margin-top:4px;font-family:'JetBrains Mono',monospace}
+
+/* Voice Console */
+.voice-panel{
+  background:linear-gradient(135deg,var(--bg-card),#111122);
+  border:1px solid var(--border);border-radius:14px;padding:20px;
+}
+.voice-btn{
+  width:72px;height:72px;border-radius:50%;border:3px solid var(--border);
+  background:var(--bg-primary);color:var(--text-muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  transition:all .3s;margin:0 auto 16px;
+}
+.voice-btn.active{
+  border-color:var(--emerald);color:var(--emerald);
+  box-shadow:0 0 30px var(--emerald-dim);animation:glow 2s infinite;
+}
+.voice-btn:active{transform:scale(.9)}
+.waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:50px;margin:16px 0}
+.wave-bar{
+  width:4px;border-radius:2px;background:var(--emerald);
+  transition:transform .15s ease;transform-origin:center;
+}
+.voice-pipeline{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.voice-stage{
+  font-size:10px;padding:5px 10px;border-radius:8px;font-weight:600;
+  border:1px solid var(--border);color:var(--text-muted);
+  font-family:'JetBrains Mono',monospace;transition:all .3s;
+}
+.voice-stage.active{border-color:var(--emerald);color:var(--emerald);background:#10b98115}
+.voice-stage.done{border-color:var(--cyan);color:var(--cyan);background:#06b6d415}
+
+/* Beast Builder */
+.beast-panel{border:1px solid var(--purple-dim)}
+.beast-actions{display:flex;flex-direction:column;gap:6px}
+.beast-action{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:8px;background:var(--bg-primary);border:1px solid var(--border);
+  font-size:12px;font-family:'JetBrains Mono',monospace;transition:all .4s;
+}
+.beast-action .check{
+  width:20px;height:20px;border-radius:6px;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;transition:all .3s;flex-shrink:0;
+}
+.beast-action.done{border-color:#10b98140}
+.beast-action.done .check{border-color:var(--emerald);background:var(--emerald);color:#000}
+.beast-action.running{border-color:#a855f740}
+.beast-action.running .check{
+  border-color:var(--purple);animation:spin 1s linear infinite;
+}
+.beast-btn{
+  margin-top:12px;width:100%;padding:12px;border-radius:10px;border:2px solid var(--purple);
+  background:transparent;color:var(--purple);font-size:13px;font-weight:700;
+  cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .3s;
+}
+.beast-btn:active{background:var(--purple);color:#000;transform:scale(.98)}
+.beast-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Telemetry Chart */
+.chart-container{position:relative;width:100%;padding-bottom:35%;min-height:180px}
+.chart-canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* Workflow */
+.workflow{
+  display:flex;overflow-x:auto;gap:4px;padding:8px 0;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.workflow::-webkit-scrollbar{display:none}
+.wf-step{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 14px;border-radius:10px;background:var(--bg-primary);
+  border:1px solid var(--border);min-width:90px;transition:all .4s;
+}
+.wf-step.active{border-color:var(--emerald);background:#10b98110}
+.wf-step.done{border-color:#10b98140}
+.wf-icon{font-size:18px}
+.wf-label{font-size:9px;font-weight:600;color:var(--text-muted);text-align:center;text-transform:uppercase;letter-spacing:.5px}
+.wf-arrow{flex-shrink:0;color:var(--text-muted);font-size:16px;display:flex;align-items:center}
+
+/* API Footer */
+.api-footer{
+  margin-top:20px;padding:14px;background:var(--bg-card);border:1px solid var(--border);
+  border-radius:12px;
+}
+.api-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:700}
+.api-routes{display:flex;flex-wrap:wrap;gap:4px}
+.api-route{
+  font-size:9px;padding:3px 8px;border-radius:6px;
+  background:#10b98110;color:var(--emerald);
+  font-family:'JetBrains Mono',monospace;border:1px solid #10b98120;
+}
+
+/* Command Input */
+.cmd-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:linear-gradient(0deg,#0a0a0f 0%,#0a0a0fdd 80%,#0a0a0f00 100%);
+  padding:12px 16px 16px;
+}
+.cmd-input-wrap{
+  max-width:1400px;margin:0 auto;display:flex;gap:8px;
+}
+.cmd-input{
+  flex:1;padding:12px 16px;border-radius:12px;border:1px solid var(--border);
+  background:var(--bg-card);color:var(--text-primary);font-size:13px;
+  font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .3s;
+}
+.cmd-input:focus{border-color:var(--emerald)}
+.cmd-input::placeholder{color:var(--text-muted)}
+.cmd-send{
+  width:48px;height:48px;border-radius:12px;border:1px solid var(--emerald);
+  background:var(--emerald);color:#000;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .2s;
+}
+.cmd-send:active{transform:scale(.9)}
+
+/* Animations */
+.fade-in{animation:slideUp .5s ease both}
+.delay-1{animation-delay:.1s}
+.delay-2{animation-delay:.2s}
+.delay-3{animation-delay:.3s}
+.delay-4{animation-delay:.4s}
+
+/* Toast */
+.toast{
+  position:fixed;top:20px;right:20px;z-index:200;
+  background:var(--bg-card);border:1px solid var(--emerald);border-radius:12px;
+  padding:12px 20px;font-size:12px;font-weight:600;color:var(--emerald);
+  transform:translateX(120%);transition:transform .4s ease;
+  box-shadow:0 10px 40px #00000060;
+}
+.toast.show{transform:translateX(0)}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">P1</div>
+      <div>
+        <div class="logo-text"><span>PlatFormula</span>.ONE</div>
+        <div class="logo-sub">Command Center v1.0.0</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+      <div class="clock mono" id="clock">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<!-- Stats Bar -->
+<div class="stats-bar" id="stats-bar"></div>
+
+<!-- Tabs -->
+<div class="tabs" id="tabs">
+  <button class="tab active" data-tab="overview">Dashboard</button>
+  <button class="tab" data-tab="swarm">Swarm &amp; Models</button>
+  <button class="tab" data-tab="debate">Debate Engine</button>
+  <button class="tab" data-tab="pipelines">Pipelines</button>
+  <button class="tab" data-tab="console">Voice &amp; Build</button>
+</div>
+
+<!-- Main Content -->
+<main class="main" id="main"></main>
+
+<!-- Command Bar -->
+<div class="cmd-bar">
+  <div class="cmd-input-wrap">
+    <input class="cmd-input" id="cmdInput" placeholder="/tmax beast build &mdash; type a command..." autocomplete="off">
+    <button class="cmd-send" id="cmdSend">▶</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+const S = {
+  tick: 0,
+  tab: 'overview',
+  voiceActive: false,
+  voiceStage: -1,
+  debatePhase: 'idle', // idle | running | complete
+  beastStep: -1,
+  beastRunning: false,
+  telemetry: [],
+  models: [
+    {name:'GPT-5.3',status:'online',latency:42,color:'#10b981'},
+    {name:'Claude-Sonnet',status:'online',latency:38,color:'#06b6d4'},
+    {name:'Gemini-2.5-Pro',status:'online',latency:55,color:'#3b82f6'},
+    {name:'DeepSeek-Coder',status:'degraded',latency:120,color:'#f59e0b'},
+    {name:'Qwen-Coder',status:'online',latency:65,color:'#a855f7'},
+    {name:'LLaMA4-Maverick',status:'offline',latency:0,color:'#f43f5e'},
+    {name:'LLaMA4-Scout',status:'online',latency:78,color:'#ec4899'}
+  ],
+  swarms: [
+    {name:'Research Swarm',agents:['Scout-1','Scout-2','Scout-3','Analyst-1','Analyst-2'],color:'#10b981'},
+    {name:'Engineering Swarm',agents:['Builder-1','Builder-2','Builder-3','Tester-1'],color:'#06b6d4'},
+    {name:'Sales Intelligence',agents:['Enricher-1','Enricher-2','Scorer-1','Outreach-1','Outreach-2'],color:'#a855f7'},
+    {name:'Operations',agents:['Monitor-1','Monitor-2','Deployer-1','Logger-1'],color:'#f59e0b'}
+  ],
+  pipelines: [
+    {name:'Lead Enrichment',status:'running',progress:72,stages:5,current:3,color:'#10b981'},
+    {name:'Email Sequencing',status:'running',progress:45,stages:4,current:2,color:'#06b6d4'},
+    {name:'CRM Sync',status:'complete',progress:100,stages:3,current:3,color:'#3b82f6'},
+    {name:'Profile Scoring',status:'running',progress:88,stages:4,current:3,color:'#a855f7'},
+    {name:'Daily Briefing',status:'queued',progress:0,stages:5,current:0,color:'#f59e0b'},
+    {name:'Pipeline Alerts',status:'running',progress:60,stages:3,current:2,color:'#ec4899'},
+    {name:'Slack Dispatch',status:'complete',progress:100,stages:3,current:3,color:'#10b981'}
+  ],
+  integrations: [
+    {name:'Chrome Extension',icon:'🧩',status:'active',color:'#10b981',features:['LinkedIn Enrichment','Profile Scoring','Auto-Save','Context Capture']},
+    {name:'Email Engine',icon:'📧',status:'active',color:'#06b6d4',features:['Gmail OAuth','SendGrid','Tracking','Webhooks']},
+    {name:'Slack Agent',icon:'💬',status:'active',color:'#a855f7',features:['Slash Commands','DM Agent','Daily Briefings','Pipeline Alerts']},
+    {name:'CRM Sync',icon:'🗂️',status:'partial',color:'#f59e0b',features:['Salesforce','HubSpot','Lead Creation','Activity Logging']}
+  ],
+  debateAgents: [
+    {name:'Architect',color:'#10b981',scores:{speed:.8,cost:.6,complexity:.9,scale:.85}},
+    {name:'Engineering',color:'#06b6d4',scores:{speed:.7,cost:.5,complexity:.95,scale:.7}},
+    {name:'Market',color:'#f59e0b',scores:{speed:.9,cost:.7,complexity:.4,scale:.6}},
+    {name:'Cost',color:'#f43f5e',scores:{speed:.5,cost:.95,complexity:.6,scale:.5}},
+    {name:'Scaling',color:'#a855f7',scores:{speed:.6,cost:.4,complexity:.7,scale:.95}}
+  ],
+  beastActions: [
+    'generate_repository','create_backend','configure_database',
+    'deploy_frontend','configure_auth','configure_billing'
+  ],
+  voiceStages: [
+    'Speech Capture','Intent Extract','Debate Protocol','Stack Select','Beast Build','Navam Execute'
+  ],
+  workflowStages: [
+    {icon:'🎤',label:'Voice Capture'},
+    {icon:'🧠',label:'Intent Parse'},
+    {icon:'⚔️',label:'Debate Engine'},
+    {icon:'📦',label:'Stack Select'},
+    {icon:'🏗️',label:'Beast Build'},
+    {icon:'🚀',label:'Navam Execute'}
+  ]
+};
+
+// Generate initial telemetry
+for(let i=0;i<30;i++){
+  S.telemetry.push({
+    agents:14+Math.floor(Math.sin(i*.3)*4),
+    latency:40+Math.floor(Math.sin(i*.5)*20),
+    load:50+Math.floor(Math.sin(i*.2)*30)
+  });
+}
+
+// ==================== UTILS ====================
+function $(id){return document.getElementById(id)}
+function h(tag,cls='',inner='',attrs={}){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(inner)el.innerHTML=inner;
+  Object.entries(attrs).forEach(([k,v])=>{
+    if(k.startsWith('on'))el[k]=v;
+    else if(k==='style'&&typeof v==='object')Object.assign(el.style,v);
+    else el.setAttribute(k,v);
+  });
+  return el;
+}
+function statusColor(s){return s==='online'||s==='active'||s==='complete'?'var(--emerald)':s==='degraded'||s==='partial'||s==='queued'?'var(--amber)':'var(--rose)'}
+function showToast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ==================== CLOCK ====================
+function updateClock(){
+  const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString('en-US',{hour12:false});
+}
+setInterval(updateClock,1000);updateClock();
+
+// ==================== STATS ====================
+function renderStats(){
+  const onlineModels=S.models.filter(m=>m.status==='online').length;
+  const activeInts=S.integrations.filter(i=>i.status==='active').length;
+  const runningPipelines=S.pipelines.filter(p=>p.status==='running').length;
+  const totalAgents=S.swarms.reduce((a,s)=>a+s.agents.length,0);
+  const stats=[
+    {label:'Agents',value:totalAgents,cls:'emerald'},
+    {label:'Swarms Active',value:S.swarms.length,cls:'cyan'},
+    {label:'Models Online',value:onlineModels+'/'+S.models.length,cls:'purple'},
+    {label:'Pipelines',value:runningPipelines+' running',cls:'amber'},
+    {label:'Integrations',value:activeInts+'/'+S.integrations.length,cls:'rose'}
+  ];
+  const bar=$('stats-bar');bar.innerHTML='';
+  stats.forEach((s,i)=>{
+    const card=h('div',`stat-card ${s.cls} fade-in delay-${i}`);
+    card.innerHTML=`<div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div>`;
+    bar.appendChild(card);
+  });
+}
+
+// ==================== TABS ====================
+$('tabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('tab'))return;
+  S.tab=e.target.dataset.tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===S.tab));
+  renderMain();
+});
+
+// ==================== RENDER MAIN ====================
+function renderMain(){
+  const m=$('main');m.innerHTML='';
+  const content=h('div',`tab-content active`);
+  switch(S.tab){
+    case 'overview':renderOverview(content);break;
+    case 'swarm':renderSwarm(content);break;
+    case 'debate':renderDebate(content);break;
+    case 'pipelines':renderPipelines(content);break;
+    case 'console':renderConsole(content);break;
+  }
+  m.appendChild(content);
+  if(S.tab==='debate')drawRadar();
+  if(S.tab==='overview')drawTelemetryChart();
+}
+
+// ==================== OVERVIEW ====================
+function renderOverview(parent){
+  // Telemetry Chart
+  const p1=h('div','panel fade-in');
+  p1.innerHTML=`
+    <div class="panel-header">
+      <div class="panel-title"><div class="icon" style="background:#10b98120;color:var(--emerald)">📊</div> System Telemetry</div>
+      <span class="panel-badge" style="background:#10b98120;color:var(--emerald)">LIVE</span>
+    </div>
+    <div class="chart-container"><canvas class="chart-canvas" id="telChart"></canvas></div>
+  `;
+  parent.appendChild(p1);
+
+  // Workflow
+  const p2=h('div','panel fade-in delay-1');
+  p2.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#06b6d420;color:var(--cyan)">🔄</div> Founder Voice Workflow</div></div>`;
+  const wf=h('div','workflow');
+  S.workflowStages.forEach((st,i)=>{
+    if(i>0){const arr=h('div','wf-arrow','→');wf.appendChild(arr);}
+    const step=h('div',`wf-step ${i<=S.voiceStage?'done':''} ${i===S.voiceStage+1?'active':''}`);
+    step.innerHTML=`<div class="wf-icon">${st.icon}</div><div class="wf-label">${st.label}</div>`;
+    wf.appendChild(step);
+  });
+  p2.appendChild(wf);
+  parent.appendChild(p2);
+
+  // Quick Integration Status
+  const p3=h('div','panel fade-in delay-2');
+  p3.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#a855f720;color:var(--purple)">🔗</div> Integration Status</div></div>`;
+  const ig=h('div','grid-3');
+  S.integrations.forEach(int=>{
+    const card=h('div','int-card');
+    card.innerHTML=`
+      <div class="int-header">
+        <div class="int-icon" style="background:${int.color}20;font-size:20px">${int.icon}</div>
+        <div><div class="int-name">${int.name}</div>
+        <div class="int-status" style="color:${statusColor(int.status)}">${int.status.toUpperCase()}</div></div>
+      </div>
+    `;
+    ig.appendChild(card);
+  });
+  p3.appendChild(ig);
+  parent.appendChild(p3);
+
+  // API Routes
+  const apis=['/api/pf1/swarm/run','/api/pf1/model/route','/api/pf1/telemetry','/api/navam/workflow/execute','/api/system/status','/api/tmax/swarms','/api/email/send','/api/email/tracking'];
+  const p4=h('div','api-footer fade-in delay-3');
+  p4.innerHTML=`<div class="api-label">Monitored API Endpoints</div><div class="api-routes">${apis.map(a=>`<span class="api-route">${a}</span>`).join('')}</div>`;
+  parent.appendChild(p4);
+}
+
+// ==================== SWARM & MODELS ====================
+function renderSwarm(parent){
+  // Agent Swarm
+  const p1=h('div','panel fade-in');
+  p1.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#10b98120;color:var(--emerald)">🐝</div> Agent Swarm Monitor</div><span class="panel-badge" style="background:#10b98120;color:var(--emerald)">${S.swarms.reduce((a,s)=>a+s.agents.length,0)} AGENTS</span></div>`;
+  S.swarms.forEach(sw=>{
+    const g=h('div','swarm-group');
+    g.innerHTML=`<div class="swarm-label"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${sw.color}"></span> ${sw.name}</div>`;
+    const dots=h('div','swarm-dots');
+    sw.agents.forEach(agent=>{
+      const isActive=Math.random()>.2;
+      const dot=h('div',`agent-dot ${isActive?'active':''}`,`<div class="agent-dot-tooltip">${agent} — ${isActive?'Active':'Idle'}</div>`,{
+        style:{background:isActive?sw.color:'#333'},tabindex:'0'
+      });
+      dots.appendChild(dot);
+    });
+    g.appendChild(dots);
+    p1.appendChild(g);
+  });
+  parent.appendChild(p1);
+
+  // Models
+  const p2=h('div','panel fade-in delay-1');
+  p2.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#a855f720;color:var(--purple)">🤖</div> Model Router</div><span class="panel-badge" style="background:#a855f720;color:var(--purple)">${S.models.length} PROVIDERS</span></div>`;
+  const mg=h('div','grid-3');
+  S.models.forEach(model=>{
+    const card=h('div',`model-card ${model.status}`);
+    const latPct=Math.min(model.latency/200*100,100);
+    card.innerHTML=`
+      <div class="model-name">${model.name}</div>
+      <div class="model-meta">
+        <div class="model-status"><div class="dot" style="background:${statusColor(model.status)}"></div> ${model.status}</div>
+        <span class="mono" style="font-size:10px;color:${model.color}">${model.latency}ms</span>
+      </div>
+      <div class="model-latency-bar"><div class="model-latency-fill" style="width:${latPct}%;background:${model.color}"></div></div>
+    `;
+    mg.appendChild(card);
+  });
+  p2.appendChild(mg);
+  parent.appendChild(p2);
+}
+
+// ==================== DEBATE ====================
+function renderDebate(parent){
+  const p1=h('div','panel fade-in');
+  const phaseColors={idle:'var(--text-muted)',running:'var(--amber)',complete:'var(--emerald)'};
+  p1.innerHTML=`
+    <div class="panel-header">
+      <div class="panel-title"><div class="icon" style="background:#f59e0b20;color:var(--amber)">⚔️</div> Deterministic Debate Protocol</div>
+      <button class="panel-badge" id="debateBtn" style="background:${S.debatePhase==='running'?'var(--amber-dim)':'var(--emerald-dim)'};color:${phaseColors[S.debatePhase]};border:1px solid ${phaseColors[S.debatePhase]};cursor:pointer;border-radius:8px;padding:6px 14px">
+        ${S.debatePhase==='idle'?'▶ RUN DEBATE':S.debatePhase==='running'?'⏳ DEBATING...':'✓ COMPLETE'}
+      </button>
+    </div>
+  `;
+
+  const rc=h('div','radar-container');
+
+  // Canvas
+  const canvas=h('canvas','radar-canvas','',{id:'radarCanvas',width:'340',height:'340'});
+  canvas.style.maxWidth='340px';
+  rc.appendChild(canvas);
+
+  // Agents
+  const agents=h('div','debate-agents');
+  S.debateAgents.forEach(a=>{
+    agents.innerHTML+=`<div class="debate-agent"><div class="dot" style="background:${a.color}"></div>${a.name}</div>`;
+  });
+  rc.appendChild(agents);
+
+  // Weights
+  const weights=h('div','debate-weights');
+  [{l:'Speed',v:'0.35'},{l:'Cost',v:'0.25'},{l:'Complexity',v:'0.20'},{l:'Scale',v:'0.20'}].forEach(w=>{
+    weights.innerHTML+=`<div class="weight-item"><span class="weight-label">${w.l}</span><span class="weight-value">${w.v}</span></div>`;
+  });
+  rc.appendChild(weights);
+
+  // Recommendation
+  if(S.debatePhase==='complete'){
+    const rec=h('div','recommendation');
+    rec.innerHTML=`<div class="rec-label">Stack Recommendation</div><div class="rec-value">AI SaaS → Next.js + Supabase + Stripe + Vercel</div><div class="rec-confidence">Confidence: 0.94</div>`;
+    rc.appendChild(rec);
+  }
+
+  p1.appendChild(rc);
+  parent.appendChild(p1);
+
+  // Bind debate button
+  setTimeout(()=>{
+    const btn=$('debateBtn');
+    if(btn)btn.onclick=()=>{
+      if(S.debatePhase!=='idle')return;
+      S.debatePhase='running';
+      showToast('⚔️ Debate Protocol initiated...');
+      renderMain();
+      setTimeout(()=>{S.debatePhase='complete';showToast('✓ Debate complete — Stack recommended');renderMain();},4000);
+    };
+  },50);
+}
+
+function drawRadar(){
+  const canvas=$('radarCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const w=340,hh=340;
+  canvas.width=w*dpr;canvas.height=hh*dpr;
+  canvas.style.width=w+'px';canvas.style.height=hh+'px';
+  ctx.scale(dpr,dpr);
+
+  const cx=w/2,cy=hh/2,r=120;
+  const dims=['Speed','Cost','Complexity','Scale'];
+  const n=dims.length;
+
+  // Grid
+  for(let ring=1;ring<=4;ring++){
+    ctx.beginPath();
+    const rr=r*ring/4;
+    for(let i=0;i<=n;i++){
+      const a=Math.PI*2*i/n-Math.PI/2;
+      const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Axes
+  for(let i=0;i<n;i++){
+    const a=Math.PI*2*i/n-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+    ctx.strokeStyle='#ffffff15';ctx.lineWidth=1;ctx.stroke();
+    // Label
+    const lx=cx+Math.cos(a)*(r+18),ly=cy+Math.sin(a)*(r+18);
+    ctx.fillStyle='#94a3b8';ctx.font='10px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(dims[i],lx,ly);
+  }
+
+  // Agent polygons
+  if(S.debatePhase!=='idle'){
+    const animFactor=S.debatePhase==='complete'?1:(.5+.5*Math.sin(S.tick*.5));
+    S.debateAgents.forEach(agent=>{
+      ctx.beginPath();
+      const scores=[agent.scores.speed,agent.scores.cost,agent.scores.complexity,agent.scores.scale];
+      scores.forEach((s,i)=>{
+        const a=Math.PI*2*i/n-Math.PI/2;
+        const rr=r*s*animFactor;
+        const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+        i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      });
+      ctx.closePath();
+      ctx.fillStyle=agent.color+'18';ctx.fill();
+      ctx.strokeStyle=agent.color+'80';ctx.lineWidth=1.5;ctx.stroke();
+    });
+  }
+}
+
+// ==================== PIPELINES ====================
+function renderPipelines(parent){
+  const p1=h('div','panel fade-in');
+  p1.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#06b6d420;color:var(--cyan)">🔧</div> Navam Pipeline Monitor</div><span class="panel-badge" style="background:#06b6d420;color:var(--cyan)">${S.pipelines.length} PIPELINES</span></div>`;
+  S.pipelines.forEach(pl=>{
+    const pipe=h('div','pipeline');
+    pipe.innerHTML=`
+      <div class="pipeline-header">
+        <div class="pipeline-name">${pl.name}</div>
+        <div class="pipeline-status" style="color:${statusColor(pl.status)}">${pl.status.toUpperCase()} ${pl.progress}%</div>
+      </div>
+      <div class="pipeline-bar"><div class="pipeline-fill" style="width:${pl.progress}%;background:${pl.color};${pl.status==='running'?'animation:progressPulse 2s infinite':''}"></div></div>
+      <div class="pipeline-stages">${Array.from({length:pl.stages},(_,i)=>`<div class="pipeline-stage" style="background:${i<pl.current?pl.color:'#1e1e2e'}"></div>`).join('')}</div>
+    `;
+    p1.appendChild(pipe);
+  });
+  parent.appendChild(p1);
+
+  // Integration details
+  const p2=h('div','panel fade-in delay-1');
+  p2.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#a855f720;color:var(--purple)">🔗</div> SideKick Integrations</div></div>`;
+  const ig=h('div','grid-2');
+  S.integrations.forEach(int=>{
+    const card=h('div','int-card');
+    card.innerHTML=`
+      <div class="int-header">
+        <div class="int-icon" style="background:${int.color}20;font-size:22px">${int.icon}</div>
+        <div><div class="int-name">${int.name}</div><div class="int-status" style="color:${statusColor(int.status)}">${int.status.toUpperCase()}</div></div>
+      </div>
+      <div class="int-features">${int.features.map(f=>`<span class="int-feature">${f}</span>`).join('')}</div>
+    `;
+    ig.appendChild(card);
+  });
+  p2.appendChild(ig);
+  parent.appendChild(p2);
+}
+
+// ==================== CONSOLE ====================
+function renderConsole(parent){
+  // Voice
+  const p1=h('div','voice-panel fade-in');
+  p1.innerHTML=`
+    <div class="panel-header"><div class="panel-title"><div class="icon" style="background:#ec489920;color:var(--pink)">🎤</div> Founder Voice Console</div></div>
+    <div style="text-align:center">
+      <button class="voice-btn ${S.voiceActive?'active':''}" id="voiceBtn">${S.voiceActive?'⏹':'🎤'}</button>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${S.voiceActive?'Listening... Tap to stop':'Tap to activate voice input'}</div>
+    </div>
+    <div class="waveform" id="waveform"></div>
+    <div class="voice-pipeline" id="voicePipeline"></div>
+  `;
+  parent.appendChild(p1);
+
+  // Waveform
+  setTimeout(()=>{
+    const wf=$('waveform');
+    if(wf){
+      for(let i=0;i<28;i++){
+        const bar=h('div','wave-bar','',{
+          style:{
+            height:'50px',
+            background:S.voiceActive?'var(--emerald)':'#333',
+            transform:`scaleY(${S.voiceActive?(.2+.8*Math.abs(Math.sin(i*.4+S.tick))):0.1})`,
+            transition:'transform .15s ease'
+          }
+        });
+        wf.appendChild(bar);
+      }
+    }
+    const vp=$('voicePipeline');
+    if(vp){
+      S.voiceStages.forEach((st,i)=>{
+        const cls=i<S.voiceStage?'done':i===S.voiceStage?'active':'';
+        vp.innerHTML+=`<div class="voice-stage ${cls}">${st}</div>`;
+      });
+    }
+    const btn=$('voiceBtn');
+    if(btn)btn.onclick=()=>{
+      S.voiceActive=!S.voiceActive;
+      if(S.voiceActive){
+        S.voiceStage=0;
+        showToast('🎤 Voice capture activated');
+        let si=setInterval(()=>{
+          if(!S.voiceActive){clearInterval(si);return;}
+          S.voiceStage++;
+          if(S.voiceStage>=S.voiceStages.length){
+            S.voiceActive=false;S.voiceStage=-1;
+            clearInterval(si);
+            showToast('✓ Voice workflow complete');
+          }
+          if(S.tab==='console')renderMain();
+        },2000);
+      } else {
+        S.voiceStage=-1;
+      }
+      renderMain();
+    };
+  },50);
+
+  // Beast Builder
+  const p2=h('div','panel beast-panel fade-in delay-1');
+  p2.innerHTML=`
+    <div class="panel-header">
+      <div class="panel-title"><div class="icon" style="background:#a855f720;color:var(--purple)">🏗️</div> Build-a-Beast Engine</div>
+      <span class="panel-badge" style="background:#a855f720;color:var(--purple)">T-MAX</span>
+    </div>
+  `;
+  const actions=h('div','beast-actions');
+  S.beastActions.forEach((action,i)=>{
+    const cls=i<S.beastStep?'done':i===S.beastStep?'running':'';
+    const checkContent=i<S.beastStep?'✓':i===S.beastStep?'◌':'';
+    const a=h('div',`beast-action ${cls}`);
+    a.innerHTML=`<div class="check">${checkContent}</div><span>${action}</span>`;
+    actions.appendChild(a);
+  });
+  p2.appendChild(actions);
+
+  const btn=h('button','beast-btn',S.beastRunning?'⏳ Building...':'🚀 /tmax beast build',{
+    id:'beastBtn',disabled:S.beastRunning?'true':undefined
+  });
+  p2.appendChild(btn);
+  parent.appendChild(p2);
+
+  setTimeout(()=>{
+    const bb=$('beastBtn');
+    if(bb)bb.onclick=()=>runBeast();
+  },50);
+
+  // Stack Registry
+  const p3=h('div','panel fade-in delay-2');
+  p3.innerHTML=`<div class="panel-header"><div class="panel-title"><div class="icon" style="background:#3b82f620;color:var(--blue)">📦</div> Stack Registry</div></div>`;
+  const stacks=[
+    {name:'AI SaaS',items:['Next.js','Supabase','Stripe','Vercel'],color:'#10b981'},
+    {name:'Chrome AI Tool',items:['Manifest V3','Node API','Supabase','OpenAI'],color:'#06b6d4'},
+    {name:'Data Platform',items:['FastAPI','Postgres','Redis','Docker'],color:'#a855f7'}
+  ];
+  const sg=h('div','grid-3');
+  stacks.forEach(st=>{
+    const card=h('div','int-card');
+    card.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:8px;color:${st.color}">${st.name}</div><div class="int-features">${st.items.map(i=>`<span class="int-feature">${i}</span>`).join('')}</div>`;
+    sg.appendChild(card);
+  });
+  p3.appendChild(sg);
+  parent.appendChild(p3);
+}
+
+function runBeast(){
+  if(S.beastRunning)return;
+  S.beastRunning=true;S.beastStep=0;
+  showToast('🏗️ Beast build initiated...');
+  renderMain();
+  const si=setInterval(()=>{
+    S.beastStep++;
+    if(S.beastStep>S.beastActions.length){
+      S.beastRunning=false;S.beastStep=-1;
+      clearInterval(si);
+      showToast('✓ Beast build complete — all systems deployed');
+    }
+    if(S.tab==='console')renderMain();
+  },1200);
+}
+
+// ==================== TELEMETRY CHART ====================
+function drawTelemetryChart(){
+  const canvas=$('telChart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const w=rect.width,hh=rect.height;
+  canvas.width=w*dpr;canvas.height=hh*dpr;
+  canvas.style.width=w+'px';canvas.style.height=hh+'px';
+  ctx.scale(dpr,dpr);
+
+  const pad={t:20,r:10,b:24,l:36};
+  const cw=w-pad.l-pad.r,ch=hh-pad.t-pad.b;
+  const data=S.telemetry.slice(-30);
+
+  // Background grid
+  ctx.strokeStyle='#ffffff08';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ch*i/4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#475569';ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+    ctx.fillText(Math.round(100-i*25),pad.l-6,y+3);
+  }
+
+  // Draw lines
+  function drawLine(key,color,max){
+    ctx.beginPath();
+    data.forEach((d,i)=>{
+      const x=pad.l+i/(data.length-1)*cw;
+      const y=pad.t+ch*(1-d[key]/max);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    // Fill
+    const lastX=pad.l+(data.length-1)/(data.length-1)*cw;
+    ctx.lineTo(lastX,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();
+    ctx.fillStyle=color.replace(')',',0.08)').replace('rgb','rgba');
+    ctx.fill();
+  }
+
+  drawLine('agents','rgb(16,185,129)',30);
+  drawLine('latency','rgb(6,182,212)',200);
+  drawLine('load','rgb(168,85,247)',100);
+
+  // Legend
+  const legends=[{l:'Agents',c:'#10b981'},{l:'Latency',c:'#06b6d4'},{l:'Load',c:'#a855f7'}];
+  let lx=pad.l;
+  legends.forEach(lg=>{
+    ctx.fillStyle=lg.c;ctx.fillRect(lx,hh-12,12,3);
+    ctx.fillStyle='#94a3b8';ctx.font='9px Inter';ctx.textAlign='left';
+    ctx.fillText(lg.l,lx+16,hh-8);
+    lx+=70;
+  });
+}
+
+// ==================== LIVE UPDATES ====================
+setInterval(()=>{
+  S.tick++;
+
+  // Update telemetry
+  S.telemetry.push({
+    agents:14+Math.floor(Math.sin(S.tick*.3)*4),
+    latency:40+Math.floor(Math.sin(S.tick*.5)*20+Math.random()*10),
+    load:50+Math.floor(Math.sin(S.tick*.2)*30+Math.random()*5)
+  });
+  if(S.telemetry.length>60)S.telemetry.shift();
+
+  // Fluctuate model latencies
+  S.models.forEach(m=>{
+    if(m.status==='offline')return;
+    m.latency=Math.max(20,Math.min(200,m.latency+Math.floor(Math.random()*20-10)));
+  });
+
+  // Advance pipelines
+  S.pipelines.forEach(p=>{
+    if(p.status==='running'){
+      p.progress=Math.min(100,p.progress+Math.floor(Math.random()*3));
+      p.current=Math.min(p.stages,Math.floor(p.progress/100*p.stages)+1);
+      if(p.progress>=100)p.status='complete';
+    }
+  });
+
+  // Re-render stats
+  renderStats();
+
+  // Re-render active tab content
+  if(S.tab==='overview')drawTelemetryChart();
+  if(S.tab==='debate')drawRadar();
+  if(S.tab==='console'){
+    const wf=$('waveform');
+    if(wf){
+      const bars=wf.querySelectorAll('.wave-bar');
+      bars.forEach((bar,i)=>{
+        bar.style.background=S.voiceActive?'var(--emerald)':'#333';
+        bar.style.transform=`scaleY(${S.voiceActive?(.15+.85*Math.abs(Math.sin(i*.4+S.tick*.8))):0.1})`;
+      });
+    }
+  }
+},2000);
+
+// ==================== COMMAND BAR ====================
+$('cmdInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')handleCmd();
+});
+$('cmdSend').addEventListener('click',handleCmd);
+
+function handleCmd(){
+  const input=$('cmdInput');
+  const cmd=input.value.trim().toLowerCase();
+  if(!cmd)return;
+  input.value='';
+
+  if(cmd.includes('beast build')){
+    S.tab='console';
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='console'));
+    renderMain();
+    setTimeout(runBeast,300);
+  } else if(cmd.includes('swarm start')){
+    showToast('🐝 All swarms activated');
+  } else if(cmd.includes('swarm stop')){
+    showToast('⏹ Swarms paused');
+  } else if(cmd.includes('debate')){
+    S.tab='debate';S.debatePhase='idle';
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='debate'));
+    renderMain();
+    setTimeout(()=>{
+      S.debatePhase='running';renderMain();
+      setTimeout(()=>{S.debatePhase='complete';showToast('✓ Debate complete');renderMain();},4000);
+    },500);
+  } else {
+    showToast('⚡ Command dispatched: '+cmd);
+  }
+}
+
+// ==================== INIT ====================
+renderStats();
+renderMain();
+
+// Handle resize for chart
+window.addEventListener('resize',()=>{
+  if(S.tab==='overview')drawTelemetryChart();
+  if(S.tab==='debate')drawRadar();
+});
+</script>
+</body>
+</html>

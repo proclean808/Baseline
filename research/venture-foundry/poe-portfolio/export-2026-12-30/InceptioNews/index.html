@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NVIDIA Developer Newsletter</title>
+  <meta name="description" content="Latest developer tutorials and news from NVIDIA: HPC, AI inference, CUDA, Omniverse, quantum, and more." />
+
+  <style>
+    /* CSS reset + better defaults */
+    *, *::before, *::after { box-sizing: border-box; }
+    html:focus-within { scroll-behavior: smooth; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+      line-height: 1.6;
+      color: #1a1a1a;
+      background: #f6f7f8;
+      -webkit-text-size-adjust: 100%;
+      text-rendering: optimizeLegibility;
+    }
+
+    :root {
+      --brand: #76B900;
+      --brand-strong: #5e9500;
+      --bg: #ffffff;
+      --bg-muted: #f6f7f8;
+      --text: #1a1a1a;
+      --text-muted: #545b64;
+      --border: #e6e7eb;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --focus: 2px solid #0a84ff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1113;
+        --bg-muted: #0b0c0e;
+        --text: #e8eaed;
+        --text-muted: #b9c0c7;
+        --border: #293038;
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      }
+      body { background: #0a0c0e; }
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: auto;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .skip-link:focus {
+      position: fixed;
+      left: 16px;
+      top: 16px;
+      width: auto;
+      height: auto;
+      padding: 10px 14px;
+      background: #0a84ff;
+      color: #fff;
+      border-radius: 8px;
+      outline: none;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 24px auto;
+      background: var(--bg);
+      color: var(--text);
+      border-radius: var(--radius);
+      overflow: clip;
+      box-shadow: var(--shadow);
+    }
+
+    header[role="banner"] {
+      background: #000;
+      color: #fff;
+      padding: clamp(20px, 5vw, 32px);
+      text-align: center;
+    }
+
+    .nvidia-logo {
+      font-weight: 800;
+      font-size: clamp(24px, 4.5vw, 34px);
+      letter-spacing: 1.5px;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .header-content {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header-content h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      margin: 8px 0 10px;
+      color: var(--brand);
+      line-height: 1.25;
+    }
+
+    .header-content p {
+      margin: 6px 0;
+      font-size: clamp(15px, 2.7vw, 17px);
+      color: #e5e5e5;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand);
+      color: #0e0e0e;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1;
+      border: none;
+      cursor: pointer;
+      transition: transform .06s ease, background .2s ease, box-shadow .2s ease;
+      box-shadow: 0 2px 0 rgba(0,0,0,.35), 0 10px 24px rgba(118,185,0,.25);
+    }
+    .btn:hover { background: var(--brand-strong); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: var(--focus); outline-offset: 3px; }
+
+    main[role="main"] {
+      padding: clamp(18px, 4.5vw, 32px);
+      background: var(--bg);
+    }
+
+    .section-title {
+      font-size: clamp(20px, 3.6vw, 24px);
+      color: var(--text);
+      border-bottom: 2px solid var(--brand);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* Articles grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 640px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 980px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: clip;
+      background: var(--bg);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: color-mix(in oklab, var(--border), var(--brand) 25%);
+    }
+    .card:focus-within {
+      outline: var(--focus);
+      outline-offset: 3px;
+    }
+
+    .media {
+      aspect-ratio: 16/9;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #e8f5d2, #f1f8e8);
+      color: #2d3a22;
+    }
+    @media (prefers-color-scheme: dark) {
+      .media {
+        background: linear-gradient(135deg, #13210a, #0e1a08);
+        color: #cfe7a6;
+      }
+    }
+
+    /* Programmatically generated placeholder illustrations (SVG) */
+    .media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .content {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .title {
+      font-size: clamp(17px, 2.8vw, 20px);
+      margin: 0;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .read-more {
+      align-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand);
+      color: #0e0e0e;
+      padding: 9px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 8px 20px rgba(118,185,0,.22);
+      transition: background .2s ease, transform .06s ease;
+    }
+    .read-more:hover { background: var(--brand-strong); transform: translateY(-1px); }
+    .read-more:focus-visible { outline: var(--focus); outline-offset: 3px; }
+
+    footer[role="contentinfo"] {
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 18px;
+      font-size: 14px;
+    }
+
+    /* Reduce motion for users who prefer it */
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .card, .read-more { transition: none !important; }
+      html:focus-within { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="container">
+    <header role="banner" aria-labelledby="site-title">
+      <div class="nvidia-logo" aria-label="NVIDIA">NVIDIA</div>
+      <div class="header-content">
+        <h1 id="site-title">Developer Newsletter</h1>
+        <p>Read the latest tutorials and news curated for you.</p>
+        <p>Don’t miss the live keynote by our CEO Jensen Huang at NVIDIA GTC Washington, D.C.</p>
+        <div class="actions" role="group" aria-label="Header actions">
+          <a href="#" class="btn" aria-label="Update preferences">Update Preferences</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" role="main">
+      <h2 class="section-title">Top Stories For You</h2>
+
+      <section class="grid" aria-label="Articles">
+        <!-- Card 1 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- Ocean Modeling SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Abstract ocean currents illustration">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#76B900"/>
+                  <stop offset="100%" stop-color="#b7e36a"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" fill="url(#g1)"/>
+              <g opacity="0.18" fill="#0b3d1e">
+                <path d="M0,320 C150,260 250,380 400,320 C550,260 650,380 800,320 L800,450 L0,450 Z"/>
+                <path d="M0,260 C150,200 250,320 400,260 C550,200 650,320 800,260" stroke="#143d16" stroke-width="6" fill="none"/>
+                <path d="M0,200 C150,140 250,260 400,200 C550,140 650,260 800,200" stroke="#0e2d10" stroke-width="6" fill="none"/>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Less Coding, More Science: Simplify Ocean Modeling on GPUs With OpenACC and Unified Memory</h3>
+            <p class="desc">NVIDIA HPC SDK v25.7 delivers a significant leap for HPC developers using GPU acceleration, simplifying memory management and parallelization.</p>
+            <a href="#" class="read-more" aria-label="Read more about simplifying ocean modeling">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- AI Inference SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Interconnected chips representing NVLink">
+              <rect width="800" height="450" fill="#10220b"/>
+              <g transform="translate(100,80)" stroke="#76B900" stroke-width="3" fill="none">
+                <rect x="0" y="0" width="160" height="120" rx="10" />
+                <rect x="220" y="40" width="160" height="120" rx="10" />
+                <rect x="440" y="0" width="160" height="120" rx="10" />
+                <path d="M160,60 C190,60 190,100 220,100" />
+                <path d="M380,100 C410,100 410,60 440,60" />
+                <path d="M80,120 L80,250 L520,250" />
+                <circle cx="80" cy="250" r="6" fill="#76B900"/>
+                <circle cx="520" cy="250" r="6" fill="#76B900"/>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Scaling AI Inference Performance and Flexibility with NVIDIA NVLink and NVLink Fusion</h3>
+            <p class="desc">Trillion-parameter era: increase throughput and memory bandwidth via multi-GPU interconnects while preserving flexible deployment.</p>
+            <a href="#" class="read-more" aria-label="Read more about scaling AI inference with NVLink">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- Data Security SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Merkle tree nodes">
+              <rect width="800" height="450" fill="#0f1a0a"/>
+              <g stroke="#76B900" stroke-width="3" fill="none" transform="translate(80,60)">
+                <circle cx="320" cy="40" r="20" fill="none"/>
+                <line x1="320" y1="60" x2="200" y2="140"/>
+                <line x1="320" y1="60" x2="440" y2="140"/>
+                <circle cx="200" cy="160" r="18"/>
+                <circle cx="440" cy="160" r="18"/>
+                <line x1="200" y1="178" x2="120" y2="240"/>
+                <line x1="200" y1="178" x2="280" y2="240"/>
+                <line x1="440" y1="178" x2="360" y2="240"/>
+                <line x1="440" y1="178" x2="520" y2="240"/>
+                <circle cx="120" cy="240" r="14"/>
+                <circle cx="280" cy="240" r="14"/>
+                <circle cx="360" cy="240" r="14"/>
+                <circle cx="520" cy="240" r="14"/>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Improve Data Integrity and Security with Accelerated Hash Functions and Merkle Trees in cuPQC 0.4</h3>
+            <p class="desc">As datasets grow, GPU-accelerated cryptographic primitives offer fast inclusion proofs and integrity checks for modern pipelines.</p>
+            <a href="#" class="read-more" aria-label="Read more about cuPQC and Merkle trees">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- Reinforcement Learning SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Policy and value networks">
+              <rect width="800" height="450" fill="#0e1909"/>
+              <g fill="none" stroke="#76B900" stroke-width="3" transform="translate(120,70)">
+                <rect x="0" y="0" width="160" height="80" rx="10"/>
+                <rect x="260" y="0" width="160" height="80" rx="10"/>
+                <rect x="520" y="0" width="160" height="80" rx="10"/>
+                <path d="M160,40 C200,40 220,40 260,40"/>
+                <path d="M420,40 C460,40 500,40 520,40"/>
+                <path d="M80,80 C120,140 560,140 600,80" />
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Reinforcement Learning with NVIDIA NeMo-RL: Megatron-Core Support for Optimized Training Throughput</h3>
+            <p class="desc">DTensor/FSDP2 integration and optimized parallelism strategies boost RL training efficiency across large clusters.</p>
+            <a href="#" class="read-more" aria-label="Read more about NeMo-RL and Megatron-Core">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- Omniverse SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="3D cube deployment illustration">
+              <rect width="800" height="450" fill="#0d1708"/>
+              <g stroke="#76B900" stroke-width="3" fill="none" transform="translate(170,90)">
+                <polygon points="120,0 240,60 240,180 120,240 0,180 0,60"/>
+                <line x1="120" y1="0" x2="120" y2="120"/>
+                <line x1="0" y1="60" x2="120" y2="120"/>
+                <line x1="240" y1="60" x2="120" y2="120"/>
+                <rect x="340" y="40" width="160" height="120" rx="10"/>
+                <line x1="240" y1="120" x2="340" y2="100"/>
+                <line x1="240" y1="140" x2="340" y2="120"/>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Deploying Your Omniverse Kit Apps at Scale</h3>
+            <p class="desc">Simplify installation, configuration, and updates for 3D applications leveraging advanced rendering and simulation.</p>
+            <a href="#" class="read-more" aria-label="Read more about deploying Omniverse Kit apps">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- CUDA Python SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Python wheels and CUDA gears">
+              <rect width="800" height="450" fill="#0b1507"/>
+              <g stroke="#76B900" stroke-width="3" fill="none" transform="translate(120,100)">
+                <circle cx="120" cy="120" r="60"/>
+                <circle cx="120" cy="120" r="20"/>
+                <circle cx="380" cy="120" r="60"/>
+                <circle cx="380" cy="120" r="20"/>
+                <path d="M180,120 L320,120"/>
+                <g transform="translate(540,60)">
+                  <circle cx="0" cy="0" r="24"/>
+                  <path d="M0,-40 L0,-24 M0,24 L0,40 M40,0 L24,0 M-24,0 L-40,0" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Streamline CUDA-Accelerated Python Install and Packaging Workflows with Wheel Variants</h3>
+            <p class="desc">Reduce friction installing GPU-accelerated Python packages by targeting driver/toolkit combos with prebuilt wheel variants.</p>
+            <a href="#" class="read-more" aria-label="Read more about CUDA Python wheel variants">Read More</a>
+          </div>
+        </article>
+
+        <!-- Card 7 -->
+        <article class="card">
+          <div class="media" aria-hidden="true">
+            <!-- Quantum SVG -->
+            <svg viewBox="0 0 800 450" role="img" aria-label="Quantum circuit diagram">
+              <rect width="800" height="450" fill="#0a1406"/>
+              <g stroke="#76B900" stroke-width="3" fill="none" transform="translate(80,120)">
+                <line x1="0" y1="0" x2="640" y2="0"/>
+                <line x1="0" y1="60" x2="640" y2="60"/>
+                <line x1="0" y1="120" x2="640" y2="120"/>
+                <rect x="80" y="-20" width="50" height="40" rx="6"/>
+                <circle cx="220" cy="0" r="18"/>
+                <line x1="220" y1="0" x2="220" y2="60"/>
+                <circle cx="220" cy="60" r="10"/>
+                <rect x="320" y="40" width="60" height="40" rx="6"/>
+                <rect x="460" y="-20" width="50" height="40" rx="6"/>
+                <rect x="540" y="100" width="50" height="40" rx="6"/>
+              </g>
+            </svg>
+          </div>
+          <div class="content">
+            <h3 class="title">Streamlining Quantum Error Correction and Application Development with CUDA-QX 0.4</h3>
+            <p class="desc">Easier prototyping and performance for QEC workloads with GPU-accelerated simulation and modular tooling.</p>
+            <a href="#" class="read-more" aria-label="Read more about CUDA-QX 0.4">Read More</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer role="contentinfo" aria-label="Footer">
+      <p>This newsletter was curated based on your topic preferences.</p>
+      <p>© 2025 NVIDIA Corporation. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>

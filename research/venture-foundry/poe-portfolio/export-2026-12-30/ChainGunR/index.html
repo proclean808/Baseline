@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Model Chain Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-hover': '#4F4EC7'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chain-item {
+            transition: all 0.3s ease;
+        }
+        .chain-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .dark .chain-item:hover {
+            box-shadow: 0 8px 25px rgba(255,255,255,0.1);
+        }
+        .processing-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in-up">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                Multi-Model Chain Builder
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 text-lg">
+                Create powerful AI workflows by chaining multiple models together
+            </p>
+        </div>
+
+        <!-- Main Form -->
+        <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-lg fade-in-up">
+            <!-- Initial Query -->
+            <div class="mb-6">
+                <label for="initialQuery" class="block text-sm font-semibold mb-3">Initial Query</label>
+                <textarea 
+                    id="initialQuery" 
+                    rows="3"
+                    class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-base resize-none"
+                    placeholder="Enter your initial query that will start the model chain..."
+                ></textarea>
+            </div>
+
+            <!-- Model Selection -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-3">Select Models for Chain (Drag to reorder)</label>
+                <div class="grid md:grid-cols-2 gap-3 mb-4">
+                    <div class="model-option chain-item bg-white dark:bg-gray-700 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 cursor-pointer hover:border-primary" data-model="Claude-Sonnet-4">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
+                            <span class="font-medium">Claude Sonnet 4</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Advanced reasoning and analysis</p>
+                    </div>
+                    <div class="model-option chain-item bg-white dark:bg-gray-700 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 cursor-pointer hover:border-primary" data-model="GPT-4o">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                            <span class="font-medium">GPT-4o</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Multimodal AI with creative capabilities</p>
+                    </div>
+                    <div class="model-option chain-item bg-white dark:bg-gray-700 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 cursor-pointer hover:border-primary" data-model="GPT-4o-mini">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                            <span class="font-medium">GPT-4o Mini</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Fast and efficient processing</p>
+                    </div>
+                    <div class="model-option chain-item bg-white dark:bg-gray-700 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 cursor-pointer hover:border-primary" data-model="Gemini-2.0-Flash">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-purple-500 rounded-full mr-3"></div>
+                            <span class="font-medium">Gemini 2.0 Flash</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Google's latest multimodal model</p>
+                    </div>
+                    <div class="model-option chain-item bg-white dark:bg-gray-700 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 cursor-pointer hover:border-primary" data-model="o3-mini">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-red-500 rounded-full mr-3"></div>
+                            <span class="font-medium">o3 Mini</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Advanced reasoning for complex tasks</p>
+                    </div>
+                </div>
+
+                <!-- Selected Chain Display -->
+                <div class="mb-4">
+                    <h4 class="text-sm font-semibold mb-2">Selected Chain Order:</h4>
+                    <div id="selectedChain" class="bg-white dark:bg-gray-700 rounded-xl p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 min-h-[60px] flex flex-wrap gap-2 items-center">
+                        <span class="text-gray-500 dark:text-gray-400 text-sm">Select at least 2 models to build your chain</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuration Row -->
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <!-- Repetitions -->
+                <div>
+                    <label for="repetitions" class="block text-sm font-semibold mb-3">Number of Repetitions</label>
+                    <input 
+                        type="number" 
+                        id="repetitions" 
+                        min="1" 
+                        max="5" 
+                        value="1"
+                        class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-base"
+                    >
+                </div>
+
+                <!-- Final Action -->
+                <div>
+                    <label for="finalAction" class="block text-sm font-semibold mb-3">Final Action</label>
+                    <select 
+                        id="finalAction"
+                        class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-700 text-base"
+                    >
+                        <option value="summarize">Summarize the final result</option>
+                        <option value="poem">Turn the final result into a poem</option>
+                        <option value="code">Generate a code snippet from the final result</option>
+                        <option value="bullet-points">Create bullet points from the final result</option>
+                        <option value="analyze">Analyze the final result</option>
+                        <option value="simplify">Simplify the final result for general audience</option>
+                        <option value="expand">Expand and elaborate on the final result</option>
+                        <option value="none">No final transformation (use as-is)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <button 
+                id="startChain" 
+                class="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-4 px-6 rounded-xl transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+                disabled
+            >
+                Start Chain Processing
+            </button>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progressSection" class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-lg hidden">
+            <h3 class="text-xl font-bold mb-4">Processing Chain</h3>
+            <div id="progressSteps" class="space-y-4"></div>
+            <div class="mt-4">
+                <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div id="progressBar" class="bg-primary h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="progressText" class="text-sm text-gray-600 dark:text-gray-400 mt-2">Ready to start...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 shadow-lg hidden">
+            <h3 class="text-xl font-bold mb-4">Final Result</h3>
+            <div id="finalResult" class="bg-white dark:bg-gray-700 rounded-xl p-6 border border-gray-200 dark:border-gray-600 whitespace-pre-wrap"></div>
+            
+            <!-- Chain History -->
+            <div class="mt-6">
+                <h4 class="text-lg font-semibold mb-3">Chain History</h4>
+                <div id="chainHistory" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global variables
+        let selectedModels = [];
+        let chainHistory = [];
+        let currentStep = 0;
+        let totalSteps = 0;
+        let isProcessing = false;
+
+        // Model selection handling
+        document.querySelectorAll('.model-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const model = this.dataset.model;
+                
+                if (this.classList.contains('border-primary')) {
+                    // Remove from selection
+                    selectedModels = selectedModels.filter(m => m !== model);
+                    this.classList.remove('border-primary', 'bg-primary', 'bg-opacity-10');
+                    this.classList.add('border-gray-200', 'dark:border-gray-600');
+                } else {
+                    // Add to selection
+                    selectedModels.push(model);
+                    this.classList.add('border-primary', 'bg-primary', 'bg-opacity-10');
+                    this.classList.remove('border-gray-200', 'dark:border-gray-600');
+                }
+                
+                updateSelectedChain();
+                updateStartButton();
+            });
+        });
+
+        function updateSelectedChain() {
+            const chainContainer = document.getElementById('selectedChain');
+            
+            if (selectedModels.length === 0) {
+                chainContainer.innerHTML = '<span class="text-gray-500 dark:text-gray-400 text-sm">Select at least 2 models to build your chain</span>';
+                return;
+            }
+
+            const chainHTML = selectedModels.map((model, index) => `
+                <div class="flex items-center bg-primary bg-opacity-10 border border-primary rounded-lg px-3 py-2">
+                    <span class="text-sm font-medium">${index + 1}. ${model}</span>
+                    <button onclick="removeFromChain('${model}')" class="ml-2 text-primary hover:text-primary-hover">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+
+            chainContainer.innerHTML = chainHTML;
+        }
+
+        function removeFromChain(model) {
+            selectedModels = selectedModels.filter(m => m !== model);
+            document.querySelector(`.model-option[data-model="${model}"]`).classList.remove('border-primary', 'bg-primary', 'bg-opacity-10');
+            document.querySelector(`.model-option[data-model="${model}"]`).classList.add('border-gray-200', 'dark:border-gray-600');
+            updateSelectedChain();
+            updateStartButton();
+        }
+
+        function updateStartButton() {
+            const startButton = document.getElementById('startChain');
+            const query = document.getElementById('initialQuery').value.trim();
+            
+            startButton.disabled = selectedModels.length < 2 || !query || isProcessing;
+        }
+
+        // Enable start button when query is entered
+        document.getElementById('initialQuery').addEventListener('input', updateStartButton);
+
+        // Final action descriptions
+        const finalActionDescriptions = {
+            'summarize': 'Please provide a concise summary of the following content',
+            'poem': 'Please convert the following content into a creative poem',
+            'code': 'Please generate relevant code based on the following content',
+            'bullet-points': 'Please convert the following content into clear bullet points',
+            'analyze': 'Please provide a detailed analysis of the following content',
+            'simplify': 'Please simplify the following content for a general audience',
+            'expand': 'Please expand and elaborate on the following content',
+            'none': ''
+        };
+
+        // Chain processing
+        async function startChainProcessing() {
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            updateStartButton();
+            
+            const query = document.getElementById('initialQuery').value.trim();
+            const repetitions = parseInt(document.getElementById('repetitions').value);
+            const finalAction = document.getElementById('finalAction').value;
+            
+            // Setup progress tracking
+            totalSteps = selectedModels.length * repetitions + (finalAction !== 'none' ? 1 : 0);
+            currentStep = 0;
+            chainHistory = [];
+            
+            // Show progress section
+            document.getElementById('progressSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            
+            setupProgressSteps();
+            
+            let currentContent = query;
+            
+            try {
+                // Process repetitions
+                for (let rep = 0; rep < repetitions; rep++) {
+                    currentContent = await processChainIteration(currentContent, rep + 1, repetitions);
+                }
+                
+                // Apply final action if specified
+                if (finalAction !== 'none') {
+                    currentContent = await applyFinalAction(currentContent, finalAction);
+                }
+                
+                // Show final results
+                showResults(currentContent);
+                
+            } catch (error) {
+                showError('Chain processing failed: ' + error.message);
+            }
+            
+            isProcessing = false;
+            updateStartButton();
+        }
+
+        async function processChainIteration(content, iteration, totalIterations) {
+            let currentContent = content;
+            
+            for (let i = 0; i < selectedModels.length; i++) {
+                const model = selectedModels[i];
+                updateProgressStep(`Iteration ${iteration}/${totalIterations} - Step ${i + 1}: ${model}`, 'processing');
+                
+                try {
+                    currentContent = await sendToModel(model, currentContent);
+                    updateProgressStep(`Iteration ${iteration}/${totalIterations} - Step ${i + 1}: ${model}`, 'completed');
+                    
+                    // Add to history
+                    chainHistory.push({
+                        iteration: iteration,
+                        step: i + 1,
+                        model: model,
+                        input: i === 0 && iteration === 1 ? content : 'Output from previous step',
+                        output: currentContent
+                    });
+                    
+                } catch (error) {
+                    updateProgressStep(`Iteration ${iteration}/${totalIterations} - Step ${i + 1}: ${model}`, 'error');
+                    throw error;
+                }
+                
+                currentStep++;
+                updateProgressBar();
+            }
+            
+            return currentContent;
+        }
+
+        async function applyFinalAction(content, action) {
+            updateProgressStep(`Applying final action: ${action}`, 'processing');
+            
+            const actionPrompt = finalActionDescriptions[action];
+            const finalPrompt = `${actionPrompt}:\n\n${content}`;
+            
+            try {
+                const result = await sendToModel('Claude-Sonnet-4', finalPrompt);
+                updateProgressStep(`Applying final action: ${action}`, 'completed');
+                currentStep++;
+                updateProgressBar();
+                return result;
+            } catch (error) {
+                updateProgressStep(`Applying final action: ${action}`, 'error');
+                throw error;
+            }
+        }
+
+        function sendToModel(model, content) {
+            return new Promise((resolve, reject) => {
+                const handlerName = `chain-handler-${Date.now()}`;
+                
+                window.Poe.registerHandler(handlerName, (result) => {
+                    const response = result.responses[0];
+                    
+                    if (response.status === 'error') {
+                        reject(new Error(response.statusText || 'Model request failed'));
+                    } else if (response.status === 'complete') {
+                        resolve(response.content);
+                    }
+                    // Ignore incomplete status for non-streaming
+                });
+                
+                window.Poe.sendUserMessage(`@${model} ${content}`, {
+                    handler: handlerName,
+                    stream: false,
+                    openChat: false
+                }).catch(reject);
+            });
+        }
+
+        function setupProgressSteps() {
+            const container = document.getElementById('progressSteps');
+            const repetitions = parseInt(document.getElementById('repetitions').value);
+            const finalAction = document.getElementById('finalAction').value;
+            
+            let stepsHTML = '';
+            
+            for (let rep = 1; rep <= repetitions; rep++) {
+                for (let i = 0; i < selectedModels.length; i++) {
+                    stepsHTML += `
+                        <div class="flex items-center">
+                            <div class="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center mr-3">
+                                <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+                            </div>
+                            <span class="text-sm">Iteration ${rep}/${repetitions} - Step ${i + 1}: ${selectedModels[i]}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            if (finalAction !== 'none') {
+                stepsHTML += `
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center mr-3">
+                            <div class="w-3 h-3 rounded-full bg-gray-500"></div>
+                        </div>
+                        <span class="text-sm">Applying final action: ${finalAction}</span>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = stepsHTML;
+        }
+
+        function updateProgressStep(stepText, status) {
+            const steps = document.querySelectorAll('#progressSteps .flex');
+            let stepIndex = 0;
+            
+            // Find the matching step
+            steps.forEach((step, index) => {
+                const stepTextElement = step.querySelector('span');
+                if (stepTextElement.textContent === stepText) {
+                    stepIndex = index;
+                    const indicator = step.querySelector('.w-3');
+                    
+                    if (status === 'processing') {
+                        indicator.classList.remove('bg-gray-500', 'bg-green-500', 'bg-red-500');
+                        indicator.classList.add('bg-yellow-500', 'processing-animation');
+                    } else if (status === 'completed') {
+                        indicator.classList.remove('bg-gray-500', 'bg-yellow-500', 'bg-red-500', 'processing-animation');
+                        indicator.classList.add('bg-green-500');
+                    } else if (status === 'error') {
+                        indicator.classList.remove('bg-gray-500', 'bg-yellow-500', 'bg-green-500', 'processing-animation');
+                        indicator.classList.add('bg-red-500');
+                    }
+                }
+            });
+        }
+
+        function updateProgressBar() {
+            const percentage = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressText').textContent = `Step ${currentStep} of ${totalSteps} completed`;
+        }
+
+        function showResults(finalResult) {
+            document.getElementById('progressSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('finalResult').textContent = finalResult;
+            
+            // Show chain history
+            const historyContainer = document.getElementById('chainHistory');
+            const historyHTML = chainHistory.map((entry, index) => `
+                <div class="bg-white dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="font-semibold text-sm">Iteration ${entry.iteration}, Step ${entry.step}: ${entry.model}</h5>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Step ${index + 1}</span>
+                    </div>
+                    <div class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${entry.output.substring(0, 200)}${entry.output.length > 200 ? '...' : ''}</div>
+                </div>
+            `).join('');
+            
+            historyContainer.innerHTML = historyHTML;
+        }
+
+        function showError(message) {
+            const progressText = document.getElementById('progressText');
+            progressText.textContent = message;
+            progressText.classList.add('text-red-500');
+        }
+
+        // Event listener for start button
+        document.getElementById('startChain').addEventListener('click', startChainProcessing);
+    </script>
+</body>
+</html>

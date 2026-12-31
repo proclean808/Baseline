@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VC GAMES - AI-Powered Startup Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF4000',
+                        secondary: '#FF8800'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glow { box-shadow: 0 0 15px rgba(255, 64, 0, 0.5); }
+        .tab-active { border-top: 2px solid #FF4000; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="max-w-4xl mx-auto p-8">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-primary">
+                VC GAMES
+            </h1>
+            <p class="text-xl font-light text-slate-300 mt-2">
+                AI-Powered Startup Intelligence | <span class="text-orange-400">Claude-Enhanced Platform</span>
+            </p>
+            <p class="text-xs text-slate-500 mt-2">
+                Real AI Co-Pilot: Execute Faster, Decide Smarter • Powered by Claude AI
+            </p>
+        </header>
+
+        <!-- Input Form -->
+        <div class="bg-slate-900 p-6 rounded-xl shadow-2xl mb-8 border border-slate-800">
+            <label for="context" class="block text-sm font-medium mb-2 text-slate-300">
+                Founder Context: (Stage, Sector, Current Focus)
+            </label>
+            <textarea
+                id="context"
+                rows="3"
+                placeholder="e.g., 'We are pre-seed, building an AI-native API for PropTech, focusing on a $2M seed round. Need contrarian feedback on our monetization model and go-to-market strategy.'"
+                class="w-full p-3 bg-slate-800/80 rounded-lg border-2 border-slate-700 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 text-slate-200 placeholder-slate-500 resize-none text-base"
+                required
+            ></textarea>
+            <button
+                id="submitBtn"
+                class="w-full mt-4 py-3 rounded-xl font-bold transition-all duration-200 bg-orange-600 hover:bg-orange-700 glow"
+                onclick="handleSubmit()"
+            >
+                Launch Analysis
+            </button>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-start border-b border-slate-700 mb-6">
+            <button class="tab-btn px-6 py-3 text-sm font-semibold transition-all duration-300 rounded-t-xl bg-slate-800 tab-active text-white glow" data-tab="arena">
+                1. AI Mentor Arena
+            </button>
+            <button class="tab-btn px-6 py-3 text-sm font-semibold transition-all duration-300 rounded-t-xl bg-slate-900 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200" data-tab="investor">
+                2. Investor Matching
+            </button>
+            <button class="tab-btn px-6 py-3 text-sm font-semibold transition-all duration-300 rounded-t-xl bg-slate-900 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200" data-tab="sprint">
+                3. Execution Sprint
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="bg-slate-900 p-6 rounded-xl rounded-tl-none shadow-2xl border border-slate-800 min-h-[300px]">
+            <!-- Arena Tab -->
+            <div id="arena-content" class="tab-content">
+                <h3 class="text-xl font-semibold mb-4 text-slate-200">AI Mentor Roundtable: Real-Time Strategic Insights</h3>
+                <div id="arena-results">
+                    <p class="text-slate-400">Enter your pitch or strategy focus above to get personalized AI mentor feedback.</p>
+                </div>
+            </div>
+
+            <!-- Investor Tab -->
+            <div id="investor-content" class="tab-content hidden">
+                <h3 class="text-xl font-semibold mb-4 text-slate-200">AI-Curated Investor Matching</h3>
+                <div id="investor-results">
+                    <p class="text-slate-400">Input your current funding status and sector above to get AI-curated investor matches.</p>
+                </div>
+            </div>
+
+            <!-- Sprint Tab -->
+            <div id="sprint-content" class="tab-content hidden">
+                <h3 class="text-xl font-semibold mb-4 text-slate-200">AI-Optimized Execution Sprint</h3>
+                <div id="sprint-results">
+                    <p class="text-slate-400">Define your immediate objective above to get an AI-optimized 7-day execution plan.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-slate-500">
+            <p class="text-sm">AI Analysis Quality: <span class="text-green-500">Claude-Powered</span> | Response Time: <span class="text-yellow-500">Real-Time</span></p>
+            <p class="text-xs mt-1">Powered by Claude AI • Context-Aware Strategic Intelligence</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global state
+        let activeTab = 'arena';
+        let isLoading = false;
+
+        // Tab management
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                setActiveTab(tab);
+            });
+        });
+
+        function setActiveTab(tab) {
+            activeTab = tab;
+            
+            // Update button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.className = `tab-btn px-6 py-3 text-sm font-semibold transition-all duration-300 rounded-t-xl ${
+                    isActive 
+                        ? 'bg-slate-800 tab-active text-white glow' 
+                        : 'bg-slate-900 text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                }`;
+            });
+
+            // Update content visibility
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`${tab}-content`).classList.remove('hidden');
+
+            // Update submit button text
+            updateSubmitButton();
+        }
+
+        function updateSubmitButton() {
+            const btn = document.getElementById('submitBtn');
+            if (isLoading) {
+                btn.textContent = 'AI Analysis in Progress...';
+                btn.disabled = true;
+                btn.className = 'w-full mt-4 py-3 rounded-xl font-bold transition-all duration-200 bg-slate-700 cursor-not-allowed';
+            } else {
+                btn.textContent = `Launch ${activeTab.toUpperCase()} Analysis`;
+                btn.disabled = false;
+                btn.className = 'w-full mt-4 py-3 rounded-xl font-bold transition-all duration-200 bg-orange-600 hover:bg-orange-700 glow';
+            }
+        }
+
+        function showLoader(containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-48">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-primary"></div>
+                    <p class="mt-4 text-slate-400">Claude AI Analysis in Progress...</p>
+                    <p class="text-xs text-slate-500 mt-1">Generating Real-Time Insights & Strategic Recommendations</p>
+                </div>
+            `;
+        }
+
+        function showError(containerId, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="p-4 rounded-xl bg-red-900/20 border border-red-500">
+                    <p class="text-red-400">${message}</p>
+                </div>
+            `;
+        }
+
+        // Poe API handlers
+        window.Poe.registerHandler("mentor-handler", (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === "error") {
+                showError('arena-results', "AI analysis failed: " + msg.statusText);
+                isLoading = false;
+                updateSubmitButton();
+            } else if (msg.status === "incomplete") {
+                // Keep showing loading state
+            } else if (msg.status === "complete") {
+                try {
+                    // Parse JSON response
+                    let responseText = msg.content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+                    const data = JSON.parse(responseText);
+                    
+                    const container = document.getElementById('arena-results');
+                    let html = '<div class="space-y-6">';
+                    
+                    data.mentors.forEach((mentor, i) => {
+                        html += `
+                            <div class="p-4 rounded-xl border-l-4 shadow-lg bg-slate-900/50 ${mentor.color}">
+                                <p class="font-bold mb-1 text-primary">${mentor.persona} <span class="text-slate-500 text-xs">| AI-Generated Insight</span></p>
+                                <p class="text-slate-300">${mentor.insight}</p>
+                                <p class="text-xs text-slate-500 mt-2">Powered by Claude AI • Real-time analysis</p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    html += '<p class="text-sm italic text-slate-500 pt-2 border-t border-slate-800 mt-6">These insights are generated by Claude AI based on your specific context and current market conditions.</p>';
+                    
+                    container.innerHTML = html;
+                } catch (error) {
+                    showError('arena-results', "Failed to parse AI response. Please try again.");
+                }
+                
+                isLoading = false;
+                updateSubmitButton();
+            }
+        });
+
+        window.Poe.registerHandler("investor-handler", (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === "error") {
+                showError('investor-results', "AI analysis failed: " + msg.statusText);
+                isLoading = false;
+                updateSubmitButton();
+            } else if (msg.status === "incomplete") {
+                // Keep showing loading state
+            } else if (msg.status === "complete") {
+                try {
+                    let responseText = msg.content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+                    const data = JSON.parse(responseText);
+                    
+                    const container = document.getElementById('investor-results');
+                    let html = '<div class="space-y-4">';
+                    
+                    data.investors.forEach((investor, i) => {
+                        html += `
+                            <div class="p-4 rounded-xl border-l-4 border-orange-500 shadow-lg bg-slate-900/50">
+                                <p class="font-bold text-orange-400">${investor.name} <span class="text-slate-500 text-sm">| ${investor.thesis}</span></p>
+                                <p class="text-slate-400 text-sm mt-1"><strong>AI Rationale:</strong> ${investor.rationale}</p>
+                                <p class="text-xs text-slate-500 mt-2">Powered by Claude AI • Thesis-matched recommendation</p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    html += '<p class="text-sm italic text-slate-500 pt-2 border-t border-slate-800 mt-6">AI-generated matches based on your stage, sector, and current funding landscape analysis.</p>';
+                    
+                    container.innerHTML = html;
+                } catch (error) {
+                    showError('investor-results', "Failed to parse AI response. Please try again.");
+                }
+                
+                isLoading = false;
+                updateSubmitButton();
+            }
+        });
+
+        window.Poe.registerHandler("sprint-handler", (result, context) => {
+            const msg = result.responses[0];
+            
+            if (msg.status === "error") {
+                showError('sprint-results', "AI analysis failed: " + msg.statusText);
+                isLoading = false;
+                updateSubmitButton();
+            } else if (msg.status === "incomplete") {
+                // Keep showing loading state
+            } else if (msg.status === "complete") {
+                try {
+                    let responseText = msg.content.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+                    const data = JSON.parse(responseText);
+                    
+                    const container = document.getElementById('sprint-results');
+                    let html = '<div class="space-y-4">';
+                    
+                    data.sprint.plan.forEach((day, i) => {
+                        html += `
+                            <div class="p-4 rounded-xl border-t-2 border-green-500 shadow-lg bg-slate-900/50">
+                                <p class="font-bold text-green-400">Day ${day.day}: ${day.kpi}</p>
+                                <ul class="list-disc list-inside text-slate-300 text-sm mt-1 space-y-1">
+                        `;
+                        
+                        day.actions.forEach(action => {
+                            html += `<li>${action}</li>`;
+                        });
+                        
+                        html += `
+                                </ul>
+                                <p class="text-xs text-slate-500 mt-2">Powered by Claude AI • Context-optimized actions</p>
+                            </div>
+                        `;
+                    });
+                    
+                    html += '</div>';
+                    html += '<p class="text-sm italic text-slate-500 pt-2 border-t border-slate-800 mt-6">AI-generated sprint plan tailored to your specific stage, goals, and market context.</p>';
+                    
+                    container.innerHTML = html;
+                } catch (error) {
+                    showError('sprint-results', "Failed to parse AI response. Please try again.");
+                }
+                
+                isLoading = false;
+                updateSubmitButton();
+            }
+        });
+
+        async function handleSubmit() {
+            const founderContext = document.getElementById('context').value.trim();
+            if (!founderContext || isLoading) return;
+
+            isLoading = true;
+            updateSubmitButton();
+
+            // Show loader in current tab
+            const resultId = `${activeTab}-results`;
+            showLoader(resultId);
+
+            try {
+                let prompt = '';
+                let handler = '';
+
+                if (activeTab === 'arena') {
+                    prompt = `You are operating as three distinct VC mentors providing rapid-fire feedback on a startup. For each mentor, provide sharp, actionable insights in their unique voice.
+
+FOUNDER CONTEXT: ${founderContext}
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "mentors": [
+    {
+      "persona": "YC Partner (Growth Focus)",
+      "insight": "Your specific tactical advice here - be direct and actionable",
+      "color": "border-red-500"
+    },
+    {
+      "persona": "Angel Syndicate Lead (Contrarian)",
+      "insight": "Your contrarian take with specific tactical advice",
+      "color": "border-orange-500"
+    },
+    {
+      "persona": "Domain Expert (AI/B2B or relevant sector)",
+      "insight": "Your technical/domain-specific insight with actionable advice",
+      "color": "border-fuchsia-500"
+    }
+  ]
+}
+
+Guidelines:
+- Each insight should be 2-3 sentences max
+- Focus on specific, actionable advice
+- Use startup/VC terminology naturally
+- Be direct and challenging like real VCs
+- Address the specific context provided
+
+DO NOT OUTPUT ANYTHING OTHER THAN VALID JSON.`;
+                    handler = 'mentor-handler';
+                } else if (activeTab === 'investor') {
+                    prompt = `You are a venture capital expert creating a curated investor list for a startup. Based on the founder context, identify 5 specific investors/funds that would be a strong fit.
+
+FOUNDER CONTEXT: ${founderContext}
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "investors": [
+    {
+      "name": "Specific Fund Name",
+      "thesis": "Stage/Focus area (e.g., Seed AI/B2B)",
+      "rationale": "Why they're a fit - be specific about their portfolio/thesis alignment"
+    }
+  ]
+}
+
+Guidelines:
+- Use real VC fund names where appropriate
+- Match stage (pre-seed, seed, Series A) to context
+- Focus on sector alignment
+- Provide tactical rationale for each match
+- Include both tier 1 and accessible funds
+- Make rationales specific and actionable
+
+DO NOT OUTPUT ANYTHING OTHER THAN VALID JSON.`;
+                    handler = 'investor-handler';
+                } else if (activeTab === 'sprint') {
+                    prompt = `You are a startup execution coach creating a high-velocity 7-day sprint plan. Focus on the most impactful actions for immediate progress.
+
+FOUNDER CONTEXT: ${founderContext}
+
+Respond ONLY with valid JSON in this exact format:
+{
+  "sprint": {
+    "plan": [
+      {
+        "day": 1,
+        "kpi": "Specific measurable outcome",
+        "actions": ["Specific action 1", "Specific action 2"]
+      },
+      {
+        "day": 3,
+        "kpi": "Specific measurable outcome",
+        "actions": ["Specific action 1", "Specific action 2"]
+      },
+      {
+        "day": 7,
+        "kpi": "Specific measurable outcome",
+        "actions": ["Specific action 1", "Specific action 2"]
+      }
+    ]
+  }
+}
+
+Guidelines:
+- Focus on 3 key milestones (Day 1, 3, 7)
+- Each KPI should be specific and measurable
+- Actions should be concrete and immediately executable
+- Prioritize highest-impact activities
+- Consider the specific stage and sector from context
+- Be tactical, not theoretical
+
+DO NOT OUTPUT ANYTHING OTHER THAN VALID JSON.`;
+                    handler = 'sprint-handler';
+                }
+
+                await window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${prompt}`, {
+                    handler: handler,
+                    stream: false,
+                    openChat: false
+                });
+
+            } catch (error) {
+                console.error("VC GAMES error:", error);
+                showError(resultId, "Failed to start AI analysis. Please try again.");
+                isLoading = false;
+                updateSubmitButton();
+            }
+        }
+
+        // Initialize
+        updateSubmitButton();
+    </script>
+</body>
+</html>

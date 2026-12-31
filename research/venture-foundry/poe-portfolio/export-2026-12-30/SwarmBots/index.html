@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lattice Swarm OS</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root {
+    --emerald: #10b981;
+    --emerald-dim: rgba(16, 185, 129, 0.2);
+    --emerald-glow: rgba(16, 185, 129, 0.4);
+    --emerald-faint: rgba(16, 185, 129, 0.05);
+    --emerald-border: rgba(16, 185, 129, 0.2);
+    --bg-deep: #0a0a0a;
+    --bg-panel: rgba(0, 0, 0, 0.4);
+    --bg-panel-hover: rgba(16, 185, 129, 0.1);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-hover: rgba(16, 185, 129, 0.5);
+    --text-primary: #e5e5e5;
+    --text-muted: rgba(255, 255, 255, 0.5);
+    --text-faint: rgba(255, 255, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  ::selection { background: var(--emerald); color: black; }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 768px) { body { padding: 32px; } }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(16,185,129,0.03) 0%, transparent 50%),
+      linear-gradient(to right, rgba(128,128,128,0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(128,128,128,0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Navigation */
+  .nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 12px; }
+
+  .nav-icon-box {
+    width: 40px; height: 40px;
+    background: var(--emerald);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px var(--emerald-glow);
+    color: black; font-size: 18px;
+  }
+
+  .nav-title {
+    font-size: 18px; font-weight: 700;
+    letter-spacing: -0.05em; color: white;
+  }
+  .nav-title span { color: var(--emerald); }
+
+  .nav-subtitle {
+    font-size: 10px; opacity: 0.5;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .nav-subtitle .online { color: var(--emerald); }
+  .nav-subtitle i { margin-right: 4px; }
+
+  .nav-right {
+    display: none; align-items: center; gap: 32px;
+  }
+  @media (min-width: 1024px) { .nav-right { display: flex; } }
+
+  .nav-stat { display: flex; flex-direction: column; text-align: right; }
+  .nav-stat-label { font-size: 9px; text-transform: uppercase; opacity: 0.5; }
+  .nav-stat-value { font-size: 12px; color: var(--emerald); }
+
+  .btn-engage {
+    padding: 8px 24px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+  .btn-engage.active {
+    background: var(--emerald);
+    color: black;
+    border-color: var(--emerald);
+  }
+  .btn-engage.active:hover { background: #34d399; }
+  .btn-engage.halted {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    position: relative;
+    z-index: 10;
+  }
+  @media (min-width: 1024px) {
+    .main-grid { grid-template-columns: 3fr 6fr 3fr; }
+  }
+
+  /* Panels */
+  .panel {
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    backdrop-filter: blur(8px);
+  }
+
+  .panel-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+  }
+  .panel-header i { color: var(--emerald); font-size: 14px; }
+  .panel-header h2 {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* MemBrain Core */
+  .synapse-box {
+    padding: 12px;
+    background: var(--emerald-faint);
+    border: 1px solid var(--emerald-border);
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .synapse-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .synapse-label { font-size: 10px; opacity: 0.5; text-transform: uppercase; }
+  .synapse-value { font-size: 12px; color: var(--emerald); }
+
+  .synapse-bars {
+    display: flex; gap: 3px; height: 16px;
+  }
+  .synapse-bar {
+    flex: 1;
+    background: var(--emerald-dim);
+    border-radius: 2px;
+    animation: barFlicker 1s infinite alternate;
+  }
+  .synapse-bar:nth-child(odd) { animation-delay: 0.5s; }
+  .synapse-bar:nth-child(3n) { animation-delay: 0.2s; }
+
+  @keyframes barFlicker {
+    0% { background: var(--emerald-dim); }
+    100% { background: var(--emerald); }
+  }
+
+  .stat-rows { font-size: 10px; opacity: 0.6; }
+  .stat-row {
+    display: flex; justify-content: space-between;
+    padding: 4px 0;
+  }
+
+  /* Sentinel */
+  .sentinel-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 11px;
+  }
+  .sentinel-label { opacity: 0.6; }
+  .sentinel-value { color: var(--emerald); }
+
+  /* Swarm Orchestration */
+  .swarm-panel {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+  }
+  .swarm-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 32px;
+  }
+  .swarm-badge {
+    padding: 4px 12px;
+    background: rgba(16,185,129,0.1);
+    border-radius: 9999px;
+    font-size: 10px;
+    color: var(--emerald);
+    border: 1px solid var(--emerald-border);
+  }
+
+  .swarm-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  @media (min-width: 640px) {
+    .swarm-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .node-card {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--emerald-border);
+    background: var(--emerald-faint);
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: fadeInUp 0.6s ease-out backwards;
+  }
+  .node-card:nth-child(1) { animation-delay: 0.1s; }
+  .node-card:nth-child(2) { animation-delay: 0.2s; }
+  .node-card:nth-child(3) { animation-delay: 0.3s; }
+
+  .node-card:hover {
+    background: var(--bg-panel-hover);
+    transform: scale(1.02);
+    border-color: var(--border-hover);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .node-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .node-top i {
+    color: var(--emerald);
+    font-size: 16px;
+    transition: transform 0.3s;
+  }
+  .node-card:hover .node-top i { transform: rotate(12deg); }
+  .node-name { font-size: 9px; opacity: 0.4; }
+  .node-task { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .node-status {
+    font-size: 10px; opacity: 0.6;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pulse-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--emerald);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .inject-card {
+    padding: 16px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    opacity: 0.4;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .inject-card:hover {
+    opacity: 1;
+    border-color: var(--border-hover);
+  }
+  .inject-card i {
+    font-size: 20px; margin-bottom: 8px;
+    transition: transform 0.3s;
+  }
+  .inject-card:hover i { transform: rotate(90deg); }
+  .inject-card span { font-size: 10px; }
+
+  .swarm-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .swarm-footer-left { display: flex; gap: 24px; }
+  .swarm-footer-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; text-transform: uppercase; opacity: 0.5;
+  }
+  .swarm-footer-item i { color: var(--emerald); font-size: 13px; }
+  .swarm-footer-status {
+    font-size: 10px; color: var(--emerald); font-weight: 700;
+  }
+
+  /* Neural Index Network */
+  .neural-svg-wrap {
+    position: relative;
+    width: 100%; height: 192px;
+    background: var(--bg-panel);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--emerald-border);
+  }
+  .neural-svg-wrap svg { width: 100%; height: 100%; }
+
+  .scan-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, rgba(16,185,129,0.05), transparent);
+    height: 50%;
+    animation: scanDown 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scanDown {
+    0% { top: -50%; }
+    100% { top: 100%; }
+  }
+
+  .neural-node {
+    animation: nodeGlow 3s ease-in-out infinite;
+  }
+  .neural-node:nth-child(odd) { animation-duration: 2.5s; }
+  .neural-node:nth-child(3n) { animation-duration: 4s; }
+
+  @keyframes nodeGlow {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  .neural-line {
+    animation: linePulse 2s ease-in-out infinite alternate;
+  }
+  .neural-line:nth-child(odd) { animation-duration: 3s; }
+
+  @keyframes linePulse {
+    0% { opacity: 0; stroke-dashoffset: 100; }
+    100% { opacity: 1; stroke-dashoffset: 0; }
+  }
+
+  .neural-quote {
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--bg-panel);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .neural-quote-label {
+    font-size: 9px; opacity: 0.4;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .neural-quote-text {
+    font-size: 11px;
+    color: var(--emerald);
+    font-style: italic;
+  }
+
+  /* The Handle (Terminal) */
+  .handle-panel {
+    display: flex; flex-direction: column;
+    height: 350px;
+  }
+
+  .log-container {
+    flex: 1;
+    background: rgba(0,0,0,0.6);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 12px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+  }
+  .log-container::-webkit-scrollbar { width: 4px; }
+  .log-container::-webkit-scrollbar-track { background: transparent; }
+  .log-container::-webkit-scrollbar-thumb {
+    background: var(--emerald-dim);
+    border-radius: 10px;
+  }
+  .log-container::-webkit-scrollbar-thumb:hover {
+    background: var(--emerald-glow);
+  }
+
+  .log-entry { margin-bottom: 8px; line-height: 1.5; }
+  .log-time { opacity: 0.3; margin-right: 8px; }
+  .log-system { color: rgba(163,163,163,0.5); }
+  .log-success { color: var(--emerald); }
+  .log-error { color: #ef4444; }
+  .log-command { color: #6ee7b7; font-weight: 700; }
+
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 40px 12px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .input-wrap input:focus { border-color: var(--emerald); }
+  .input-wrap input::placeholder { color: var(--text-muted); font-size: 12px; }
+
+  .input-wrap button {
+    position: absolute;
+    right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--emerald);
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.3s;
+    padding: 4px;
+  }
+  .input-wrap button:hover { color: #34d399; }
+
+  /* Footer */
+  .site-footer {
+    margin-top: 48px;
+    display: flex; flex-wrap: wrap;
+    justify-content: space-between; align-items: center;
+    gap: 24px;
+    opacity: 0.3;
+    font-size: 9px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 24px;
+  }
+  .footer-group { display: flex; gap: 24px; }
+  .footer-live {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .footer-live .pulse-dot {
+    width: 6px; height: 6px;
+  }
+
+  /* Mobile engage button */
+  .mobile-engage {
+    display: block;
+    width: 100%;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 10;
+  }
+  .mobile-engage .btn-engage { width: 100%; }
+  @media (min-width: 1024px) { .mobile-engage { display: none; } }
+
+  /* Column containers */
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 24px; }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-icon-box">
+      <i class="fas fa-layer-group"></i>
+    </div>
+    <div>
+      <div class="nav-title">LATTICE SWARM <span>v1.0</span></div>
+      <div class="nav-subtitle">
+        <span><i class="fas fa-globe"></i>SHACKLETON OS</span>
+        <span class="online"><i class="fas fa-wave-square" style="animation: pulse 2s infinite;"></i>MEMBRAIN: ONLINE</span>
+      </div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-stat">
+      <span class="nav-stat-label">Neural Load</span>
+      <span class="nav-stat-value">1.2 PetaFLOPs</span>
+    </div>
+    <button class="btn-engage active" id="engageBtn" onclick="toggleEngage()">SYNC MEMBRAIN</button>
+  </div>
+</nav>
+
+<!-- Mobile engage button -->
+<div class="mobile-engage">
+  <button class="btn-engage active" id="engageBtnMobile" onclick="toggleEngage()">SYNC MEMBRAIN</button>
+</div>
+
+<!-- Main Grid -->
+<div class="main-grid">
+
+  <!-- Left Column -->
+  <div class="left-col">
+
+    <!-- MemBrain Core -->
+    <section class="panel">
+      <div class="panel-header">
+        <i class="fas fa-microchip"></i>
+        <h2>MemBrain Core</h2>
+      </div>
+      <div class="synapse-box">
+        <div class="synapse-row">
+          <span class="synapse-label">Synaptic Density</span>
+          <span class="synapse-value">99.9%</span>
+        </div>
+        <div class="synapse-bars" id="synapseBars"></div>
+      </div>
+      <div class="stat-rows">
+        <div class="stat-row"><span>Latency</span><span>0.001ms</span></div>
+        <div class="stat-row"><span>Knowledge Nodes</span><span>1.4M</span></div>
+      </div>
+    </section>
+
+    <!-- Sentinel -->
+    <section class="panel">
+      <div class="panel-header">
+        <i class="fas fa-shield-halved"></i>
+        <h2>Sentinel</h2>
+      </div>
+      <div class="sentinel-row">
+        <span class="sentinel-label">LUNAR LINK</span>
+        <span class="sentinel-value">ENCRYPTED</span>
+      </div>
+      <div class="sentinel-row">
+        <span class="sentinel-label">NODE INTEGRITY</span>
+        <span class="sentinel-value">100%</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Center Column -->
+  <div>
+    <section class="panel swarm-panel">
+      <div class="swarm-header">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <i class="fas fa-diagram-project"></i>
+          <h2>Swarm Orchestration</h2>
+        </div>
+        <div class="swarm-badge">3 NODES</div>
+      </div>
+
+      <div class="swarm-grid">
+        <div class="node-card">
+          <div class="node-top">
+            <i class="fas fa-dog"></i>
+            <span class="node-name">LUNAR-DOG-01</span>
+          </div>
+          <div class="node-task">SCOUT: SHACKLETON RIM</div>
+          <div class="node-status">
+            <div class="pulse-dot"></div>
+            92% Confidence
+          </div>
+        </div>
+
+        <div class="node-card">
+          <div class="node-top">
+            <i class="fas fa-user-plus"></i>
+            <span class="node-name">OPTIMUS-SURROGATE</span>
+          </div>
+          <div class="node-task">AVATAR: TERRESTRIAL OPS</div>
+          <div class="node-status">
+            <div class="pulse-dot"></div>
+            LOCKED
+          </div>
+        </div>
+
+        <div class="node-card">
+          <div class="node-top">
+            <i class="fas fa-eye"></i>
+            <span class="node-name">WATCHER-SWARM</span>
+          </div>
+          <div class="node-task">INTEL: TREND ANALYSIS</div>
+          <div class="node-status">
+            <div class="pulse-dot"></div>
+            SCANNING
+          </div>
+        </div>
+
+        <div class="inject-card" onclick="injectNode()">
+          <i class="fas fa-plus"></i>
+          <span>INJECT NEW NODE</span>
+        </div>
+      </div>
+
+      <div class="swarm-footer">
+        <div class="swarm-footer-left">
+          <div class="swarm-footer-item">
+            <i class="fas fa-share-nodes"></i>
+            <span>Mesh: Active</span>
+          </div>
+          <div class="swarm-footer-item">
+            <i class="fas fa-database"></i>
+            <span>Storage: Infinite</span>
+          </div>
+        </div>
+        <div class="swarm-footer-status">LATTICE_ACTIVE</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column -->
+  <div class="right-col">
+
+    <!-- Neural Index Network -->
+    <section class="panel">
+      <div class="panel-header">
+        <i class="fas fa-brain"></i>
+        <h2>Neural Index Network</h2>
+      </div>
+      <div class="neural-svg-wrap">
+        <svg id="neuralSvg" viewBox="0 0 300 192"></svg>
+        <div class="scan-overlay"></div>
+      </div>
+      <div class="neural-quote">
+        <div class="neural-quote-label">Instantaneous Knowledge Node</div>
+        <div class="neural-quote-text">"MemBrain: Knowledge is no longer fetched, it is present."</div>
+      </div>
+    </section>
+
+    <!-- The Handle -->
+    <section class="panel handle-panel">
+      <div class="panel-header">
+        <i class="fas fa-magnifying-glass"></i>
+        <h2>The Handle</h2>
+      </div>
+      <div class="log-container" id="logContainer"></div>
+      <form class="input-wrap" onsubmit="handlePublish(event)">
+        <input type="text" id="commandInput" placeholder="Query MemBrain..." autocomplete="off">
+        <button type="submit"><i class="fas fa-bolt"></i></button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-group">
+    <span>LICENSE: AGENTIC-SURROGATE-01</span>
+    <span>CORE: MEMBRAIN-V1</span>
+  </div>
+  <div class="footer-group">
+    <span>STARDATE: 2026.03.01</span>
+    <span class="footer-live">
+      <div class="pulse-dot"></div>
+      LATTICE SECURE
+    </span>
+  </div>
+</footer>
+
+<script>
+(function() {
+  // ── State ──
+  let isEngaged = false;
+  const logs = [
+    { text: "MemBrain Core Initialized...", type: "system" },
+    { text: "Neural Index Network: 1,024 nodes active.", type: "success" },
+    { text: "Instantaneous Knowledge injection ready.", type: "system" },
+  ];
+
+  // ── Synapse Bars ──
+  const barsContainer = document.getElementById("synapseBars");
+  for (let i = 0; i < 12; i++) {
+    const bar = document.createElement("div");
+    bar.className = "synapse-bar";
+    bar.style.animationDelay = (Math.random() * 1.5).toFixed(2) + "s";
+    bar.style.animationDuration = (0.6 + Math.random() * 1.4).toFixed(2) + "s";
+    barsContainer.appendChild(bar);
+  }
+
+  // ── Neural SVG ──
+  const neuralLabels = [
+    "LUNAR_GEO", "BIO_SYNC", "QUANT_ENC", "SWARM_LOG",
+    "MEM_VEC", "NEURAL_LINK", "DATA_CORE", "VOID_NET",
+    "FLUX_MAP", "ARC_TENSOR", "CRYO_NET", "APEX_NODE"
+  ];
+  const nodes = Array.from({ length: 12 }, function(_, i) {
+    return {
+      id: i,
+      x: 20 + Math.random() * 260,
+      y: 15 + Math.random() * 160,
+      r: 2 + Math.random() * 4,
+      label: neuralLabels[i]
+    };
+  });
+
+  const svg = document.getElementById("neuralSvg");
+
+  // Draw connections
+  nodes.forEach(function(node, i) {
+    var targets = nodes.slice(i + 1, i + 3);
+    targets.forEach(function(target, j) {
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", node.x);
+      line.setAttribute("y1", node.y);
+      line.setAttribute("x2", target.x);
+      line.setAttribute("y2", target.y);
+      line.setAttribute("stroke", "rgba(16, 185, 129, 0.3)");
+      line.setAttribute("stroke-width", "0.5");
+      line.setAttribute("stroke-dasharray", "200");
+      line.setAttribute("stroke-dashoffset", "200");
+      line.classList.add("neural-line");
+      line.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+      line.style.animationDuration = (2 + Math.random() * 2).toFixed(2) + "s";
+      svg.appendChild(line);
+    });
+  });
+
+  // Draw nodes
+  nodes.forEach(function(node) {
+    var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", node.x);
+    circle.setAttribute("cy", node.y);
+    circle.setAttribute("r", node.r);
+    circle.setAttribute("fill", "#10b981");
+    circle.classList.add("neural-node");
+    circle.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+    circle.style.animationDuration = (2 + Math.random() * 3).toFixed(2) + "s";
+    svg.appendChild(circle);
+
+    var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", node.x + node.r + 4);
+    text.setAttribute("y", node.y + 3);
+    text.setAttribute("fill", "#10b981");
+    text.setAttribute("font-size", "6");
+    text.setAttribute("font-family", "'JetBrains Mono', monospace");
+    text.setAttribute("opacity", "0.4");
+    text.style.pointerEvents = "none";
+    text.textContent = node.label;
+    svg.appendChild(text);
+  });
+
+  // ── Log Terminal ──
+  var logContainer = document.getElementById("logContainer");
+
+  function getTimestamp() {
+    var d = new Date();
+    return [
+      String(d.getHours()).padStart(2, '0'),
+      String(d.getMinutes()).padStart(2, '0'),
+      String(d.getSeconds()).padStart(2, '0')
+    ].join(':');
+  }
+
+  function renderLog(entry) {
+    var div = document.createElement("div");
+    div.className = "log-entry";
+
+    var timeSpan = document.createElement("span");
+    timeSpan.className = "log-time";
+    timeSpan.textContent = "[" + getTimestamp() + "]";
+    div.appendChild(timeSpan);
+
+    var textSpan = document.createElement("span");
+    textSpan.className = "log-" + entry.type;
+    textSpan.textContent = (entry.type === "command" ? ">> " : "") + entry.text;
+    div.appendChild(textSpan);
+
+    logContainer.appendChild(div);
+    logContainer.scrollTop = logContainer.scrollHeight;
+  }
+
+  function addLog(text, type) {
+    type = type || "system";
+    renderLog({ text: text, type: type });
+  }
+
+  // Initial logs
+  logs.forEach(function(l) { renderLog(l); });
+
+  // ── Engage Toggle ──
+  window.toggleEngage = function() {
+    isEngaged = !isEngaged;
+    var btns = [document.getElementById("engageBtn"), document.getElementById("engageBtnMobile")];
+    btns.forEach(function(btn) {
+      if (!btn) return;
+      if (isEngaged) {
+        btn.textContent = "HALT MEMBRAIN";
+        btn.className = "btn-engage halted";
+      } else {
+        btn.textContent = "SYNC MEMBRAIN";
+        btn.className = "btn-engage active";
+      }
+    });
+    addLog(
+      isEngaged ? "MEMBRAIN ACTIVE: NEURAL SYNC START" : "MEMBRAIN STANDBY",
+      isEngaged ? "success" : "error"
+    );
+  };
+
+  // ── Command Input ──
+  window.handlePublish = function(e) {
+    e.preventDefault();
+    var input = document.getElementById("commandInput");
+    var cmd = input.value.trim();
+    if (!cmd) return;
+
+    addLog("MEMBRAIN SEARCH: " + cmd, "command");
+
+    setTimeout(function() {
+      var responses = [
+        "NODE_FOUND: Lunar water-ice coordinates mapped.",
+        "NODE_FOUND: Optimus haptic feedback optimized.",
+        "NODE_FOUND: Institutional gateway bypass sequence generated.",
+        "NODE_FOUND: YC W26 batch sentiment analysis complete.",
+        "NODE_FOUND: Swarm topology recalibrated for sector 7G.",
+        "NODE_FOUND: Cryo-lattice data compression complete."
+      ];
+      addLog(
+        "INSTANTANEOUS KNOWLEDGE: " + responses[Math.floor(Math.random() * responses.length)],
+        "success"
+      );
+    }, 1500);
+
+    input.value = "";
+  };
+
+  // ── Inject Node ──
+  window.injectNode = function() {
+    addLog("INJECT: New node provisioning requested...", "command");
+    setTimeout(function() {
+      addLog("NODE_READY: Awaiting parameter assignment.", "success");
+    }, 1000);
+  };
+})();
+</script>
+</body>
+</html>

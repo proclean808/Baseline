@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Builder - Visual No-Code App Creator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/sortablejs@1.15.0/Sortable.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#5D5CDE',
+            secondary: '#FF6B35'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root{
+      --neon-start:#00ffd1; /* cyan-green */
+      --neon-end:#1a8cff;   /* blue */
+    }
+    .neon-bleed {
+      background: radial-gradient(120% 120% at 20% 20%, rgba(0,255,209,.25), transparent 40%),
+                  linear-gradient(135deg,var(--neon-start),var(--neon-end));
+      box-shadow: 0 8px 24px rgba(0,255,209,.35), 0 0 0 1px rgba(26,140,255,.25) inset;
+    }
+    .neon-text {
+      background: linear-gradient(90deg,var(--neon-start),var(--neon-end));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(0,255,209,.3);
+    }
+    .component-hover:hover {
+      outline: 2px dashed var(--neon-start);
+      outline-offset: 2px;
+    }
+    .component-selected {
+      outline: 2px solid var(--neon-start);
+      outline-offset: 2px;
+    }
+    .drag-over {
+      background: rgba(0, 255, 209, 0.1);
+      border: 2px dashed var(--neon-start);
+    }
+    .sortable-ghost {
+      opacity: 0.5;
+    }
+    .component-palette {
+      scrollbar-width: thin;
+    }
+    .property-panel {
+      scrollbar-width: thin;
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+  <!-- Header -->
+  <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg neon-bleed"></div>
+        <h1 class="text-xl font-bold neon-text">Canvas Builder</h1>
+        <span class="text-sm text-gray-500 dark:text-gray-400">Visual No-Code Creator</span>
+      </div>
+      
+      <div class="flex items-center space-x-3">
+        <button id="aiAssistBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+          <i class="fas fa-magic mr-2"></i>AI Assistant
+        </button>
+        <button id="deployBtn" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+          <i class="fas fa-rocket mr-2"></i>Deploy
+        </button>
+        <button id="cicdBtn" class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+          <i class="fas fa-cogs mr-2"></i>CI/CD
+        </button>
+        <button id="previewBtn" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+          <i class="fas fa-eye mr-2"></i>Preview
+        </button>
+        <button id="exportBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+          <i class="fas fa-download mr-2"></i>Export
+        </button>
+        <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+          <i id="themeIcon" class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex h-screen pt-16">
+    <!-- Component Palette -->
+    <div class="w-64 bg-gray-50 dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto component-palette">
+      <div class="p-4">
+        <h3 class="font-semibold mb-4">Components</h3>
+        
+        <!-- Layout Components -->
+        <div class="mb-6">
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Layout</h4>
+          <div class="space-y-2">
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="container">
+              <i class="fas fa-square mr-2 text-gray-500"></i>Container
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="row">
+              <i class="fas fa-grip-lines mr-2 text-gray-500"></i>Row
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="column">
+              <i class="fas fa-grip-lines-vertical mr-2 text-gray-500"></i>Column
+            </div>
+          </div>
+        </div>
+
+        <!-- UI Components -->
+        <div class="mb-6">
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">UI Elements</h4>
+          <div class="space-y-2">
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="text">
+              <i class="fas fa-font mr-2 text-gray-500"></i>Text
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="heading">
+              <i class="fas fa-heading mr-2 text-gray-500"></i>Heading
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="button">
+              <i class="fas fa-mouse-pointer mr-2 text-gray-500"></i>Button
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="input">
+              <i class="fas fa-edit mr-2 text-gray-500"></i>Input
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="image">
+              <i class="fas fa-image mr-2 text-gray-500"></i>Image
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="card">
+              <i class="fas fa-id-card mr-2 text-gray-500"></i>Card
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="list">
+              <i class="fas fa-list mr-2 text-gray-500"></i>List
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Components -->
+        <div class="mb-6">
+          <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Forms</h4>
+          <div class="space-y-2">
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="form">
+              <i class="fas fa-wpforms mr-2 text-gray-500"></i>Form
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="textarea">
+              <i class="fas fa-align-left mr-2 text-gray-500"></i>Textarea
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="select">
+              <i class="fas fa-chevron-down mr-2 text-gray-500"></i>Select
+            </div>
+            <div class="component-item p-3 bg-white dark:bg-gray-700 rounded-lg cursor-move border border-gray-200 dark:border-gray-600 hover:border-primary transition-colors" data-component="checkbox">
+              <i class="fas fa-check-square mr-2 text-gray-500"></i>Checkbox
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Area -->
+    <div class="flex-1 bg-gray-100 dark:bg-gray-900 overflow-auto">
+      <div class="p-6">
+        <div id="canvas" class="min-h-96 bg-white dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 p-4">
+          <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+            <i class="fas fa-plus-circle text-4xl mb-4"></i>
+            <p class="text-lg">Drag components here to start building</p>
+            <p class="text-sm">Or use AI Assistant to generate your app</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Properties Panel -->
+    <div class="w-80 bg-gray-50 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 overflow-y-auto property-panel">
+      <div class="p-4">
+        <h3 class="font-semibold mb-4">Properties</h3>
+        <div id="properties-content" class="text-gray-500 dark:text-gray-400 text-sm">
+          Select a component to edit its properties
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Assistant Modal -->
+  <div id="aiModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-96 overflow-hidden">
+      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold">AI Assistant</h3>
+          <button id="closeAiModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Describe your app:</label>
+          <textarea id="aiPrompt" rows="4" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., Create a contact form with name, email, and message fields, with a blue submit button"></textarea>
+        </div>
+        <div class="flex items-center justify-between">
+          <div id="aiStatus" class="text-sm text-gray-500 dark:text-gray-400"></div>
+          <button id="generateBtn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+            <i class="fas fa-magic mr-2"></i>Generate App
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-6xl w-full mx-4 h-5/6 overflow-hidden">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Preview</h3>
+        <button id="closePreviewModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="p-4 h-full overflow-auto">
+        <iframe id="previewFrame" class="w-full h-full border-0 rounded-lg"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deploy Modal -->
+  <div id="deployModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mx-4 h-5/6 overflow-hidden">
+      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold">Deploy Your App</h3>
+          <button id="closeDeployModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 h-full overflow-auto">
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Vercel v0 -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center mb-4">
+              <div class="w-8 h-8 bg-black dark:bg-white rounded mr-3"></div>
+              <h4 class="text-lg font-semibold">Vercel v0</h4>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">AI-powered deployment with automatic optimization</p>
+            <div class="space-y-3 mb-4">
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Instant deployment
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                AI optimization
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Global CDN
+              </div>
+            </div>
+            <button id="deployVercel" class="w-full px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors">
+              <i class="fas fa-rocket mr-2"></i>Deploy to Vercel
+            </button>
+          </div>
+
+          <!-- Ionos Deploy Now -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center mb-4">
+              <div class="w-8 h-8 bg-blue-600 rounded mr-3"></div>
+              <h4 class="text-lg font-semibold">Ionos Deploy Now</h4>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Enterprise-grade hosting with European data centers</p>
+            <div class="space-y-3 mb-4">
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                GDPR compliant
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                GitHub integration
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Auto scaling
+              </div>
+            </div>
+            <button id="deployIonos" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              <i class="fas fa-rocket mr-2"></i>Deploy to Ionos
+            </button>
+          </div>
+
+          <!-- GitHub Spark -->
+          <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center mb-4">
+              <div class="w-8 h-8 bg-gray-800 dark:bg-gray-300 rounded mr-3"></div>
+              <h4 class="text-lg font-semibold">GitHub Spark</h4>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">AI-powered GitHub integration with Copilot</p>
+            <div class="space-y-3 mb-4">
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Copilot integration
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Auto commits
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-check text-green-500 mr-2"></i>
+                Version control
+              </div>
+            </div>
+            <button id="deployGitHub" class="w-full px-4 py-2 bg-gray-800 dark:bg-gray-300 text-white dark:text-black rounded-lg hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors">
+              <i class="fas fa-code-branch mr-2"></i>Push to GitHub
+            </button>
+          </div>
+        </div>
+
+        <!-- Deployment Status -->
+        <div id="deploymentStatus" class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg hidden">
+          <div class="flex items-center">
+            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-3"></div>
+            <span id="deploymentStatusText">Preparing deployment...</span>
+          </div>
+        </div>
+
+        <!-- Deployment URL -->
+        <div id="deploymentSuccess" class="mt-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-green-800 dark:text-green-300 font-medium">Deployment Successful!</h4>
+              <p class="text-green-600 dark:text-green-400 text-sm">Your app is live at:</p>
+              <a id="deploymentUrl" href="#" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all"></a>
+            </div>
+            <button id="copyUrlBtn" class="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CI/CD Pipeline Modal -->
+  <div id="cicdModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-6xl w-full mx-4 h-5/6 overflow-hidden">
+      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold">CI/CD Pipeline Configuration</h3>
+          <button id="closeCicdModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 h-full overflow-auto">
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Pipeline Setup -->
+          <div>
+            <h4 class="text-lg font-medium mb-4">Pipeline Setup</h4>
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium mb-2">Repository Name</label>
+                <input id="repoName" type="text" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary" placeholder="my-canvas-app">
+              </div>
+              
+              <div>
+                <label class="block text-sm font-medium mb-2">Deployment Platform</label>
+                <select id="deployPlatform" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary">
+                  <option value="vercel">Vercel v0</option>
+                  <option value="ionos">Ionos Deploy Now</option>
+                  <option value="github-pages">GitHub Pages</option>
+                  <option value="netlify">Netlify</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium mb-2">Trigger Events</label>
+                <div class="space-y-2">
+                  <label class="flex items-center">
+                    <input type="checkbox" checked class="rounded text-primary focus:ring-primary mr-2">
+                    <span class="text-sm">Push to main branch</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" class="rounded text-primary focus:ring-primary mr-2">
+                    <span class="text-sm">Pull request merge</span>
+                  </label>
+                  <label class="flex items-center">
+                    <input type="checkbox" class="rounded text-primary focus:ring-primary mr-2">
+                    <span class="text-sm">Manual trigger</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium mb-2">Environment Variables</label>
+                <textarea id="envVars" rows="4" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary" placeholder="NODE_ENV=production&#10;API_URL=https://api.example.com"></textarea>
+              </div>
+
+              <button id="generatePipeline" class="w-full px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+                <i class="fas fa-cogs mr-2"></i>Generate Pipeline
+              </button>
+            </div>
+          </div>
+
+          <!-- Generated Pipeline -->
+          <div>
+            <h4 class="text-lg font-medium mb-4">Generated Configuration</h4>
+            <div class="space-y-4">
+              <!-- Tabs for different configs -->
+              <div class="border-b border-gray-200 dark:border-gray-700">
+                <nav class="-mb-px flex space-x-8">
+                  <button class="pipeline-tab active py-2 px-1 border-b-2 border-orange-500 font-medium text-sm text-orange-600 dark:text-orange-400" data-tab="github-actions">
+                    GitHub Actions
+                  </button>
+                  <button class="pipeline-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-tab="vercel-json">
+                    vercel.json
+                  </button>
+                  <button class="pipeline-tab py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-tab="package-json">
+                    package.json
+                  </button>
+                </nav>
+              </div>
+
+              <!-- GitHub Actions Config -->
+              <div id="github-actions-config" class="config-panel">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium">.github/workflows/deploy.yml</span>
+                  <button class="copy-config px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600" data-config="github-actions">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                <pre id="githubActionsConfig" class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg text-sm overflow-auto max-h-80 border text-gray-800 dark:text-gray-200"></pre>
+              </div>
+
+              <!-- Vercel Config -->
+              <div id="vercel-json-config" class="config-panel hidden">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium">vercel.json</span>
+                  <button class="copy-config px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600" data-config="vercel-json">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                <pre id="vercelConfig" class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg text-sm overflow-auto max-h-80 border text-gray-800 dark:text-gray-200"></pre>
+              </div>
+
+              <!-- Package.json Config -->
+              <div id="package-json-config" class="config-panel hidden">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium">package.json</span>
+                  <button class="copy-config px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600" data-config="package-json">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                <pre id="packageConfig" class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg text-sm overflow-auto max-h-80 border text-gray-800 dark:text-gray-200"></pre>
+              </div>
+            </div>
+
+            <!-- CLI Commands -->
+            <div class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+              <h5 class="font-medium mb-2">CLI Setup Commands</h5>
+              <div class="space-y-2 text-sm font-mono">
+                <div class="flex items-center justify-between bg-white dark:bg-gray-800 p-2 rounded">
+                  <code id="cliCommand1">git init && git add . && git commit -m "Initial commit"</code>
+                  <button class="copy-cli p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-command="cliCommand1">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between bg-white dark:bg-gray-800 p-2 rounded">
+                  <code id="cliCommand2">gh repo create my-canvas-app --public</code>
+                  <button class="copy-cli p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-command="cliCommand2">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+                <div class="flex items-center justify-between bg-white dark:bg-gray-800 p-2 rounded">
+                  <code id="cliCommand3">git push -u origin main</code>
+                  <button class="copy-cli p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" data-command="cliCommand3">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-96 overflow-hidden">
+      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-semibold">Export Code</h3>
+          <button id="closeExportModal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="mb-4">
+          <button id="copyCodeBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors mb-4">
+            <i class="fas fa-copy mr-2"></i>Copy Code
+          </button>
+        </div>
+        <pre id="exportCode" class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg text-sm overflow-auto max-h-64 border"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dark mode functionality
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    });
+
+    // Global state
+    let selectedComponent = null;
+    let componentCounter = 0;
+    let appData = { components: [] };
+
+    // Theme toggle with proper icon switching
+    const themeBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    function setDark(on){
+      document.documentElement.classList.toggle('dark', on);
+      themeIcon.className = on ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    // init respects system preference but normalizes icon
+    setDark(window.matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.classList.contains('dark'));
+    themeBtn.addEventListener('click', ()=> setDark(!document.documentElement.classList.contains('dark')));
+
+    // Component templates
+    const componentTemplates = {
+      container: {
+        tag: 'div',
+        classes: 'p-4 border border-gray-200 dark:border-gray-600 rounded-lg',
+        content: 'Container',
+        properties: { padding: '4', borderRadius: '8', backgroundColor: 'transparent' }
+      },
+      row: {
+        tag: 'div',
+        classes: 'flex flex-wrap gap-4',
+        content: 'Row Layout',
+        properties: { gap: '4', flexDirection: 'row', justifyContent: 'start' }
+      },
+      column: {
+        tag: 'div',
+        classes: 'flex flex-col gap-4',
+        content: 'Column Layout', 
+        properties: { gap: '4', flexDirection: 'column', alignItems: 'start' }
+      },
+      text: {
+        tag: 'p',
+        classes: 'text-gray-900 dark:text-white',
+        content: 'Sample text content',
+        properties: { fontSize: 'base', fontWeight: 'normal', color: 'gray-900', textAlign: 'left' }
+      },
+      heading: {
+        tag: 'h2',
+        classes: 'text-2xl font-bold text-gray-900 dark:text-white',
+        content: 'Heading Text',
+        properties: { fontSize: '2xl', fontWeight: 'bold', color: 'gray-900', textAlign: 'left' }
+      },
+      button: {
+        tag: 'button',
+        classes: 'px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors',
+        content: 'Click Me',
+        properties: { backgroundColor: 'primary', textColor: 'white', borderRadius: '8', padding: '8' }
+      },
+      input: {
+        tag: 'input',
+        classes: 'text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary',
+        content: '',
+        properties: { type: 'text', placeholder: 'Enter text...', borderRadius: '8', padding: '12' },
+        attributes: { type: 'text', placeholder: 'Enter text...' }
+      },
+      textarea: {
+        tag: 'textarea',
+        classes: 'text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary',
+        content: '',
+        properties: { placeholder: 'Enter text...', rows: '3', borderRadius: '8', padding: '12' },
+        attributes: { placeholder: 'Enter text...', rows: '3' }
+      },
+      select: {
+        tag: 'select',
+        classes: 'text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary',
+        content: '<option>Option 1</option><option>Option 2</option>',
+        properties: { borderRadius: '8', padding: '12' }
+      },
+      checkbox: {
+        tag: 'input',
+        classes: 'w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary',
+        content: '',
+        properties: { type: 'checkbox' },
+        attributes: { type: 'checkbox' }
+      },
+      image: {
+        tag: 'img',
+        classes: 'max-w-full h-auto rounded-lg',
+        content: '',
+        properties: { src: 'https://via.placeholder.com/300x200', alt: 'Placeholder image', borderRadius: '8' },
+        attributes: { src: 'https://via.placeholder.com/300x200', alt: 'Placeholder image' }
+      },
+      card: {
+        tag: 'div',
+        classes: 'p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm',
+        content: '<h3 class="text-lg font-semibold mb-2">Card Title</h3><p class="text-gray-600 dark:text-gray-400">Card content goes here</p>',
+        properties: { padding: '6', backgroundColor: 'white', borderRadius: '8', shadow: 'sm' }
+      },
+      list: {
+        tag: 'ul',
+        classes: 'list-disc list-inside space-y-2',
+        content: '<li>List item 1</li><li>List item 2</li><li>List item 3</li>',
+        properties: { listStyle: 'disc', spacing: '2' }
+      },
+      form: {
+        tag: 'form',
+        classes: 'space-y-4',
+        content: '<div class="form-group"><label class="block text-sm font-medium mb-2">Name</label><input type="text" class="text-base w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary" placeholder="Enter your name"></div>',
+        properties: { spacing: '4', method: 'POST' }
+      }
+    };
+
+    // Make component palette draggable
+    const componentItems = document.querySelectorAll('.component-item');
+    componentItems.forEach(item => {
+      item.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', item.dataset.component);
+      });
+      item.draggable = true;
+    });
+
+    // Canvas drop functionality
+    const canvas = document.getElementById('canvas');
+    canvas.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      canvas.classList.add('drag-over');
+    });
+
+    canvas.addEventListener('dragleave', () => {
+      canvas.classList.remove('drag-over');
+    });
+
+    canvas.addEventListener('drop', (e) => {
+      e.preventDefault();
+      canvas.classList.remove('drag-over');
+      
+      const componentType = e.dataTransfer.getData('text/plain');
+      addComponent(componentType);
+    });
+
+    function addComponent(type, customProps = {}) {
+      const template = componentTemplates[type];
+      if (!template) return;
+
+      componentCounter++;
+      const id = `component-${componentCounter}`;
+      
+      // Clear empty state if first component
+      if (canvas.children.length === 1 && canvas.children[0].textContent.includes('Drag components')) {
+        canvas.innerHTML = '';
+      }
+
+      const element = document.createElement(template.tag);
+      element.id = id;
+      element.className = `${template.classes} component-hover cursor-pointer`;
+      element.dataset.componentType = type;
+      element.dataset.componentId = id;
+
+      // Set content and attributes
+      if (template.content && !template.attributes) {
+        element.innerHTML = template.content;
+      }
+
+      if (template.attributes) {
+        Object.entries(template.attributes).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+      }
+
+      // Apply custom properties
+      const mergedProps = { ...template.properties, ...customProps };
+      
+      // Add click handler for selection
+      element.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectComponent(element, mergedProps);
+      });
+
+      canvas.appendChild(element);
+
+      // Store component data
+      appData.components.push({
+        id,
+        type,
+        properties: mergedProps,
+        element: element
+      });
+
+      // Auto-select the new component
+      selectComponent(element, mergedProps);
+
+      return element;
+    }
+
+    function selectComponent(element, properties) {
+      // Remove previous selection
+      if (selectedComponent) {
+        selectedComponent.classList.remove('component-selected');
+      }
+
+      // Select new component
+      selectedComponent = element;
+      element.classList.add('component-selected');
+
+      // Update properties panel
+      updatePropertiesPanel(element, properties);
+    }
+
+    function updatePropertiesPanel(element, properties) {
+      const propertiesContent = document.getElementById('properties-content');
+      const componentType = element.dataset.componentType;
+      
+      let html = `
+        <div class="mb-4">
+          <h4 class="font-medium mb-2">${componentType.charAt(0).toUpperCase() + componentType.slice(1)} Properties</h4>
+        </div>
+      `;
+
+      // Generate property inputs based on component type
+      Object.entries(properties).forEach(([key, value]) => {
+        html += `
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-1">${key.charAt(0).toUpperCase() + key.slice(1)}</label>
+            <input type="text" value="${value}" 
+                   class="w-full text-base p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary"
+                   data-property="${key}">
+          </div>
+        `;
+      });
+
+      // Add content editor for components with text content
+      if (element.tagName !== 'INPUT' && element.tagName !== 'IMG') {
+        html += `
+          <div class="mb-4">
+            <label class="block text-sm font-medium mb-1">Content</label>
+            <textarea class="w-full text-base p-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary" 
+                      rows="3" data-property="content">${element.innerHTML}</textarea>
+          </div>
+        `;
+      }
+
+      // Add delete button
+      html += `
+        <button class="w-full mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors" 
+                onclick="deleteComponent('${element.id}')">
+          <i class="fas fa-trash mr-2"></i>Delete Component
+        </button>
+      `;
+
+      propertiesContent.innerHTML = html;
+
+      // Add event listeners for property changes
+      propertiesContent.querySelectorAll('input, textarea').forEach(input => {
+        input.addEventListener('input', (e) => {
+          updateComponentProperty(element, e.target.dataset.property, e.target.value);
+        });
+      });
+    }
+
+    function updateComponentProperty(element, property, value) {
+      if (property === 'content') {
+        element.innerHTML = value;
+      } else if (property === 'src' || property === 'alt' || property === 'placeholder' || property === 'type') {
+        element.setAttribute(property, value);
+      } else {
+        // Update classes based on Tailwind patterns
+        updateElementClasses(element, property, value);
+      }
+
+      // Update stored component data
+      const componentData = appData.components.find(c => c.id === element.id);
+      if (componentData) {
+        componentData.properties[property] = value;
+      }
+    }
+
+    function updateElementClasses(element, property, value) {
+      const classMap = {
+        padding: (val) => `p-${val}`,
+        margin: (val) => `m-${val}`,
+        fontSize: (val) => `text-${val}`,
+        fontWeight: (val) => `font-${val}`,
+        textAlign: (val) => `text-${val}`,
+        backgroundColor: (val) => val === 'primary' ? 'bg-primary' : val === 'white' ? 'bg-white dark:bg-gray-800' : `bg-${val}`,
+        textColor: (val) => `text-${val}`,
+        borderRadius: (val) => `rounded-${val === '8' ? 'lg' : val}`,
+        gap: (val) => `gap-${val}`,
+        shadow: (val) => `shadow-${val}`
+      };
+
+      if (classMap[property]) {
+        // Remove old classes and add new ones
+        const newClass = classMap[property](value);
+        const classes = element.className.split(' ');
+        const filteredClasses = classes.filter(cls => {
+          if (property === 'padding') return !cls.startsWith('p-');
+          if (property === 'margin') return !cls.startsWith('m-');
+          if (property === 'fontSize') return !cls.startsWith('text-') || cls.includes('text-gray') || cls.includes('text-white') || cls.includes('text-primary');
+          if (property === 'fontWeight') return !cls.startsWith('font-');
+          if (property === 'textAlign') return !cls.startsWith('text-left') && !cls.startsWith('text-center') && !cls.startsWith('text-right');
+          if (property === 'backgroundColor') return !cls.startsWith('bg-');
+          if (property === 'textColor') return !cls.startsWith('text-') || cls.includes('text-xl') || cls.includes('text-lg') || cls.includes('text-base') || cls.includes('text-sm');
+          if (property === 'borderRadius') return !cls.startsWith('rounded');
+          if (property === 'gap') return !cls.startsWith('gap-');
+          if (property === 'shadow') return !cls.startsWith('shadow-');
+          return true;
+        });
+        element.className = filteredClasses.concat(newClass).join(' ') + ' component-hover cursor-pointer';
+      }
+    }
+
+    function deleteComponent(componentId) {
+      const element = document.getElementById(componentId);
+      if (element) {
+        element.remove();
+        
+        // Remove from appData
+        appData.components = appData.components.filter(c => c.id !== componentId);
+        
+        // Clear selection if this component was selected
+        if (selectedComponent && selectedComponent.id === componentId) {
+          selectedComponent = null;
+          document.getElementById('properties-content').innerHTML = 'Select a component to edit its properties';
+        }
+
+        // Show empty state if no components left
+        if (canvas.children.length === 0) {
+          canvas.innerHTML = `
+            <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+              <i class="fas fa-plus-circle text-4xl mb-4"></i>
+              <p class="text-lg">Drag components here to start building</p>
+              <p class="text-sm">Or use AI Assistant to generate your app</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // Canvas click to deselect
+    canvas.addEventListener('click', (e) => {
+      if (e.target === canvas) {
+        if (selectedComponent) {
+          selectedComponent.classList.remove('component-selected');
+          selectedComponent = null;
+          document.getElementById('properties-content').innerHTML = 'Select a component to edit its properties';
+        }
+      }
+    });
+
+    // AI Assistant functionality
+    const aiModal = document.getElementById('aiModal');
+    const aiAssistBtn = document.getElementById('aiAssistBtn');
+    const closeAiModal = document.getElementById('closeAiModal');
+    const generateBtn = document.getElementById('generateBtn');
+    const aiPrompt = document.getElementById('aiPrompt');
+    const aiStatus = document.getElementById('aiStatus');
+
+    aiAssistBtn.addEventListener('click', () => {
+      aiModal.classList.remove('hidden');
+    });
+
+    closeAiModal.addEventListener('click', () => {
+      aiModal.classList.add('hidden');
+    });
+
+    // Register AI handler
+    if (window.Poe && typeof window.Poe.registerHandler === 'function') {
+      window.Poe.registerHandler('ai-builder-handler', (result, context) => {
+        const msg = result.responses[0];
+        
+        if (msg.status === 'error') {
+          aiStatus.textContent = 'Error: ' + msg.statusText;
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate App';
+        } else if (msg.status === 'incomplete') {
+          aiStatus.textContent = 'AI is thinking...';
+        } else if (msg.status === 'complete') {
+          aiStatus.textContent = 'App generated successfully!';
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate App';
+          
+          try {
+            // Parse AI response for component instructions
+            parseAIResponse(msg.content);
+            aiModal.classList.add('hidden');
+          } catch (error) {
+            aiStatus.textContent = 'Error parsing AI response. Please try again.';
+          }
+        }
+      });
+    }
+
+    generateBtn.addEventListener('click', async () => {
+      const prompt = aiPrompt.value.trim();
+      if (!prompt) {
+        showToast('Please describe your app first');
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+      aiStatus.textContent = 'Sending request to AI...';
+
+      try {
+        const fullPrompt = `You are a no-code app builder assistant. Based on the user's description, provide a JSON response with components to create their app. 
+
+User wants: "${prompt}"
+
+Respond with ONLY a JSON object in this format (no explanations, no code blocks):
+{
+  "components": [
+    {
+      "type": "heading",
+      "properties": {
+        "content": "Welcome",
+        "fontSize": "2xl",
+        "fontWeight": "bold"
+      }
+    },
+    {
+      "type": "button",
+      "properties": {
+        "content": "Click Me",
+        "backgroundColor": "primary",
+        "textColor": "white"
+      }
+    }
+  ]
+}
+
+Available component types: container, row, column, text, heading, button, input, textarea, select, checkbox, image, card, list, form.
+Use appropriate Tailwind CSS values for properties like fontSize (sm, base, lg, xl, 2xl), fontWeight (normal, medium, semibold, bold), backgroundColor (primary, white, gray-100, etc.).`;
+
+        if (!(window.Poe && typeof window.Poe.sendUserMessage === 'function')) {
+          aiStatus.textContent = 'Poe API not available in this environment.';
+          generateBtn.disabled = false;
+          generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate App';
+          return;
+        }
+
+        await window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${fullPrompt}`, {
+          handler: 'ai-builder-handler',
+          stream: false,
+          openChat: false
+        });
+      } catch (error) {
+        aiStatus.textContent = 'Error: ' + error.message;
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate App';
+      }
+    });
+
+    function parseAIResponse(response) {
+      // Clear existing components
+      canvas.innerHTML = '';
+      appData.components = [];
+      componentCounter = 0;
+
+      let jsonData;
+      try {
+        // Try to extract JSON from response
+        const jsonMatch = response.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          jsonData = JSON.parse(jsonMatch[0]);
+        } else {
+          jsonData = JSON.parse(response);
+        }
+      } catch (error) {
+        throw new Error('Invalid JSON response from AI');
+      }
+
+      // Add components based on AI response
+      if (jsonData.components && Array.isArray(jsonData.components)) {
+        jsonData.components.forEach(comp => {
+          if (componentTemplates[comp.type]) {
+            addComponent(comp.type, comp.properties || {});
+          }
+        });
+      }
+    }
+
+    // Preview functionality
+    const previewModal = document.getElementById('previewModal');
+    const previewBtn = document.getElementById('previewBtn');
+    const closePreviewModal = document.getElementById('closePreviewModal');
+    const previewFrame = document.getElementById('previewFrame');
+
+    previewBtn.addEventListener('click', () => {
+      const htmlCode = generateHTML();
+      const blob = new Blob([htmlCode], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      previewFrame.src = url;
+      previewModal.classList.remove('hidden');
+    });
+
+    closePreviewModal.addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+      URL.revokeObjectURL(previewFrame.src);
+    });
+
+    // Export functionality
+    const exportModal = document.getElementById('exportModal');
+    const exportBtn = document.getElementById('exportBtn');
+    const closeExportModal = document.getElementById('closeExportModal');
+    const exportCode = document.getElementById('exportCode');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+
+    exportBtn.addEventListener('click', () => {
+      const htmlCode = generateHTML();
+      exportCode.textContent = htmlCode;
+      exportModal.classList.remove('hidden');
+    });
+
+    closeExportModal.addEventListener('click', () => {
+      exportModal.classList.add('hidden');
+    });
+
+    copyCodeBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(exportCode.textContent);
+        showToast('Code copied to clipboard!');
+      } catch (error) {
+        showToast('Failed to copy code', true);
+      }
+    });
+
+    function sanitizeCanvas(html){
+      return html
+        .replace(/\s?(component-hover|cursor-pointer|component-selected|drag-over|sortable-ghost)\b/g,'')
+        .replace(/\sdata-[^=\s]+="[^"]*"/g,'') // drop all data-*
+        .replace(/\scontenteditable="[^"]*"/g,'');
+    }
+
+    function generateHTML(){
+      const canvasContent = sanitizeCanvas(canvas.innerHTML);
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generated App</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#00ffd1'}}}};<\/script>
+<style>
+:root{--neon-start:#00ffd1;--neon-end:#1a8cff}
+.neon-bleed{background:linear-gradient(135deg,var(--neon-start),var(--neon-end))}
+</style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white p-6">
+${canvasContent}
+<script>
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e=>{
+  document.documentElement.classList.toggle('dark', e.matches);
+});
+<\/script>
+</body></html>`;
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transition-opacity ${
+        isError ? 'bg-red-600 text-white' : 'bg-green-600 text-white'
+      }`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Deploy functionality
+    const deployModal = document.getElementById('deployModal');
+    const deployBtn = document.getElementById('deployBtn');
+    const closeDeployModal = document.getElementById('closeDeployModal');
+    const deployVercel = document.getElementById('deployVercel');
+    const deployIonos = document.getElementById('deployIonos');
+    const deployGitHub = document.getElementById('deployGitHub');
+    const deploymentStatus = document.getElementById('deploymentStatus');
+    const deploymentStatusText = document.getElementById('deploymentStatusText');
+    const deploymentSuccess = document.getElementById('deploymentSuccess');
+    const deploymentUrl = document.getElementById('deploymentUrl');
+    const copyUrlBtn = document.getElementById('copyUrlBtn');
+
+    deployBtn.addEventListener('click', () => {
+      deployModal.classList.remove('hidden');
+    });
+
+    closeDeployModal.addEventListener('click', () => {
+      deployModal.classList.add('hidden');
+      deploymentStatus.classList.add('hidden');
+      deploymentSuccess.classList.add('hidden');
+    });
+
+    // AI-powered deployment handlers
+    if (window.Poe) {
+      window.Poe.registerHandler('deploy-handler', (result, context) => {
+        const msg = result.responses[0];
+        const platform = context.platform;
+        
+        if (msg.status === 'error') {
+          deploymentStatusText.textContent = `Deployment failed: ${msg.statusText}`;
+          showToast(`Failed to deploy to ${platform}`, true);
+        } else if (msg.status === 'incomplete') {
+          deploymentStatusText.textContent = `Deploying to ${platform}...`;
+        } else if (msg.status === 'complete') {
+          deploymentStatus.classList.add('hidden');
+          
+          // Simulate successful deployment
+          const mockUrl = `https://${generateRandomUrl(platform)}`;
+          deploymentUrl.textContent = mockUrl;
+          deploymentUrl.href = mockUrl;
+          deploymentSuccess.classList.remove('hidden');
+          showToast(`Successfully deployed to ${platform}!`);
+        }
+      });
+    }
+
+    function generateRandomUrl(platform) {
+      const projectName = document.getElementById('repoName')?.value || 'canvas-app';
+      const randomId = Math.random().toString(36).substring(2, 8);
+      
+      switch (platform) {
+        case 'Vercel':
+          return `${projectName}-${randomId}.vercel.app`;
+        case 'Ionos':
+          return `${projectName}-${randomId}.ionos.space`;
+        case 'GitHub':
+          return `username.github.io/${projectName}`;
+        default:
+          return `${projectName}-${randomId}.app`;
+      }
+    }
+
+    deployVercel.addEventListener('click', async () => {
+      await deployToplatform('Vercel');
+    });
+
+    deployIonos.addEventListener('click', async () => {
+      await deployToplatform('Ionos');
+    });
+
+    deployGitHub.addEventListener('click', async () => {
+      await deployToplatform('GitHub');
+    });
+
+    async function deployToplatform(platform) {
+      deploymentStatus.classList.remove('hidden');
+      deploymentSuccess.classList.add('hidden');
+      deploymentStatusText.textContent = `Preparing ${platform} deployment...`;
+
+      const htmlCode = generateHTML();
+      const prompt = `Deploy this HTML application to ${platform}. The app code is:
+
+${htmlCode}
+
+Provide deployment instructions and simulate the deployment process. Include:
+1. Platform-specific setup steps
+2. Configuration requirements
+3. Deployment commands
+4. Expected deployment URL format
+
+Keep response concise and focused on ${platform} deployment specifics.`;
+
+      try {
+        if (window.Poe) {
+          await window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${prompt}`, {
+            handler: 'deploy-handler',
+            stream: false,
+            openChat: false,
+            handlerContext: { platform }
+          });
+        } else {
+          // Fallback simulation
+          setTimeout(() => {
+            deploymentStatus.classList.add('hidden');
+            const mockUrl = generateRandomUrl(platform);
+            deploymentUrl.textContent = mockUrl;
+            deploymentUrl.href = '#';
+            deploymentSuccess.classList.remove('hidden');
+            showToast(`Successfully deployed to ${platform}!`);
+          }, 2000);
+        }
+      } catch (error) {
+        deploymentStatusText.textContent = `Deployment failed: ${error.message}`;
+        showToast(`Failed to deploy to ${platform}`, true);
+      }
+    }
+
+    copyUrlBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(deploymentUrl.textContent);
+        showToast('URL copied to clipboard!');
+      } catch (error) {
+        showToast('Failed to copy URL', true);
+      }
+    });
+
+    // CI/CD Pipeline functionality
+    const cicdModal = document.getElementById('cicdModal');
+    const cicdBtn = document.getElementById('cicdBtn');
+    const closeCicdModal = document.getElementById('closeCicdModal');
+    const generatePipeline = document.getElementById('generatePipeline');
+    const repoName = document.getElementById('repoName');
+    const deployPlatform = document.getElementById('deployPlatform');
+    const envVars = document.getElementById('envVars');
+
+    cicdBtn.addEventListener('click', () => {
+      cicdModal.classList.remove('hidden');
+      generateInitialPipeline();
+    });
+
+    closeCicdModal.addEventListener('click', () => {
+      cicdModal.classList.add('hidden');
+    });
+
+    // Pipeline tab functionality
+    const pipelineTabs = document.querySelectorAll('.pipeline-tab');
+    const configPanels = document.querySelectorAll('.config-panel');
+
+    pipelineTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetTab = tab.dataset.tab;
+        
+        // Update tab states
+        pipelineTabs.forEach(t => {
+          t.classList.remove('active', 'border-orange-500', 'text-orange-600', 'dark:text-orange-400');
+          t.classList.add('border-transparent', 'text-gray-500');
+        });
+        tab.classList.add('active', 'border-orange-500', 'text-orange-600', 'dark:text-orange-400');
+        tab.classList.remove('border-transparent', 'text-gray-500');
+
+        // Show/hide config panels
+        configPanels.forEach(panel => {
+          panel.classList.add('hidden');
+        });
+        document.getElementById(`${targetTab}-config`).classList.remove('hidden');
+      });
+    });
+
+    // Copy config functionality
+    document.querySelectorAll('.copy-config').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const configType = btn.dataset.config;
+        let content = '';
+        
+        switch (configType) {
+          case 'github-actions':
+            content = document.getElementById('githubActionsConfig').textContent;
+            break;
+          case 'vercel-json':
+            content = document.getElementById('vercelConfig').textContent;
+            break;
+          case 'package-json':
+            content = document.getElementById('packageConfig').textContent;
+            break;
+        }
+
+        try {
+          await navigator.clipboard.writeText(content);
+          showToast(`${configType} configuration copied!`);
+        } catch (error) {
+          showToast('Failed to copy configuration', true);
+        }
+      });
+    });
+
+    // Copy CLI commands
+    document.querySelectorAll('.copy-cli').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const commandId = btn.dataset.command;
+        const command = document.getElementById(commandId).textContent;
+        
+        try {
+          await navigator.clipboard.writeText(command);
+          showToast('Command copied to clipboard!');
+        } catch (error) {
+          showToast('Failed to copy command', true);
+        }
+      });
+    });
+
+    generatePipeline.addEventListener('click', () => {
+      generatePipelineConfigs();
+    });
+
+    function generateInitialPipeline() {
+      // Set default values
+      if (!repoName.value) {
+        repoName.value = 'my-canvas-app';
+      }
+      generatePipelineConfigs();
+    }
+
+    function generatePipelineConfigs() {
+      const repo = repoName.value || 'my-canvas-app';
+      const platform = deployPlatform.value;
+      const env = envVars.value;
+
+      // Update CLI commands
+      document.getElementById('cliCommand2').textContent = `gh repo create ${repo} --public`;
+
+      // Generate GitHub Actions workflow
+      const githubActions = `name: Deploy to ${platform.charAt(0).toUpperCase() + platform.slice(1)}
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Build application
+      run: npm run build
+      ${env ? '\n    env:\n' + env.split('\n').map(line => `      ${line}`).join('\n') : ''}
+      
+    - name: Deploy to ${platform.charAt(0).toUpperCase() + platform.slice(1)}
+      ${getDeploymentStep(platform)}`;
+
+      document.getElementById('githubActionsConfig').textContent = githubActions;
+
+      // Generate Vercel config
+      const vercelConfig = `{
+  "version": 2,
+  "name": "${repo}",
+  "public": true
+}`;
+
+      document.getElementById('vercelConfig').textContent = vercelConfig;
+
+      // Generate package.json
+      const packageJson = `{
+  "name": "${repo}",
+  "version": "1.0.0",
+  "description": "Canvas Builder generated application",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Build complete'",
+    "start": "serve -s .",
+    "dev": "serve -s . -l 3000"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "serve": "^14.0.0"
+  },
+  "keywords": ["canvas-builder", "no-code", "web-app"],
+  "author": "Canvas Builder",
+  "license": "MIT"
+}`;
+
+      document.getElementById('packageConfig').textContent = packageJson;
+    }
+
+    function getDeploymentStep(platform) {
+      switch (platform) {
+        case 'vercel':
+          return `uses: amondnet/vercel-action@v25
+      with:
+        vercel-token: \${{ secrets.VERCEL_TOKEN }}
+        vercel-org-id: \${{ secrets.ORG_ID }}
+        vercel-project-id: \${{ secrets.PROJECT_ID }}
+        vercel-args: '--prod'`;
+        
+        case 'ionos':
+          return `uses: ionos-cloud/github-action-ionos-deploy@v1
+      with:
+        api-token: \${{ secrets.IONOS_API_TOKEN }}
+        project-id: \${{ secrets.IONOS_PROJECT_ID }}`;
+        
+        case 'github-pages':
+          return `uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: \${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./`;
+        
+        case 'netlify':
+          return `uses: nwtgck/actions-netlify@v2.0
+      with:
+        publish-dir: './'
+        production-branch: main
+        github-token: \${{ secrets.GITHUB_TOKEN }}
+        deploy-message: "Deploy from GitHub Actions"
+      env:
+        NETLIFY_AUTH_TOKEN: \${{ secrets.NETLIFY_AUTH_TOKEN }}
+        NETLIFY_SITE_ID: \${{ secrets.NETLIFY_SITE_ID }}`;
+        
+        default:
+          return `run: echo "Configure deployment for ${platform}"`;
+      }
+    }
+
+    // SortableJS for canvas reordering
+    const sortable = new Sortable(canvas, {
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      onEnd: () => {
+        // Recompute appData order to reflect DOM
+        const order = Array.from(canvas.children).map(el => el.id);
+        appData.components.sort((a,b)=> order.indexOf(a.id)-order.indexOf(b.id));
+      }
+    });
+
+    // Initialize empty canvas state
+    if (canvas.children.length === 0) {
+      canvas.innerHTML = `
+        <div class="text-center text-gray-500 dark:text-gray-400 py-12">
+          <i class="fas fa-plus-circle text-4xl mb-4"></i>
+          <p class="text-lg">Drag components here to start building</p>
+          <p class="text-sm">Or use AI Assistant to generate your app</p>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

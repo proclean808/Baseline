@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Actions Build & Publish Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                        gray: {
+                            50: '#F9FAFB',
+                            100: '#F3F4F6',
+                            800: '#1F2937',
+                            900: '#111827'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .dark { background-color: #181818; color: #ffffff; }
+        .build-progress { background: linear-gradient(90deg, #5D5CDE 0%, #8B7CFF 100%); }
+        .status-indicator { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useCallback } = React;
+
+        // Dark mode management (without localStorage since it's not available in iframe)
+        const useDarkMode = () => {
+            const [isDarkMode, setIsDarkMode] = useState(() => {
+                // Fall back to system preference
+                return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            });
+
+            const [hasManualPreference, setHasManualPreference] = useState(false);
+
+            useEffect(() => {
+                // Apply dark mode class
+                document.documentElement.classList.toggle('dark', isDarkMode);
+            }, [isDarkMode]);
+
+            useEffect(() => {
+                // Only listen to system changes if no manual preference is set
+                if (!hasManualPreference) {
+                    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+                    const handleChange = (event) => {
+                        setIsDarkMode(event.matches);
+                    };
+
+                    mediaQuery.addEventListener('change', handleChange);
+                    return () => mediaQuery.removeEventListener('change', handleChange);
+                }
+            }, [hasManualPreference]);
+
+            const toggleDarkMode = () => {
+                setHasManualPreference(true);
+                setIsDarkMode(prev => !prev);
+            };
+
+            return [isDarkMode, toggleDarkMode];
+        };
+
+        // Initialize dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Mock API Functions
+        const api = {
+            async triggerBuild(repoId, branch = 'main') {
+                console.log(`Triggering build for repo ${repoId} on branch ${branch}`);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                return { success: true, buildId: Date.now(), message: 'Build triggered successfully' };
+            },
+            
+            async triggerPublish(repoId, environment = 'production') {
+                console.log(`Triggering publish for repo ${repoId} to ${environment}`);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                return { success: true, deploymentId: Date.now(), message: 'Publish initiated' };
+            },
+            
+            async getWorkflowRuns(repoId) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+                return mockWorkflowRuns.filter(run => run.repoId === repoId);
+            },
+            
+            async cancelWorkflow(runId) {
+                console.log(`Cancelling workflow ${runId}`);
+                await new Promise(resolve => setTimeout(resolve, 300));
+                return { success: true, message: 'Workflow cancelled' };
+            }
+        };
+
+        // Mock Data
+        const mockRepositories = [
+            {
+                id: 1,
+                name: 'frontend-app',
+                owner: 'myorg',
+                defaultBranch: 'main',
+                language: 'React',
+                lastBuild: '2024-01-15T10:30:00Z',
+                buildStatus: 'success',
+                publishStatus: 'deployed',
+                environments: ['development', 'staging', 'production']
+            },
+            {
+                id: 2,
+                name: 'api-service',
+                owner: 'myorg',
+                defaultBranch: 'main',
+                language: 'Node.js',
+                lastBuild: '2024-01-15T09:45:00Z',
+                buildStatus: 'running',
+                publishStatus: 'pending',
+                environments: ['development', 'production']
+            },
+            {
+                id: 3,
+                name: 'mobile-app',
+                owner: 'myorg',
+                defaultBranch: 'develop',
+                language: 'React Native',
+                lastBuild: '2024-01-15T08:20:00Z',
+                buildStatus: 'failed',
+                publishStatus: 'failed',
+                environments: ['staging', 'production']
+            },
+            {
+                id: 4,
+                name: 'data-pipeline',
+                owner: 'myorg',
+                defaultBranch: 'main',
+                language: 'Python',
+                lastBuild: '2024-01-15T07:15:00Z',
+                buildStatus: 'success',
+                publishStatus: 'deployed',
+                environments: ['production']
+            }
+        ];
+
+        const mockWorkflowRuns = [
+            {
+                id: 1,
+                repoId: 1,
+                name: 'Build & Test',
+                status: 'completed',
+                conclusion: 'success',
+                branch: 'main',
+                trigger: 'push',
+                startTime: '2024-01-15T10:28:00Z',
+                duration: '2m 34s',
+                actor: 'john.doe'
+            },
+            {
+                id: 2,
+                repoId: 2,
+                name: 'CI Pipeline',
+                status: 'in_progress',
+                conclusion: null,
+                branch: 'main',
+                trigger: 'pull_request',
+                startTime: '2024-01-15T10:35:00Z',
+                duration: '1m 12s',
+                actor: 'jane.smith'
+            },
+            {
+                id: 3,
+                repoId: 3,
+                name: 'Build & Deploy',
+                status: 'completed',
+                conclusion: 'failure',
+                branch: 'develop',
+                trigger: 'push',
+                startTime: '2024-01-15T08:18:00Z',
+                duration: '45s',
+                actor: 'bob.wilson'
+            }
+        ];
+
+        const mockBuildTemplates = [
+            {
+                id: 1,
+                name: 'Node.js CI/CD',
+                description: 'Complete build, test, and deploy pipeline for Node.js applications',
+                language: 'Node.js',
+                features: ['npm install', 'Jest tests', 'Docker build', 'Deploy to AWS']
+            },
+            {
+                id: 2,
+                name: 'React Build & Deploy',
+                description: 'Optimized pipeline for React applications with SSG support',
+                language: 'React',
+                features: ['npm build', 'Unit tests', 'E2E tests', 'CDN deployment']
+            },
+            {
+                id: 3,
+                name: 'Python Package',
+                description: 'Build and publish Python packages to PyPI',
+                language: 'Python',
+                features: ['pip install', 'pytest', 'Package build', 'PyPI publish']
+            }
+        ];
+
+        // Utility Components
+        const Button = ({ children, onClick, disabled, variant = "primary", size = "md", loading = false, className = "", ...props }) => {
+            const baseClasses = "font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50 disabled:cursor-not-allowed";
+            
+            const variants = {
+                primary: "bg-primary hover:bg-primary/90 text-white shadow-sm hover:shadow-md",
+                secondary: "bg-gray-200 hover:bg-gray-300 text-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-white",
+                outline: "border border-gray-300 hover:bg-gray-50 text-gray-700 dark:border-gray-600 dark:hover:bg-gray-800 dark:text-gray-300",
+                ghost: "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300",
+                success: "bg-success hover:bg-success/90 text-white",
+                warning: "bg-warning hover:bg-warning/90 text-white",
+                error: "bg-error hover:bg-error/90 text-white"
+            };
+            
+            const sizes = {
+                sm: "px-3 py-1.5 text-sm",
+                md: "px-4 py-2 text-base",
+                lg: "px-6 py-3 text-lg"
+            };
+
+            return (
+                <button
+                    onClick={onClick}
+                    disabled={disabled || loading}
+                    className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`}
+                    {...props}
+                >
+                    {loading ? (
+                        <div className="flex items-center space-x-2">
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            <span>Loading...</span>
+                        </div>
+                    ) : children}
+                </button>
+            );
+        };
+
+        const Card = ({ children, className = "", hover = false }) => (
+            <div className={`bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 ${hover ? 'hover:shadow-md transition-shadow duration-200' : ''} ${className}`}>
+                {children}
+            </div>
+        );
+
+        const Badge = ({ children, variant = "default", size = "sm" }) => {
+            const variants = {
+                default: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
+                success: "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300",
+                warning: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300",
+                error: "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300",
+                blue: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300",
+                purple: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300"
+            };
+            
+            const sizes = {
+                sm: "px-2.5 py-0.5 text-xs",
+                md: "px-3 py-1 text-sm"
+            };
+
+            return (
+                <span className={`inline-flex items-center rounded-full font-medium ${variants[variant]} ${sizes[size]}`}>
+                    {children}
+                </span>
+            );
+        };
+
+        const StatusIndicator = ({ status, showPulse = false }) => {
+            const statusConfig = {
+                success: { color: 'bg-green-500', label: 'Success' },
+                running: { color: 'bg-yellow-500', label: 'Running' },
+                failed: { color: 'bg-red-500', label: 'Failed' },
+                pending: { color: 'bg-gray-400', label: 'Pending' },
+                cancelled: { color: 'bg-gray-500', label: 'Cancelled' }
+            };
+
+            const config = statusConfig[status] || statusConfig.pending;
+
+            return (
+                <div className="flex items-center space-x-2">
+                    <div className={`w-3 h-3 rounded-full ${config.color} ${showPulse && status === 'running' ? 'animate-pulse-fast' : ''}`}></div>
+                    <span className="text-sm font-medium">{config.label}</span>
+                </div>
+            );
+        };
+
+        // Custom Modal Component
+        const Modal = ({ isOpen, onClose, title, children }) => {
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+                            <h3 className="text-lg font-semibold">{title}</h3>
+                            <button
+                                onClick={onClose}
+                                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            {children}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard Sections
+        const OverviewSection = ({ repositories }) => {
+            const stats = useMemo(() => {
+                const total = repositories.length;
+                const successful = repositories.filter(r => r.buildStatus === 'success').length;
+                const running = repositories.filter(r => r.buildStatus === 'running').length;
+                const failed = repositories.filter(r => r.buildStatus === 'failed').length;
+                const deployed = repositories.filter(r => r.publishStatus === 'deployed').length;
+
+                return { total, successful, running, failed, deployed, successRate: Math.round((successful / total) * 100) };
+            }, [repositories]);
+
+            return (
+                <div className="space-y-8">
+                    <div>
+                        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Build & Publish Dashboard</h1>
+                        <p className="text-gray-600 dark:text-gray-400 mt-2">Monitor and manage your CI/CD pipelines</p>
+                    </div>
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                        <Card className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Repos</p>
+                                    <p className="text-3xl font-bold text-primary">{stats.total}</p>
+                                </div>
+                                <div className="text-primary text-2xl">📁</div>
+                            </div>
+                        </Card>
+
+                        <Card className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Successful Builds</p>
+                                    <p className="text-3xl font-bold text-success">{stats.successful}</p>
+                                </div>
+                                <div className="text-success text-2xl">✅</div>
+                            </div>
+                        </Card>
+
+                        <Card className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Running Builds</p>
+                                    <p className="text-3xl font-bold text-warning">{stats.running}</p>
+                                </div>
+                                <div className="text-warning text-2xl animate-spin-slow">⚡</div>
+                            </div>
+                        </Card>
+
+                        <Card className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Deployed</p>
+                                    <p className="text-3xl font-bold text-success">{stats.deployed}</p>
+                                </div>
+                                <div className="text-success text-2xl">🚀</div>
+                            </div>
+                        </Card>
+
+                        <Card className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
+                                    <p className="text-3xl font-bold text-primary">{stats.successRate}%</p>
+                                </div>
+                                <div className="text-primary text-2xl">📊</div>
+                            </div>
+                        </Card>
+                    </div>
+
+                    {/* Recent Activity */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <Card className="p-6">
+                            <h3 className="text-lg font-semibold mb-4">Recent Builds</h3>
+                            <div className="space-y-4">
+                                {repositories.slice(0, 4).map(repo => (
+                                    <div key={repo.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div className="flex items-center space-x-3">
+                                            <StatusIndicator status={repo.buildStatus} showPulse={repo.buildStatus === 'running'} />
+                                            <div>
+                                                <p className="font-medium">{repo.name}</p>
+                                                <p className="text-sm text-gray-500 dark:text-gray-400">{repo.language}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                {new Date(repo.lastBuild).toLocaleTimeString()}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </Card>
+
+                        <Card className="p-6">
+                            <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div className="grid grid-cols-2 gap-3">
+                                <Button variant="outline" className="h-16 flex flex-col items-center justify-center">
+                                    <span className="text-xl mb-1">🏗️</span>
+                                    <span className="text-sm">Build All</span>
+                                </Button>
+                                <Button variant="outline" className="h-16 flex flex-col items-center justify-center">
+                                    <span className="text-xl mb-1">🚀</span>
+                                    <span className="text-sm">Deploy All</span>
+                                </Button>
+                                <Button variant="outline" className="h-16 flex flex-col items-center justify-center">
+                                    <span className="text-xl mb-1">🧪</span>
+                                    <span className="text-sm">Run Tests</span>
+                                </Button>
+                                <Button variant="outline" className="h-16 flex flex-col items-center justify-center">
+                                    <span className="text-xl mb-1">📦</span>
+                                    <span className="text-sm">Create Release</span>
+                                </Button>
+                            </div>
+                        </Card>
+                    </div>
+                </div>
+            );
+        };
+
+        const BuildsSection = ({ repositories }) => {
+            const [selectedRepo, setSelectedRepo] = useState(null);
+            const [loading, setLoading] = useState({});
+            const [workflowRuns, setWorkflowRuns] = useState([]);
+
+            const handleTriggerBuild = async (repoId, branch = 'main') => {
+                setLoading(prev => ({ ...prev, [`build-${repoId}`]: true }));
+                try {
+                    const result = await api.triggerBuild(repoId, branch);
+                    console.log('Build triggered:', result);
+                    // In real app, you'd refresh the data
+                } catch (error) {
+                    console.error('Build failed:', error);
+                } finally {
+                    setLoading(prev => ({ ...prev, [`build-${repoId}`]: false }));
+                }
+            };
+
+            const handleViewWorkflows = async (repo) => {
+                setSelectedRepo(repo);
+                try {
+                    const runs = await api.getWorkflowRuns(repo.id);
+                    setWorkflowRuns(runs);
+                } catch (error) {
+                    console.error('Failed to fetch workflow runs:', error);
+                }
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-2xl font-bold">Build Management</h2>
+                        <div className="flex space-x-3">
+                            <Button variant="outline">
+                                📁 Import Repository
+                            </Button>
+                            <Button>
+                                ➕ Create Workflow
+                            </Button>
+                        </div>
+                    </div>
+
+                    <Card className="overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full">
+                                <thead className="bg-gray-50 dark:bg-gray-800">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Repository</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Build Status</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Last Build</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Branch</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                    {repositories.map(repo => (
+                                        <tr key={repo.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+                                            <td className="px-6 py-4">
+                                                <div>
+                                                    <div className="text-sm font-medium">{repo.name}</div>
+                                                    <div className="text-sm text-gray-500 dark:text-gray-400">{repo.owner}</div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <StatusIndicator 
+                                                    status={repo.buildStatus} 
+                                                    showPulse={repo.buildStatus === 'running'} 
+                                                />
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-300">
+                                                {new Date(repo.lastBuild).toLocaleString()}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <Badge variant="blue">{repo.defaultBranch}</Badge>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex space-x-2">
+                                                    <Button 
+                                                        size="sm" 
+                                                        variant="success"
+                                                        loading={loading[`build-${repo.id}`]}
+                                                        onClick={() => handleTriggerBuild(repo.id)}
+                                                    >
+                                                        🏗️ Build
+                                                    </Button>
+                                                    <Button 
+                                                        size="sm" 
+                                                        variant="outline"
+                                                        onClick={() => handleViewWorkflows(repo)}
+                                                    >
+                                                        👁️ Workflows
+                                                    </Button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </Card>
+
+                    {/* Workflow Runs Modal */}
+                    <Modal 
+                        isOpen={!!selectedRepo} 
+                        onClose={() => setSelectedRepo(null)}
+                        title={`Workflow Runs - ${selectedRepo?.name}`}
+                    >
+                        <div className="space-y-4">
+                            {workflowRuns.length > 0 ? (
+                                workflowRuns.map(run => (
+                                    <div key={run.id} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <h4 className="font-medium">{run.name}</h4>
+                                            <Badge variant={run.conclusion === 'success' ? 'success' : run.conclusion === 'failure' ? 'error' : 'warning'}>
+                                                {run.status}
+                                            </Badge>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
+                                            <div>Branch: {run.branch}</div>
+                                            <div>Trigger: {run.trigger}</div>
+                                            <div>Duration: {run.duration}</div>
+                                            <div>Actor: {run.actor}</div>
+                                        </div>
+                                        {run.status === 'in_progress' && (
+                                            <div className="mt-3">
+                                                <Button size="sm" variant="error" onClick={() => api.cancelWorkflow(run.id)}>
+                                                    Cancel
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="text-gray-500 dark:text-gray-400 text-center py-8">No workflow runs found</p>
+                            )}
+                        </div>
+                    </Modal>
+                </div>
+            );
+        };
+
+        const PublishSection = ({ repositories }) => {
+            const [loading, setLoading] = useState({});
+
+            const handleTriggerPublish = async (repoId, environment) => {
+                setLoading(prev => ({ ...prev, [`publish-${repoId}-${environment}`]: true }));
+                try {
+                    const result = await api.triggerPublish(repoId, environment);
+                    console.log('Publish triggered:', result);
+                } catch (error) {
+                    console.error('Publish failed:', error);
+                } finally {
+                    setLoading(prev => ({ ...prev, [`publish-${repoId}-${environment}`]: false }));
+                }
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-2xl font-bold">Publish & Deploy</h2>
+                        <Button>
+                            ⚙️ Configure Environments
+                        </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {repositories.map(repo => (
+                            <Card key={repo.id} className="p-6" hover>
+                                <div className="flex justify-between items-start mb-4">
+                                    <div>
+                                        <h3 className="text-lg font-semibold">{repo.name}</h3>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400">{repo.language} • {repo.owner}</p>
+                                    </div>
+                                    <StatusIndicator status={repo.publishStatus} />
+                                </div>
+
+                                <div className="space-y-3">
+                                    <div className="text-sm">
+                                        <span className="font-medium">Environments:</span>
+                                        <div className="flex flex-wrap gap-2 mt-1">
+                                            {repo.environments.map(env => (
+                                                <Badge key={env} variant="purple">{env}</Badge>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 gap-2">
+                                        {repo.environments.map(env => (
+                                            <Button 
+                                                key={env}
+                                                size="sm" 
+                                                variant={env === 'production' ? 'primary' : 'secondary'}
+                                                loading={loading[`publish-${repo.id}-${env}`]}
+                                                onClick={() => handleTriggerPublish(repo.id, env)}
+                                                className="justify-start"
+                                            >
+                                                🚀 Deploy to {env}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const TemplatesSection = () => {
+            const [selectedTemplate, setSelectedTemplate] = useState(null);
+
+            const handleUseTemplate = (template) => {
+                console.log('Using template:', template);
+                // In real app, this would create a new workflow
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-2xl font-bold">Workflow Templates</h2>
+                        <Button>
+                            ➕ Create Custom Template
+                        </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {mockBuildTemplates.map(template => (
+                            <Card key={template.id} className="p-6" hover>
+                                <div className="mb-4">
+                                    <h3 className="text-lg font-semibold mb-2">{template.name}</h3>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{template.description}</p>
+                                    <Badge variant="blue">{template.language}</Badge>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <div>
+                                        <h4 className="text-sm font-medium mb-2">Features:</h4>
+                                        <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                                            {template.features.map((feature, index) => (
+                                                <li key={index} className="flex items-center space-x-2">
+                                                    <span className="text-green-500">✓</span>
+                                                    <span>{feature}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="flex space-x-2 pt-3">
+                                        <Button 
+                                            size="sm" 
+                                            className="flex-1"
+                                            onClick={() => handleUseTemplate(template)}
+                                        >
+                                            Use Template
+                                        </Button>
+                                        <Button 
+                                            size="sm" 
+                                            variant="outline"
+                                            onClick={() => setSelectedTemplate(template)}
+                                        >
+                                            Preview
+                                        </Button>
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+
+                    {/* Template Preview Modal */}
+                    <Modal 
+                        isOpen={!!selectedTemplate} 
+                        onClose={() => setSelectedTemplate(null)}
+                        title={`Template Preview - ${selectedTemplate?.name}`}
+                    >
+                        {selectedTemplate && (
+                            <div className="space-y-4">
+                                <p className="text-gray-600 dark:text-gray-400">{selectedTemplate.description}</p>
+                                
+                                <div>
+                                    <h4 className="font-medium mb-2">Template YAML:</h4>
+                                    <div className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 font-mono text-sm overflow-x-auto">
+                                        <pre>{`name: ${selectedTemplate.name}
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Setup ${selectedTemplate.language}
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    - name: Install dependencies
+      run: npm install
+    - name: Run tests
+      run: npm test
+    - name: Build
+      run: npm run build`}</pre>
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end space-x-3">
+                                    <Button variant="outline" onClick={() => setSelectedTemplate(null)}>
+                                        Close
+                                    </Button>
+                                    <Button onClick={() => handleUseTemplate(selectedTemplate)}>
+                                        Use This Template
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                    </Modal>
+                </div>
+            );
+        };
+
+        // Dark Mode Toggle Component
+        const DarkModeToggle = ({ isDarkMode, toggleDarkMode }) => (
+            <button
+                onClick={toggleDarkMode}
+                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+                <div className="w-5 h-5 flex items-center justify-center">
+                    {isDarkMode ? (
+                        <span className="text-yellow-500">☀️</span>
+                    ) : (
+                        <span className="text-gray-700">🌙</span>
+                    )}
+                </div>
+            </button>
+        );
+
+        // Main App Component
+        const App = () => {
+            const [activeSection, setActiveSection] = useState('overview');
+            const [repositories, setRepositories] = useState(mockRepositories);
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [isDarkMode, toggleDarkMode] = useDarkMode();
+
+            const sections = [
+                { id: 'overview', name: 'Overview', icon: '📊' },
+                { id: 'builds', name: 'Builds', icon: '🏗️' },
+                { id: 'publish', name: 'Publish', icon: '🚀' },
+                { id: 'templates', name: 'Templates', icon: '📋' }
+            ];
+
+            const renderActiveSection = () => {
+                switch (activeSection) {
+                    case 'overview':
+                        return <OverviewSection repositories={repositories} />;
+                    case 'builds':
+                        return <BuildsSection repositories={repositories} />;
+                    case 'publish':
+                        return <PublishSection repositories={repositories} />;
+                    case 'templates':
+                        return <TemplatesSection />;
+                    default:
+                        return <OverviewSection repositories={repositories} />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+                    {/* Header */}
+                    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center h-16">
+                                <div className="flex items-center space-x-4">
+                                    <h1 className="text-xl font-bold text-primary">GitHub Actions</h1>
+                                    <Badge variant="success">CI/CD Dashboard</Badge>
+                                </div>
+                                
+                                {/* Mobile menu button */}
+                                <button
+                                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                    className="md:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700"
+                                >
+                                    ☰
+                                </button>
+
+                                {/* Desktop navigation */}
+                                <div className="hidden md:flex items-center space-x-1">
+                                    <nav className="flex space-x-1">
+                                        {sections.map(section => (
+                                            <button
+                                                key={section.id}
+                                                onClick={() => setActiveSection(section.id)}
+                                                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                                    activeSection === section.id
+                                                        ? 'bg-primary text-white'
+                                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
+                                                }`}
+                                            >
+                                                {section.icon} {section.name}
+                                            </button>
+                                        ))}
+                                    </nav>
+                                    <div className="ml-4 pl-4 border-l border-gray-300 dark:border-gray-600">
+                                        <DarkModeToggle isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Mobile navigation */}
+                        {isMobileMenuOpen && (
+                            <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                <div className="px-4 py-2 space-y-1">
+                                    {sections.map(section => (
+                                        <button
+                                            key={section.id}
+                                            onClick={() => {
+                                                setActiveSection(section.id);
+                                                setIsMobileMenuOpen(false);
+                                            }}
+                                            className={`w-full text-left px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                                activeSection === section.id
+                                                    ? 'bg-primary text-white'
+                                                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700'
+                                            }`}
+                                        >
+                                            {section.icon} {section.name}
+                                        </button>
+                                    ))}
+                                    <div className="border-t border-gray-200 dark:border-gray-600 pt-2 mt-2">
+                                        <div className="flex items-center justify-between px-4 py-2">
+                                            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Dark Mode</span>
+                                            <DarkModeToggle isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {renderActiveSection()}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

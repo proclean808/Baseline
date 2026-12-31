@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebAppHub</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .tile-container {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .tile-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(93, 92, 222, 0.2);
+        }
+        
+        .spotlight-overlay {
+            background: linear-gradient(135deg, rgba(93, 92, 222, 0.9), rgba(147, 51, 234, 0.9));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tile-container:hover .spotlight-overlay {
+            opacity: 1;
+        }
+        
+        .masonry-grid {
+            column-count: auto;
+            column-width: 300px;
+            column-gap: 1.5rem;
+            column-fill: balance;
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @media (max-width: 768px) {
+            .masonry-grid {
+                column-count: 1;
+                column-width: auto;
+            }
+        }
+        
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .canvas-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        
+        .tag {
+            background: rgba(93, 92, 222, 0.2);
+            color: #5D5CDE;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .dark .tag {
+            background: rgba(93, 92, 222, 0.3);
+            color: #A5A3FF;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-300">
+    <!-- Header -->
+    <header class="hero-gradient text-white py-16">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <h1 class="text-5xl font-bold mb-4">WebAppHub</h1>
+                <p class="text-xl opacity-90 mb-8">Interactive 3D showcase of web applications</p>
+                
+                <!-- Search and Controls -->
+                <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-4 items-center">
+                    <div class="relative flex-1 w-full">
+                        <input type="text" id="searchInput" placeholder="Search apps by name or technology..." 
+                               class="w-full px-6 py-3 rounded-full search-input text-white placeholder-gray-300 text-base">
+                        <div class="absolute right-4 top-3">
+                            <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <button id="themeToggle" class="glass-effect p-3 rounded-full hover:bg-white hover:bg-opacity-20 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Filter Tags -->
+                <div class="mt-6 flex flex-wrap justify-center gap-2" id="filterTags">
+                    <button class="filter-tag glass-effect px-4 py-2 rounded-full text-sm hover:bg-white hover:bg-opacity-20 transition-all" data-filter="all">All</button>
+                    <button class="filter-tag glass-effect px-4 py-2 rounded-full text-sm hover:bg-white hover:bg-opacity-20 transition-all" data-filter="react">React</button>
+                    <button class="filter-tag glass-effect px-4 py-2 rounded-full text-sm hover:bg-white hover:bg-opacity-20 transition-all" data-filter="three.js">Three.js</button>
+                    <button class="filter-tag glass-effect px-4 py-2 rounded-full text-sm hover:bg-white hover:bg-opacity-20 transition-all" data-filter="ai">AI/ML</button>
+                    <button class="filter-tag glass-effect px-4 py-2 rounded-full text-sm hover:bg-white hover:bg-opacity-20 transition-all" data-filter="productivity">Productivity</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hall of Fame Carousel -->
+    <section class="py-12 bg-gray-50 dark:bg-gray-800">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white">🏆 Hall of Fame</h2>
+            <div class="overflow-x-auto">
+                <div class="flex space-x-6 pb-4" id="hallOfFame">
+                    <!-- Hall of fame items will be inserted here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Portfolio Grid -->
+    <main class="py-16 bg-white dark:bg-gray-900">
+        <div class="container mx-auto px-6">
+            <div class="masonry-grid" id="portfolioGrid">
+                <!-- Portfolio tiles will be inserted here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-lg text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p class="text-gray-700 dark:text-gray-300">Loading application...</p>
+        </div>
+    </div>
+
+    <script>
+        // Mock portfolio data
+        const portfolioApps = [
+            {
+                id: 1,
+                name: "TaskFlow Pro",
+                description: "Advanced project management with Kanban boards and AI-powered insights",
+                tags: ["react", "ai", "productivity"],
+                rating: 4.9,
+                height: 280,
+                color: "#FF6B6B",
+                featured: true
+            },
+            {
+                id: 2,
+                name: "3D Data Visualizer",
+                description: "Interactive 3D charts and graphs with real-time data streaming",
+                tags: ["three.js", "react", "analytics"],
+                rating: 4.8,
+                height: 320,
+                color: "#4ECDC4",
+                featured: true
+            },
+            {
+                id: 3,
+                name: "CodeCollab IDE",
+                description: "Real-time collaborative code editor with video chat integration",
+                tags: ["react", "productivity", "collaboration"],
+                rating: 4.7,
+                height: 300,
+                color: "#45B7D1",
+                featured: false
+            },
+            {
+                id: 4,
+                name: "AI Writing Assistant",
+                description: "Smart content generation with grammar checking and style suggestions",
+                tags: ["ai", "productivity", "nlp"],
+                rating: 4.9,
+                height: 350,
+                color: "#96CEB4",
+                featured: true
+            },
+            {
+                id: 5,
+                name: "3D Portfolio Showcase",
+                description: "Interactive 3D portfolio with WebGL animations and particle effects",
+                tags: ["three.js", "portfolio", "webgl"],
+                rating: 4.6,
+                height: 280,
+                color: "#FECA57",
+                featured: false
+            },
+            {
+                id: 6,
+                name: "Smart Budget Tracker",
+                description: "AI-powered expense tracking with predictive analytics and insights",
+                tags: ["react", "ai", "finance"],
+                rating: 4.5,
+                height: 310,
+                color: "#FF9FF3",
+                featured: false
+            },
+            {
+                id: 7,
+                name: "VR Meeting Room",
+                description: "Virtual reality conference rooms with spatial audio and screen sharing",
+                tags: ["three.js", "vr", "collaboration"],
+                rating: 4.8,
+                height: 340,
+                color: "#54A0FF",
+                featured: true
+            },
+            {
+                id: 8,
+                name: "Recipe Generator AI",
+                description: "Create custom recipes based on ingredients using machine learning",
+                tags: ["ai", "react", "lifestyle"],
+                rating: 4.4,
+                height: 290,
+                color: "#5F27CD",
+                featured: false
+            }
+        ];
+
+        let filteredApps = [...portfolioApps];
+        let currentFilter = 'all';
+
+        // Theme management
+        function initTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (event.matches) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            });
+        }
+
+        // Three.js 3D scene creation
+        function create3DScene(container, color) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            // Create animated 3D geometry
+            const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+            const material = new THREE.MeshPhongMaterial({ 
+                color: color,
+                transparent: true,
+                opacity: 0.8,
+                shininess: 100
+            });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+
+            // Add lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+
+            camera.position.z = 4;
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                cube.rotation.x += 0.01;
+                cube.rotation.y += 0.01;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            return { scene, camera, renderer, cube };
+        }
+
+        // Create portfolio tile
+        function createPortfolioTile(app) {
+            const tile = document.createElement('div');
+            tile.className = 'masonry-item';
+            tile.setAttribute('data-tags', app.tags.join(','));
+            tile.setAttribute('data-name', app.name.toLowerCase());
+            
+            tile.innerHTML = `
+                <div class="tile-container bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden cursor-pointer relative group" 
+                     style="height: ${app.height}px">
+                    <!-- 3D Canvas Container -->
+                    <div class="canvas-container h-48 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                        <div class="three-canvas-container w-full h-full"></div>
+                    </div>
+                    
+                    <!-- Spotlight Overlay -->
+                    <div class="spotlight-overlay absolute inset-0 flex items-center justify-center">
+                        <div class="text-center text-white p-6">
+                            <h3 class="text-2xl font-bold mb-2">${app.name}</h3>
+                            <p class="text-sm opacity-90 mb-4">${app.description}</p>
+                            <div class="flex items-center justify-center space-x-2">
+                                <span class="text-yellow-300">★</span>
+                                <span class="text-sm">${app.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2 text-gray-800 dark:text-white">${app.name}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">${app.description}</p>
+                        
+                        <!-- Tags -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${app.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        
+                        <!-- Rating and Launch Button -->
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-1">
+                                <span class="text-yellow-500">★</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">${app.rating}</span>
+                            </div>
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-opacity-90 transition-all launch-btn">
+                                Launch App
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Add 3D scene
+            setTimeout(() => {
+                const canvasContainer = tile.querySelector('.three-canvas-container');
+                if (canvasContainer) {
+                    create3DScene(canvasContainer, app.color);
+                }
+            }, 100);
+
+            // Add click handler for launch button
+            const launchBtn = tile.querySelector('.launch-btn');
+            launchBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                launchApp(app);
+            });
+
+            // Add tile click handler
+            tile.addEventListener('click', () => {
+                launchApp(app);
+            });
+
+            return tile;
+        }
+
+        // Create hall of fame item
+        function createHallOfFameItem(app) {
+            const item = document.createElement('div');
+            item.className = 'flex-shrink-0 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden cursor-pointer hover:shadow-xl transition-all';
+            
+            item.innerHTML = `
+                <div class="h-32 bg-gradient-to-br from-yellow-400 to-orange-500 relative">
+                    <div class="absolute top-2 right-2 bg-white bg-opacity-20 rounded-full p-2">
+                        <span class="text-white text-lg">🏆</span>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black from-0% to-transparent to-100% p-4">
+                        <h4 class="text-white font-semibold">${app.name}</h4>
+                        <div class="flex items-center space-x-1">
+                            <span class="text-yellow-300">★</span>
+                            <span class="text-white text-sm">${app.rating}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-gray-600 dark:text-gray-300 text-sm">${app.description}</p>
+                </div>
+            `;
+
+            item.addEventListener('click', () => launchApp(app));
+            return item;
+        }
+
+        // Launch app function
+        function launchApp(app) {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            loadingIndicator.classList.remove('hidden');
+            
+            setTimeout(() => {
+                loadingIndicator.classList.add('hidden');
+                // In production, this would navigate to the actual containerized app
+                window.open('#', '_blank');
+            }, 2000);
+        }
+
+        // Search functionality
+        function filterApps() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('portfolioGrid');
+            
+            filteredApps = portfolioApps.filter(app => {
+                const matchesSearch = app.name.toLowerCase().includes(searchTerm) || 
+                                    app.description.toLowerCase().includes(searchTerm) ||
+                                    app.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                
+                const matchesFilter = currentFilter === 'all' || app.tags.includes(currentFilter);
+                
+                return matchesSearch && matchesFilter;
+            });
+            
+            renderPortfolioGrid();
+        }
+
+        // Render portfolio grid
+        function renderPortfolioGrid() {
+            const grid = document.getElementById('portfolioGrid');
+            grid.innerHTML = '';
+            
+            filteredApps.forEach(app => {
+                const tile = createPortfolioTile(app);
+                grid.appendChild(tile);
+            });
+        }
+
+        // Render hall of fame
+        function renderHallOfFame() {
+            const hallOfFame = document.getElementById('hallOfFame');
+            const featuredApps = portfolioApps.filter(app => app.featured);
+            
+            featuredApps.forEach(app => {
+                const item = createHallOfFameItem(app);
+                hallOfFame.appendChild(item);
+            });
+        }
+
+        // Initialize app
+        function init() {
+            initTheme();
+            renderPortfolioGrid();
+            renderHallOfFame();
+
+            // Event listeners
+            document.getElementById('searchInput').addEventListener('input', filterApps);
+            
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+            });
+
+            // Filter tag handlers
+            document.querySelectorAll('.filter-tag').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('bg-white', 'bg-opacity-30'));
+                    tag.classList.add('bg-white', 'bg-opacity-30');
+                    
+                    currentFilter = tag.getAttribute('data-filter');
+                    filterApps();
+                });
+            });
+
+            // Set initial filter state
+            document.querySelector('[data-filter="all"]').classList.add('bg-white', 'bg-opacity-30');
+        }
+
+        // Start the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+

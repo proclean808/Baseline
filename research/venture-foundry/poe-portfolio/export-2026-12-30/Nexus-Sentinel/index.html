@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Performance Sentinel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-200">
+    <div class="p-4 sm:p-8 max-w-6xl mx-auto">
+        <!-- Header -->
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-center text-blue-700 dark:text-blue-400 mb-8">
+            Nexus Performance Sentinel
+        </h1>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white dark:bg-gray-800 shadow rounded-xl mb-6 border dark:border-gray-700">
+            <div class="flex flex-wrap border-b dark:border-gray-700">
+                <button class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium text-primary border-b-2 border-primary bg-blue-50 dark:bg-blue-900/20" data-tab="config">
+                    Configuration
+                </button>
+                <button class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent" data-tab="manifest">
+                    Manifest
+                </button>
+                <button class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent" data-tab="diff">
+                    Diff Report
+                </button>
+                <button class="tab-btn px-4 sm:px-6 py-3 text-sm sm:text-base font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent" data-tab="history">
+                    History
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Configuration Tab -->
+                <div id="config-tab" class="tab-content">
+                    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Configuration</h2>
+                    <div class="space-y-4">
+                        <input 
+                            type="url" 
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 text-base bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent" 
+                            placeholder="Production URL" 
+                            value="https://shop.com/checkout/payment"
+                        >
+                        <input 
+                            type="email" 
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 text-base bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent" 
+                            placeholder="Test Email" 
+                            value="founder@test.com"
+                        >
+                        <input 
+                            type="password" 
+                            class="w-full border border-gray-300 dark:border-gray-600 rounded-lg p-3 text-base bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent" 
+                            placeholder="Test Password" 
+                            value="password"
+                        >
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg px-6 py-3 w-full sm:w-auto transition-colors">
+                            Run Sentinel Audit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manifest Tab -->
+                <div id="manifest-tab" class="tab-content hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Optimization Manifest</h2>
+                        <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            Export JSON
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300 dark:border-gray-600">
+                            <thead>
+                                <tr class="bg-gray-100 dark:bg-gray-700">
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">ID</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Priority</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Title</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Impact</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manifest-tbody" class="text-gray-900 dark:text-gray-300">
+                                <!-- Content will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Diff Report Tab -->
+                <div id="diff-tab" class="tab-content hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4">
+                        <h2 class="text-xl font-bold text-gray-900 dark:text-white">Validated Performance Diff Report</h2>
+                        <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            Export PDF
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-300 dark:border-gray-600">
+                            <thead>
+                                <tr class="bg-gray-100 dark:bg-gray-700">
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Metric</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Before</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">After</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Delta</th>
+                                    <th class="p-3 border border-gray-300 dark:border-gray-600 text-left text-gray-900 dark:text-white font-semibold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="diff-tbody" class="text-gray-900 dark:text-gray-300">
+                                <!-- Content will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history-tab" class="tab-content hidden">
+                    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Audit History (Trendline)</h2>
+                    <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border dark:border-gray-600">
+                        <canvas id="trendChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Sample data
+        const manifestData = [
+            { id: "OPT-001", priority: "P0", title: "Optimize Hero Image", impact: "LCP: -1.5s" },
+            { id: "OPT-002", priority: "P1", title: "Defer Analytics JS", impact: "TBT: -300ms" }
+        ];
+
+        const diffData = [
+            { metric: "LCP", before: "4.7s", after: "2.4s", delta: "-2.3s", status: "GOOD" },
+            { metric: "TBT", before: "580ms", after: "195ms", delta: "-385ms", status: "Needs Improvement" }
+        ];
+
+        const trendData = [
+            { run: "Run #1", LCP: 4.7, TBT: 580 },
+            { run: "Run #2", LCP: 2.4, TBT: 195 },
+            { run: "Run #3", LCP: 2.1, TBT: 180 },
+            { run: "Run #4", LCP: 1.9, TBT: 160 }
+        ];
+
+        // Tab functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Reset all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-primary', 'border-primary', 'bg-blue-50', 'dark:bg-blue-900/20');
+                btn.classList.add('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+
+            // Highlight selected tab button
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            activeBtn.classList.remove('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            activeBtn.classList.add('text-primary', 'border-primary', 'bg-blue-50', 'dark:bg-blue-900/20');
+
+            // Initialize chart if history tab is selected
+            if (tabName === 'history') {
+                setTimeout(initChart, 100);
+            }
+        }
+
+        // Event listeners for tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        // Populate manifest table
+        function populateManifest() {
+            const tbody = document.getElementById('manifest-tbody');
+            tbody.innerHTML = manifestData.map(item => `
+                <tr class="border-t border-gray-300 dark:border-gray-600">
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${item.id}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600 font-bold">${item.priority}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${item.title}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${item.impact}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Populate diff table
+        function populateDiff() {
+            const tbody = document.getElementById('diff-tbody');
+            tbody.innerHTML = diffData.map(row => `
+                <tr class="border-t border-gray-300 dark:border-gray-600">
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${row.metric}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${row.before}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${row.after}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600">${row.delta}</td>
+                    <td class="p-3 border border-gray-300 dark:border-gray-600 font-bold ${row.status.includes("GOOD") ? "text-green-600" : "text-orange-500"}">${row.status}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Initialize chart
+        let chartInstance = null;
+        function initChart() {
+            const ctx = document.getElementById('trendChart');
+            if (!ctx) return;
+
+            // Destroy existing chart if it exists
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#e5e7eb' : '#374151';
+            const gridColor = isDark ? '#374151' : '#e5e7eb';
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: trendData.map(d => d.run),
+                    datasets: [{
+                        label: 'LCP (seconds)',
+                        data: trendData.map(d => d.LCP),
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.1
+                    }, {
+                        label: 'TBT (milliseconds)',
+                        data: trendData.map(d => d.TBT),
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.1,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: textColor
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            ticks: { color: textColor },
+                            grid: { color: gridColor },
+                            title: {
+                                display: true,
+                                text: 'LCP (seconds)',
+                                color: textColor
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            ticks: { color: textColor },
+                            grid: { drawOnChartArea: false },
+                            title: {
+                                display: true,
+                                text: 'TBT (ms)',
+                                color: textColor
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            populateManifest();
+            populateDiff();
+            
+            // Watch for dark mode changes to update chart
+            const observer = new MutationObserver(() => {
+                if (document.getElementById('history-tab').classList.contains('hidden') === false) {
+                    initChart();
+                }
+            });
+            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        });
+    </script>
+</body>
+</html>

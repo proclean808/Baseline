@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MissionPossible.dev - AI Startup Powerhouse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        mission: {
+                            blue: '#0B1426',
+                            steel: '#4A5568',
+                            silver: '#E2E8F0',
+                            gold: '#F6E05E'
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        .mission-gradient {
+            background: linear-gradient(135deg, #5D5CDE 0%, #7C3AED 50%, #9333EA 100%);
+        }
+        
+        .dark .mission-gradient {
+            background: linear-gradient(135deg, #0B1426 0%, #1A202C 50%, #2D3748 100%);
+        }
+        
+        .mission-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark .mission-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .connector-pod {
+            transition: all 0.3s ease;
+            transform: perspective(1000px) rotateX(0deg);
+        }
+        
+        .connector-pod:hover {
+            transform: perspective(1000px) rotateX(-5deg) scale(1.02);
+            box-shadow: 0 20px 40px rgba(93, 92, 222, 0.3);
+        }
+        
+        .mission-status {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .workflow-node {
+            transition: all 0.2s ease;
+        }
+        
+        .workflow-node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(93, 92, 222, 0.4);
+        }
+        
+        .dragging {
+            opacity: 0.8;
+            transform: rotate(5deg);
+        }
+    </style>
+</head>
+<body class="h-full bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- Navigation Header -->
+    <header class="mission-gradient border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <i data-lucide="rocket" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white">MissionPossible.dev</span>
+                    </div>
+                    <span class="text-mission-silver text-sm">AI Startup Powerhouse</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="mission-status flex items-center space-x-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30">
+                        <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                        <span class="text-green-300 text-sm font-medium">Mission Active</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="sun" class="w-4 h-4 text-mission-silver"></i>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer" id="darkModeToggle">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                        <i data-lucide="moon" class="w-4 h-4 text-mission-silver"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8">
+                <button onclick="switchTab('mission-control')" id="tab-mission-control" class="tab-btn border-b-2 border-primary text-primary py-4 px-1 text-sm font-medium">
+                    <i data-lucide="command" class="w-4 h-4 inline mr-2"></i>Mission Control
+                </button>
+                <button onclick="switchTab('flight-plan')" id="tab-flight-plan" class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i data-lucide="workflow" class="w-4 h-4 inline mr-2"></i>Flight Plan Designer
+                </button>
+                <button onclick="switchTab('mission-brief')" id="tab-mission-brief" class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 inline mr-2"></i>Mission Brief Wizard
+                </button>
+                <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:border-gray-300 py-4 px-1 text-sm font-medium">
+                    <i data-lucide="boxes" class="w-4 h-4 inline mr-2"></i>Architecture Docs
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Mission Control Dashboard -->
+        <div id="mission-control-content" class="tab-content">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Mission Control Dashboard</h1>
+                <p class="text-gray-600 dark:text-gray-400">Real-time operational overview of your AI integration ecosystem</p>
+            </div>
+
+            <!-- System Health Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Connectors</p>
+                            <p class="text-2xl font-bold text-green-400">8/10</p>
+                        </div>
+                        <i data-lucide="plug" class="w-8 h-8 text-green-400"></i>
+                    </div>
+                </div>
+                <div class="mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Workflows Running</p>
+                            <p class="text-2xl font-bold text-blue-400">24</p>
+                        </div>
+                        <i data-lucide="play-circle" class="w-8 h-8 text-blue-400"></i>
+                    </div>
+                </div>
+                <div class="mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
+                            <p class="text-2xl font-bold text-green-400">98.7%</p>
+                        </div>
+                        <i data-lucide="trending-up" class="w-8 h-8 text-green-400"></i>
+                    </div>
+                </div>
+                <div class="mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Response</p>
+                            <p class="text-2xl font-bold text-yellow-400">247ms</p>
+                        </div>
+                        <i data-lucide="zap" class="w-8 h-8 text-yellow-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connector Pods -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Xpander.ai</h3>
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">AI-powered expansion analytics and market intelligence</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 99.9%</span>
+                        <span class="text-green-400">Active</span>
+                    </div>
+                </div>
+                
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Cursor IDE</h3>
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">AI-assisted code generation and development workflows</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 98.5%</span>
+                        <span class="text-green-400">Active</span>
+                    </div>
+                </div>
+                
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Glyde</h3>
+                        <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">Automated workflow orchestration and process management</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 97.2%</span>
+                        <span class="text-yellow-400">Warning</span>
+                    </div>
+                </div>
+                
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Poe.com</h3>
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">Multi-model AI chat and automation platform</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 99.1%</span>
+                        <span class="text-green-400">Active</span>
+                    </div>
+                </div>
+                
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">GitHub</h3>
+                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">Repository management and CI/CD integration</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 99.7%</span>
+                        <span class="text-green-400">Active</span>
+                    </div>
+                </div>
+                
+                <div class="connector-pod mission-card rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">AWS/GCP</h3>
+                        <div class="w-3 h-3 bg-red-400 rounded-full"></div>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4">Cloud infrastructure and deployment automation</p>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Uptime: 95.1%</span>
+                        <span class="text-red-400">Degraded</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Log -->
+            <div class="mission-card rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Mission Activity</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-3 text-sm">
+                        <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                        <span class="text-gray-700 dark:text-gray-300">Workflow "Series A Pitch Generator" completed successfully</span>
+                        <span class="text-gray-500 dark:text-gray-500">2 minutes ago</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-sm">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                        <span class="text-gray-700 dark:text-gray-300">Connector "Xpander.ai" auto-scaled to handle increased load</span>
+                        <span class="text-gray-500 dark:text-gray-500">5 minutes ago</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-sm">
+                        <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                        <span class="text-gray-700 dark:text-gray-300">Warning: "Glyde" connector experiencing minor latency</span>
+                        <span class="text-gray-500 dark:text-gray-500">12 minutes ago</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-sm">
+                        <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                        <span class="text-gray-700 dark:text-gray-300">New mission brief created: "FinTech MVP Launch"</span>
+                        <span class="text-gray-500 dark:text-gray-500">18 minutes ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flight Plan Designer -->
+        <div id="flight-plan-content" class="tab-content hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Flight Plan Designer</h1>
+                <p class="text-gray-600 dark:text-gray-400">Design and orchestrate AI-powered workflows for your startup mission</p>
+            </div>
+
+            <!-- Getting Started Guide -->
+            <div class="mission-card rounded-lg p-6 mb-6">
+                <div class="flex items-start space-x-4">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <i data-lucide="info" class="w-4 h-4 text-white"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-white mb-2">How to Build Your Mission Workflow</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-300">
+                            <div class="flex items-start space-x-2">
+                                <span class="flex-shrink-0 w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center text-primary font-medium text-xs">1</span>
+                                <div>
+                                    <p class="font-medium mb-1">Drag Components</p>
+                                    <p>Drag mission components from the palette onto the canvas to build your workflow</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="flex-shrink-0 w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center text-primary font-medium text-xs">2</span>
+                                <div>
+                                    <p class="font-medium mb-1">Connect & Configure</p>
+                                    <p>Position components in logical order and configure each step with your specific requirements</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="flex-shrink-0 w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center text-primary font-medium text-xs">3</span>
+                                <div>
+                                    <p class="font-medium mb-1">Deploy & Monitor</p>
+                                    <p>Launch your workflow and track performance through the Mission Control dashboard</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- Component Palette -->
+                <div class="lg:col-span-1">
+                    <div class="mission-card rounded-lg p-4 mb-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Mission Components</h3>
+                        <p class="text-gray-400 text-xs mb-4">Drag these components to build your workflow</p>
+                        
+                        <div class="space-y-3">
+                            <!-- Trigger Components -->
+                            <div class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Triggers</div>
+                            <div class="workflow-node bg-primary/20 border border-primary/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="trigger" title="Start your workflow with events like webhooks, schedules, or manual triggers">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="play" class="w-4 h-4 text-primary"></i>
+                                    <span class="text-sm font-medium text-white">Event Trigger</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Webhook, schedule, or manual start</p>
+                            </div>
+
+                            <div class="workflow-node bg-primary/20 border border-primary/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="schedule" title="Time-based triggers for recurring workflows">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="clock" class="w-4 h-4 text-primary"></i>
+                                    <span class="text-sm font-medium text-white">Schedule</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Daily, weekly, or custom intervals</p>
+                            </div>
+
+                            <!-- AI & Analysis -->
+                            <div class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 mt-4">AI & Analysis</div>
+                            <div class="workflow-node bg-blue-500/20 border border-blue-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="xpander" title="Market intelligence and competitive analysis">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-blue-400"></i>
+                                    <span class="text-sm font-medium text-white">Xpander.ai</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Market research & expansion insights</p>
+                            </div>
+                            
+                            <div class="workflow-node bg-purple-500/20 border border-purple-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="poe" title="Multi-model AI for content generation and analysis">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="message-circle" class="w-4 h-4 text-purple-400"></i>
+                                    <span class="text-sm font-medium text-white">Poe.com</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Claude, GPT, and specialized AI models</p>
+                            </div>
+
+                            <!-- Development -->
+                            <div class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 mt-4">Development</div>
+                            <div class="workflow-node bg-green-500/20 border border-green-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="cursor" title="AI-powered code generation and development">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="code" class="w-4 h-4 text-green-400"></i>
+                                    <span class="text-sm font-medium text-white">Cursor IDE</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">AI-assisted coding and refactoring</p>
+                            </div>
+
+                            <div class="workflow-node bg-gray-500/20 border border-gray-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="github" title="Version control and repository management">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="git-branch" class="w-4 h-4 text-gray-400"></i>
+                                    <span class="text-sm font-medium text-white">GitHub</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Code repos, CI/CD, and collaboration</p>
+                            </div>
+
+                            <!-- Logic & Control -->
+                            <div class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 mt-4">Logic & Control</div>
+                            <div class="workflow-node bg-orange-500/20 border border-orange-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="conditional" title="Branch workflow based on conditions">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="split" class="w-4 h-4 text-orange-400"></i>
+                                    <span class="text-sm font-medium text-white">Conditional</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">If/then logic and branching paths</p>
+                            </div>
+
+                            <div class="workflow-node bg-yellow-500/20 border border-yellow-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="glyde" title="Workflow automation and orchestration">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="workflow" class="w-4 h-4 text-yellow-400"></i>
+                                    <span class="text-sm font-medium text-white">Glyde</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Process automation & orchestration</p>
+                            </div>
+
+                            <!-- Output & Deploy -->
+                            <div class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2 mt-4">Output & Deploy</div>
+                            <div class="workflow-node bg-red-500/20 border border-red-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="deploy" title="Deploy to cloud infrastructure">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4 text-red-400"></i>
+                                    <span class="text-sm font-medium text-white">Deploy</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">AWS, GCP, or Vercel deployment</p>
+                            </div>
+
+                            <div class="workflow-node bg-indigo-500/20 border border-indigo-500/30 rounded-lg p-3 cursor-grab group" draggable="true" data-node-type="notify" title="Send notifications and alerts">
+                                <div class="flex items-center space-x-2">
+                                    <i data-lucide="bell" class="w-4 h-4 text-indigo-400"></i>
+                                    <span class="text-sm font-medium text-white">Notify</span>
+                                </div>
+                                <p class="text-xs text-gray-300 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">Slack, email, or webhook alerts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="mission-card rounded-lg p-4">
+                        <h3 class="text-sm font-semibold text-white mb-3">Quick Actions</h3>
+                        <div class="space-y-2 text-xs">
+                            <button onclick="saveWorkflow()" class="w-full text-left px-3 py-2 bg-gray-700/50 rounded hover:bg-gray-700 text-gray-300 transition-colors">
+                                <i data-lucide="save" class="w-3 h-3 inline mr-2"></i>Save Workflow
+                            </button>
+                            <button onclick="testWorkflow()" class="w-full text-left px-3 py-2 bg-gray-700/50 rounded hover:bg-gray-700 text-gray-300 transition-colors">
+                                <i data-lucide="play" class="w-3 h-3 inline mr-2"></i>Test Run
+                            </button>
+                            <button onclick="clearCanvas()" class="w-full text-left px-3 py-2 bg-gray-700/50 rounded hover:bg-gray-700 text-gray-300 transition-colors">
+                                <i data-lucide="trash-2" class="w-3 h-3 inline mr-2"></i>Clear Canvas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workflow Canvas -->
+                <div class="lg:col-span-3">
+                    <div id="workflow-canvas" class="mission-card rounded-lg p-6 min-h-96 relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-white">Mission Workflow Canvas</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 bg-primary text-white text-xs rounded hover:bg-primary/90 transition-colors">
+                                    <i data-lucide="zap" class="w-3 h-3 inline mr-1"></i>Auto-Connect
+                                </button>
+                                <button class="px-3 py-1 bg-gray-600 text-white text-xs rounded hover:bg-gray-700 transition-colors">
+                                    <i data-lucide="grid" class="w-3 h-3 inline mr-1"></i>Grid
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="text-gray-400 text-center mt-20" id="canvas-placeholder">
+                            <i data-lucide="mouse-pointer-2" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                            <p class="text-lg mb-2">Ready to build your mission workflow?</p>
+                            <p class="text-sm">Drag components from the left palette or choose a template below</p>
+                            <div class="mt-4 text-xs space-y-1">
+                                <p><strong>Pro tip:</strong> Start with a trigger, add AI components, then finish with deployment</p>
+                                <p>Right-click components to configure settings</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mission Templates with Examples -->
+            <div class="mt-8">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Mission Templates & Examples</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- MVP Launch Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('mvp-launch')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">MVP Launch Sequence</h4>
+                            <i data-lucide="rocket" class="w-5 h-5 text-primary"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">End-to-end workflow from idea to deployed MVP</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                <span>GitHub Repository Setup</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                <span>Cursor AI Code Generation</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                <span>Market Validation (Xpander)</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                <span>Automated Deployment</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Time to Launch:</span>
+                                <span class="text-green-400 font-medium">2-4 weeks</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Series A Prep Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('series-a')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">Series A Preparation</h4>
+                            <i data-lucide="trending-up" class="w-5 h-5 text-blue-400"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">Complete investor readiness workflow with data room and pitch materials</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                <span>Market Analysis & TAM</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                <span>Pitch Deck Generation (Poe)</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                <span>Financial Model Automation</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                                <span>Investor Outreach Notifications</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Prep Time:</span>
+                                <span class="text-blue-400 font-medium">6-8 weeks</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Growth Automation Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('growth-automation')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">Growth Automation</h4>
+                            <i data-lucide="zap" class="w-5 h-5 text-yellow-400"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">Automated user acquisition and retention system</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                <span>User Behavior Triggers</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                <span>AI-Generated Content (Poe)</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                                <span>Conditional Logic Flows</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                                <span>Multi-channel Notifications</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Setup Time:</span>
+                                <span class="text-yellow-400 font-medium">1-2 weeks</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Pipeline Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('content-pipeline')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">Content Pipeline</h4>
+                            <i data-lucide="edit" class="w-5 h-5 text-purple-400"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">Automated content creation and distribution workflow</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                <span>Scheduled Content Triggers</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                <span>Market Trend Analysis</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                <span>AI Content Generation</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+                                <span>Multi-platform Publishing</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Content Output:</span>
+                                <span class="text-purple-400 font-medium">Daily</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Support Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('customer-support')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">AI Customer Support</h4>
+                            <i data-lucide="headphones" class="w-5 h-5 text-green-400"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">24/7 automated customer support with escalation</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                <span>Customer Inquiry Trigger</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                <span>AI Response Generation</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                                <span>Sentiment Analysis & Routing</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                                <span>Human Escalation Alerts</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Response Time:</span>
+                                <span class="text-green-400 font-medium">&lt; 30 seconds</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Pipeline Template -->
+                    <div class="mission-card rounded-lg p-6 cursor-pointer hover:bg-primary/10 transition-colors group" onclick="loadTemplate('data-pipeline')">
+                        <div class="flex items-start justify-between mb-3">
+                            <h4 class="font-semibold text-white">Data Intelligence</h4>
+                            <i data-lucide="database" class="w-5 h-5 text-cyan-400"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4">Automated data collection, analysis, and reporting</p>
+                        
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-primary rounded-full"></div>
+                                <span>Data Collection Triggers</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                <span>Market Data Integration</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                <span>AI Analysis & Insights</span>
+                            </div>
+                            <div class="flex items-center space-x-2 text-gray-400">
+                                <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                                <span>Executive Dashboard Updates</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t border-gray-600">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-400">Update Frequency:</span>
+                                <span class="text-cyan-400 font-medium">Real-time</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Loading Instructions -->
+                <div class="mt-6 mission-card rounded-lg p-4">
+                    <div class="flex items-start space-x-3">
+                        <i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="font-medium text-white mb-2">Template Customization</h4>
+                            <p class="text-gray-300 text-sm mb-3">Each template is fully customizable. After loading, you can:</p>
+                            <ul class="text-xs text-gray-400 space-y-1">
+                                <li>• Modify component settings by right-clicking</li>
+                                <li>• Add or remove workflow steps</li>
+                                <li>• Adjust trigger conditions and schedules</li>
+                                <li>• Connect to your own APIs and services</li>
+                                <li>• Set up custom notification channels</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mission Brief Wizard -->
+        <div id="mission-brief-content" class="tab-content hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Mission Brief Wizard</h1>
+                <p class="text-gray-600 dark:text-gray-400">Guided setup for non-tech founders to launch their AI-powered startup</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <!-- Progress Steps -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-medium">1</div>
+                                <span class="text-sm font-medium text-primary">Mission Overview</span>
+                            </div>
+                            <div class="w-16 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-600 text-sm font-medium">2</div>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Tech Stack</span>
+                            </div>
+                            <div class="w-16 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-600 text-sm font-medium">3</div>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Launch Plan</span>
+                            </div>
+                            <div class="w-16 h-0.5 bg-gray-300 dark:bg-gray-600"></div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-600 text-sm font-medium">4</div>
+                                <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Demo Day</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Mission Overview -->
+                <div id="wizard-step-1" class="wizard-step">
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-white mb-6">Define Your Mission</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Startup Name</label>
+                                <input type="text" class="w-full px-3 py-2 text-base bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Enter your startup name">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Industry Vertical</label>
+                                <select class="w-full px-3 py-2 text-base bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option>Select your industry</option>
+                                    <option>FinTech</option>
+                                    <option>HealthTech</option>
+                                    <option>EdTech</option>
+                                    <option>E-commerce</option>
+                                    <option>SaaS/Enterprise</option>
+                                    <option>Consumer Apps</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Mission Statement</label>
+                                <textarea rows="3" class="w-full px-3 py-2 text-base bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Describe your startup's mission and vision"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Target Funding Stage</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="funding-stage" value="seed" class="text-primary focus:ring-primary">
+                                        <span class="text-white">Seed Round</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="funding-stage" value="series-a" class="text-primary focus:ring-primary">
+                                        <span class="text-white">Series A</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end mt-6">
+                            <button onclick="nextWizardStep()" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">Next Step</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Tech Stack -->
+                <div id="wizard-step-2" class="wizard-step hidden">
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-white mb-6">Configure Tech Stack</h3>
+                        <p class="text-gray-300 mb-4">Select the AI tools and integrations for your mission:</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <label class="flex items-center space-x-3 p-4 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" class="text-primary focus:ring-primary" checked>
+                                <div>
+                                    <span class="text-white font-medium">Xpander.ai</span>
+                                    <p class="text-gray-400 text-sm">Market intelligence</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-4 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" class="text-primary focus:ring-primary" checked>
+                                <div>
+                                    <span class="text-white font-medium">Cursor IDE</span>
+                                    <p class="text-gray-400 text-sm">AI-assisted coding</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-4 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" class="text-primary focus:ring-primary">
+                                <div>
+                                    <span class="text-white font-medium">Glyde</span>
+                                    <p class="text-gray-400 text-sm">Workflow automation</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center space-x-3 p-4 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                <input type="checkbox" class="text-primary focus:ring-primary" checked>
+                                <div>
+                                    <span class="text-white font-medium">Poe.com</span>
+                                    <p class="text-gray-400 text-sm">Multi-model AI</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <button onclick="prevWizardStep()" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">Previous</button>
+                            <button onclick="nextWizardStep()" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">Next Step</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Launch Plan -->
+                <div id="wizard-step-3" class="wizard-step hidden">
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-white mb-6">Launch Strategy</h3>
+                        <p class="text-gray-300 mb-4">Define your go-to-market strategy and timeline:</p>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Launch Timeline</label>
+                                <select class="w-full px-3 py-2 text-base bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option>Select launch timeline</option>
+                                    <option>2-4 weeks (MVP)</option>
+                                    <option>1-2 months (Beta)</option>
+                                    <option>3-6 months (Full Product)</option>
+                                    <option>6+ months (Enterprise)</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Target Market Size</label>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="market-size" value="niche" class="text-primary focus:ring-primary">
+                                        <span class="text-white text-sm">Niche ($1M-$10M)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="market-size" value="mid" class="text-primary focus:ring-primary">
+                                        <span class="text-white text-sm">Mid ($10M-$100M)</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="market-size" value="large" class="text-primary focus:ring-primary">
+                                        <span class="text-white text-sm">Large ($100M+)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Revenue Model</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="revenue-model" value="subscription" class="text-primary focus:ring-primary">
+                                        <span class="text-white">SaaS Subscription</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="revenue-model" value="marketplace" class="text-primary focus:ring-primary">
+                                        <span class="text-white">Marketplace</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="revenue-model" value="freemium" class="text-primary focus:ring-primary">
+                                        <span class="text-white">Freemium</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 p-3 bg-gray-700/50 rounded-lg cursor-pointer hover:bg-gray-700">
+                                        <input type="radio" name="revenue-model" value="usage" class="text-primary focus:ring-primary">
+                                        <span class="text-white">Usage-based</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button onclick="prevWizardStep()" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">Previous</button>
+                            <button onclick="nextWizardStep()" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">Next Step</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Demo Day -->
+                <div id="wizard-step-4" class="wizard-step hidden">
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-white mb-6">Demo Day Preparation</h3>
+                        <p class="text-gray-300 mb-4">Your mission brief is ready! Here's what we'll help you build:</p>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-gray-800/50 rounded-lg p-4">
+                                <h4 class="font-semibold text-white mb-3">Mission Summary</h4>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-gray-400">Startup:</span>
+                                        <span class="text-white ml-2" id="summary-name">Your Startup</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Industry:</span>
+                                        <span class="text-white ml-2" id="summary-industry">FinTech</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Timeline:</span>
+                                        <span class="text-white ml-2" id="summary-timeline">2-4 weeks</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Funding:</span>
+                                        <span class="text-white ml-2" id="summary-funding">Seed Round</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-800/50 rounded-lg p-4">
+                                <h4 class="font-semibold text-white mb-3">Automated Deliverables</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-gray-300">Production-ready MVP with AI integration</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-gray-300">Investor pitch deck with market analysis</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-gray-300">Financial models and projections</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-gray-300">Live demo environment</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        <span class="text-gray-300">Performance analytics dashboard</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-primary/10 border border-primary/30 rounded-lg p-4">
+                                <h4 class="font-semibold text-white mb-2">Next Steps</h4>
+                                <p class="text-gray-300 text-sm mb-3">Ready to launch your mission? Here's what happens next:</p>
+                                <ol class="text-sm text-gray-300 space-y-1">
+                                    <li>1. Automated workflow generation based on your selections</li>
+                                    <li>2. AI-powered development and market analysis</li>
+                                    <li>3. Continuous integration and testing</li>
+                                    <li>4. Demo day preparation and investor materials</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button onclick="prevWizardStep()" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">Previous</button>
+                            <button onclick="launchMission()" class="px-8 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                                <i data-lucide="rocket" class="w-4 h-4 inline mr-2"></i>Launch Mission
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Architecture Documentation -->
+        <div id="architecture-content" class="tab-content hidden">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Architecture Documentation</h1>
+                <p class="text-gray-600 dark:text-gray-400">Comprehensive system architecture and component specifications</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Architecture Overview -->
+                <div class="lg:col-span-2">
+                    <div class="mission-card rounded-lg p-6 mb-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">System Architecture Overview</h3>
+                        <div class="bg-gray-800 rounded-lg p-4">
+                            <pre class="text-green-400 text-sm font-mono overflow-x-auto">
+┌─────────────────────────────────────────────────────────┐
+│                   Frontend Layer                        │
+├─────────────────────────────────────────────────────────┤
+│  React Dashboard  │  Mission Wizard  │  Canvas Designer │
+└─────────────┬───────────────┬───────────────┬───────────┘
+              │               │               │
+┌─────────────▼───────────────▼───────────────▼───────────┐
+│                    API Gateway                          │
+├─────────────────────────────────────────────────────────┤
+│         Load Balancer + Circuit Breaker                 │
+└─────────────┬───────────────┬───────────────┬───────────┘
+              │               │               │
+    ┌─────────▼───┐  ┌────────▼────┐  ┌──────▼──────┐
+    │ Connector   │  │ Workflow    │  │ Telemetry   │
+    │ Services    │  │ Engine      │  │ Agent       │
+    └─────────────┘  └─────────────┘  └─────────────┘
+            │               │               │
+    ┌───────▼───────┐ ┌─────▼─────┐ ┌─────▼─────┐
+    │   Xpander.ai  │ │  Message  │ │ Metrics   │
+    │   Cursor      │ │  Queue    │ │ Storage   │
+    │   Glyde       │ │  (Redis)  │ │ (InfluxDB)│
+    │   Poe.com     │ └───────────┘ └───────────┘
+    │   GitHub      │
+    └───────────────┘
+                            </pre>
+                        </div>
+                    </div>
+
+                    <!-- Component Specifications -->
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Core Components</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-semibold text-white">API Gateway</h4>
+                                <p class="text-gray-300 text-sm">Centralized request routing with rate limiting, authentication, and circuit breaker patterns</p>
+                                <code class="text-green-400 text-xs">Technology: Kong + Redis</code>
+                            </div>
+                            <div class="border-l-4 border-blue-400 pl-4">
+                                <h4 class="font-semibold text-white">Connector Services</h4>
+                                <p class="text-gray-300 text-sm">Microservices for each external integration with OAuth2 flows and webhook handlers</p>
+                                <code class="text-green-400 text-xs">Technology: Node.js + TypeScript</code>
+                            </div>
+                            <div class="border-l-4 border-yellow-400 pl-4">
+                                <h4 class="font-semibold text-white">Workflow Engine</h4>
+                                <p class="text-gray-300 text-sm">Event-driven orchestration with conditional branching and retry mechanisms</p>
+                                <code class="text-green-400 text-xs">Technology: Temporal.io</code>
+                            </div>
+                            <div class="border-l-4 border-green-400 pl-4">
+                                <h4 class="font-semibold text-white">Telemetry Stack</h4>
+                                <p class="text-gray-300 text-sm">OpenTelemetry integration with Grafana dashboards and Prometheus alerts</p>
+                                <code class="text-green-400 text-xs">Technology: OTEL + Grafana + Prometheus</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deployment Instructions -->
+                <div class="lg:col-span-1">
+                    <div class="mission-card rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Quick Deploy</h3>
+                        <div class="space-y-3">
+                            <div class="bg-gray-800 rounded p-3">
+                                <code class="text-green-400 text-sm">
+                                    # Initialize new mission<br/>
+                                    $ missionpossible init<br/>
+                                    $ cd my-mission<br/>
+                                    $ docker-compose up -d
+                                </code>
+                            </div>
+                            <div class="bg-gray-800 rounded p-3">
+                                <code class="text-green-400 text-sm">
+                                    # Deploy to production<br/>
+                                    $ kubectl apply -f k8s/<br/>
+                                    $ helm install mission ./helm
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mission-card rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Executive Summary</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Development Time</span>
+                                <span class="text-green-400">-80%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Infrastructure Costs</span>
+                                <span class="text-green-400">-65%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Time to Demo Day</span>
+                                <span class="text-green-400">4-6 weeks</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-300">Series A Ready</span>
+                                <span class="text-green-400">10-14 weeks</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-600">
+                            <h4 class="font-medium text-white mb-2">Key Benefits</h4>
+                            <ul class="text-xs text-gray-300 space-y-1">
+                                <li>• Zero-code workflow builder</li>
+                                <li>• Production-ready infrastructure</li>
+                                <li>• Built-in observability</li>
+                                <li>• Investor-ready metrics</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode functionality
+        let isManualToggle = false;
+        
+        // Initialize dark mode state immediately
+        function initializeDarkMode() {
+            // Auto-detect system preference and apply immediately
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        // Initialize dark mode immediately
+        initializeDarkMode();
+        
+        // Setup toggle functionality when DOM is ready
+        function setupDarkModeToggle() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            if (!darkModeToggle) return;
+            
+            // Set initial toggle state
+            darkModeToggle.checked = document.documentElement.classList.contains('dark');
+            
+            // Add toggle event listener
+            darkModeToggle.addEventListener('change', function() {
+                isManualToggle = true;
+                if (this.checked) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            });
+        }
+        
+        // Listen for system preference changes (only if not manually toggled)
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (!isManualToggle) {
+                const darkModeToggle = document.getElementById('darkModeToggle');
+                if (event.matches) {
+                    document.documentElement.classList.add('dark');
+                    if (darkModeToggle) darkModeToggle.checked = true;
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    if (darkModeToggle) darkModeToggle.checked = false;
+                }
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+            
+            // Remove active state from all tabs
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('border-primary', 'text-primary');
+                tab.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'dark:text-gray-400', 'dark:hover:text-gray-300', 'hover:border-gray-300');
+            });
+            
+            // Show selected content
+            document.getElementById(tabName + '-content').classList.remove('hidden');
+            
+            // Activate selected tab
+            const activeTab = document.getElementById('tab-' + tabName);
+            activeTab.classList.add('border-primary', 'text-primary');
+            activeTab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'dark:text-gray-400', 'dark:hover:text-gray-300', 'hover:border-gray-300');
+        }
+
+        // Workflow designer drag and drop
+        let draggedElement = null;
+
+        // Add drag event listeners to workflow nodes
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.classList.contains('workflow-node')) {
+                draggedElement = e.target;
+                e.target.classList.add('dragging');
+            }
+        });
+
+        document.addEventListener('dragend', function(e) {
+            if (e.target.classList.contains('workflow-node')) {
+                e.target.classList.remove('dragging');
+            }
+        });
+
+        // Canvas drop functionality
+        const canvas = document.getElementById('workflow-canvas');
+        canvas.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (draggedElement) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Create new node on canvas
+                const newNode = createWorkflowNode(draggedElement.dataset.nodeType, x, y);
+                canvas.appendChild(newNode);
+                
+                // Clear canvas placeholder if this is the first node
+                const placeholder = canvas.querySelector('.text-gray-400');
+                if (placeholder && canvas.children.length > 2) {
+                    placeholder.remove();
+                }
+            }
+        });
+
+        function createWorkflowNode(type, x, y) {
+            const node = document.createElement('div');
+            node.className = 'absolute bg-gray-700 border border-gray-600 rounded-lg p-3 cursor-move min-w-32';
+            node.style.left = (x - 50) + 'px';
+            node.style.top = (y - 20) + 'px';
+            
+            const typeConfig = {
+                trigger: { icon: 'play', color: 'primary', label: 'Trigger' },
+                xpander: { icon: 'trending-up', color: 'blue-400', label: 'Xpander.ai' },
+                cursor: { icon: 'code', color: 'green-400', label: 'Cursor IDE' },
+                poe: { icon: 'message-circle', color: 'purple-400', label: 'Poe.com' },
+                conditional: { icon: 'git-branch', color: 'orange-400', label: 'Conditional' },
+                deploy: { icon: 'upload-cloud', color: 'red-400', label: 'Deploy' }
+            };
+            
+            const config = typeConfig[type];
+            node.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="${config.icon}" class="w-4 h-4 text-${config.color}"></i>
+                    <span class="text-sm font-medium text-white">${config.label}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-gray-400 hover:text-red-400">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `;
+            
+            // Make node draggable within canvas
+            makeDraggable(node);
+            
+            // Re-initialize Lucide icons for new elements
+            lucide.createIcons();
+            
+            return node;
+        }
+
+        function makeDraggable(element) {
+            let isDragging = false;
+            let offset = { x: 0, y: 0 };
+            
+            element.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                const rect = element.getBoundingClientRect();
+                offset.x = e.clientX - rect.left;
+                offset.y = e.clientY - rect.top;
+                element.style.zIndex = '1000';
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    const canvas = document.getElementById('workflow-canvas');
+                    const canvasRect = canvas.getBoundingClientRect();
+                    element.style.left = (e.clientX - canvasRect.left - offset.x) + 'px';
+                    element.style.top = (e.clientY - canvasRect.top - offset.y) + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    element.style.zIndex = '';
+                }
+            });
+        }
+
+        // Wizard functionality
+        let currentWizardStep = 1;
+
+        function nextWizardStep() {
+            document.getElementById('wizard-step-' + currentWizardStep).classList.add('hidden');
+            currentWizardStep++;
+            if (currentWizardStep <= 4) {
+                document.getElementById('wizard-step-' + currentWizardStep).classList.remove('hidden');
+                updateWizardProgress();
+            }
+        }
+
+        function prevWizardStep() {
+            document.getElementById('wizard-step-' + currentWizardStep).classList.add('hidden');
+            currentWizardStep--;
+            if (currentWizardStep >= 1) {
+                document.getElementById('wizard-step-' + currentWizardStep).classList.remove('hidden');
+                updateWizardProgress();
+            }
+        }
+
+        function updateWizardProgress() {
+            // Update progress indicators based on current step
+            for (let i = 1; i <= 4; i++) {
+                const stepElement = document.querySelector(`.flex:nth-child(${i*2-1}) .w-8`);
+                const textElement = stepElement.nextElementSibling;
+                
+                if (i <= currentWizardStep) {
+                    stepElement.className = 'w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-medium';
+                    textElement.className = 'text-sm font-medium text-primary';
+                } else {
+                    stepElement.className = 'w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-600 text-sm font-medium';
+                    textElement.className = 'text-sm font-medium text-gray-600 dark:text-gray-400';
+                }
+            }
+        }
+
+        // Template loading functionality
+        function loadTemplate(templateName) {
+            const canvas = document.getElementById('workflow-canvas');
+            const placeholder = canvas.querySelector('#canvas-placeholder');
+            
+            // Clear existing workflow nodes
+            const existingNodes = canvas.querySelectorAll('.absolute');
+            existingNodes.forEach(node => node.remove());
+            
+            // Remove placeholder if it exists
+            if (placeholder) {
+                placeholder.remove();
+            }
+            
+            // Template configurations
+            const templates = {
+                'mvp-launch': [
+                    { type: 'trigger', x: 50, y: 50, label: 'Manual Start' },
+                    { type: 'github', x: 200, y: 50, label: 'Repo Setup' },
+                    { type: 'cursor', x: 350, y: 50, label: 'AI Coding' },
+                    { type: 'xpander', x: 500, y: 50, label: 'Market Check' },
+                    { type: 'deploy', x: 650, y: 50, label: 'Launch' }
+                ],
+                'series-a': [
+                    { type: 'schedule', x: 50, y: 50, label: 'Weekly Review' },
+                    { type: 'xpander', x: 200, y: 50, label: 'Market Analysis' },
+                    { type: 'poe', x: 350, y: 50, label: 'Pitch Generation' },
+                    { type: 'glyde', x: 500, y: 50, label: 'Financial Model' },
+                    { type: 'notify', x: 650, y: 50, label: 'Investor Alerts' }
+                ],
+                'growth-automation': [
+                    { type: 'trigger', x: 50, y: 50, label: 'User Action' },
+                    { type: 'conditional', x: 200, y: 50, label: 'Segment User' },
+                    { type: 'poe', x: 350, y: 80, label: 'Content A' },
+                    { type: 'poe', x: 350, y: 20, label: 'Content B' },
+                    { type: 'notify', x: 500, y: 50, label: 'Send Message' }
+                ],
+                'content-pipeline': [
+                    { type: 'schedule', x: 50, y: 50, label: 'Daily Trigger' },
+                    { type: 'xpander', x: 200, y: 50, label: 'Trend Analysis' },
+                    { type: 'poe', x: 350, y: 50, label: 'Content Gen' },
+                    { type: 'github', x: 500, y: 50, label: 'Version Control' },
+                    { type: 'deploy', x: 650, y: 50, label: 'Publish' }
+                ],
+                'customer-support': [
+                    { type: 'trigger', x: 50, y: 50, label: 'Customer Query' },
+                    { type: 'poe', x: 200, y: 50, label: 'AI Response' },
+                    { type: 'conditional', x: 350, y: 50, label: 'Sentiment Check' },
+                    { type: 'notify', x: 500, y: 20, label: 'Escalate' },
+                    { type: 'deploy', x: 500, y: 80, label: 'Auto-Reply' }
+                ],
+                'data-pipeline': [
+                    { type: 'trigger', x: 50, y: 50, label: 'Data Event' },
+                    { type: 'xpander', x: 200, y: 50, label: 'Market Data' },
+                    { type: 'poe', x: 350, y: 50, label: 'AI Analysis' },
+                    { type: 'glyde', x: 500, y: 50, label: 'Process Data' },
+                    { type: 'notify', x: 650, y: 50, label: 'Dashboard Update' }
+                ]
+            };
+            
+            const templateConfig = templates[templateName];
+            if (!templateConfig) return;
+            
+            // Load template nodes
+            templateConfig.forEach(nodeConfig => {
+                const newNode = createWorkflowNode(nodeConfig.type, nodeConfig.x, nodeConfig.y);
+                canvas.appendChild(newNode);
+            });
+            
+            // Show success message
+            showTemplateFeedback(`${templateName.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())} template loaded successfully!`);
+        }
+        
+        // Enhanced feedback function with different types
+        function showTemplateFeedback(message, type = 'success') {
+            const colors = {
+                success: 'bg-green-500',
+                warning: 'bg-yellow-500', 
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: 'check-circle',
+                warning: 'alert-triangle',
+                error: 'x-circle',
+                info: 'info'
+            };
+            
+            // Create temporary feedback message
+            const feedback = document.createElement('div');
+            feedback.className = `fixed top-20 right-4 ${colors[type]} text-white px-4 py-2 rounded-lg shadow-lg z-50 transition-all duration-300`;
+            feedback.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="${icons[type]}" class="w-4 h-4"></i>
+                    <span class="text-sm font-medium">${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(feedback);
+            lucide.createIcons();
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+                feedback.style.transform = 'translateX(100%)';
+                setTimeout(() => feedback.remove(), 300);
+            }, 3000);
+        }
+
+        // Quick Action Functions
+        function saveWorkflow() {
+            const canvas = document.getElementById('workflow-canvas');
+            const nodes = canvas.querySelectorAll('.absolute');
+            
+            if (nodes.length === 0) {
+                showTemplateFeedback('No workflow to save! Add some components first.', 'warning');
+                return;
+            }
+            
+            // Simulate saving workflow
+            showTemplateFeedback('Workflow saved successfully!', 'success');
+        }
+        
+        function testWorkflow() {
+            const canvas = document.getElementById('workflow-canvas');
+            const nodes = canvas.querySelectorAll('.absolute');
+            
+            if (nodes.length === 0) {
+                showTemplateFeedback('No workflow to test! Add some components first.', 'warning');
+                return;
+            }
+            
+            // Simulate test run
+            showTemplateFeedback('Running workflow test... Check Mission Control for results!', 'info');
+        }
+        
+        function clearCanvas() {
+            const canvas = document.getElementById('workflow-canvas');
+            const nodes = canvas.querySelectorAll('.absolute');
+            
+            if (nodes.length === 0) {
+                showTemplateFeedback('Canvas is already empty!', 'info');
+                return;
+            }
+            
+            // Clear all nodes
+            nodes.forEach(node => node.remove());
+            
+            // Restore placeholder if needed
+            const existingPlaceholder = canvas.querySelector('#canvas-placeholder');
+            if (!existingPlaceholder) {
+                const placeholder = document.createElement('div');
+                placeholder.id = 'canvas-placeholder';
+                placeholder.className = 'text-gray-400 text-center mt-20';
+                placeholder.innerHTML = `
+                    <i data-lucide="mouse-pointer-2" class="w-12 h-12 mx-auto mb-4 opacity-50"></i>
+                    <p class="text-lg mb-2">Ready to build your mission workflow?</p>
+                    <p class="text-sm">Drag components from the left palette or choose a template below</p>
+                    <div class="mt-4 text-xs space-y-1">
+                        <p><strong>Pro tip:</strong> Start with a trigger, add AI components, then finish with deployment</p>
+                        <p>Right-click components to configure settings</p>
+                    </div>
+                `;
+                canvas.appendChild(placeholder);
+                lucide.createIcons();
+            }
+            
+            showTemplateFeedback('Canvas cleared successfully!', 'success');
+        }
+        
+        function launchMission() {
+            // Simulate mission launch
+            showTemplateFeedback('🚀 Mission launched! Redirecting to Mission Control...', 'success');
+            
+            // Switch to Mission Control tab after a delay
+            setTimeout(() => {
+                switchTab('mission-control');
+            }, 2000);
+        }
+
+        // Initialize icons and dark mode on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            setupDarkModeToggle();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

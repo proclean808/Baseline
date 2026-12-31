@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal XR Portal - Meta Quest 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://threejs.org/build/three.min.js"></script>
+    <script src="https://threejs.org/examples/js/webxr/VRButton.js"></script>
+    <script src="https://threejs.org/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4845B8',
+                        'vr-blue': '#1E40AF',
+                        'vr-purple': '#7C3AED',
+                        'vr-cyan': '#06B6D4'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        #vrContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #uiOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .ui-panel {
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .portal-glow {
+            animation: portalGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes portalGlow {
+            from {
+                box-shadow: 0 0 20px rgba(93, 92, 222, 0.5);
+            }
+            to {
+                box-shadow: 0 0 40px rgba(93, 92, 222, 0.8), 0 0 60px rgba(93, 92, 222, 0.4);
+            }
+        }
+        
+        .floating {
+            animation: floating 4s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .constellation {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .platform-badge {
+            transition: all 0.3s ease;
+            transform: scale(1);
+        }
+        
+        .platform-badge:hover {
+            transform: scale(1.1);
+        }
+        
+        .vr-button {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .vr-button:hover {
+            background: linear-gradient(45deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- VR Scene Container -->
+    <div id="vrContainer"></div>
+    
+    <!-- UI Overlay -->
+    <div id="uiOverlay" class="w-full h-full">
+        <!-- Header Panel -->
+        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 ui-panel bg-black/40 rounded-2xl p-4 min-w-80">
+            <div class="text-center">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-2">
+                    🌌 Universal XR Portal
+                </h1>
+                <p class="text-sm text-gray-300">Meta Quest 3 • Horizon • Steam • Poe.com</p>
+                <div class="flex justify-center space-x-2 mt-3">
+                    <span class="platform-badge bg-blue-600 text-xs px-2 py-1 rounded-full">🥽 Quest</span>
+                    <span class="platform-badge bg-purple-600 text-xs px-2 py-1 rounded-full">🌐 Horizon</span>
+                    <span class="platform-badge bg-green-600 text-xs px-2 py-1 rounded-full">🎮 Steam</span>
+                    <span class="platform-badge bg-primary text-xs px-2 py-1 rounded-full">🤖 Poe</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- VR Controls Panel -->
+        <div class="absolute top-4 right-4 ui-panel bg-black/40 rounded-xl p-4">
+            <div class="flex flex-col space-y-3">
+                <button id="vrToggle" class="vr-button text-white px-4 py-2 rounded-lg font-semibold">
+                    🥽 Enter VR
+                </button>
+                <button id="handTrackingToggle" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                    ✋ Hand Tracking
+                </button>
+                <button id="voiceToggle" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors">
+                    🎤 Voice Control
+                </button>
+            </div>
+        </div>
+
+        <!-- Apps Grid Panel -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 ui-panel bg-black/40 rounded-2xl p-6 max-w-4xl">
+            <h2 class="text-xl font-bold text-center mb-4 text-blue-300">🚀 XR Apps & Bots Portal</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- VR AI Call Link -->
+                <div class="app-portal bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-blue-500/30" data-app="vr-call">
+                    <div class="text-3xl mb-2">📞</div>
+                    <h3 class="font-semibold text-sm">VR AI Call</h3>
+                    <p class="text-xs text-gray-400">Quest 3 Voice Chat</p>
+                </div>
+
+                <!-- 3D Model Viewer -->
+                <div class="app-portal bg-gradient-to-br from-green-600/20 to-cyan-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-green-500/30" data-app="3d-viewer">
+                    <div class="text-3xl mb-2">🎯</div>
+                    <h3 class="font-semibold text-sm">3D Viewer</h3>
+                    <p class="text-xs text-gray-400">Spatial Models</p>
+                </div>
+
+                <!-- AI Art Studio -->
+                <div class="app-portal bg-gradient-to-br from-purple-600/20 to-pink-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-purple-500/30" data-app="ai-art">
+                    <div class="text-3xl mb-2">🎨</div>
+                    <h3 class="font-semibold text-sm">AI Art Studio</h3>
+                    <p class="text-xs text-gray-400">Create in VR</p>
+                </div>
+
+                <!-- Code Editor VR -->
+                <div class="app-portal bg-gradient-to-br from-orange-600/20 to-red-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-orange-500/30" data-app="code-vr">
+                    <div class="text-3xl mb-2">💻</div>
+                    <h3 class="font-semibold text-sm">Code VR</h3>
+                    <p class="text-xs text-gray-400">Spatial Coding</p>
+                </div>
+
+                <!-- ChatGPT Sphere -->
+                <div class="app-portal bg-gradient-to-br from-primary/20 to-blue-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-primary/30" data-app="chatgpt-sphere">
+                    <div class="text-3xl mb-2">🤖</div>
+                    <h3 class="font-semibold text-sm">ChatGPT VR</h3>
+                    <p class="text-xs text-gray-400">AI Companion</p>
+                </div>
+
+                <!-- FLUX Image Gen -->
+                <div class="app-portal bg-gradient-to-br from-yellow-600/20 to-orange-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-yellow-500/30" data-app="flux-gen">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <h3 class="font-semibold text-sm">FLUX Gen</h3>
+                    <p class="text-xs text-gray-400">AI Images</p>
+                </div>
+
+                <!-- Music Studio -->
+                <div class="app-portal bg-gradient-to-br from-indigo-600/20 to-purple-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-indigo-500/30" data-app="music-studio">
+                    <div class="text-3xl mb-2">🎵</div>
+                    <h3 class="font-semibold text-sm">Music Studio</h3>
+                    <p class="text-xs text-gray-400">Spatial Audio</p>
+                </div>
+
+                <!-- VR Browser -->
+                <div class="app-portal bg-gradient-to-br from-cyan-600/20 to-blue-600/20 rounded-xl p-4 cursor-pointer hover:scale-105 transition-transform border border-cyan-500/30" data-app="vr-browser">
+                    <div class="text-3xl mb-2">🌐</div>
+                    <h3 class="font-semibold text-sm">VR Browser</h3>
+                    <p class="text-xs text-gray-400">Web in Space</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Panel -->
+        <div class="absolute bottom-4 right-4 ui-panel bg-black/40 rounded-xl p-4">
+            <div class="space-y-2">
+                <div class="flex items-center space-x-2">
+                    <div id="vrStatus" class="w-3 h-3 rounded-full bg-gray-500"></div>
+                    <span class="text-sm">VR: <span id="vrStatusText">Disconnected</span></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div id="handStatus" class="w-3 h-3 rounded-full bg-gray-500"></div>
+                    <span class="text-sm">Hands: <span id="handStatusText">Inactive</span></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <div id="poeStatus" class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-sm">Poe: <span id="poeStatusText">Connected</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-black flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <h2 class="text-xl font-bold text-white mb-2">Initializing XR Portal...</h2>
+            <p class="text-gray-400">Loading spatial environment</p>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Global variables
+        let scene, camera, renderer, vrButton;
+        let portalSpheres = [];
+        let controllers = [];
+        let handModels = [];
+        let isVRActive = false;
+        let isHandTrackingActive = false;
+
+        // Initialize the XR Portal
+        class XRPortal {
+            constructor() {
+                this.init();
+                this.createPortalEnvironment();
+                this.setupEventListeners();
+                this.startRenderLoop();
+                this.hideLoadingScreen();
+            }
+
+            init() {
+                // Scene setup
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x000011);
+
+                // Camera setup
+                camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                camera.position.set(0, 1.6, 3);
+
+                // Renderer setup
+                renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.xr.enabled = true;
+                renderer.xr.setReferenceSpaceType('local');
+
+                document.getElementById('vrContainer').appendChild(renderer.domElement);
+
+                // VR Button
+                this.setupVRButton();
+            }
+
+            setupVRButton() {
+                // Check WebXR support
+                if ('xr' in navigator) {
+                    navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+                        if (supported) {
+                            const vrToggle = document.getElementById('vrToggle');
+                            vrToggle.addEventListener('click', this.toggleVR.bind(this));
+                            this.updateVRStatus('Ready');
+                        } else {
+                            this.updateVRStatus('Not Supported');
+                        }
+                    });
+                } else {
+                    this.updateVRStatus('Not Available');
+                }
+            }
+
+            createPortalEnvironment() {
+                // Ambient lighting
+                const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+                scene.add(ambientLight);
+
+                // Directional light
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(10, 10, 5);
+                directionalLight.castShadow = true;
+                scene.add(directionalLight);
+
+                // Create starfield
+                this.createStarfield();
+
+                // Create portal platform
+                this.createPortalPlatform();
+
+                // Create app portals
+                this.createAppPortals();
+
+                // Create floating UI panels
+                this.createFloatingPanels();
+            }
+
+            createStarfield() {
+                const starsGeometry = new THREE.BufferGeometry();
+                const starsCount = 10000;
+                const starsPositions = new Float32Array(starsCount * 3);
+
+                for (let i = 0; i < starsCount * 3; i++) {
+                    starsPositions[i] = (Math.random() - 0.5) * 2000;
+                }
+
+                starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+                const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 2 });
+                const stars = new THREE.Points(starsGeometry, starsMaterial);
+                scene.add(stars);
+            }
+
+            createPortalPlatform() {
+                // Main platform
+                const platformGeometry = new THREE.CylinderGeometry(5, 5, 0.2, 32);
+                const platformMaterial = new THREE.MeshPhongMaterial({ 
+                    color: 0x333333,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+                platform.position.y = -0.1;
+                platform.receiveShadow = true;
+                scene.add(platform);
+
+                // Platform glow
+                const glowGeometry = new THREE.RingGeometry(5, 5.5, 32);
+                const glowMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0x5D5CDE,
+                    transparent: true,
+                    opacity: 0.3,
+                    side: THREE.DoubleSide
+                });
+                const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                glow.rotation.x = -Math.PI / 2;
+                glow.position.y = 0.01;
+                scene.add(glow);
+            }
+
+            createAppPortals() {
+                const apps = [
+                    { name: 'VR Call', icon: '📞', color: 0x3B82F6, position: [2, 1, 0] },
+                    { name: '3D Viewer', icon: '🎯', color: 0x10B981, position: [-2, 1, 0] },
+                    { name: 'AI Art', icon: '🎨', color: 0x8B5CF6, position: [0, 1, 2] },
+                    { name: 'Code VR', icon: '💻', color: 0xF59E0B, position: [0, 1, -2] },
+                    { name: 'ChatGPT', icon: '🤖', color: 0x5D5CDE, position: [1.5, 1, 1.5] },
+                    { name: 'FLUX Gen', icon: '⚡', color: 0xEF4444, position: [-1.5, 1, 1.5] },
+                    { name: 'Music', icon: '🎵', color: 0x6366F1, position: [1.5, 1, -1.5] },
+                    { name: 'Browser', icon: '🌐', color: 0x06B6D4, position: [-1.5, 1, -1.5] }
+                ];
+
+                apps.forEach((app, index) => {
+                    const sphereGeometry = new THREE.SphereGeometry(0.3, 32, 32);
+                    const sphereMaterial = new THREE.MeshPhongMaterial({ 
+                        color: app.color,
+                        transparent: true,
+                        opacity: 0.8
+                    });
+                    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+                    sphere.position.set(...app.position);
+                    sphere.userData = { app: app.name.toLowerCase().replace(' ', '-'), name: app.name };
+                    sphere.castShadow = true;
+                    
+                    // Add floating animation
+                    sphere.userData.originalY = sphere.position.y;
+                    sphere.userData.floatOffset = Math.random() * Math.PI * 2;
+                    
+                    scene.add(sphere);
+                    portalSpheres.push(sphere);
+
+                    // Add glow effect
+                    const glowGeometry = new THREE.SphereGeometry(0.35, 32, 32);
+                    const glowMaterial = new THREE.MeshBasicMaterial({ 
+                        color: app.color,
+                        transparent: true,
+                        opacity: 0.2
+                    });
+                    const glowSphere = new THREE.Mesh(glowGeometry, glowMaterial);
+                    glowSphere.position.copy(sphere.position);
+                    scene.add(glowSphere);
+                });
+            }
+
+            createFloatingPanels() {
+                // Info panel
+                const panelGeometry = new THREE.PlaneGeometry(2, 1);
+                const panelMaterial = new THREE.MeshBasicMaterial({ 
+                    color: 0x1F2937,
+                    transparent: true,
+                    opacity: 0.8,
+                    side: THREE.DoubleSide
+                });
+                const infoPanel = new THREE.Mesh(panelGeometry, panelMaterial);
+                infoPanel.position.set(0, 2.5, 0);
+                scene.add(infoPanel);
+            }
+
+            setupEventListeners() {
+                // Window resize
+                window.addEventListener('resize', this.onWindowResize.bind(this));
+
+                // App portal clicks
+                document.querySelectorAll('.app-portal').forEach(portal => {
+                    portal.addEventListener('click', (e) => {
+                        const appType = e.currentTarget.dataset.app;
+                        this.launchApp(appType);
+                    });
+                });
+
+                // VR controls
+                document.getElementById('handTrackingToggle').addEventListener('click', this.toggleHandTracking.bind(this));
+                document.getElementById('voiceToggle').addEventListener('click', this.toggleVoiceControl.bind(this));
+
+                // Mouse controls for non-VR
+                const controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.target.set(0, 1, 0);
+                controls.update();
+            }
+
+            async toggleVR() {
+                if (!isVRActive) {
+                    try {
+                        await renderer.xr.getSession();
+                        isVRActive = true;
+                        this.updateVRStatus('Active');
+                        document.getElementById('vrToggle').textContent = '🚪 Exit VR';
+                    } catch (error) {
+                        console.error('VR session failed:', error);
+                        this.updateVRStatus('Failed');
+                    }
+                } else {
+                    await renderer.xr.getSession().end();
+                    isVRActive = false;
+                    this.updateVRStatus('Ready');
+                    document.getElementById('vrToggle').textContent = '🥽 Enter VR';
+                }
+            }
+
+            toggleHandTracking() {
+                isHandTrackingActive = !isHandTrackingActive;
+                this.updateHandStatus(isHandTrackingActive ? 'Active' : 'Inactive');
+                
+                const button = document.getElementById('handTrackingToggle');
+                if (isHandTrackingActive) {
+                    button.textContent = '✋ Hands ON';
+                    button.classList.remove('bg-gray-700');
+                    button.classList.add('bg-green-600');
+                } else {
+                    button.textContent = '✋ Hand Tracking';
+                    button.classList.remove('bg-green-600');
+                    button.classList.add('bg-gray-700');
+                }
+            }
+
+            toggleVoiceControl() {
+                // Voice control implementation
+                console.log('Voice control toggled');
+            }
+
+            async launchApp(appType) {
+                console.log(`Launching app: ${appType}`);
+                
+                // Show loading
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.style.display = 'flex';
+                
+                // App-specific implementations using Poe Embed API
+                switch(appType) {
+                    case 'vr-call':
+                        await this.launchVRCall();
+                        break;
+                    case 'chatgpt-sphere':
+                        await this.launchChatGPT();
+                        break;
+                    case 'ai-art':
+                        await this.launchAIArt();
+                        break;
+                    case 'flux-gen':
+                        await this.launchFLUXGen();
+                        break;
+                    default:
+                        await this.launchGenericApp(appType);
+                }
+                
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 2000);
+            }
+
+            async launchVRCall() {
+                if (window.Poe) {
+                    window.Poe.registerHandler("vr-call-handler", (result) => {
+                        console.log("VR Call response:", result);
+                        // Handle VR call setup
+                    });
+                    
+                    await window.Poe.sendUserMessage(
+                        "@Claude-Sonnet-4 Initialize VR call system for Meta Quest 3. Create a unique call ID and provide setup instructions.",
+                        {
+                            handler: "vr-call-handler",
+                            openChat: false,
+                            stream: false
+                        }
+                    );
+                }
+            }
+
+            async launchChatGPT() {
+                if (window.Poe) {
+                    window.Poe.registerHandler("chatgpt-vr-handler", (result) => {
+                        console.log("ChatGPT VR response:", result);
+                        // Create floating chat interface in VR space
+                    });
+                    
+                    await window.Poe.sendUserMessage(
+                        "@Claude-Sonnet-4 Welcome to VR space! You are now my spatial AI assistant. How can I help you explore this virtual environment?",
+                        {
+                            handler: "chatgpt-vr-handler",
+                            openChat: false,
+                            stream: true
+                        }
+                    );
+                }
+            }
+
+            async launchAIArt() {
+                if (window.Poe) {
+                    window.Poe.registerHandler("ai-art-handler", (result) => {
+                        console.log("AI Art response:", result);
+                        // Display generated art in 3D space
+                    });
+                    
+                    await window.Poe.sendUserMessage(
+                        "@FLUX-pro-1.1 Create a stunning VR-compatible artwork for spatial display --aspect 1:1",
+                        {
+                            handler: "ai-art-handler",
+                            openChat: false,
+                            stream: false
+                        }
+                    );
+                }
+            }
+
+            async launchFLUXGen() {
+                if (window.Poe) {
+                    window.Poe.registerHandler("flux-gen-handler", (result) => {
+                        console.log("FLUX response:", result);
+                        // Handle image generation
+                    });
+                    
+                    await window.Poe.sendUserMessage(
+                        "@FLUX-schnell Generate a futuristic VR interface concept --aspect 16:9",
+                        {
+                            handler: "flux-gen-handler",
+                            openChat: false,
+                            stream: false
+                        }
+                    );
+                }
+            }
+
+            async launchGenericApp(appType) {
+                console.log(`Generic app launch: ${appType}`);
+                // Placeholder for other apps
+            }
+
+            updateVRStatus(status) {
+                const statusEl = document.getElementById('vrStatusText');
+                const indicatorEl = document.getElementById('vrStatus');
+                
+                statusEl.textContent = status;
+                
+                switch(status) {
+                    case 'Active':
+                        indicatorEl.className = 'w-3 h-3 rounded-full bg-green-500';
+                        break;
+                    case 'Ready':
+                        indicatorEl.className = 'w-3 h-3 rounded-full bg-blue-500';
+                        break;
+                    case 'Failed':
+                        indicatorEl.className = 'w-3 h-3 rounded-full bg-red-500';
+                        break;
+                    default:
+                        indicatorEl.className = 'w-3 h-3 rounded-full bg-gray-500';
+                }
+            }
+
+            updateHandStatus(status) {
+                const statusEl = document.getElementById('handStatusText');
+                const indicatorEl = document.getElementById('handStatus');
+                
+                statusEl.textContent = status;
+                
+                if (status === 'Active') {
+                    indicatorEl.className = 'w-3 h-3 rounded-full bg-green-500';
+                } else {
+                    indicatorEl.className = 'w-3 h-3 rounded-full bg-gray-500';
+                }
+            }
+
+            onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            startRenderLoop() {
+                renderer.setAnimationLoop(this.render.bind(this));
+            }
+
+            render() {
+                // Animate portal spheres
+                const time = Date.now() * 0.001;
+                portalSpheres.forEach((sphere, index) => {
+                    sphere.position.y = sphere.userData.originalY + Math.sin(time + sphere.userData.floatOffset) * 0.1;
+                    sphere.rotation.y += 0.01;
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            hideLoadingScreen() {
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Initialize the portal when page loads
+        window.addEventListener('load', () => {
+            new XRPortal();
+        });
+
+        // Generate constellation background
+        function createConstellation() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'constellation';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(star);
+            }
+        }
+
+        createConstellation();
+    </script>
+</body>
+</html>

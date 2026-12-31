@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founder's ToolKitSDK - Session Replay Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#8B5CF6',
+                        accent: '#06D6A0',
+                        dark: '#181818'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #5D5CDE 0%, #8B5CF6 100%);
+        }
+        .glass-effect {
+            backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-dark text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-toolkit text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Founder's ToolKitSDK</h1>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">WhiteLabeler Edition</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Features</a>
+                    <a href="#workflow" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">How it Works</a>
+                    <a href="#demo" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Demo</a>
+                    <button onclick="showDemo()" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition-all">Try Now</button>
+                </div>
+                <button class="md:hidden text-gray-700 dark:text-gray-300" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed top-16 left-0 w-full bg-white dark:bg-dark shadow-lg z-40 hidden">
+        <div class="px-4 py-6 space-y-4">
+            <a href="#features" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Features</a>
+            <a href="#workflow" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">How it Works</a>
+            <a href="#demo" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Demo</a>
+            <button onclick="showDemo()" class="w-full bg-primary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition-all">Try Now</button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="animate-slide-up">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Your session replays,<br>
+                    <span class="gradient-bg bg-clip-text text-transparent">finally meaningful</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed">
+                    Founder's ToolKitSDK watches your session replays so you don't have to. Using AI, we analyze user behavior, identify key moments, and make your product insights searchable and actionable.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="showDemo()" class="bg-primary text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-opacity-90 transition-all transform hover:scale-105">
+                        Start Analysis
+                    </button>
+                    <button onclick="scrollToSection('features')" class="border-2 border-primary text-primary px-8 py-4 rounded-lg text-lg font-semibold hover:bg-primary hover:text-white transition-all">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Session Replay -->
+    <section id="demo" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+                <!-- Session Header -->
+                <div class="bg-gradient-to-r from-primary to-secondary text-white p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">Session #45632</h3>
+                            <div class="flex flex-wrap items-center gap-4 text-sm opacity-90">
+                                <span><i class="fas fa-user mr-2"></i>founder@startup.com</span>
+                                <span><i class="fas fa-calendar mr-2"></i>2024-12-20</span>
+                                <span><i class="fas fa-map-marker-alt mr-2"></i>San Francisco, US</span>
+                                <span><i class="fas fa-browser mr-2"></i>Chrome on macOS</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="bg-white/20 rounded-lg px-4 py-2 mb-2">
+                                <span class="text-accent font-bold">AI Analyzed</span>
+                            </div>
+                            <div class="text-lg font-bold">12 Key Moments</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Analysis -->
+                <div class="p-6">
+                    <div class="grid lg:grid-cols-3 gap-8">
+                        <!-- Video Player Mock -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-gray-900 rounded-lg aspect-video flex items-center justify-center mb-6 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20"></div>
+                                <div class="text-center z-10">
+                                    <i class="fas fa-play-circle text-6xl text-white/80 mb-4"></i>
+                                    <p class="text-white/80 text-lg">Session Replay Visualization</p>
+                                    <p class="text-white/60 text-sm mt-2">AI-Enhanced Analysis</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Playback Controls -->
+                            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-4">
+                                        <button class="text-primary hover:text-secondary transition-colors">
+                                            <i class="fas fa-play text-xl"></i>
+                                        </button>
+                                        <span class="text-sm font-mono">1:32 / 3:48</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button class="px-3 py-1 bg-gray-200 dark:bg-gray-600 rounded text-sm">0.5x</button>
+                                        <button class="px-3 py-1 bg-primary text-white rounded text-sm">1x</button>
+                                        <button class="px-3 py-1 bg-gray-200 dark:bg-gray-600 rounded text-sm">1.5x</button>
+                                        <button class="px-3 py-1 bg-gray-200 dark:bg-gray-600 rounded text-sm">2x</button>
+                                    </div>
+                                </div>
+                                <div class="w-full bg-gray-300 dark:bg-gray-600 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+
+                            <!-- AI Summary -->
+                            <div class="mt-6 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-l-4 border-blue-500">
+                                <h4 class="font-bold text-blue-900 dark:text-blue-300 mb-3">AI Analysis Summary</h4>
+                                <p class="text-blue-800 dark:text-blue-200 leading-relaxed">
+                                    The user explored the toolkit features, spent significant time on pricing comparison, 
+                                    encountered a form validation issue, attempted to contact support, and ultimately 
+                                    completed the signup process after resolving technical issues.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Key Moments -->
+                        <div>
+                            <h4 class="text-xl font-bold mb-6">Key Moments</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500">
+                                    <div>
+                                        <p class="font-semibold text-green-800 dark:text-green-300">Started exploration</p>
+                                        <p class="text-sm text-green-600 dark:text-green-400">0:15</p>
+                                    </div>
+                                    <i class="fas fa-rocket text-green-500"></i>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border-l-4 border-blue-500">
+                                    <div>
+                                        <p class="font-semibold text-blue-800 dark:text-blue-300">Pricing comparison</p>
+                                        <p class="text-sm text-blue-600 dark:text-blue-400">0:45</p>
+                                    </div>
+                                    <i class="fas fa-dollar-sign text-blue-500"></i>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border-l-4 border-red-500">
+                                    <div>
+                                        <p class="font-semibold text-red-800 dark:text-red-300">Form validation error</p>
+                                        <p class="text-sm text-red-600 dark:text-red-400">1:12</p>
+                                    </div>
+                                    <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg border-l-4 border-orange-500">
+                                    <div>
+                                        <p class="font-semibold text-orange-800 dark:text-orange-300">Support contacted</p>
+                                        <p class="text-sm text-orange-600 dark:text-orange-400">1:58</p>
+                                    </div>
+                                    <i class="fas fa-headset text-orange-500"></i>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border-l-4 border-purple-500">
+                                    <div>
+                                        <p class="font-semibold text-purple-800 dark:text-purple-300">Feature deep-dive</p>
+                                        <p class="text-sm text-purple-600 dark:text-purple-400">2:25</p>
+                                    </div>
+                                    <i class="fas fa-search text-purple-500"></i>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border-l-4 border-green-500">
+                                    <div>
+                                        <p class="font-semibold text-green-800 dark:text-green-300">Signup completed</p>
+                                        <p class="text-sm text-green-600 dark:text-green-400">3:40</p>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="workflow" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Zero effort from humans</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Founder's ToolKitSDK requires zero setup on your end; our AI learns about your product by itself, 
+                    and takes all the analysis out of your hands.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center group">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-brain text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">AI-Powered Analysis</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Our AI watches every session replay, identifying patterns and labeling key moments automatically.
+                    </p>
+                    <button onclick="analyzeWithAI()" class="mt-4 text-primary hover:text-secondary transition-colors font-semibold">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <div class="text-center group">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-user-plus text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">User Enrichment</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Our AI enriches your user's profiles with information about their background, preferences, and more.
+                    </p>
+                    <button onclick="enrichUserData()" class="mt-4 text-primary hover:text-secondary transition-colors font-semibold">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+                <div class="text-center group">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-plug text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Connect Data</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Connect your data sources to build the most powerful analytics engine for your product.
+                    </p>
+                    <button onclick="showIntegrations()" class="mt-4 text-primary hover:text-secondary transition-colors font-semibold">
+                        Learn more <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-900">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Everything you need for behavioral analytics</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    From session recording to AI-powered insights, we've built the tools modern product teams need.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- Deep Research AI -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-search text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">Deep Research AI</h3>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">
+                        Ask complex questions about user behavior in natural language. Our AI analyzes patterns across all sessions to deliver actionable insights.
+                    </p>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Natural language queries</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Automated trend detection</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Cross-session analysis</span>
+                        </div>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">Example query:</p>
+                        <div class="bg-white dark:bg-gray-800 rounded p-3 border-l-4 border-primary">
+                            <p class="font-mono text-sm">"Show me users who abandoned checkout after adding items to cart"</p>
+                        </div>
+                        <button onclick="runQuery()" class="mt-3 bg-primary text-white px-4 py-2 rounded hover:bg-opacity-90 transition-all">
+                            Run Query
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Smart Ticketing -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-ticket-alt text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">Smart Ticketing System</h3>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">
+                        Automatically attach relevant session replays to bug reports. Integrate with Linear and GitHub for seamless workflow.
+                    </p>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Auto-attach replays to tickets</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Priority classification</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Console log association</span>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border-l-4 border-red-500">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-red-800 dark:text-red-300">Bug Report #247</h4>
+                            <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">High Priority</span>
+                        </div>
+                        <p class="text-red-700 dark:text-red-400 text-sm mb-2">Session replay auto-attached</p>
+                        <button class="text-red-600 dark:text-red-400 text-sm hover:underline">View Details</button>
+                    </div>
+                </div>
+
+                <!-- Feature Analytics -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">Feature Analytics</h3>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">
+                        Track feature adoption and usage patterns. Understand which features drive engagement and retention.
+                    </p>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Hierarchical feature tracking</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Usage trends & patterns</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Impact measurement</span>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                        <h4 class="font-bold text-green-800 dark:text-green-300 mb-2">Feature Usage Trends</h4>
+                        <div class="flex items-center">
+                            <i class="fas fa-arrow-up text-green-500 mr-2"></i>
+                            <span class="text-green-700 dark:text-green-400 font-bold text-lg">+24% this week</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Journey Mapping -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl">
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-route text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold">User Journey Mapping</h3>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">
+                        Visualize complete user journeys from signup to conversion. Identify drop-off points and optimize flows.
+                    </p>
+                    <div class="space-y-3 mb-6">
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Visual journey flows</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Funnel analysis</span>
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Conversion optimization</span>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-2">Conversion Rate</h4>
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-check text-white text-sm"></i>
+                            </div>
+                            <span class="text-blue-700 dark:text-blue-400 font-bold text-lg">85% conversion</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integration Workflow -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">How Founder's ToolKitSDK works</h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Unlock the full potential of your session replay data in a few simple steps.
+                </p>
+            </div>
+
+            <div class="space-y-16">
+                <!-- Step 1 -->
+                <div class="flex flex-col lg:flex-row items-center gap-12">
+                    <div class="lg:w-1/2">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center font-bold text-xl mr-4">1</div>
+                            <h3 class="text-3xl font-bold">Install our lightweight SDK</h3>
+                        </div>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-6">
+                            Get started quickly by adding our SDK directly to your application.
+                        </p>
+                        <div class="bg-gray-900 rounded-lg p-4 mb-6">
+                            <code class="text-green-400 font-mono">npm install founders-toolkit-sdk</code>
+                        </div>
+                        <button onclick="showSDKDocs()" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-opacity-90 transition-all">
+                            View SDK Documentation
+                        </button>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <div class="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl p-8">
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <i class="fas fa-code text-primary text-2xl mb-2"></i>
+                                    <p class="text-sm font-semibold">PostHog</p>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <i class="fas fa-chart-bar text-secondary text-2xl mb-2"></i>
+                                    <p class="text-sm font-semibold">LogRocket</p>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <i class="fas fa-fire text-orange-500 text-2xl mb-2"></i>
+                                    <p class="text-sm font-semibold">Hotjar</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col lg:flex-row-reverse items-center gap-12">
+                    <div class="lg:w-1/2">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center font-bold text-xl mr-4">2</div>
+                            <h3 class="text-3xl font-bold">AI analyzes your sessions</h3>
+                        </div>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-6">
+                            Our AI models watch your session replays, identifying and labeling key behaviors and moments.
+                        </p>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Smart behavior labeling</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Pattern recognition</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>Anomaly detection</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-check text-green-500 mr-3"></i>
+                                <span>User intent understanding</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <div class="bg-gradient-to-br from-secondary/10 to-accent/10 rounded-2xl p-8">
+                            <div class="text-center">
+                                <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse-slow">
+                                    <i class="fas fa-brain text-white text-2xl"></i>
+                                </div>
+                                <p class="text-lg font-semibold mb-2">AI Processing</p>
+                                <p class="text-gray-600 dark:text-gray-300">Analyzing user behavior patterns...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col lg:flex-row items-center gap-12">
+                    <div class="lg:w-1/2">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center font-bold text-xl mr-4">3</div>
+                            <h3 class="text-3xl font-bold">Search, filter, and measure</h3>
+                        </div>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-6">
+                            Easily search through sessions, filter by behavior, and measure key behavioral metrics.
+                        </p>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-xl">
+                            <h4 class="font-bold mb-4">Natural language search</h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex items-center">
+                                    <i class="fas fa-arrow-right text-primary mr-3"></i>
+                                    <span>Started checkout but abandoned</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-arrow-right text-primary mr-3"></i>
+                                    <span>Spent >2min on pricing page</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fas fa-arrow-right text-primary mr-3"></i>
+                                    <span>Clicked upgrade but didn't convert</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold">12 sessions found</span>
+                                    <span class="text-accent font-bold">26% conversion rate</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <div class="bg-gradient-to-br from-accent/10 to-primary/10 rounded-2xl p-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <div class="text-2xl font-bold text-primary mb-1">1,247</div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Sessions Analyzed</p>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <div class="text-2xl font-bold text-secondary mb-1">89%</div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Accuracy Rate</p>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <div class="text-2xl font-bold text-accent mb-1">234</div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Key Moments</p>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 text-center shadow-md">
+                                    <div class="text-2xl font-bold text-orange-500 mb-1">12</div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300">Insights Found</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 gradient-bg">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Transform your user behavior analysis.
+            </h2>
+            <p class="text-xl text-white/90 mb-8">
+                Ready to unlock the potential in your session replays?
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="startTrial()" class="bg-white text-primary px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-all">
+                    Talk to us
+                </button>
+                <button onclick="takeTour()" class="border-2 border-white text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-white hover:text-primary transition-all">
+                    Take Product Tour
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-toolkit text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">Founder's ToolKitSDK</h3>
+                            <p class="text-xs text-gray-400">WhiteLabeler Edition</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-300 text-sm">
+                        Transform your session recordings into actionable insights with AI-powered analysis.
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Solutions</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-white transition-colors">PLG Companies</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Enterprise</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Startups</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">White Label</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Resources</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-white transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Support</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Status</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">
+                    © 2024 Founder's ToolKitSDK. All rights reserved.
+                </p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="aiAnalysisModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">AI Analysis Results</h3>
+                <button onclick="closeModal('aiAnalysisModal')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="aiAnalysisContent">
+                <div class="flex items-center justify-center py-8">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <span class="ml-3">AI is analyzing session data...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Navigation functions
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+
+        function showDemo() {
+            scrollToSection('demo');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        // AI Analysis functions
+        async function analyzeWithAI() {
+            showModal('aiAnalysisModal');
+            
+            if (window.Poe) {
+                // Register handler for AI analysis
+                window.Poe.registerHandler("analysis-handler", (result, context) => {
+                    const content = document.getElementById('aiAnalysisContent');
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === "error") {
+                        content.innerHTML = `
+                            <div class="text-red-600 dark:text-red-400 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                Error: ${msg.statusText || 'Failed to analyze session data'}
+                            </div>
+                        `;
+                    } else if (msg.status === "incomplete") {
+                        content.innerHTML = `
+                            <div class="space-y-4">
+                                <div class="flex items-center text-primary">
+                                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mr-3"></div>
+                                    <span>Analyzing session patterns...</span>
+                                </div>
+                                <div class="prose dark:prose-invert max-w-none">
+                                    ${marked.parse(msg.content)}
+                                </div>
+                            </div>
+                        `;
+                    } else if (msg.status === "complete") {
+                        content.innerHTML = `
+                            <div class="prose dark:prose-invert max-w-none">
+                                ${marked.parse(msg.content)}
+                            </div>
+                            <div class="mt-6 flex justify-end">
+                                <button onclick="closeModal('aiAnalysisModal')" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition-all">
+                                    Close
+                                </button>
+                            </div>
+                        `;
+                    }
+                });
+
+                try {
+                    await window.Poe.sendUserMessage(
+                        "@Claude-Sonnet-4 Analyze user behavior patterns from session replay data. Focus on: 1) Common user journeys and drop-off points, 2) Feature adoption patterns, 3) User engagement metrics, 4) Conversion optimization opportunities. Provide actionable insights with specific recommendations for improving user experience and conversion rates. Format as a detailed analysis report.",
+                        {
+                            handler: "analysis-handler",
+                            stream: true,
+                            openChat: false
+                        }
+                    );
+                } catch (err) {
+                    document.getElementById('aiAnalysisContent').innerHTML = `
+                        <div class="text-red-600 dark:text-red-400 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Error: ${err.message}
+                        </div>
+                    `;
+                }
+            } else {
+                // Fallback for demo
+                setTimeout(() => {
+                    document.getElementById('aiAnalysisContent').innerHTML = `
+                        <div class="space-y-6">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border-l-4 border-blue-500">
+                                <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-2">Key Findings</h4>
+                                <ul class="text-blue-700 dark:text-blue-200 space-y-1 text-sm">
+                                    <li>• 68% of users abandon checkout at payment form</li>
+                                    <li>• Average session duration: 4:32 minutes</li>
+                                    <li>• Pricing page has 89% bounce rate</li>
+                                    <li>• Mobile users convert 23% less than desktop</li>
+                                </ul>
+                            </div>
+                            <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border-l-4 border-green-500">
+                                <h4 class="font-bold text-green-800 dark:text-green-300 mb-2">Recommendations</h4>
+                                <ul class="text-green-700 dark:text-green-200 space-y-1 text-sm">
+                                    <li>• Simplify payment form validation</li>
+                                    <li>• Add progress indicators to checkout</li>
+                                    <li>• Optimize pricing page layout</li>
+                                    <li>• Improve mobile responsiveness</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex justify-end">
+                            <button onclick="closeModal('aiAnalysisModal')" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-opacity-90 transition-all">
+                                Close
+                            </button>
+                        </div>
+                    `;
+                }, 2000);
+            }
+        }
+
+        async function runQuery() {
+            const button = event.target;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Running...';
+            button.disabled = true;
+
+            setTimeout(() => {
+                button.innerHTML = 'Query Complete';
+                button.className = 'mt-3 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition-all';
+                
+                setTimeout(() => {
+                    button.innerHTML = 'Run Query';
+                    button.className = 'mt-3 bg-primary text-white px-4 py-2 rounded hover:bg-opacity-90 transition-all';
+                    button.disabled = false;
+                }, 2000);
+            }, 1500);
+        }
+
+        function enrichUserData() {
+            showCustomAlert('User Enrichment', 'AI-powered user enrichment analyzes behavioral patterns to create detailed user profiles including demographics, preferences, intent signals, and engagement scores.');
+        }
+
+        function showIntegrations() {
+            showCustomAlert('Data Integrations', 'Connect with 50+ data sources including analytics platforms, CRMs, support tools, and marketing automation systems to build comprehensive user profiles.');
+        }
+
+        function showSDKDocs() {
+            showCustomAlert('SDK Documentation', 'Our lightweight SDK supports React, Vue, Angular, and vanilla JavaScript. Installation takes less than 5 minutes with zero configuration required.');
+        }
+
+        function startTrial() {
+            showCustomAlert('Start Trial', 'Contact our team to begin your 14-day free trial. We\'ll help you integrate and start analyzing your session data within 24 hours.');
+        }
+
+        function takeTour() {
+            showCustomAlert('Product Tour', 'Experience a guided tour of our platform using sample e-commerce data. See how AI identifies user behavior patterns and generates actionable insights.');
+        }
+
+        function showCustomAlert(title, message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">${title}</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="this.closest('.fixed').remove()" class="px-6 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all">Close</button>
+                        <button onclick="this.closest('.fixed').remove()" class="px-6 py-2 bg-primary text-white hover:bg-opacity-90 rounded-lg transition-all">Learn More</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all major sections
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('section > div');
+            sections.forEach(section => observer.observe(section));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splycr - Business Assimilation Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4F4ECC',
+                        dark: '#181818',
+                        'dark-card': '#2A2A2A',
+                        'dark-border': '#404040',
+                        'assimilated': '#00D9FF',
+                        'harvested': '#FF6B6B',
+                        'hybridized': '#4ECDC4'
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'bounce-subtle': 'bounceSubtle 2s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        bounceSubtle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite alternate;
+        }
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 5px #5D5CDE; }
+            to { box-shadow: 0 0 20px #5D5CDE, 0 0 30px #5D5CDE; }
+        }
+        .assimilation-grid {
+            background: linear-gradient(45deg, rgba(93,92,222,0.1) 25%, transparent 25%), 
+                        linear-gradient(-45deg, rgba(93,92,222,0.1) 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, rgba(93,92,222,0.1) 75%), 
+                        linear-gradient(-45deg, transparent 75%, rgba(93,92,222,0.1) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        .modality-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .modality-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: #5D5CDE;
+            box-shadow: 0 10px 25px rgba(93, 92, 222, 0.2);
+        }
+        .modality-card.assimilated {
+            background: linear-gradient(135deg, #00D9FF20, #5D5CDE20);
+            border-color: #00D9FF;
+        }
+        .modality-card.processing {
+            background: linear-gradient(135deg, #FFC10720, #FF6B6B20);
+            border-color: #FFC107;
+            animation: pulseProcessing 2s ease-in-out infinite;
+        }
+        @keyframes pulseProcessing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .integration-flow {
+            background: linear-gradient(90deg, #5D5CDE, #00D9FF, #4ECDC4);
+            background-size: 200% 100%;
+            animation: flowGradient 3s ease-in-out infinite;
+        }
+        @keyframes flowGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .progress-bar {
+            transition: width 0.8s ease-in-out;
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        .notification {
+            animation: notificationSlide 0.3s ease-out;
+        }
+        @keyframes notificationSlide {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .card-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-dark min-h-screen text-gray-900 dark:text-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center pulse-glow">
+                        <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-primary to-assimilated bg-clip-text text-transparent">
+                        Splycr
+                    </h1>
+                    <span class="text-xs bg-primary text-white px-2 py-1 rounded-full animate-pulse">ASSIMILATION CORE</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="modalitiesBtn" class="px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">Modalities</button>
+                    <button id="integrationBtn" class="px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">Integration</button>
+                    <button id="dashboardBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-all hover:scale-105">Dashboard</button>
+                    <button id="progressBtn" class="p-2 text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Window Modal -->
+    <div id="progressModal" class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-dark-card rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden animate-scale-in">
+            <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-dark-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center pulse-glow">
+                        <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Assimilation Progress Monitor</h2>
+                </div>
+                <button id="closeProgressModal" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                <!-- Overall Progress -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Overall Integration Status</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm font-medium text-green-500">Active</span>
+                        </div>
+                    </div>
+                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-4 mb-4">
+                        <div id="overallProgress" class="bg-gradient-to-r from-primary to-assimilated h-4 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+                        <span>Progress: <span id="overallPercentage">0%</span></span>
+                        <span>ETA: <span id="progressETA">Calculating...</span></span>
+                    </div>
+                </div>
+
+                <!-- Active Processes -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4">Active Assimilation Processes</h3>
+                    <div id="activeProcesses" class="space-y-4">
+                        <!-- Process items will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Detailed Steps -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4">Current Operation Steps</h3>
+                    <div id="operationSteps" class="space-y-3">
+                        <!-- Steps will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Processing Speed</span>
+                            <i data-lucide="zap" class="w-4 h-4 text-yellow-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-yellow-500" id="processingSpeed">0</div>
+                        <div class="text-xs text-gray-500">operations/sec</div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">System Load</span>
+                            <i data-lucide="cpu" class="w-4 h-4 text-blue-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-blue-500" id="systemLoad">0%</div>
+                        <div class="text-xs text-gray-500">resource usage</div>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Success Rate</span>
+                            <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-green-500" id="successRate">0%</div>
+                        <div class="text-xs text-gray-500">completion rate</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-3">
+                    <button id="pauseProgress" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors">
+                        <i data-lucide="pause" class="w-4 h-4 mr-2 inline"></i>
+                        Pause
+                    </button>
+                    <button id="accelerateProgress" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                        <i data-lucide="fast-forward" class="w-4 h-4 mr-2 inline"></i>
+                        Accelerate
+                    </button>
+                    <button id="optimizeProgress" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                        <i data-lucide="settings" class="w-4 h-4 mr-2 inline"></i>
+                        Optimize
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notificationContainer" class="fixed top-20 right-4 z-40 space-y-2 max-w-sm">
+        <!-- Notifications will be dynamically added here -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Assimilation Overview -->
+        <div id="overviewSection" class="mb-8">
+            <div class="assimilation-grid rounded-2xl p-8 mb-8 border-2 border-primary hover:border-assimilated transition-colors">
+                <div class="text-center">
+                    <h2 class="text-4xl font-bold mb-4 animate-bounce-subtle">Business Modality Assimilation</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-6">
+                        Harvesting and hybridizing feature sets for seamless internalized integration
+                    </p>
+                    <div class="flex justify-center space-x-6 mb-6">
+                        <div class="text-center group cursor-pointer" onclick="showProgressDetails('assimilated')">
+                            <div class="text-3xl font-bold text-assimilated group-hover:scale-110 transition-transform" id="assimilatedCount">12</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Modalities Assimilated</div>
+                        </div>
+                        <div class="text-center group cursor-pointer" onclick="showProgressDetails('harvested')">
+                            <div class="text-3xl font-bold text-harvested group-hover:scale-110 transition-transform" id="harvestedCount">47</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Features Harvested</div>
+                        </div>
+                        <div class="text-center group cursor-pointer" onclick="showProgressDetails('hybridized')">
+                            <div class="text-3xl font-bold text-hybridized group-hover:scale-110 transition-transform" id="hybridizedCount">8</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Systems Hybridized</div>
+                        </div>
+                    </div>
+                    <div class="integration-flow h-2 rounded-full mb-4"></div>
+                    <div class="flex items-center justify-center space-x-4">
+                        <p class="text-sm text-gray-500">Integration Status: Active Assimilation in Progress</p>
+                        <button onclick="startFullAssimilation()" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-all hover:scale-105 text-sm">
+                            <i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>
+                            Accelerate Integration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Modalities Grid -->
+        <div id="modalitiesSection">
+            <h3 class="text-2xl font-bold mb-6 flex items-center">
+                <i data-lucide="layers" class="w-6 h-6 mr-2 text-primary"></i>
+                Interactive Business Modalities
+                <span class="ml-4 text-sm bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded-full">Click to Assimilate</span>
+            </h3>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Assimilated Cards -->
+                <div class="modality-card assimilated bg-white dark:bg-dark-card rounded-xl p-6" onclick="openModalityDetails('crm-fusion')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="users" class="w-8 h-8 text-assimilated mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">CRM Fusion</h4>
+                                <span class="text-xs text-assimilated">Customer Relations</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-assimilated rounded-full pulse-glow"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Contact Management</span>
+                            <span class="text-green-500">✓ Integrated</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Sales Pipeline</span>
+                            <span class="text-green-500">✓ Harvested</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Analytics Engine</span>
+                            <span class="text-green-500">✓ Hybridized</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between text-xs">
+                            <span>Efficiency</span>
+                            <span class="font-bold text-green-500">94%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modality-card assimilated bg-white dark:bg-dark-card rounded-xl p-6" onclick="openModalityDetails('project-nexus')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="kanban-square" class="w-8 h-8 text-assimilated mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">Project Nexus</h4>
+                                <span class="text-xs text-assimilated">Task Management</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-assimilated rounded-full pulse-glow"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Kanban Boards</span>
+                            <span class="text-green-500">✓ Integrated</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Time Tracking</span>
+                            <span class="text-green-500">✓ Harvested</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Resource Allocation</span>
+                            <span class="text-green-500">✓ Hybridized</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between text-xs">
+                            <span>Efficiency</span>
+                            <span class="font-bold text-green-500">89%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modality-card assimilated bg-white dark:bg-dark-card rounded-xl p-6" onclick="openModalityDetails('comm-hub')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="message-circle" class="w-8 h-8 text-assimilated mr-3"></i>
+                            <div>
+                                <h4 class="font-bold">Comm Hub</h4>
+                                <span class="text-xs text-assimilated">Communication</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-assimilated rounded-full pulse-glow"></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Real-time Chat</span>
+                            <span class="text-green-500">✓ Integrated</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Video Conferencing</span>
+                            <span class="text-green-500">✓ Harvested</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>File Sharing</span>
+                            <span class="text-green-500">✓ Hybridized</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="flex justify-between text-xs">
+                            <span>Efficiency</span>
+                            <span class="font-bold text-green-500">92%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Cards -->
+                <div class="modality-card processing bg-white dark:bg-dark-card rounded-xl p-6 border-dashed" onclick="continueAssimilation('analytics-core')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="bar-chart" class="w-8 h-8 text-yellow-500 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-800 dark:text-gray-200">Analytics Core</h4>
+                                <span class="text-xs text-yellow-500">Assimilating... 67%</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-yellow-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                        <div class="flex justify-between">
+                            <span>Data Visualization</span>
+                            <span class="text-green-500">✓ Complete</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Predictive Models</span>
+                            <span class="text-yellow-500">◐ Processing</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Business Intelligence</span>
+                            <span class="text-gray-400">○ Queued</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full progress-bar" style="width: 67%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modality-card bg-white dark:bg-dark-card rounded-xl p-6 border-dashed hover:border-primary" onclick="startAssimilation('finance-engine')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="credit-card" class="w-8 h-8 text-gray-400 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-600">Finance Engine</h4>
+                                <span class="text-xs text-gray-500">Ready for Assimilation</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <div class="flex justify-between">
+                            <span>Invoice Management</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Payment Processing</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Financial Reports</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <button class="w-full py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors text-sm">
+                            <i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>
+                            Start Assimilation
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modality-card bg-white dark:bg-dark-card rounded-xl p-6 border-dashed hover:border-primary" onclick="startAssimilation('marketing-automaton')">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center">
+                            <i data-lucide="mail" class="w-8 h-8 text-gray-400 mr-3"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-600">Marketing Automaton</h4>
+                                <span class="text-xs text-gray-500">Ready for Hybridization</span>
+                            </div>
+                        </div>
+                        <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                    </div>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <div class="flex justify-between">
+                            <span>Email Campaigns</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Lead Scoring</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Social Integration</span>
+                            <span class="text-gray-400">○ Pending</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <button class="w-full py-2 bg-hybridized text-white rounded-lg hover:opacity-80 transition-opacity text-sm">
+                            <i data-lucide="zap" class="w-4 h-4 mr-2 inline"></i>
+                            Start Hybridization
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Dashboard -->
+        <div id="integrationSection" class="hidden">
+            <h3 class="text-2xl font-bold mb-6 flex items-center">
+                <i data-lucide="git-merge" class="w-6 h-6 mr-2 text-primary"></i>
+                Interactive Integration Control Matrix
+            </h3>
+            
+            <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border">
+                    <h4 class="font-bold mb-4">Assimilation Pipeline</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" onclick="showPipelineDetails('crm')">
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                <span>CRM Data Sync</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-500 text-sm">Active</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" onclick="showPipelineDetails('project')">
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full mr-3 animate-pulse"></div>
+                                <span>Project Timeline Merge</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-blue-500 text-sm">Processing</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" onclick="showPipelineDetails('analytics')">
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                                <span>Analytics Harvesting</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-yellow-500 text-sm">Queued</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border">
+                    <h4 class="font-bold mb-4">Feature Set Hybridization</h4>
+                    <canvas id="hybridizationChart" width="300" height="200"></canvas>
+                    <div class="mt-4 grid grid-cols-2 gap-4">
+                        <button onclick="optimizeHybridization()" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors text-sm">
+                            Optimize
+                        </button>
+                        <button onclick="accelerateHybridization()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm">
+                            Accelerate
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold">Real-time Integration Console</h4>
+                    <div class="flex space-x-2">
+                        <button onclick="clearConsole()" class="px-3 py-1 bg-gray-500 text-white rounded text-sm hover:bg-gray-600 transition-colors">Clear</button>
+                        <button onclick="exportLogs()" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors">Export</button>
+                    </div>
+                </div>
+                <div id="integrationConsole" class="bg-black text-green-400 p-4 rounded-lg font-mono text-sm h-64 overflow-y-auto">
+                    <div>[SPLYCR-CORE] Initializing assimilation protocols...</div>
+                    <div>[CRM-FUSION] Contact database synchronized - 1,247 records processed</div>
+                    <div>[PROJECT-NEXUS] Task dependencies mapped - 156 connections established</div>
+                    <div>[COMM-HUB] Real-time channels integrated - 12 endpoints active</div>
+                    <div>[ANALYTICS-CORE] <span class="text-yellow-400">Harvesting data patterns...</span></div>
+                    <div>[FINANCE-ENGINE] <span class="text-blue-400">Processing payment gateways...</span></div>
+                    <div>[MARKETING-AUTO] <span class="text-red-400">Hybridizing automation sequences...</span></div>
+                    <div class="animate-pulse">[SYSTEM] Integration efficiency: 87.3%</div>
+                </div>
+                <div class="flex space-x-3 mt-4">
+                    <button id="addConsoleLog" class="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary-dark transition-colors">
+                        Trigger Assimilation Event
+                    </button>
+                    <button onclick="simulateError()" class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm hover:bg-red-600 transition-colors">
+                        Simulate Error
+                    </button>
+                    <button onclick="boostPerformance()" class="px-4 py-2 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600 transition-colors">
+                        Boost Performance
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unified Dashboard -->
+        <div id="dashboardSection" class="hidden">
+            <h3 class="text-2xl font-bold mb-6 flex items-center">
+                <i data-lucide="layout-dashboard" class="w-6 h-6 mr-2 text-primary"></i>
+                Interactive Unified Business Dashboard
+            </h3>
+            
+            <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border hover:border-green-500 transition-colors cursor-pointer" onclick="drillDownCRM()">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">CRM Insights</h4>
+                        <i data-lucide="trending-up" class="w-5 h-5 text-green-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-sm">Active Leads</span>
+                            <span class="font-bold text-green-500" id="activeLeads">247</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Conversion Rate</span>
+                            <span class="font-bold" id="conversionRate">23.4%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Revenue Pipeline</span>
+                            <span class="font-bold text-primary" id="revenuePipeline">$145K</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500">Click for detailed analysis</div>
+                </div>
+
+                <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border hover:border-blue-500 transition-colors cursor-pointer" onclick="drillDownProjects()">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Project Status</h4>
+                        <i data-lucide="clock" class="w-5 h-5 text-blue-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-sm">Active Projects</span>
+                            <span class="font-bold text-blue-500" id="activeProjects">12</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Completed This Week</span>
+                            <span class="font-bold" id="completedProjects">8</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Resource Utilization</span>
+                            <span class="font-bold text-orange-500" id="resourceUtil">89%</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500">Click for project breakdown</div>
+                </div>
+
+                <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border hover:border-purple-500 transition-colors cursor-pointer" onclick="drillDownTeam()">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold">Team Activity</h4>
+                        <i data-lucide="users" class="w-5 h-5 text-purple-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-sm">Active Users</span>
+                            <span class="font-bold text-purple-500" id="activeUsers">34</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Messages Today</span>
+                            <span class="font-bold" id="messagesCount">156</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm">Collaboration Score</span>
+                            <span class="font-bold text-green-500" id="collabScore">92%</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500">Click for team analytics</div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card rounded-xl p-6 border border-gray-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="font-bold">Assimilated Business Intelligence</h4>
+                    <div class="flex space-x-2">
+                        <button onclick="refreshData()" class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3 h-3 mr-1 inline"></i>
+                            Refresh
+                        </button>
+                        <button onclick="downloadReport()" class="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 transition-colors">
+                            <i data-lucide="download" class="w-3 h-3 mr-1 inline"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+                <canvas id="businessChart" width="800" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global state
+        let progressData = {
+            overall: 0,
+            processes: [],
+            isActive: false,
+            speed: 0,
+            load: 0,
+            success: 0
+        };
+
+        // Navigation
+        document.getElementById('modalitiesBtn').addEventListener('click', () => showSection('modalities'));
+        document.getElementById('integrationBtn').addEventListener('click', () => showSection('integration'));
+        document.getElementById('dashboardBtn').addEventListener('click', () => showSection('dashboard'));
+        document.getElementById('progressBtn').addEventListener('click', () => openProgressModal());
+
+        function showSection(section) {
+            document.getElementById('modalitiesSection').classList.add('hidden');
+            document.getElementById('integrationSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            
+            if (section === 'modalities') {
+                document.getElementById('modalitiesSection').classList.remove('hidden');
+            } else if (section === 'integration') {
+                document.getElementById('integrationSection').classList.remove('hidden');
+                initializeCharts();
+            } else if (section === 'dashboard') {
+                document.getElementById('dashboardSection').classList.remove('hidden');
+                initializeBusinessChart();
+            }
+        }
+
+        // Progress Modal Functions
+        function openProgressModal() {
+            document.getElementById('progressModal').classList.remove('hidden');
+            startProgressSimulation();
+        }
+
+        document.getElementById('closeProgressModal').addEventListener('click', () => {
+            document.getElementById('progressModal').classList.add('hidden');
+            stopProgressSimulation();
+        });
+
+        function startProgressSimulation() {
+            progressData.isActive = true;
+            updateProgressDisplay();
+            
+            // Add some initial processes
+            addProcess('CRM Data Synchronization', 'crm-sync', 85);
+            addProcess('Analytics Engine Bootstrap', 'analytics-boot', 45);
+            addProcess('Communication Hub Integration', 'comm-integration', 92);
+            
+            // Start progress animation
+            progressInterval = setInterval(() => {
+                if (progressData.isActive) {
+                    updateProgress();
+                }
+            }, 200);
+        }
+
+        function stopProgressSimulation() {
+            progressData.isActive = false;
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+        }
+
+        function addProcess(name, id, progress) {
+            const process = {
+                id: id,
+                name: name,
+                progress: progress,
+                status: progress < 100 ? 'active' : 'complete',
+                steps: generateSteps(name)
+            };
+            
+            progressData.processes.push(process);
+            renderActiveProcesses();
+        }
+
+        function generateSteps(processName) {
+            const stepTemplates = [
+                'Initializing connection protocols',
+                'Scanning for compatible interfaces',
+                'Establishing secure data channels',
+                'Validating integrity checksums',
+                'Optimizing data flow patterns',
+                'Finalizing integration points'
+            ];
+            
+            return stepTemplates.map((step, index) => ({
+                name: step,
+                status: index < 3 ? 'complete' : index === 3 ? 'active' : 'pending'
+            }));
+        }
+
+        function renderActiveProcesses() {
+            const container = document.getElementById('activeProcesses');
+            container.innerHTML = '';
+            
+            progressData.processes.forEach(process => {
+                const processDiv = document.createElement('div');
+                processDiv.className = 'bg-gray-50 dark:bg-gray-800 rounded-lg p-4';
+                
+                const statusColor = process.status === 'complete' ? 'green' : 'blue';
+                const statusDot = process.status === 'complete' ? '' : 'animate-pulse';
+                
+                processDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 bg-${statusColor}-500 rounded-full mr-3 ${statusDot}"></div>
+                            <span class="font-medium">${process.name}</span>
+                        </div>
+                        <span class="text-sm text-${statusColor}-500">${process.progress}%</span>
+                    </div>
+                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div class="bg-${statusColor}-500 h-2 rounded-full progress-bar" style="width: ${process.progress}%"></div>
+                    </div>
+                `;
+                
+                container.appendChild(processDiv);
+            });
+        }
+
+        function renderOperationSteps() {
+            const container = document.getElementById('operationSteps');
+            const activeProcess = progressData.processes.find(p => p.status === 'active');
+            
+            if (!activeProcess) return;
+            
+            container.innerHTML = '';
+            
+            activeProcess.steps.forEach(step => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'flex items-center space-x-3';
+                
+                let icon, textColor;
+                if (step.status === 'complete') {
+                    icon = 'check-circle';
+                    textColor = 'text-green-500';
+                } else if (step.status === 'active') {
+                    icon = 'clock';
+                    textColor = 'text-blue-500';
+                } else {
+                    icon = 'circle';
+                    textColor = 'text-gray-400';
+                }
+                
+                stepDiv.innerHTML = `
+                    <i data-lucide="${icon}" class="w-4 h-4 ${textColor}"></i>
+                    <span class="${textColor}">${step.name}</span>
+                `;
+                
+                container.appendChild(stepDiv);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function updateProgress() {
+            // Update processes
+            progressData.processes.forEach(process => {
+                if (process.status === 'active' && process.progress < 100) {
+                    process.progress += Math.random() * 2;
+                    if (process.progress >= 100) {
+                        process.progress = 100;
+                        process.status = 'complete';
+                        showNotification(`${process.name} completed successfully!`, 'success');
+                    }
+                }
+            });
+            
+            // Update metrics
+            progressData.speed = 150 + Math.random() * 50;
+            progressData.load = 60 + Math.random() * 30;
+            progressData.success = 85 + Math.random() * 15;
+            
+            // Update overall progress
+            const avgProgress = progressData.processes.reduce((sum, p) => sum + p.progress, 0) / progressData.processes.length || 0;
+            progressData.overall = avgProgress;
+            
+            updateProgressDisplay();
+        }
+
+        function updateProgressDisplay() {
+            // Update overall progress
+            document.getElementById('overallProgress').style.width = `${progressData.overall}%`;
+            document.getElementById('overallPercentage').textContent = `${Math.round(progressData.overall)}%`;
+            
+            // Update ETA
+            const remainingTime = Math.max(0, (100 - progressData.overall) * 2);
+            document.getElementById('progressETA').textContent = `${Math.round(remainingTime)}s`;
+            
+            // Update metrics
+            document.getElementById('processingSpeed').textContent = Math.round(progressData.speed);
+            document.getElementById('systemLoad').textContent = `${Math.round(progressData.load)}%`;
+            document.getElementById('successRate').textContent = `${Math.round(progressData.success)}%`;
+            
+            // Re-render components
+            renderActiveProcesses();
+            renderOperationSteps();
+        }
+
+        // Progress Control Functions
+        document.getElementById('pauseProgress').addEventListener('click', () => {
+            progressData.isActive = !progressData.isActive;
+            const btn = document.getElementById('pauseProgress');
+            if (progressData.isActive) {
+                btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4 mr-2 inline"></i>Pause';
+                showNotification('Assimilation resumed', 'info');
+            } else {
+                btn.innerHTML = '<i data-lucide="play" class="w-4 h-4 mr-2 inline"></i>Resume';
+                showNotification('Assimilation paused', 'warning');
+            }
+            lucide.createIcons();
+        });
+
+        document.getElementById('accelerateProgress').addEventListener('click', () => {
+            progressData.processes.forEach(process => {
+                if (process.status === 'active') {
+                    process.progress += 10;
+                }
+            });
+            showNotification('Assimilation accelerated!', 'success');
+        });
+
+        document.getElementById('optimizeProgress').addEventListener('click', () => {
+            progressData.speed += 25;
+            progressData.load -= 10;
+            progressData.success += 5;
+            showNotification('System optimization applied', 'info');
+        });
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            notification.className = `notification ${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg mb-2 flex items-center space-x-2`;
+            notification.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : type === 'warning' ? 'alert-triangle' : 'info'}" class="w-4 h-4"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-auto">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            container.appendChild(notification);
+            lucide.createIcons();
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Modality Interaction Functions
+        function startAssimilation(modalityId) {
+            showNotification(`Starting assimilation of ${modalityId}...`, 'info');
+            openProgressModal();
+            addProcess(`${modalityId} Assimilation`, modalityId, 0);
+            
+            // Update modality card visual state
+            updateModalityState(modalityId, 'processing');
+            
+            // Simulate assimilation steps
+            setTimeout(() => {
+                addConsoleMessage(`[${modalityId.toUpperCase()}] Initialization complete`);
+            }, 1000);
+            
+            setTimeout(() => {
+                addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-blue-400">Core systems integrated</span>`);
+            }, 3000);
+        }
+
+        function continueAssimilation(modalityId) {
+            showNotification(`Continuing assimilation of ${modalityId}...`, 'info');
+            openProgressModal();
+            
+            // Find existing process and boost progress
+            const existingProcess = progressData.processes.find(p => p.id === modalityId);
+            if (existingProcess) {
+                existingProcess.progress += 15;
+                addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-green-400">Acceleration protocol engaged</span>`);
+            }
+        }
+
+        function openModalityDetails(modalityId) {
+            showModalityDetailsModal(modalityId);
+        }
+
+        function showModalityDetailsModal(modalityId) {
+            const modalityData = getModalityData(modalityId);
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center p-4';
+            modal.id = 'modalityDetailsModal';
+            
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-dark-card rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden animate-scale-in">
+                    <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-dark-border">
+                        <div class="flex items-center space-x-4">
+                            <i data-lucide="${modalityData.icon}" class="w-10 h-10 text-${modalityData.color}"></i>
+                            <div>
+                                <h2 class="text-2xl font-bold">${modalityData.name}</h2>
+                                <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                    <span>${modalityData.category}</span>
+                                    <span>•</span>
+                                    <span>v${modalityData.version}</span>
+                                    <span>•</span>
+                                    <span class="px-2 py-1 rounded ${modalityData.status === 'complete' ? 'bg-green-100 text-green-800' : modalityData.status === 'processing' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-600'}">${modalityData.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="this.closest('.fixed').remove()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                        <!-- System Overview -->
+                        <div class="grid lg:grid-cols-4 gap-4 mb-8">
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 p-4 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-blue-700 dark:text-blue-300">Efficiency</span>
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-blue-500"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-blue-800 dark:text-blue-200">${modalityData.efficiency}%</div>
+                                <div class="text-xs text-blue-600 dark:text-blue-400">System performance</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 p-4 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-green-700 dark:text-green-300">Uptime</span>
+                                    <i data-lucide="clock" class="w-4 h-4 text-green-500"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-green-800 dark:text-green-200">${modalityData.uptime}%</div>
+                                <div class="text-xs text-green-600 dark:text-green-400">Since ${modalityData.deployedSince || 'deployment'}</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 p-4 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-purple-700 dark:text-purple-300">Throughput</span>
+                                    <i data-lucide="activity" class="w-4 h-4 text-purple-500"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-purple-800 dark:text-purple-200">${modalityData.throughput}</div>
+                                <div class="text-xs text-purple-600 dark:text-purple-400">MB/s processed</div>
+                            </div>
+                            <div class="bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900 dark:to-orange-800 p-4 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-orange-700 dark:text-orange-300">Error Rate</span>
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-orange-500"></i>
+                                </div>
+                                <div class="text-2xl font-bold text-orange-800 dark:text-orange-200">${modalityData.errorRate}%</div>
+                                <div class="text-xs text-orange-600 dark:text-orange-400">System errors</div>
+                            </div>
+                        </div>
+
+                        <!-- Resource Usage -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <i data-lucide="cpu" class="w-5 h-5 mr-2 text-primary"></i>
+                                Resource Utilization
+                            </h3>
+                            <div class="grid md:grid-cols-4 gap-4">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Memory</span>
+                                        <span class="font-medium">${modalityData.memoryUsage}GB</span>
+                                    </div>
+                                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-blue-500 h-2 rounded-full" style="width: ${(modalityData.memoryUsage / 8) * 100}%"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>CPU</span>
+                                        <span class="font-medium">${modalityData.cpuUsage}%</span>
+                                    </div>
+                                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: ${modalityData.cpuUsage}%"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Storage</span>
+                                        <span class="font-medium">${modalityData.diskSpace}MB</span>
+                                    </div>
+                                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-purple-500 h-2 rounded-full" style="width: ${(modalityData.diskSpace / 500) * 100}%"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Latency</span>
+                                        <span class="font-medium">${modalityData.networkLatency}ms</span>
+                                    </div>
+                                    <div class="bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-orange-500 h-2 rounded-full" style="width: ${Math.min((modalityData.networkLatency / 100) * 100, 100)}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Features & Dependencies -->
+                        <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i data-lucide="layers" class="w-5 h-5 mr-2 text-primary"></i>
+                                    Feature Components
+                                </h3>
+                                <div class="space-y-3">
+                                    ${modalityData.features.map(feature => `
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 rounded-full ${feature.status === 'complete' ? 'bg-green-500' : feature.status === 'active' ? 'bg-blue-500 animate-pulse' : 'bg-gray-400'}"></div>
+                                                <div>
+                                                    <span class="text-sm font-medium">${feature.name}</span>
+                                                    <div class="text-xs text-gray-500">v${feature.version}</div>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="text-xs font-medium ${feature.status === 'complete' ? 'text-green-600' : feature.status === 'active' ? 'text-blue-600' : 'text-gray-500'}">${feature.status}</div>
+                                                ${feature.performance > 0 ? `<div class="text-xs text-gray-500">${feature.performance}%</div>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i data-lucide="link" class="w-5 h-5 mr-2 text-primary"></i>
+                                    System Dependencies
+                                </h3>
+                                <div class="space-y-3">
+                                    ${modalityData.dependencies.map(dep => `
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 rounded-full ${dep.status === 'healthy' ? 'bg-green-500' : dep.status === 'processing' ? 'bg-yellow-500' : dep.status === 'degraded' ? 'bg-orange-500' : 'bg-gray-400'}"></div>
+                                                <div>
+                                                    <span class="text-sm font-medium">${dep.name}</span>
+                                                    <div class="text-xs text-gray-500">${dep.version}</div>
+                                                </div>
+                                            </div>
+                                            <span class="text-xs px-2 py-1 rounded ${dep.status === 'healthy' ? 'bg-green-100 text-green-800' : dep.status === 'processing' ? 'bg-yellow-100 text-yellow-800' : dep.status === 'degraded' ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600'}">${dep.status}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Integrations & Security -->
+                        <div class="grid lg:grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i data-lucide="plug" class="w-5 h-5 mr-2 text-primary"></i>
+                                    External Integrations
+                                </h3>
+                                <div class="space-y-3">
+                                    ${modalityData.integrations.map(integration => `
+                                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-3 h-3 rounded-full ${integration.status === 'active' ? 'bg-green-500' : integration.status === 'configuring' ? 'bg-yellow-500 animate-pulse' : 'bg-gray-400'}"></div>
+                                                <span class="text-sm font-medium">${integration.name}</span>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="text-xs font-medium text-gray-500">${integration.dataFlow}</div>
+                                                <div class="text-xs text-gray-400">${integration.status}</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <i data-lucide="shield" class="w-5 h-5 mr-2 text-primary"></i>
+                                    Security & Compliance
+                                </h3>
+                                <div class="space-y-4">
+                                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-sm font-medium">Encryption</span>
+                                            <span class="text-xs text-green-600 font-medium">${modalityData.security.encryption}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-sm font-medium">Last Security Scan</span>
+                                            <span class="text-xs text-gray-500">${modalityData.security.lastSecurityScan}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center mb-3">
+                                            <span class="text-sm font-medium">Vulnerabilities</span>
+                                            <span class="text-xs ${modalityData.security.vulnerabilities === 0 ? 'text-green-600' : 'text-red-600'} font-medium">${modalityData.security.vulnerabilities === 0 ? 'None' : modalityData.security.vulnerabilities}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-sm font-medium mb-2 block">Compliance</span>
+                                            <div class="flex flex-wrap gap-1">
+                                                ${modalityData.security.compliance.map(cert => `
+                                                    <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">${cert}</span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Information -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <i data-lucide="info" class="w-5 h-5 mr-2 text-primary"></i>
+                                System Information
+                            </h3>
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Version</div>
+                                    <div class="font-semibold">${modalityData.version}</div>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Last Updated</div>
+                                    <div class="font-semibold">${modalityData.lastUpdated}</div>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                                    <div class="text-sm text-gray-600 dark:text-gray-400">Deployed Since</div>
+                                    <div class="font-semibold">${modalityData.deployedSince}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Activity Log -->
+                        <div class="mb-8">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <i data-lucide="file-text" class="w-5 h-5 mr-2 text-primary"></i>
+                                Recent Activity Log
+                            </h3>
+                            <div class="bg-black text-green-400 p-4 rounded-lg font-mono text-sm h-48 overflow-y-auto">
+                                ${modalityData.logs.map((log, index) => `<div class="${index === 0 ? 'text-green-300 font-semibold' : ''}">${log}</div>`).join('')}
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="optimizeModality('${modalityId}')" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                <i data-lucide="settings" class="w-4 h-4 mr-2 inline"></i>
+                                Optimize Performance
+                            </button>
+                            <button onclick="restartModality('${modalityId}')" class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors">
+                                <i data-lucide="refresh-cw" class="w-4 h-4 mr-2 inline"></i>
+                                Restart System
+                            </button>
+                            ${modalityData.status !== 'complete' ? `
+                                <button onclick="accelerateModality('${modalityId}')" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                                    <i data-lucide="fast-forward" class="w-4 h-4 mr-2 inline"></i>
+                                    Accelerate Process
+                                </button>
+                            ` : ''}
+                            <button onclick="exportModalityReport('${modalityId}')" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                <i data-lucide="download" class="w-4 h-4 mr-2 inline"></i>
+                                Export Report
+                            </button>
+                            ${modalityData.security.vulnerabilities > 0 ? `
+                                <button onclick="runSecurityScan('${modalityId}')" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">
+                                    <i data-lucide="shield-alert" class="w-4 h-4 mr-2 inline"></i>
+                                    Run Security Scan
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            lucide.createIcons();
+        }
+
+        function getModalityData(modalityId) {
+            const modalityDatabase = {
+                'crm-fusion': {
+                    name: 'CRM Fusion',
+                    category: 'Customer Relations',
+                    icon: 'users',
+                    color: 'assimilated',
+                    status: 'complete',
+                    version: '2.4.7',
+                    lastUpdated: '2024-01-15 14:32:18',
+                    deployedSince: '2023-09-12',
+                    efficiency: 94,
+                    throughput: 847,
+                    uptime: 99.8,
+                    memoryUsage: 2.3,
+                    cpuUsage: 12.5,
+                    diskSpace: 156.7,
+                    networkLatency: 23,
+                    errorRate: 0.02,
+                    features: [
+                        { name: 'Contact Management', status: 'complete', version: '2.1.3', performance: 98 },
+                        { name: 'Sales Pipeline', status: 'complete', version: '2.0.8', performance: 96 },
+                        { name: 'Analytics Engine', status: 'complete', version: '1.9.4', performance: 91 },
+                        { name: 'Lead Scoring', status: 'complete', version: '2.2.1', performance: 89 },
+                        { name: 'Email Integration', status: 'complete', version: '1.8.7', performance: 94 },
+                        { name: 'Mobile Sync', status: 'complete', version: '2.1.0', performance: 87 }
+                    ],
+                    dependencies: [
+                        { name: 'Database Core', status: 'healthy', version: '5.2.1' },
+                        { name: 'Authentication Service', status: 'healthy', version: '3.1.4' },
+                        { name: 'Email Gateway', status: 'healthy', version: '2.7.3' },
+                        { name: 'Analytics Engine', status: 'healthy', version: '4.0.2' }
+                    ],
+                    integrations: [
+                        { name: 'Salesforce API', status: 'active', dataFlow: '1.2GB/day' },
+                        { name: 'HubSpot Connector', status: 'active', dataFlow: '847MB/day' },
+                        { name: 'Mailchimp Sync', status: 'active', dataFlow: '234MB/day' },
+                        { name: 'Slack Notifications', status: 'active', dataFlow: '45MB/day' }
+                    ],
+                    security: {
+                        encryption: 'AES-256',
+                        lastSecurityScan: '2024-01-14 02:30:00',
+                        vulnerabilities: 0,
+                        compliance: ['GDPR', 'SOC 2', 'HIPAA']
+                    },
+                    logs: [
+                        '[15:42:18] Contact sync completed - 1,247 records processed',
+                        '[15:41:03] Pipeline optimization deployed - 23% improvement',
+                        '[15:39:47] Real-time analytics engine activated',
+                        '[15:38:12] Integration status: FULLY_ASSIMILATED',
+                        '[15:36:45] Lead scoring model updated - accuracy 94.2%',
+                        '[15:35:21] Mobile sync optimization completed',
+                        '[15:34:08] Email integration health check passed',
+                        '[15:32:55] Database connection pool optimized',
+                        '[15:31:42] Authentication tokens refreshed',
+                        '[15:30:17] Performance baseline established'
+                    ]
+                },
+                'project-nexus': {
+                    name: 'Project Nexus',
+                    category: 'Task Management',
+                    icon: 'kanban-square',
+                    color: 'assimilated',
+                    status: 'complete',
+                    version: '3.1.2',
+                    lastUpdated: '2024-01-14 16:45:33',
+                    deployedSince: '2023-08-22',
+                    efficiency: 89,
+                    throughput: 623,
+                    uptime: 99.5,
+                    memoryUsage: 1.8,
+                    cpuUsage: 8.3,
+                    diskSpace: 89.4,
+                    networkLatency: 18,
+                    errorRate: 0.05,
+                    features: [
+                        { name: 'Kanban Boards', status: 'complete', version: '3.0.5', performance: 95 },
+                        { name: 'Time Tracking', status: 'complete', version: '2.8.3', performance: 92 },
+                        { name: 'Resource Allocation', status: 'complete', version: '3.1.1', performance: 88 },
+                        { name: 'Gantt Charts', status: 'complete', version: '2.5.7', performance: 84 },
+                        { name: 'Team Collaboration', status: 'complete', version: '3.0.9', performance: 91 },
+                        { name: 'Budget Tracking', status: 'complete', version: '2.9.2', performance: 86 }
+                    ],
+                    dependencies: [
+                        { name: 'Task Engine', status: 'healthy', version: '4.1.3' },
+                        { name: 'User Management', status: 'healthy', version: '2.8.1' },
+                        { name: 'Notification System', status: 'healthy', version: '1.9.7' },
+                        { name: 'File Storage', status: 'healthy', version: '3.2.4' }
+                    ],
+                    integrations: [
+                        { name: 'Jira Connector', status: 'active', dataFlow: '567MB/day' },
+                        { name: 'GitHub Integration', status: 'active', dataFlow: '234MB/day' },
+                        { name: 'Slack Bot', status: 'active', dataFlow: '123MB/day' },
+                        { name: 'Google Calendar', status: 'active', dataFlow: '89MB/day' }
+                    ],
+                    security: {
+                        encryption: 'AES-256',
+                        lastSecurityScan: '2024-01-13 03:15:00',
+                        vulnerabilities: 0,
+                        compliance: ['SOC 2', 'ISO 27001']
+                    },
+                    logs: [
+                        '[15:41:55] Task dependencies mapped - 156 connections established',
+                        '[15:40:32] Resource allocation optimized - 12% efficiency gain',
+                        '[15:39:18] Time tracking accuracy improved to 98.7%',
+                        '[15:38:04] Project nexus fully operational',
+                        '[15:36:51] Gantt chart rendering optimized',
+                        '[15:35:38] Team collaboration features upgraded',
+                        '[15:34:25] Budget tracking synchronization completed',
+                        '[15:33:12] Notification system health verified',
+                        '[15:31:59] File storage quota management updated',
+                        '[15:30:46] User permissions audit completed'
+                    ]
+                },
+                'comm-hub': {
+                    name: 'Comm Hub',
+                    category: 'Communication',
+                    icon: 'message-circle',
+                    color: 'assimilated',
+                    status: 'complete',
+                    version: '4.2.8',
+                    lastUpdated: '2024-01-15 09:22:41',
+                    deployedSince: '2023-07-18',
+                    efficiency: 92,
+                    throughput: 1205,
+                    uptime: 99.9,
+                    memoryUsage: 3.1,
+                    cpuUsage: 15.7,
+                    diskSpace: 234.5,
+                    networkLatency: 8,
+                    errorRate: 0.01,
+                    features: [
+                        { name: 'Real-time Chat', status: 'complete', version: '4.1.5', performance: 97 },
+                        { name: 'Video Conferencing', status: 'complete', version: '3.8.2', performance: 93 },
+                        { name: 'File Sharing', status: 'complete', version: '4.0.3', performance: 95 },
+                        { name: 'Screen Sharing', status: 'complete', version: '3.7.1', performance: 89 },
+                        { name: 'Voice Calls', status: 'complete', version: '4.2.6', performance: 94 },
+                        { name: 'Mobile Apps', status: 'complete', version: '2.9.4', performance: 88 }
+                    ],
+                    dependencies: [
+                        { name: 'WebRTC Gateway', status: 'healthy', version: '2.3.7' },
+                        { name: 'Media Server', status: 'healthy', version: '5.1.2' },
+                        { name: 'Push Notification', status: 'healthy', version: '1.8.9' },
+                        { name: 'CDN Network', status: 'healthy', version: '3.4.1' }
+                    ],
+                    integrations: [
+                        { name: 'Zoom Bridge', status: 'active', dataFlow: '2.1GB/day' },
+                        { name: 'Teams Connector', status: 'active', dataFlow: '1.8GB/day' },
+                        { name: 'Telegram Bot', status: 'active', dataFlow: '456MB/day' },
+                        { name: 'Email Gateway', status: 'active', dataFlow: '678MB/day' }
+                    ],
+                    security: {
+                        encryption: 'End-to-End AES-256',
+                        lastSecurityScan: '2024-01-15 01:45:00',
+                        vulnerabilities: 0,
+                        compliance: ['GDPR', 'CCPA', 'SOC 2']
+                    },
+                    logs: [
+                        '[15:42:01] Message queue optimized - 0ms latency achieved',
+                        '[15:40:44] Video codec efficiency improved by 23%',
+                        '[15:39:29] File transfer acceleration enabled',
+                        '[15:38:15] Communication hub synchronized',
+                        '[15:37:02] Screen sharing latency reduced to 12ms',
+                        '[15:35:49] Voice call quality enhanced - HD audio',
+                        '[15:34:36] Mobile app performance optimized',
+                        '[15:33:23] WebRTC connection stability improved',
+                        '[15:32:10] CDN cache optimization completed',
+                        '[15:30:57] Push notification delivery verified'
+                    ]
+                },
+                'analytics-core': {
+                    name: 'Analytics Core',
+                    category: 'Business Intelligence',
+                    icon: 'bar-chart',
+                    color: 'yellow-500',
+                    status: 'processing',
+                    version: '5.3.1-beta',
+                    lastUpdated: '2024-01-15 11:18:22',
+                    deployedSince: '2024-01-10',
+                    efficiency: 67,
+                    throughput: 445,
+                    uptime: 97.2,
+                    memoryUsage: 4.7,
+                    cpuUsage: 34.8,
+                    diskSpace: 456.2,
+                    networkLatency: 45,
+                    errorRate: 0.12,
+                    features: [
+                        { name: 'Data Visualization', status: 'complete', version: '5.2.3', performance: 94 },
+                        { name: 'Predictive Models', status: 'active', version: '5.3.0', performance: 67 },
+                        { name: 'Business Intelligence', status: 'pending', version: '5.1.8', performance: 0 },
+                        { name: 'Real-time Dashboards', status: 'active', version: '5.2.9', performance: 78 },
+                        { name: 'Data Mining', status: 'pending', version: '5.0.4', performance: 0 },
+                        { name: 'Report Generator', status: 'active', version: '5.1.2', performance: 82 }
+                    ],
+                    dependencies: [
+                        { name: 'ML Framework', status: 'processing', version: '3.2.1' },
+                        { name: 'Data Warehouse', status: 'healthy', version: '4.5.7' },
+                        { name: 'Visualization Engine', status: 'healthy', version: '2.8.3' },
+                        { name: 'Compute Cluster', status: 'degraded', version: '1.9.5' }
+                    ],
+                    integrations: [
+                        { name: 'Tableau Connector', status: 'configuring', dataFlow: '1.2GB/day' },
+                        { name: 'Power BI Bridge', status: 'pending', dataFlow: '0MB/day' },
+                        { name: 'MongoDB Atlas', status: 'active', dataFlow: '3.4GB/day' },
+                        { name: 'Elasticsearch', status: 'active', dataFlow: '2.1GB/day' }
+                    ],
+                    security: {
+                        encryption: 'AES-256',
+                        lastSecurityScan: '2024-01-12 04:20:00',
+                        vulnerabilities: 2,
+                        compliance: ['SOC 2', 'GDPR']
+                    },
+                    logs: [
+                        '[15:41:33] ML model training in progress - 67% complete',
+                        '[15:40:15] Data patterns identified - 247 insights generated',
+                        '[15:39:02] Visualization engine optimized',
+                        '[15:37:48] Analytics core initialization complete',
+                        '[15:36:35] Compute cluster resources allocated',
+                        '[15:35:22] Data warehouse connection established',
+                        '[15:34:09] Model validation pipeline started',
+                        '[15:32:56] Feature engineering completed for batch #247',
+                        '[15:31:43] Real-time dashboard templates configured',
+                        '[15:30:30] Security vulnerabilities assessment in progress'
+                    ]
+                },
+                'finance-engine': {
+                    name: 'Finance Engine',
+                    category: 'Financial Management',
+                    icon: 'credit-card',
+                    color: 'gray-500',
+                    status: 'pending',
+                    version: '1.0.0-alpha',
+                    lastUpdated: 'Not deployed',
+                    deployedSince: 'N/A',
+                    efficiency: 0,
+                    throughput: 0,
+                    uptime: 0,
+                    memoryUsage: 0,
+                    cpuUsage: 0,
+                    diskSpace: 0,
+                    networkLatency: 0,
+                    errorRate: 0,
+                    features: [
+                        { name: 'Invoice Management', status: 'pending', version: '1.0.0', performance: 0 },
+                        { name: 'Payment Processing', status: 'pending', version: '1.0.0', performance: 0 },
+                        { name: 'Financial Reports', status: 'pending', version: '1.0.0', performance: 0 },
+                        { name: 'Budget Planning', status: 'pending', version: '1.0.0', performance: 0 },
+                        { name: 'Tax Management', status: 'pending', version: '1.0.0', performance: 0 },
+                        { name: 'Expense Tracking', status: 'pending', version: '1.0.0', performance: 0 }
+                    ],
+                    dependencies: [
+                        { name: 'Payment Gateway', status: 'not-configured', version: 'N/A' },
+                        { name: 'Accounting Core', status: 'not-configured', version: 'N/A' },
+                        { name: 'Tax Calculator', status: 'not-configured', version: 'N/A' },
+                        { name: 'Audit System', status: 'not-configured', version: 'N/A' }
+                    ],
+                    integrations: [
+                        { name: 'QuickBooks API', status: 'not-configured', dataFlow: '0MB/day' },
+                        { name: 'Stripe Gateway', status: 'not-configured', dataFlow: '0MB/day' },
+                        { name: 'Bank APIs', status: 'not-configured', dataFlow: '0MB/day' },
+                        { name: 'Tax Services', status: 'not-configured', dataFlow: '0MB/day' }
+                    ],
+                    security: {
+                        encryption: 'TBD',
+                        lastSecurityScan: 'Never',
+                        vulnerabilities: 'Unknown',
+                        compliance: ['PCI DSS Required', 'SOX Required']
+                    },
+                    logs: [
+                        '[System] Finance Engine not yet deployed',
+                        '[System] Awaiting assimilation initialization',
+                        '[System] Dependencies pending configuration',
+                        '[System] Security protocols to be established'
+                    ]
+                }
+            };
+            
+            return modalityDatabase[modalityId] || modalityDatabase['crm-fusion'];
+        }
+
+        function updateModalityState(modalityId, state) {
+            // Find and update the modality card
+            const modalityCards = document.querySelectorAll('.modality-card');
+            modalityCards.forEach(card => {
+                if (card.getAttribute('onclick') && card.getAttribute('onclick').includes(modalityId)) {
+                    if (state === 'processing') {
+                        card.classList.add('processing');
+                        card.classList.remove('assimilated');
+                    } else if (state === 'complete') {
+                        card.classList.add('assimilated');
+                        card.classList.remove('processing');
+                    }
+                }
+            });
+        }
+
+        function optimizeModality(modalityId) {
+            showNotification(`Optimizing ${modalityId} performance...`, 'success');
+            addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-cyan-400">Optimization protocol initiated</span>`);
+            document.getElementById('modalityDetailsModal').remove();
+        }
+
+        function restartModality(modalityId) {
+            showNotification(`Restarting ${modalityId} systems...`, 'warning');
+            addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-orange-400">System restart sequence initiated</span>`);
+            document.getElementById('modalityDetailsModal').remove();
+        }
+
+        function accelerateModality(modalityId) {
+            showNotification(`Accelerating ${modalityId} assimilation...`, 'info');
+            addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-blue-400">Acceleration boost applied</span>`);
+            document.getElementById('modalityDetailsModal').remove();
+        }
+
+        function exportModalityReport(modalityId) {
+            showNotification(`Generating detailed report for ${modalityId}...`, 'info');
+            
+            // Simulate report generation
+            setTimeout(() => {
+                const modalityData = getModalityData(modalityId);
+                const reportContent = `
+SPLYCR MODALITY REPORT
+======================
+
+Modality: ${modalityData.name}
+Category: ${modalityData.category}
+Version: ${modalityData.version}
+Status: ${modalityData.status}
+Generated: ${new Date().toISOString()}
+
+PERFORMANCE METRICS
+------------------
+Efficiency: ${modalityData.efficiency}%
+Uptime: ${modalityData.uptime}%
+Throughput: ${modalityData.throughput} MB/s
+Error Rate: ${modalityData.errorRate}%
+
+RESOURCE UTILIZATION
+-------------------
+Memory Usage: ${modalityData.memoryUsage}GB
+CPU Usage: ${modalityData.cpuUsage}%
+Disk Space: ${modalityData.diskSpace}MB
+Network Latency: ${modalityData.networkLatency}ms
+
+FEATURES STATUS
+--------------
+${modalityData.features.map(f => `${f.name}: ${f.status} (v${f.version}) - ${f.performance}%`).join('\n')}
+
+DEPENDENCIES
+-----------
+${modalityData.dependencies.map(d => `${d.name}: ${d.status} (${d.version})`).join('\n')}
+
+SECURITY & COMPLIANCE
+--------------------
+Encryption: ${modalityData.security.encryption}
+Last Security Scan: ${modalityData.security.lastSecurityScan}
+Vulnerabilities: ${modalityData.security.vulnerabilities}
+Compliance: ${modalityData.security.compliance.join(', ')}
+
+RECENT ACTIVITY LOG
+------------------
+${modalityData.logs.join('\n')}
+
+END OF REPORT
+                `;
+                
+                const blob = new Blob([reportContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `splycr-${modalityId}-report-${new Date().toISOString().split('T')[0]}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showNotification('Modality report exported successfully', 'success');
+                document.getElementById('modalityDetailsModal').remove();
+            }, 2000);
+        }
+
+        function runSecurityScan(modalityId) {
+            showNotification(`Initiating security scan for ${modalityId}...`, 'warning');
+            addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-red-400">SECURITY SCAN INITIATED</span>`);
+            
+            // Simulate security scan process
+            setTimeout(() => {
+                addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-yellow-400">Scanning for vulnerabilities...</span>`);
+            }, 1000);
+            
+            setTimeout(() => {
+                addConsoleMessage(`[${modalityId.toUpperCase()}] <span class="text-green-400">Security scan completed - No new threats detected</span>`);
+                showNotification('Security scan completed successfully', 'success');
+            }, 4000);
+            
+            document.getElementById('modalityDetailsModal').remove();
+        }
+
+        function startFullAssimilation() {
+            showNotification('Initiating full system assimilation...', 'success');
+            openProgressModal();
+            addProcess('Full System Integration', 'full-system', 0);
+        }
+
+        function showProgressDetails(type) {
+            showNotification(`Showing ${type} details`, 'info');
+            openProgressModal();
+        }
+
+        // Console message helper function
+        function addConsoleMessage(message) {
+            const console = document.getElementById('integrationConsole');
+            const logDiv = document.createElement('div');
+            logDiv.innerHTML = message;
+            console.appendChild(logDiv);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        // Integration Console Functions
+        document.getElementById('addConsoleLog').addEventListener('click', () => {
+            const logs = [
+                '[ANALYTICS-CORE] <span class="text-green-400">Data pattern recognition complete - 94% accuracy</span>',
+                '[FINANCE-ENGINE] <span class="text-blue-400">Payment gateway hybridization successful</span>',
+                '[MARKETING-AUTO] <span class="text-purple-400">Email sequence assimilation active</span>',
+                '[CRM-FUSION] Lead scoring algorithm integrated',
+                '[PROJECT-NEXUS] Resource allocation optimization deployed',
+                '[COMM-HUB] Cross-platform messaging unified',
+                '[SYSTEM] <span class="text-yellow-400">Integration efficiency increased to 91.7%</span>',
+                '[SECURITY] <span class="text-cyan-400">Encryption protocols synchronized</span>',
+                '[BACKUP] <span class="text-orange-400">Data redundancy systems activated</span>'
+            ];
+            
+            const randomLog = logs[Math.floor(Math.random() * logs.length)];
+            addConsoleMessage(randomLog);
+        });
+
+        function clearConsole() {
+            document.getElementById('integrationConsole').innerHTML = '<div>[SYSTEM] Console cleared - Ready for new operations</div>';
+            showNotification('Console cleared', 'info');
+        }
+
+        function exportLogs() {
+            const logs = document.getElementById('integrationConsole').innerText;
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'splycr-integration-logs.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Logs exported successfully', 'success');
+        }
+
+        function simulateError() {
+            const console = document.getElementById('integrationConsole');
+            const errorLog = document.createElement('div');
+            errorLog.innerHTML = '[ERROR] <span class="text-red-400">Temporary connection timeout - Auto-recovery initiated</span>';
+            console.appendChild(errorLog);
+            console.scrollTop = console.scrollHeight;
+            showNotification('Error simulated in console', 'error');
+        }
+
+        function boostPerformance() {
+            const console = document.getElementById('integrationConsole');
+            const boostLog = document.createElement('div');
+            boostLog.innerHTML = '[BOOST] <span class="text-green-400">Performance enhanced - 25% efficiency increase detected</span>';
+            console.appendChild(boostLog);
+            console.scrollTop = console.scrollHeight;
+            showNotification('Performance boost applied!', 'success');
+        }
+
+        // Integration Pipeline Functions
+        function showPipelineDetails(type) {
+            showNotification(`Displaying ${type} pipeline details`, 'info');
+            openProgressModal();
+        }
+
+        function optimizeHybridization() {
+            showNotification('Hybridization optimization initiated', 'success');
+            // Update chart or other visual feedback
+        }
+
+        function accelerateHybridization() {
+            showNotification('Hybridization acceleration applied', 'success');
+            // Update chart or other visual feedback
+        }
+
+        // Dashboard Interaction Functions
+        function drillDownCRM() {
+            showNotification('Opening detailed CRM analytics...', 'info');
+            // Animate the numbers
+            animateValue('activeLeads', 247, 267);
+            animateValue('conversionRate', 23.4, 25.8, '%');
+            animateValue('revenuePipeline', 145, 162, 'K');
+        }
+
+        function drillDownProjects() {
+            showNotification('Loading project breakdown...', 'info');
+            animateValue('activeProjects', 12, 15);
+            animateValue('completedProjects', 8, 11);
+            animateValue('resourceUtil', 89, 94, '%');
+        }
+
+        function drillDownTeam() {
+            showNotification('Analyzing team performance...', 'info');
+            animateValue('activeUsers', 34, 42);
+            animateValue('messagesCount', 156, 203);
+            animateValue('collabScore', 92, 96, '%');
+        }
+
+        function animateValue(elementId, start, end, suffix = '') {
+            const element = document.getElementById(elementId);
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function updateValue(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = start + (end - start) * progress;
+                const displayValue = suffix === '%' ? current.toFixed(1) : suffix === 'K' ? current.toFixed(0) : Math.round(current);
+                
+                element.textContent = displayValue + (suffix === 'K' ? 'K' : suffix);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateValue);
+                }
+            }
+            
+            requestAnimationFrame(updateValue);
+        }
+
+        function refreshData() {
+            showNotification('Refreshing business intelligence data...', 'info');
+            // Add loading animation to chart
+            const canvas = document.getElementById('businessChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Add shimmer effect
+            const shimmer = document.createElement('div');
+            shimmer.className = 'absolute inset-0 card-shimmer';
+            canvas.parentElement.style.position = 'relative';
+            canvas.parentElement.appendChild(shimmer);
+            
+            setTimeout(() => {
+                shimmer.remove();
+                initializeBusinessChart();
+                showNotification('Data refreshed successfully', 'success');
+            }, 2000);
+        }
+
+        function downloadReport() {
+            showNotification('Generating business intelligence report...', 'info');
+            setTimeout(() => {
+                showNotification('Report downloaded successfully', 'success');
+            }, 1500);
+        }
+
+        // Counter animations
+        function animateCounters() {
+            const counters = [
+                { id: 'assimilatedCount', target: Math.floor(Math.random() * 5) + 10 },
+                { id: 'harvestedCount', target: Math.floor(Math.random() * 20) + 40 },
+                { id: 'hybridizedCount', target: Math.floor(Math.random() * 5) + 6 }
+            ];
+
+            counters.forEach(counter => {
+                const element = document.getElementById(counter.id);
+                const current = parseInt(element.textContent);
+                const increment = (counter.target - current) / 20;
+                
+                let count = current;
+                const timer = setInterval(() => {
+                    count += increment;
+                    element.textContent = Math.floor(count);
+                    
+                    if (count >= counter.target) {
+                        element.textContent = counter.target;
+                        clearInterval(timer);
+                    }
+                }, 100);
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            const ctx = document.getElementById('hybridizationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Assimilated', 'Harvesting', 'Hybridizing', 'Pending'],
+                    datasets: [{
+                        data: [60, 20, 15, 5],
+                        backgroundColor: ['#00D9FF', '#5D5CDE', '#4ECDC4', '#E5E7EB'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        duration: 2000
+                    }
+                }
+            });
+        }
+
+        function initializeBusinessChart() {
+            const ctx = document.getElementById('businessChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Integration Efficiency',
+                            data: [65, 72, 78, 85, 89, 94],
+                            borderColor: '#5D5CDE',
+                            backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                            tension: 0.4,
+                            pointBackgroundColor: '#5D5CDE',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        },
+                        {
+                            label: 'Business Performance',
+                            data: [45, 58, 67, 74, 82, 91],
+                            borderColor: '#00D9FF',
+                            backgroundColor: 'rgba(0, 217, 255, 0.1)',
+                            tension: 0.4,
+                            pointBackgroundColor: '#00D9FF',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        },
+                        {
+                            label: 'System Hybridization',
+                            data: [30, 42, 55, 68, 76, 87],
+                            borderColor: '#4ECDC4',
+                            backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                            tension: 0.4,
+                            pointBackgroundColor: '#4ECDC4',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Start counter animation
+        setTimeout(animateCounters, 1000);
+
+        // Auto-update integration console
+        setInterval(() => {
+            if (!document.getElementById('integrationSection').classList.contains('hidden')) {
+                const shouldAddLog = Math.random() > 0.7; // 30% chance every 3 seconds
+                if (shouldAddLog) {
+                    document.getElementById('addConsoleLog').click();
+                }
+            }
+        }, 3000);
+
+        // Progressive disclosure of features
+        setTimeout(() => {
+            showNotification('Welcome to Splycr! Click any modality card to start assimilation.', 'info');
+        }, 2000);
+
+        // Click outside modal to close
+        document.getElementById('progressModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('progressModal')) {
+                document.getElementById('closeProgressModal').click();
+            }
+        });
+    </script>
+</body>
+</html>

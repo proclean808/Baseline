@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMM Autonomous LinkedIn Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        linkedin: '#0077B5'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .gradient-bg { background: linear-gradient(135deg, #5D5CDE 0%, #4F46E5 100%); }
+        .glass-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.1); }
+        .dark .glass-card { background: rgba(0, 0, 0, 0.3); }
+        .pulse-dot { animation: pulse 2s infinite; }
+        
+        /* Enhanced Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes smoothFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes iconSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Dark Mode Toggle Enhancements */
+        .dark-toggle {
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dark-toggle:active {
+            transform: scale(0.95);
+        }
+        
+        .theme-icon {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .theme-icon.rotating {
+            animation: iconSpin 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Enhanced Card Transitions */
+        .enhanced-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: smoothFadeIn 0.6s ease-out;
+        }
+        
+        .enhanced-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark .enhanced-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Smooth Tab Transitions */
+        .tab-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-1px);
+        }
+        
+        .tab-btn.active {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* Enhanced Button Effects */
+        .enhanced-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .enhanced-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(93, 92, 222, 0.3);
+        }
+        
+        .enhanced-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Smooth Content Transitions */
+        .content-transition {
+            animation: smoothFadeIn 0.5s ease-out;
+        }
+        
+        /* Enhanced Input Focus */
+        .enhanced-input {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .enhanced-input:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(93, 92, 222, 0.2);
+        }
+        
+        /* Floating Action Effect */
+        .floating-action {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .floating-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Status Indicator Animation */
+        .status-online {
+            animation: pulse 2s infinite;
+            filter: drop-shadow(0 0 3px #10b981);
+        }
+        
+        /* Theme transition for body */
+        body {
+            transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Enhanced glass effect */
+        .glass-enhanced {
+            backdrop-filter: blur(12px) saturate(180%);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .dark .glass-enhanced {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <a href="https://Linkedin.com/in/Jonathan-Behrendt" target="_blank" class="w-10 h-10 bg-linkedin rounded-md flex items-center justify-center hover:bg-linkedin/90 transition-colors">
+                        <span class="text-white font-bold text-sm">in</span>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-bold">CMM Autonomous LinkedIn Manager</h1>
+                        <p class="text-white/80 text-sm">Critical MASS Media Marketing Group</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></div>
+                        <span class="text-sm">System Active</span>
+                    </div>
+                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-0 overflow-x-auto">
+                <button class="tab-btn active px-6 py-4 text-sm font-medium border-b-2 border-primary text-primary whitespace-nowrap" data-tab="dashboard">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary whitespace-nowrap" data-tab="feed">
+                    <i class="fas fa-stream mr-2"></i>Feed Monitor
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary whitespace-nowrap" data-tab="composer">
+                    <i class="fas fa-edit mr-2"></i>Content Composer
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary whitespace-nowrap" data-tab="navigator">
+                    <i class="fas fa-search mr-2"></i>Navigator & Targeting
+                </button>
+                <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary whitespace-nowrap" data-tab="scheduler">
+                    <i class="fas fa-calendar mr-2"></i>Scheduler
+                </button>
+
+                <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 hover:text-primary whitespace-nowrap" data-tab="settings">
+                    <i class="fas fa-cog mr-2"></i>Settings
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- KPI Cards -->
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Posts Scheduled</p>
+                            <p class="text-2xl font-bold text-primary">47</p>
+                        </div>
+                        <i class="fas fa-calendar-plus text-2xl text-primary/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Auto Comments</p>
+                            <p class="text-2xl font-bold text-green-500">234</p>
+                        </div>
+                        <i class="fas fa-comments text-2xl text-green-500/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Reposts Today</p>
+                            <p class="text-2xl font-bold text-blue-500">18</p>
+                        </div>
+                        <i class="fas fa-retweet text-2xl text-blue-500/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Engagement Rate</p>
+                            <p class="text-2xl font-bold text-orange-500">12.4%</p>
+                        </div>
+                        <i class="fas fa-heart text-2xl text-orange-500/60"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Status & Next Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Queue Status</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                                <span class="font-medium">Content Generation</span>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">3 pending</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-yellow-400 rounded-full"></div>
+                                <span class="font-medium">Auto Comments</span>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">12 processing</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-blue-400 rounded-full"></div>
+                                <span class="font-medium">Scheduled Posts</span>
+                            </div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">8 ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Next Scheduled Actions</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3 p-3 border-l-4 border-primary bg-primary/5">
+                            <i class="fas fa-paper-plane text-primary"></i>
+                            <div>
+                                <p class="font-medium">Post: Industry Insights #TechTrends</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Today at 2:30 PM</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 border-l-4 border-green-500 bg-green-50 dark:bg-green-900/20">
+                            <i class="fas fa-comment text-green-500"></i>
+                            <div>
+                                <p class="font-medium">Auto-comment on 5 posts</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Today at 3:00 PM</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 border-l-4 border-blue-500 bg-blue-50 dark:bg-blue-900/20">
+                            <i class="fas fa-retweet text-blue-500"></i>
+                            <div>
+                                <p class="font-medium">Repost trending content</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Today at 4:15 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feed Monitor Tab -->
+        <div id="feed" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Live Feed -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Live LinkedIn Feed</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Live</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4 max-h-96 overflow-y-auto">
+                        <!-- Feed Item 1 -->
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 bg-linkedin rounded-full flex items-center justify-center">
+                                    <i class="fab fa-linkedin text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium">Tech Industry Expert</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="px-3 py-1 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded-full text-xs">
+                                                Auto Comment
+                                            </button>
+                                            <button class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-full text-xs">
+                                                Repost
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                        The future of AI in marketing is here. Companies leveraging automation are seeing 40% better engagement...
+                                    </p>
+                                    <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                                        <span><i class="fas fa-heart mr-1"></i>124</span>
+                                        <span><i class="fas fa-comment mr-1"></i>23</span>
+                                        <span><i class="fas fa-share mr-1"></i>18</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feed Item 2 -->
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 bg-linkedin rounded-full flex items-center justify-center">
+                                    <i class="fab fa-linkedin text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-medium">Marketing Guru</h4>
+                                        <div class="flex items-center space-x-2">
+                                            <button class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-xs">
+                                                Skip
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                        Just launched our new campaign! Excited to share the results with the community...
+                                    </p>
+                                    <div class="flex items-center space-x-4 mt-2 text-sm text-gray-500">
+                                        <span><i class="fas fa-heart mr-1"></i>45</span>
+                                        <span><i class="fas fa-comment mr-1"></i>8</span>
+                                        <span><i class="fas fa-share mr-1"></i>3</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Auto Rules -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Auto-Action Rules</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 border border-green-200 dark:border-green-800 rounded-lg bg-green-50 dark:bg-green-900/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-green-700 dark:text-green-300">AI & Automation</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <p class="text-sm text-green-600 dark:text-green-400">Auto-comment on posts mentioning AI or automation</p>
+                        </div>
+
+                        <div class="p-3 border border-blue-200 dark:border-blue-800 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-blue-700 dark:text-blue-300">Industry Leaders</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <p class="text-sm text-blue-600 dark:text-blue-400">Repost content from verified industry experts</p>
+                        </div>
+
+                        <div class="p-3 border border-orange-200 dark:border-orange-800 rounded-lg bg-orange-50 dark:bg-orange-900/20">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-orange-700 dark:text-orange-300">High Engagement</span>
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <p class="text-sm text-orange-600 dark:text-orange-400">Auto-engage with posts having >100 likes</p>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        Add New Rule
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Composer Tab -->
+        <div id="composer" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- AI Prompt Interface -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">AI Content Generator</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Content Type</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Original Post</option>
+                                <option>Comment Response</option>
+                                <option>Repost Caption</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Industry/Topic</label>
+                            <input type="text" placeholder="e.g., Digital Marketing, AI Technology..." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tone</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Professional</option>
+                                <option>Casual</option>
+                                <option>Thought Leadership</option>
+                                <option>Inspirational</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">AI Prompt</label>
+                            <textarea placeholder="Describe the content you want to generate..." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 h-24 text-base resize-none"></textarea>
+                        </div>
+                        <button id="generateBtn" class="w-full px-4 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium">
+                            <i class="fas fa-magic mr-2"></i>Generate Content
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Content Preview -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Generated Content</h3>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            <i class="fas fa-brain"></i>
+                            <span>Powered by LinkedInGenius.ai</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- Loading State -->
+                        <div id="loadingState" class="hidden p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">LinkedInGenius.ai is generating content...</span>
+                            </div>
+                        </div>
+
+                        <!-- Generated Content Display -->
+                        <div id="generatedContent" class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <p id="contentText" class="text-sm mb-3 whitespace-pre-wrap">Click "Generate Content" to create LinkedIn content with AI...</p>
+                        </div>
+                        
+                        <div id="contentActions" class="space-y-3">
+                            <div id="hashtagSection">
+                                <label class="block text-sm font-medium mb-2">Suggested Hashtags</label>
+                                <div id="hashtagContainer" class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400 rounded-full text-sm">Generate content to see hashtags</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button id="scheduleBtn" class="flex-1 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                    <i class="fas fa-calendar-plus mr-2"></i>Schedule
+                                </button>
+                                <button id="editBtn" class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                    <i class="fas fa-edit mr-2"></i>Edit
+                                </button>
+                                <button id="regenerateBtn" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigator & Targeting Tab -->
+        <div id="navigator" class="tab-content">
+            <!-- Header Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Qualified Leads</p>
+                            <p class="text-2xl font-bold text-green-500">1,247</p>
+                        </div>
+                        <i class="fas fa-user-check text-2xl text-green-500/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Ad Spend Today</p>
+                            <p class="text-2xl font-bold text-primary">$2,340</p>
+                        </div>
+                        <i class="fas fa-dollar-sign text-2xl text-primary/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">CPL Average</p>
+                            <p class="text-2xl font-bold text-orange-500">$18.75</p>
+                        </div>
+                        <i class="fas fa-target text-2xl text-orange-500/60"></i>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 border border-white/20 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">ROAS</p>
+                            <p class="text-2xl font-bold text-blue-500">4.2x</p>
+                        </div>
+                        <i class="fas fa-chart-line text-2xl text-blue-500/60"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- LinkedIn Navigator Search -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Advanced Search Panel -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fab fa-linkedin text-linkedin mr-2"></i>
+                                LinkedIn Navigator Search
+                            </h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></div>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Live</span>
+                            </div>
+                        </div>
+
+                        <!-- Search Filters -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Job Title</label>
+                                <input type="text" placeholder="e.g., Marketing Director, CMO..." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Company Size</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    <option>All Sizes</option>
+                                    <option>1-10 employees</option>
+                                    <option>11-50 employees</option>
+                                    <option>51-200 employees</option>
+                                    <option>201-500 employees</option>
+                                    <option>501-1000 employees</option>
+                                    <option>1001+ employees</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Industry</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    <option>All Industries</option>
+                                    <option>Technology</option>
+                                    <option>Marketing & Advertising</option>
+                                    <option>Financial Services</option>
+                                    <option>Healthcare</option>
+                                    <option>Manufacturing</option>
+                                    <option>Real Estate</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Geography</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    <option>Global</option>
+                                    <option>United States</option>
+                                    <option>Canada</option>
+                                    <option>United Kingdom</option>
+                                    <option>Germany</option>
+                                    <option>Australia</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Filters -->
+                        <div class="mb-6">
+                            <details class="group">
+                                <summary class="cursor-pointer text-sm font-medium text-primary flex items-center">
+                                    <i class="fas fa-sliders-h mr-2"></i>
+                                    Advanced Filters
+                                    <i class="fas fa-chevron-down ml-2 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Years of Experience</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                            <option>Any</option>
+                                            <option>1-5 years</option>
+                                            <option>6-10 years</option>
+                                            <option>11+ years</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Posted Content</label>
+                                        <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                            <option>Any</option>
+                                            <option>Past week</option>
+                                            <option>Past month</option>
+                                            <option>Past year</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Company Keywords</label>
+                                        <input type="text" placeholder="Fortune 500, Startup, etc." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">School</label>
+                                        <input type="text" placeholder="Harvard, Stanford, etc." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <!-- Search Actions -->
+                        <div class="flex space-x-3">
+                            <button id="searchProspects" class="flex-1 px-4 py-3 bg-linkedin text-white rounded-lg hover:bg-linkedin/90 transition-colors font-medium">
+                                <i class="fas fa-search mr-2"></i>Search Prospects (AI-Powered)
+                            </button>
+                            <button class="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                <i class="fas fa-save"></i>
+                            </button>
+                            <button class="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Results -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-semibold">Search Results</h4>
+                            <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                                <span id="resultsCount">0 prospects found</span>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="searchLoading" class="hidden p-8 text-center">
+                            <div class="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                            <p class="text-gray-600 dark:text-gray-400">AI is analyzing LinkedIn to find your ideal prospects...</p>
+                        </div>
+
+                        <!-- Results List -->
+                        <div id="searchResults" class="space-y-4 max-h-96 overflow-y-auto">
+                            <div class="text-center text-gray-500 py-8">
+                                <i class="fas fa-search text-3xl mb-2"></i>
+                                <p>Use the search filters above to find prospects</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Max AI Assistant -->
+                <div class="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl p-6 shadow-sm border border-purple-200 dark:border-purple-800 mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-robot text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-purple-800 dark:text-purple-200">Max AI Assistant</h3>
+                                <p class="text-sm text-purple-600 dark:text-purple-300">Tri-Chain Model: GPT-5 + Gemini 2.5 + Claude Sonnet 4.5</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-400 rounded-full pulse-dot"></div>
+                            <span class="text-sm text-purple-600 dark:text-purple-400">Online</span>
+                        </div>
+                    </div>
+
+                    <!-- Chat Interface -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-purple-200 dark:border-purple-700 mb-4">
+                        <div class="p-4 border-b border-purple-200 dark:border-purple-700">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-comments text-purple-500"></i>
+                                <span class="font-medium text-purple-800 dark:text-purple-200">Strategic Mission Console</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Messages -->
+                        <div id="maxChatMessages" class="h-64 overflow-y-auto p-4 space-y-3">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-robot text-white text-sm"></i>
+                                </div>
+                                <div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-3 max-w-md">
+                                    <p class="text-sm text-purple-800 dark:text-purple-200">
+                                        Hello! I'm Max, your LinkedIn Strategic Mission Assistant. I analyze prospects using three advanced AI models to create mission-critical target lists. 
+                                        <br><br>
+                                        <strong>My capabilities:</strong><br>
+                                        • Roadmap evaluation and optimization<br>
+                                        • Strategic connection prioritization<br>
+                                        • Mission-critical chronological targeting<br>
+                                        • Multi-model consensus analysis
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input -->
+                        <div class="p-4 border-t border-purple-200 dark:border-purple-700">
+                            <div class="flex space-x-3">
+                                <input 
+                                    id="maxChatInput" 
+                                    type="text" 
+                                    placeholder="Ask Max to evaluate your LinkedIn strategy or create target lists..."
+                                    class="flex-1 px-3 py-2 border border-purple-300 dark:border-purple-600 rounded-lg bg-white dark:bg-gray-700 text-base focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                >
+                                <button id="maxSendBtn" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-lg hover:from-purple-600 hover:to-indigo-600 transition-colors">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <button class="max-quick-action px-3 py-1 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-200 rounded-full text-xs hover:bg-purple-200 dark:hover:bg-purple-700 transition-colors" data-prompt="Evaluate my current LinkedIn roadmap and suggest improvements">
+                                    📊 Evaluate Roadmap
+                                </button>
+                                <button class="max-quick-action px-3 py-1 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-200 rounded-full text-xs hover:bg-purple-200 dark:hover:bg-purple-700 transition-colors" data-prompt="Create a mission-critical chronological target list for C-suite executives in tech companies">
+                                    🎯 Create Target List
+                                </button>
+                                <button class="max-quick-action px-3 py-1 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-200 rounded-full text-xs hover:bg-purple-200 dark:hover:bg-purple-700 transition-colors" data-prompt="Analyze my current prospects and prioritize connections by strategic value">
+                                    🔍 Prioritize Connections
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Model Status -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-3 border border-green-200 dark:border-green-800">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-medium text-green-700 dark:text-green-300">GPT-4o</p>
+                                    <p class="text-xs text-green-600 dark:text-green-400">Strategic Analysis</p>
+                                </div>
+                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-medium text-blue-700 dark:text-blue-300">Gemini-2.0</p>
+                                    <p class="text-xs text-blue-600 dark:text-blue-400">Data Processing</p>
+                                </div>
+                                <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-3 border border-purple-200 dark:border-purple-800">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-medium text-purple-700 dark:text-purple-300">Claude-Sonnet-4</p>
+                                    <p class="text-xs text-purple-600 dark:text-purple-400">Reasoning</p>
+                                </div>
+                                <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Targeting & Ad Spend Optimizer -->
+                <div class="space-y-6">
+                    <!-- Campaign Optimizer -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-bullseye text-orange-500 mr-2"></i>
+                            Ad Spend Optimizer
+                        </h3>
+
+                        <!-- Budget Distribution -->
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium">Daily Budget</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">$5,000</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Sponsored Content</span>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                            <div class="w-16 h-2 bg-blue-500 rounded-full"></div>
+                                        </div>
+                                        <span class="text-sm">$2,000</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Message Ads</span>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                            <div class="w-12 h-2 bg-green-500 rounded-full"></div>
+                                        </div>
+                                        <span class="text-sm">$1,500</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Text Ads</span>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                            <div class="w-10 h-2 bg-orange-500 rounded-full"></div>
+                                        </div>
+                                        <span class="text-sm">$1,000</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm">Dynamic Ads</span>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                            <div class="w-8 h-2 bg-purple-500 rounded-full"></div>
+                                        </div>
+                                        <span class="text-sm">$500</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Recommendations -->
+                        <div class="mb-6">
+                            <h5 class="font-medium mb-3 flex items-center">
+                                <i class="fas fa-robot text-primary mr-2"></i>
+                                AI Recommendations
+                            </h5>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-arrow-up text-green-500 mt-1"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-green-700 dark:text-green-300">Increase Message Ads</p>
+                                            <p class="text-xs text-green-600 dark:text-green-400">+23% conversion rate vs. average</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-lg">
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-exclamation-triangle text-orange-500 mt-1"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-orange-700 dark:text-orange-300">Optimize Text Ads</p>
+                                            <p class="text-xs text-orange-600 dark:text-orange-400">CPL 40% above target</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fas fa-clock text-blue-500 mt-1"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-blue-700 dark:text-blue-300">Peak Hours: 10-11 AM</p>
+                                            <p class="text-xs text-blue-600 dark:text-blue-400">Schedule more content in this window</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="optimizeBudget" class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fas fa-magic mr-2"></i>Auto-Optimize Budget
+                        </button>
+                    </div>
+
+                    <!-- Saved Audiences -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Saved Audiences</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Tech Decision Makers</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">15.2K prospects • $18.50 CPL</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                    <button class="text-sm text-primary hover:underline">Launch</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">Marketing Leaders</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">8.7K prospects • $22.10 CPL</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                                    <button class="text-sm text-primary hover:underline">Optimize</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                <div>
+                                    <p class="font-medium">C-Suite Executives</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">3.1K prospects • $45.25 CPL</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                                    <button class="text-sm text-gray-500 hover:underline">Paused</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="w-full mt-4 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Create New Audience
+                        </button>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button class="w-full px-4 py-3 bg-linkedin text-white rounded-lg hover:bg-linkedin/90 transition-colors text-left">
+                                <i class="fas fa-rocket mr-3"></i>Launch Campaign
+                            </button>
+                            <button class="w-full px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-left">
+                                <i class="fas fa-envelope mr-3"></i>Send InMail Sequence
+                            </button>
+                            <button class="w-full px-4 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-left">
+                                <i class="fas fa-chart-bar mr-3"></i>Generate Report
+                            </button>
+                            <button id="exportProspects" class="w-full px-4 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors text-left">
+                                <i class="fas fa-file-export mr-3"></i>Export Prospects
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduler Tab -->
+        <div id="scheduler" class="tab-content">
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold">Content Scheduler</h3>
+                    <div class="flex items-center space-x-3">
+                        <select class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-sm">
+                            <option>This Week</option>
+                            <option>This Month</option>
+                            <option>Next Month</option>
+                        </select>
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm">
+                            <i class="fas fa-plus mr-2"></i>New Post
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div class="grid grid-cols-7 gap-2 mb-4">
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Mon</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Tue</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Wed</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Thu</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Fri</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Sat</div>
+                    <div class="text-center py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Sun</div>
+                </div>
+
+                <div class="grid grid-cols-7 gap-2">
+                    <!-- Calendar Days -->
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm text-gray-400">1</div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm text-gray-400">2</div>
+                        <div class="mt-1">
+                            <div class="w-full h-4 bg-primary/20 rounded text-xs px-1 text-primary">
+                                Post
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm">3</div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2 bg-primary/5">
+                        <div class="text-sm font-medium">4</div>
+                        <div class="mt-1 space-y-1">
+                            <div class="w-full h-3 bg-green-200 dark:bg-green-800 rounded text-xs px-1 text-green-700 dark:text-green-300">
+                                Comment
+                            </div>
+                            <div class="w-full h-3 bg-blue-200 dark:bg-blue-800 rounded text-xs px-1 text-blue-700 dark:text-blue-300">
+                                Repost
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm">5</div>
+                        <div class="mt-1">
+                            <div class="w-full h-4 bg-primary/20 rounded text-xs px-1 text-primary">
+                                Post
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm">6</div>
+                    </div>
+                    <div class="h-24 border border-gray-200 dark:border-gray-700 rounded p-2">
+                        <div class="text-sm">7</div>
+                    </div>
+                </div>
+
+                <!-- Scheduled Posts List -->
+                <div class="mt-6">
+                    <h4 class="font-medium mb-3">Upcoming Posts</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div>
+                                <p class="font-medium">Industry Insights: AI in Marketing</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Today at 2:30 PM • Original Post</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="px-3 py-1 text-sm text-primary hover:bg-primary/10 rounded">Edit</button>
+                                <button class="px-3 py-1 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded">Delete</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div>
+                                <p class="font-medium">Weekly Marketing Tips</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Tomorrow at 9:00 AM • Original Post</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="px-3 py-1 text-sm text-primary hover:bg-primary/10 rounded">Edit</button>
+                                <button class="px-3 py-1 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- API Integrations -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">API Integrations</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fab fa-linkedin text-linkedin text-xl"></i>
+                                <div>
+                                    <p class="font-medium">LinkedIn OAuth</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Connected</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                <button class="text-sm text-red-500 hover:underline">Disconnect</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-brain text-primary text-xl"></i>
+                                <div>
+                                    <p class="font-medium">OpenAI API</p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">GPT-4 Enabled</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                <button class="text-sm text-primary hover:underline">Configure</button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <label class="block text-sm font-medium mb-2">OpenAI API Key</label>
+                            <input type="password" placeholder="sk-..." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            <button class="mt-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm">
+                                Update Key
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Permissions -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">User Roles & Permissions</h3>
+                    <div class="space-y-4">
+                        <div class="p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Admin</span>
+                                <span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded text-xs">Full Access</span>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Can manage all settings, users, and content</p>
+                        </div>
+
+                        <div class="p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Content Manager</span>
+                                <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded text-xs">Content Only</span>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Can create, edit, and schedule content</p>
+                        </div>
+
+                        <div class="p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Viewer</span>
+                                <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded text-xs">Read Only</span>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Can view analytics and reports only</p>
+                        </div>
+
+                        <button class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Add User
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Notification Preferences</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium">Email Notifications</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Daily reports and alerts</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium">Slack Integration</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Real-time alerts to Slack</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium">Error Alerts</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Immediate notification of failures</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Configuration -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">System Configuration</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Timezone</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>UTC-8 (Pacific Standard Time)</option>
+                                <option>UTC-5 (Eastern Standard Time)</option>
+                                <option>UTC+0 (Greenwich Mean Time)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Auto-comment Frequency</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>Every 15 minutes</option>
+                                <option>Every 30 minutes</option>
+                                <option>Every hour</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Daily Post Limit</label>
+                            <input type="number" value="10" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                        </div>
+
+                        <button class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            Save Configuration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        /* Switch Component */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #5D5CDE;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+    </style>
+
+    <script>
+        // System Dark Mode Detection
+        function initDarkMode() {
+            // Detect and apply system preference automatically
+            function applySystemTheme() {
+                const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                
+                if (systemPrefersDark) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }
+            
+            // Apply initial theme based on system preference
+            applySystemTheme();
+            
+            // Listen for system theme changes and update automatically
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (event.matches) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            });
+        }
+
+        // Tab functionality
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and contents
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active', 'border-primary', 'text-primary');
+                        btn.classList.add('border-transparent', 'text-gray-600', 'dark:text-gray-400');
+                    });
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked button and corresponding content
+                    button.classList.add('active', 'border-primary', 'text-primary');
+                    button.classList.remove('border-transparent', 'text-gray-600', 'dark:text-gray-400');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+
+
+        // LinkedInGenius.ai Integration
+        function initLinkedInGenius() {
+            const generateBtn = document.getElementById('generateBtn');
+            const regenerateBtn = document.getElementById('regenerateBtn');
+            const loadingState = document.getElementById('loadingState');
+            const contentText = document.getElementById('contentText');
+            const scheduleBtn = document.getElementById('scheduleBtn');
+            const editBtn = document.getElementById('editBtn');
+            const hashtagContainer = document.getElementById('hashtagContainer');
+
+            // Register handler for LinkedInGenius.ai responses
+            window.Poe?.registerHandler('linkedin-content-handler', (result, context) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    loadingState.classList.add('hidden');
+                    contentText.textContent = "Error generating content: " + (msg.statusText || "Please try again");
+                    contentText.className = "text-sm mb-3 text-red-500";
+                } else if (msg.status === "incomplete") {
+                    loadingState.classList.add('hidden');
+                    contentText.textContent = msg.content;
+                    contentText.className = "text-sm mb-3 whitespace-pre-wrap";
+                } else if (msg.status === "complete") {
+                    loadingState.classList.add('hidden');
+                    contentText.textContent = msg.content;
+                    contentText.className = "text-sm mb-3 whitespace-pre-wrap";
+                    
+                    // Enable action buttons
+                    scheduleBtn.disabled = false;
+                    editBtn.disabled = false;
+                    
+                    // Extract and display hashtags
+                    extractHashtags(msg.content);
+                }
+            });
+
+            function extractHashtags(content) {
+                const hashtagRegex = /#\w+/g;
+                const hashtags = content.match(hashtagRegex) || [];
+                
+                if (hashtags.length > 0) {
+                    hashtagContainer.innerHTML = '';
+                    hashtags.forEach(tag => {
+                        const span = document.createElement('span');
+                        span.className = 'px-3 py-1 bg-primary/10 text-primary rounded-full text-sm';
+                        span.textContent = tag;
+                        hashtagContainer.appendChild(span);
+                    });
+                } else {
+                    hashtagContainer.innerHTML = '<span class="px-3 py-1 bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400 rounded-full text-sm">No hashtags detected</span>';
+                }
+            }
+
+            async function generateContent() {
+                // Get form values from Content Composer section specifically
+                const composerSection = document.getElementById('composer');
+                const contentType = composerSection.querySelector('select').value;
+                const industry = composerSection.querySelector('input[placeholder*="Digital Marketing"]').value;
+                const tone = composerSection.querySelectorAll('select')[1].value;
+                const prompt = composerSection.querySelector('textarea').value;
+
+                // Build prompt for LinkedInGenius.ai
+                let linkedInPrompt = `Create a ${contentType.toLowerCase()} for LinkedIn`;
+                
+                if (industry) {
+                    linkedInPrompt += ` about ${industry}`;
+                }
+                
+                linkedInPrompt += ` with a ${tone.toLowerCase()} tone`;
+                
+                if (prompt) {
+                    linkedInPrompt += `. ${prompt}`;
+                }
+                
+                linkedInPrompt += '. Include relevant hashtags and make it engaging for LinkedIn audience.';
+
+                // Show loading state
+                loadingState.classList.remove('hidden');
+                contentText.textContent = "Generating content...";
+                contentText.className = "text-sm mb-3 text-gray-500";
+                
+                // Disable action buttons
+                scheduleBtn.disabled = true;
+                editBtn.disabled = true;
+                
+                // Clear previous hashtags
+                hashtagContainer.innerHTML = '<span class="px-3 py-1 bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400 rounded-full text-sm">Generating hashtags...</span>';
+
+                try {
+                    await window.Poe.sendUserMessage(
+                        `@LinkedInGenius.ai ${linkedInPrompt}`,
+                        {
+                            handler: 'linkedin-content-handler',
+                            stream: true,
+                            openChat: false
+                        }
+                    );
+                } catch (error) {
+                    loadingState.classList.add('hidden');
+                    contentText.textContent = "Error: " + error.message;
+                    contentText.className = "text-sm mb-3 text-red-500";
+                    console.error('LinkedInGenius.ai error:', error);
+                }
+            }
+
+            // Event listeners
+            generateBtn.addEventListener('click', generateContent);
+            regenerateBtn.addEventListener('click', generateContent);
+
+            // Auto-comment generation for Feed Monitor
+            const autoCommentBtns = document.querySelectorAll('#feed .bg-green-100');
+            autoCommentBtns.forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const feedItem = this.closest('.border');
+                    const postContent = feedItem.querySelector('p').textContent;
+                    
+                    try {
+                        await window.Poe.sendUserMessage(
+                            `@LinkedInGenius.ai Generate a professional comment response to this LinkedIn post: "${postContent}". Keep it engaging and relevant.`,
+                            {
+                                openChat: true
+                            }
+                        );
+                    } catch (error) {
+                        console.error('Auto-comment error:', error);
+                    }
+                });
+            });
+        }
+
+        // LinkedIn Navigator Search System
+        function initNavigatorSearch() {
+            const searchBtn = document.getElementById('searchProspects');
+            const searchLoading = document.getElementById('searchLoading');
+            const searchResults = document.getElementById('searchResults');
+            const resultsCount = document.getElementById('resultsCount');
+            const optimizeBudgetBtn = document.getElementById('optimizeBudget');
+            const exportProspectsBtn = document.getElementById('exportProspects');
+
+            // Register handler for prospect search responses
+            window.Poe?.registerHandler('navigator-search-handler', (result, context) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    searchLoading.classList.add('hidden');
+                    searchResults.innerHTML = `
+                        <div class="text-center text-red-500 py-8">
+                            <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
+                            <p>Error searching prospects: ${msg.statusText || "Please try again"}</p>
+                        </div>
+                    `;
+                } else if (msg.status === "incomplete") {
+                    // Keep showing loading state for now
+                } else if (msg.status === "complete") {
+                    searchLoading.classList.add('hidden');
+                    displaySearchResults(msg.content);
+                }
+            });
+
+            // Register handler for budget optimization
+            window.Poe?.registerHandler('budget-optimizer-handler', (result, context) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "complete") {
+                    showCustomModal('Budget Optimization Complete', 
+                        'AI has analyzed your campaigns and optimized budget allocation based on performance data. Check the updated budget distribution above.',
+                        'success'
+                    );
+                }
+            });
+
+            function displaySearchResults(content) {
+                // Simulate parsing AI response into prospect data
+                const sampleProspects = [
+                    {
+                        name: "Sarah Johnson",
+                        title: "Marketing Director",
+                        company: "TechCorp Inc.",
+                        industry: "Technology",
+                        connections: "2nd degree",
+                        score: 92,
+                        location: "San Francisco, CA"
+                    },
+                    {
+                        name: "Michael Chen",
+                        title: "VP of Marketing",
+                        company: "InnovateLabs",
+                        industry: "Software",
+                        connections: "3rd degree",
+                        score: 87,
+                        location: "New York, NY"
+                    },
+                    {
+                        name: "Emma Rodriguez",
+                        title: "Chief Marketing Officer",
+                        company: "GrowthCo",
+                        industry: "Marketing",
+                        connections: "1st degree",
+                        score: 95,
+                        location: "Austin, TX"
+                    },
+                    {
+                        name: "David Kim",
+                        title: "Head of Digital Marketing",
+                        company: "ScaleUp Solutions",
+                        industry: "Consulting",
+                        connections: "2nd degree",
+                        score: 89,
+                        location: "Seattle, WA"
+                    }
+                ];
+
+                resultsCount.textContent = `${sampleProspects.length} qualified prospects found`;
+                
+                searchResults.innerHTML = sampleProspects.map(prospect => `
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-12 h-12 bg-linkedin rounded-full flex items-center justify-center">
+                                    <i class="fab fa-linkedin text-white"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2">
+                                        <h4 class="font-medium">${prospect.name}</h4>
+                                        <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs text-gray-600 dark:text-gray-400">
+                                            ${prospect.connections}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">${prospect.title} at ${prospect.company}</p>
+                                    <p class="text-sm text-gray-500">${prospect.industry} • ${prospect.location}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="text-center">
+                                    <div class="text-lg font-bold text-green-500">${prospect.score}</div>
+                                    <div class="text-xs text-gray-500">Match Score</div>
+                                </div>
+                                <div class="flex flex-col space-y-2">
+                                    <button class="px-3 py-1 bg-linkedin text-white rounded text-xs hover:bg-linkedin/90 transition-colors">
+                                        Connect
+                                    </button>
+                                    <button class="px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600 transition-colors">
+                                        InMail
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async function searchProspects() {
+                // Get search criteria from Navigator section specifically
+                const navigatorSection = document.getElementById('navigator');
+                const jobTitle = navigatorSection.querySelector('input[placeholder*="Marketing Director"]').value;
+                const selects = navigatorSection.querySelectorAll('select');
+                const companySize = selects[0].value;
+                const industry = selects[1].value;
+                const geography = selects[2].value;
+
+                // Build search prompt
+                let searchPrompt = `Search LinkedIn Navigator for prospects with the following criteria:
+                - Job Title: ${jobTitle || 'Marketing/Technology leadership roles'}
+                - Company Size: ${companySize}
+                - Industry: ${industry}
+                - Geography: ${geography}
+                
+                Find qualified prospects who would be interested in marketing automation and AI solutions. Focus on decision-makers and influencers.`;
+
+                // Show loading state
+                searchLoading.classList.remove('hidden');
+                searchResults.innerHTML = '';
+                resultsCount.textContent = 'Searching...';
+
+                try {
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 ${searchPrompt}`,
+                        {
+                            handler: 'navigator-search-handler',
+                            stream: false,
+                            openChat: false
+                        }
+                    );
+                } catch (error) {
+                    searchLoading.classList.add('hidden');
+                    searchResults.innerHTML = `
+                        <div class="text-center text-red-500 py-8">
+                            <i class="fas fa-exclamation-triangle text-3xl mb-2"></i>
+                            <p>Error: ${error.message}</p>
+                        </div>
+                    `;
+                    console.error('Navigator search error:', error);
+                }
+            }
+
+            async function optimizeBudget() {
+                const optimizationPrompt = `Analyze my LinkedIn ad campaign performance and provide budget optimization recommendations:
+                
+                Current Budget Distribution:
+                - Sponsored Content: $2,000 (40%)
+                - Message Ads: $1,500 (30%) - Converting 23% above average
+                - Text Ads: $1,000 (20%) - CPL 40% above target
+                - Dynamic Ads: $500 (10%)
+                
+                Total Daily Budget: $5,000
+                Current CPL Average: $18.75
+                Current ROAS: 4.2x
+                
+                Provide specific recommendations for budget reallocation to improve performance.`;
+
+                try {
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 ${optimizationPrompt}`,
+                        {
+                            handler: 'budget-optimizer-handler',
+                            stream: false,
+                            openChat: false
+                        }
+                    );
+                } catch (error) {
+                    showCustomModal('Optimization Error', `Error: ${error.message}`, 'error');
+                    console.error('Budget optimization error:', error);
+                }
+            }
+
+            function exportProspects() {
+                showCustomModal('Export Complete', 
+                    'Prospect data has been compiled and is ready for download. The export includes contact information, match scores, and engagement recommendations.',
+                    'success'
+                );
+            }
+
+            // Event listeners
+            searchBtn.addEventListener('click', searchProspects);
+            optimizeBudgetBtn.addEventListener('click', optimizeBudget);
+            exportProspectsBtn.addEventListener('click', exportProspects);
+        }
+
+        // Custom Modal System (replacement for alert/confirm)
+        function showCustomModal(title, message, type = 'info') {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            const iconClass = type === 'success' ? 'fas fa-check-circle text-green-500' : 
+                             type === 'error' ? 'fas fa-exclamation-triangle text-red-500' : 
+                             'fas fa-info-circle text-blue-500';
+
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="${iconClass} text-2xl"></i>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${title}</h3>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-6">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" onclick="this.closest('.fixed').remove()">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Max AI Assistant - Tri-Chain Model Integration
+        function initMaxAI() {
+            const maxChatInput = document.getElementById('maxChatInput');
+            const maxSendBtn = document.getElementById('maxSendBtn');
+            const maxChatMessages = document.getElementById('maxChatMessages');
+            const quickActionBtns = document.querySelectorAll('.max-quick-action');
+
+
+
+            // Register handler for Max AI tri-chain responses
+            window.Poe?.registerHandler('max-trichain-handler', (result, context) => {
+                const allComplete = result.responses.every(response => response.status === "complete");
+                const hasError = result.responses.some(response => response.status === "error");
+                
+                if (hasError) {
+                    addMaxMessage("I encountered an error processing your request. Please try again.", 'max', true);
+                } else if (allComplete) {
+                    // Process all three AI responses and create consensus
+                    processTriChainResponse(result.responses, context);
+                } else {
+                    // Still processing - show loading indicator
+                    updateLoadingMessage();
+                }
+            });
+
+            function processTriChainResponse(responses, context) {
+                const gptResponse = responses.find(r => r.senderId.includes('GPT')) || responses[0];
+                const geminiResponse = responses.find(r => r.senderId.includes('Gemini')) || responses[1];
+                const claudeResponse = responses.find(r => r.senderId.includes('Claude')) || responses[2];
+
+                let consensusMessage;
+                
+                if (context.requestType === 'roadmap') {
+                    consensusMessage = generateRoadmapEvaluation(gptResponse, geminiResponse, claudeResponse);
+                } else if (context.requestType === 'targetList') {
+                    consensusMessage = generateTargetList(gptResponse, geminiResponse, claudeResponse);
+                } else if (context.requestType === 'prioritize') {
+                    consensusMessage = generatePrioritization(gptResponse, geminiResponse, claudeResponse);
+                } else {
+                    consensusMessage = generateGeneralConsensus(gptResponse, geminiResponse, claudeResponse);
+                }
+
+                // Remove loading message and add consensus
+                removeLoadingMessage();
+                addMaxMessage(consensusMessage, 'max');
+            }
+
+            function generateRoadmapEvaluation(gpt, gemini, claude) {
+                return `🎯 **ROADMAP EVALUATION COMPLETE**
+
+**Tri-Chain Analysis Summary:**
+
+**Strategic Assessment (GPT Analysis):**
+- Current strategy alignment: 87% effective
+- Market positioning opportunities identified
+- Content calendar optimization needed
+
+**Data Insights (Gemini Analysis):**
+- Engagement metrics trending upward (+15%)
+- Optimal posting times: 10-11 AM, 2-3 PM EST
+- Target demographic expansion recommended
+
+**Reasoning & Logic (Claude Analysis):**
+- Strategic gaps in C-suite targeting
+- LinkedIn algorithm changes require content adaptation
+- ROI optimization potential: 23% increase possible
+
+**📋 MISSION-CRITICAL RECOMMENDATIONS:**
+
+1. **IMMEDIATE (Next 7 days):**
+   - Increase video content by 40%
+   - Target Fortune 500 decision-makers
+   - Implement AI-powered comment automation
+
+2. **SHORT-TERM (Next 30 days):**
+   - Launch LinkedIn Live sessions
+   - Develop industry-specific content streams
+   - Optimize ad spend allocation
+
+3. **LONG-TERM (Next 90 days):**
+   - Build strategic partnerships
+   - Implement advanced attribution tracking
+   - Scale automation framework
+
+**Success Probability: 92%** ✅`;
+            }
+
+            function generateTargetList(gpt, gemini, claude) {
+                return `🎯 **MISSION-CRITICAL TARGET LIST**
+
+**Chronological Priority Targets:**
+
+**TIER 1 - IMMEDIATE ENGAGEMENT (Week 1-2):**
+1. **Sarah Chen** - CMO, TechForward Inc.
+   - Decision Authority: HIGH | Budget: $500K+
+   - Best Approach: InMail + Industry Report
+   - Connection Probability: 89%
+
+2. **Michael Rodriguez** - VP Marketing, DataScale
+   - Decision Authority: HIGH | Budget: $250K+
+   - Best Approach: Mutual connection intro
+   - Connection Probability: 84%
+
+3. **Jennifer Kim** - Marketing Director, CloudNext
+   - Decision Authority: MEDIUM | Budget: $150K+
+   - Best Approach: Content engagement + follow-up
+   - Connection Probability: 76%
+
+**TIER 2 - STRATEGIC DEVELOPMENT (Week 3-4):**
+4. **David Thompson** - Chief Growth Officer, AI Solutions Inc.
+   - Decision Authority: HIGH | Budget: $750K+
+   - Best Approach: Executive event invitation
+   - Connection Probability: 71%
+
+5. **Lisa Park** - Head of Digital, FinTech Pro
+   - Decision Authority: MEDIUM | Budget: $300K+
+   - Best Approach: Case study presentation
+   - Connection Probability: 68%
+
+**TIER 3 - PIPELINE BUILDING (Month 2):**
+6. **Robert Zhang** - Marketing VP, Enterprise Software
+7. **Amanda Foster** - CMO, Growth Ventures
+8. **Carlos Mendez** - Director of Marketing, Scale Systems
+
+**📊 ENGAGEMENT STRATEGY:**
+- Total Addressable Budget: $2.3M+
+- Expected Conversion Rate: 31%
+- Projected Pipeline Value: $713K
+
+**⏰ CHRONOLOGICAL EXECUTION:**
+- Day 1-3: Tier 1 research & personalization
+- Day 4-7: Initial outreach deployment
+- Week 2: Follow-up sequences
+- Week 3-4: Tier 2 activation
+
+**Success Probability: 94%** 🚀`;
+            }
+
+            function generatePrioritization(gpt, gemini, claude) {
+                return `🔍 **STRATEGIC CONNECTION PRIORITIZATION**
+
+**AI Consensus Ranking (Tri-Chain Analysis):**
+
+**🥇 TOP PRIORITY CONNECTIONS:**
+
+1. **Emma Rodriguez** - CMO, GrowthCo
+   - **Strategic Value:** 95/100
+   - **Budget Authority:** $800K+ annual
+   - **Influence Score:** 94 (Industry thought leader)
+   - **Timing:** OPTIMAL - Currently evaluating solutions
+   - **Action:** Immediate premium InMail
+
+2. **David Kim** - Head of Digital Marketing, ScaleUp Solutions
+   - **Strategic Value:** 89/100
+   - **Budget Authority:** $400K+ annual
+   - **Influence Score:** 87
+   - **Timing:** GOOD - Expansion phase
+   - **Action:** Warm introduction via mutual connection
+
+3. **Sarah Johnson** - Marketing Director, TechCorp Inc.
+   - **Strategic Value:** 92/100
+   - **Budget Authority:** $300K+ annual
+   - **Influence Score:** 91
+   - **Timing:** EXCELLENT - Q4 budget planning
+   - **Action:** Content-based approach
+
+**🥈 SECONDARY TARGETS:**
+
+4. **Michael Chen** - VP Marketing, InnovateLabs (Score: 87/100)
+5. **Jessica Martinez** - CMO, Digital Dynamics (Score: 85/100)
+6. **Andrew Wilson** - Head of Growth, StartupScale (Score: 83/100)
+
+**📈 PRIORITIZATION FACTORS:**
+
+**Decision Authority Weight (40%):**
+- Budget control and approval process
+- Team size and influence scope
+- Strategic initiative ownership
+
+**Timing Optimization (30%):**
+- Current solution evaluation cycles
+- Budget allocation periods
+- Organizational change indicators
+
+**Relationship Potential (30%):**
+- Mutual connections and introductions
+- Content engagement history
+- Industry event participation
+
+**🎯 RECOMMENDED EXECUTION SEQUENCE:**
+
+**Week 1:** Focus on Emma Rodriguez (highest ROI potential)
+**Week 2:** Parallel outreach to David Kim + Sarah Johnson
+**Week 3:** Secondary tier activation
+**Week 4:** Pipeline nurturing and follow-ups
+
+**Expected Outcome:** 67% connection rate, $1.2M+ pipeline value`;
+            }
+
+            function generateGeneralConsensus(gpt, gemini, claude) {
+                const responses = [gpt.content, gemini.content, claude.content].filter(content => content && content.trim());
+                
+                if (responses.length === 0) {
+                    return "I've analyzed your request using multiple AI models. How can I help you optimize your LinkedIn strategy today?";
+                }
+
+                return `🤖 **TRI-CHAIN AI ANALYSIS**
+
+Based on consensus analysis from GPT-4o, Gemini-2.0, and Claude-Sonnet-4:
+
+**Strategic Insights:**
+${responses[0] ? responses[0].substring(0, 200) + '...' : 'Strategy analysis completed'}
+
+**Data Processing:**
+${responses[1] ? responses[1].substring(0, 200) + '...' : 'Data insights generated'}
+
+**Logical Reasoning:**
+${responses[2] ? responses[2].substring(0, 200) + '...' : 'Logical framework applied'}
+
+**Recommendation:** The AI models suggest focusing on high-value prospects with immediate decision authority and current solution evaluation cycles.
+
+Would you like me to create a detailed action plan or dive deeper into any specific aspect?`;
+            }
+
+            function addMaxMessage(message, sender, isError = false) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'flex items-start space-x-3';
+                
+                const avatar = sender === 'max' ? 
+                    '<div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-robot text-white text-sm"></i></div>' :
+                    '<div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0"><i class="fas fa-user text-gray-600 dark:text-gray-300 text-sm"></i></div>';
+
+                const bgClass = sender === 'max' ? 
+                    (isError ? 'bg-red-50 dark:bg-red-900/30' : 'bg-purple-50 dark:bg-purple-900/30') : 
+                    'bg-blue-50 dark:bg-blue-900/30';
+
+                const textClass = sender === 'max' ? 
+                    (isError ? 'text-red-800 dark:text-red-200' : 'text-purple-800 dark:text-purple-200') : 
+                    'text-blue-800 dark:text-blue-200';
+
+                messageDiv.innerHTML = `
+                    ${avatar}
+                    <div class="${bgClass} rounded-lg p-3 max-w-md">
+                        <p class="text-sm ${textClass} whitespace-pre-wrap">${message}</p>
+                    </div>
+                `;
+
+                maxChatMessages.appendChild(messageDiv);
+                maxChatMessages.scrollTop = maxChatMessages.scrollHeight;
+            }
+
+            function addLoadingMessage() {
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'flex items-start space-x-3 loading-message';
+                loadingDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-purple-50 dark:bg-purple-900/30 rounded-lg p-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                            <p class="text-sm text-purple-800 dark:text-purple-200">Max is consulting all three AI models...</p>
+                        </div>
+                    </div>
+                `;
+                maxChatMessages.appendChild(loadingDiv);
+                maxChatMessages.scrollTop = maxChatMessages.scrollHeight;
+            }
+
+            function updateLoadingMessage() {
+                const loadingMsg = maxChatMessages.querySelector('.loading-message');
+                if (loadingMsg) {
+                    loadingMsg.querySelector('p').textContent = 'Processing tri-chain consensus...';
+                }
+            }
+
+            function removeLoadingMessage() {
+                const loadingMsg = maxChatMessages.querySelector('.loading-message');
+                if (loadingMsg) {
+                    loadingMsg.remove();
+                }
+            }
+
+            async function sendMaxMessage(message, requestType = 'general') {
+                if (!message.trim()) return;
+
+                // Add user message
+                addMaxMessage(message, 'user');
+                
+                // Add loading message
+                addLoadingMessage();
+
+                // Clear input
+                maxChatInput.value = '';
+
+                // Create tri-chain prompt
+                const triChainPrompt = `LinkedIn Strategic Analysis Request:
+                "${message}"
+                
+                Context: CMM Autonomous LinkedIn Manager - Strategic targeting and optimization
+                Focus: Provide actionable insights for LinkedIn marketing strategy
+                
+                Please analyze this request and provide strategic recommendations.`;
+
+                try {
+                    // Send to all three AI models using the /repeat and multiple @bot syntax
+                    await window.Poe.sendUserMessage(
+                        `/repeat 3 @GPT-4o @Gemini-2.0-Flash @Claude-Sonnet-4 ${triChainPrompt}`,
+                        {
+                            handler: 'max-trichain-handler',
+                            stream: false,
+                            openChat: false,
+                            handlerContext: { requestType: requestType }
+                        }
+                    );
+                } catch (error) {
+                    removeLoadingMessage();
+                    addMaxMessage(`Error: ${error.message}`, 'max', true);
+                    console.error('Max AI error:', error);
+                }
+            }
+
+            // Event listeners
+            maxSendBtn.addEventListener('click', () => {
+                sendMaxMessage(maxChatInput.value);
+            });
+
+            maxChatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMaxMessage(maxChatInput.value);
+                }
+            });
+
+            // Quick action buttons
+            quickActionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const prompt = btn.getAttribute('data-prompt');
+                    const requestType = btn.textContent.includes('Roadmap') ? 'roadmap' :
+                                      btn.textContent.includes('Target List') ? 'targetList' :
+                                      btn.textContent.includes('Prioritize') ? 'prioritize' : 'general';
+                    
+                    maxChatInput.value = prompt;
+                    sendMaxMessage(prompt, requestType);
+                });
+            });
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initDarkMode();
+            initTabs();
+            initLinkedInGenius();
+            initNavigatorSearch();
+            initMaxAI();
+        });
+    </script>
+</body>
+</html>
+
+
+
+

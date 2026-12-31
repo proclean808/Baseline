@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools For Humanity - Interactive Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4c4bcd',
+                        'bg-light': '#FFFFFF',
+                        'bg-dark': '#181818',
+                        'surface-light': '#f8fafc',
+                        'surface-dark': '#1f2937'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .tool-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tool-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .dark .tool-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .dark .gradient-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+    </style>
+</head>
+<body class="bg-bg-light dark:bg-bg-dark text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Tools For Humanity</h1>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Interactive Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span>All Systems Operational</span>
+                    </div>
+                    <button id="toggleSidebar" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex h-screen pt-16">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 top-16 w-64 bg-white dark:bg-gray-800 shadow-lg border-r border-gray-200 dark:border-gray-700 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-30">
+            <nav class="h-full overflow-y-auto px-4 py-6">
+                <div class="space-y-2">
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors active" data-tool="dashboard">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                        Dashboard
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="identity">
+                        <i data-lucide="shield-check" class="w-5 h-5 mr-3"></i>
+                        Identity Wallet
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="api">
+                        <i data-lucide="api" class="w-5 h-5 mr-3"></i>
+                        API Explorer
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="analytics">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 mr-3"></i>
+                        Analytics Dashboard
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="community">
+                        <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+                        Community Forum
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="assistant">
+                        <i data-lucide="bot" class="w-5 h-5 mr-3"></i>
+                        AI Assistant
+                    </button>
+                    <button class="nav-item w-full flex items-center px-3 py-2 text-left rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-tool="sandbox">
+                        <i data-lucide="code" class="w-5 h-5 mr-3"></i>
+                        Code Sandbox
+                    </button>
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">System Status</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center justify-between">
+                            <span>API Gateway</span>
+                            <span class="text-green-500">●</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Event Bus</span>
+                            <span class="text-green-500">●</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Auth Service</span>
+                            <span class="text-green-500">●</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 lg:ml-64 overflow-y-auto">
+            <!-- Dashboard Tool -->
+            <div id="dashboard-tool" class="tool-content p-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">System Overview</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Enterprise-grade portal with micro-modular architecture</p>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Tools</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">7</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="package" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">System Uptime</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">99.9%</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="activity" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">API Requests</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">1.2M</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="trending-up" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</p>
+                                    <p class="text-2xl font-semibold text-gray-900 dark:text-white">847</p>
+                                </div>
+                                <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="users" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tools Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="identity">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="shield-check" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Identity Wallet</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">World ID authentication, QR verification, and cryptographic proof management.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="api">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="api" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">API Explorer</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Dynamic endpoint discovery, live schema introspection, and interactive testing.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="analytics">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="bar-chart-3" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Analytics Dashboard</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Real-time telemetry, customizable KPIs, and alerting rules.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="community">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="users" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Community Forum</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Discussion threads, events calendar, and community engagement.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="assistant">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="bot" class="w-6 h-6 text-indigo-600 dark:text-indigo-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">AI Assistant</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">Intelligent code generation, context-aware assistance, and automation.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 cursor-pointer" data-tool="sandbox">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="code" class="w-6 h-6 text-red-600 dark:text-red-400"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Code Sandbox</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Active</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">In-browser IDE with secure execution and transaction rollback.</p>
+                            <div class="flex items-center text-sm text-green-600 dark:text-green-400">
+                                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i>
+                                Operational
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identity Wallet Tool -->
+            <div id="identity-tool" class="tool-content hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Identity Wallet</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Secure authentication and identity verification system</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Authentication Methods -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Authentication Methods</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-medium text-gray-900 dark:text-white">World ID</span>
+                                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Active</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Biometric verification and proof of humanness</p>
+                                    <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                        Verify Identity
+                                    </button>
+                                </div>
+
+                                <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-medium text-gray-900 dark:text-white">Email/Password</span>
+                                        <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs">Available</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Traditional authentication method</p>
+                                    <button class="mt-3 px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">
+                                        Configure
+                                    </button>
+                                </div>
+
+                                <div class="p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="font-medium text-gray-900 dark:text-white">SSO Integration</span>
+                                        <span class="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-full text-xs">Enterprise</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">SAML/OAuth integration for enterprise</p>
+                                    <button class="mt-3 px-4 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">
+                                        Setup SSO
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QR Code & Verification -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">QR Verification</h3>
+                            
+                            <div class="text-center mb-6">
+                                <div class="w-48 h-48 mx-auto bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                                    <div class="w-40 h-40 bg-white dark:bg-gray-800 rounded border-2 border-gray-300 dark:border-gray-600 flex items-center justify-center">
+                                        <div class="text-center">
+                                            <div class="w-24 h-24 mx-auto bg-black dark:bg-white opacity-20 rounded grid grid-cols-8 gap-px p-2">
+                                                <div class="bg-black dark:bg-gray-800"></div>
+                                                <div class="bg-white dark:bg-white"></div>
+                                                <div class="bg-black dark:bg-gray-800"></div>
+                                                <div class="bg-white dark:bg-white"></div>
+                                                <div class="bg-black dark:bg-gray-800"></div>
+                                                <div class="bg-white dark:bg-white"></div>
+                                                <div class="bg-black dark:bg-gray-800"></div>
+                                                <div class="bg-white dark:bg-white"></div>
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">Sample QR Code</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <button class="w-full px-4 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                    Generate New QR Code
+                                </button>
+                                
+                                <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-medium text-gray-900 dark:text-white mb-2">Verification Status</h4>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-green-400 rounded-full"></div>
+                                        <span class="text-sm text-gray-600 dark:text-gray-300">Identity Verified</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 mt-1">
+                                        <div class="w-3 h-3 bg-blue-400 rounded-full"></div>
+                                        <span class="text-sm text-gray-600 dark:text-gray-300">Proof Generated</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Log -->
+                    <div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">On-Chain Transaction Log</h3>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-600">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Timestamp</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Action</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Status</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Hash</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-gray-600 dark:text-gray-300">
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">2024-01-15 14:32:21</td>
+                                        <td class="py-3 px-4">Identity Verification</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Confirmed</span>
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs">0x7f8a...b2c4</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">2024-01-15 14:28:15</td>
+                                        <td class="py-3 px-4">Proof Generation</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Confirmed</span>
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs">0x3d2f...8a1b</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">2024-01-15 14:25:03</td>
+                                        <td class="py-3 px-4">QR Code Issuance</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 rounded-full text-xs">Pending</span>
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs">0x9b4c...f3e7</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Explorer Tool -->
+            <div id="api-tool" class="tool-content hidden p-6">
+                <div class="max-w-6xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">API Explorer</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Dynamic endpoint discovery and interactive testing</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Endpoint Registry -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Endpoints</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 endpoint-item active" data-endpoint="auth">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs font-mono">GET</span>
+                                            <span class="ml-2 font-medium text-gray-900 dark:text-white">/auth/verify</span>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Verify user identity</p>
+                                </div>
+
+                                <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 endpoint-item" data-endpoint="users">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs font-mono">POST</span>
+                                            <span class="ml-2 font-medium text-gray-900 dark:text-white">/users/create</span>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Create new user</p>
+                                </div>
+
+                                <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 endpoint-item" data-endpoint="analytics">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-xs font-mono">GET</span>
+                                            <span class="ml-2 font-medium text-gray-900 dark:text-white">/analytics/metrics</span>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Get system metrics</p>
+                                </div>
+
+                                <div class="p-3 border border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 endpoint-item" data-endpoint="webhook">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded text-xs font-mono">PUT</span>
+                                            <span class="ml-2 font-medium text-gray-900 dark:text-white">/webhooks/update</span>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Update webhook config</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parameter Builder -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Request Builder</h3>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Method & Endpoint</label>
+                                        <div class="flex">
+                                            <select class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                                <option>GET</option>
+                                                <option>POST</option>
+                                                <option>PUT</option>
+                                                <option>DELETE</option>
+                                            </select>
+                                            <input type="text" value="/auth/verify" class="flex-1 px-3 py-2 border-t border-b border-r border-gray-300 dark:border-gray-600 rounded-r-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Headers</label>
+                                        <div class="space-y-2">
+                                            <div class="flex space-x-2">
+                                                <input type="text" placeholder="Authorization" class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                                <input type="text" placeholder="Bearer token..." class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                            </div>
+                                            <div class="flex space-x-2">
+                                                <input type="text" placeholder="Content-Type" class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                                <input type="text" placeholder="application/json" class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Request Body</label>
+                                        <textarea rows="6" placeholder='{\n  "user_id": "string",\n  "proof": "string",\n  "timestamp": "number"\n}' class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono text-sm text-base"></textarea>
+                                    </div>
+
+                                    <div class="flex space-x-4">
+                                        <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                            Send Request
+                                        </button>
+                                        <button class="px-6 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors">
+                                            Generate Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Response Viewer -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Response</h3>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-center space-x-4">
+                                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Status:</span>
+                                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded text-sm">200 OK</span>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Response Time: 142ms</span>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Response Body</label>
+                                        <pre class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg text-sm overflow-x-auto"><code>{
+  "success": true,
+  "data": {
+    "user_id": "world_id_0x7f8a...b2c4",
+    "verified": true,
+    "proof_hash": "0x3d2f...8a1b",
+    "timestamp": 1705234341
+  },
+  "metadata": {
+    "request_id": "req_abc123",
+    "api_version": "v2.1"
+  }
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard Tool -->
+            <div id="analytics-tool" class="tool-content hidden p-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Analytics Dashboard</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Real-time telemetry and performance monitoring</p>
+                    </div>
+
+                    <!-- Time Range Selector -->
+                    <div class="mb-6 flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Time Range:</span>
+                            <select class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                <option>Last 24 Hours</option>
+                                <option>Last 7 Days</option>
+                                <option>Last 30 Days</option>
+                                <option>Custom Range</option>
+                            </select>
+                        </div>
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                            Export Data
+                        </button>
+                    </div>
+
+                    <!-- KPI Widgets -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">API Requests</h3>
+                                <i data-lucide="trending-up" class="w-5 h-5 text-green-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">1,247,392</div>
+                            <div class="text-sm text-green-600">+12.3% from yesterday</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Avg Response Time</h3>
+                                <i data-lucide="clock" class="w-5 h-5 text-blue-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">142ms</div>
+                            <div class="text-sm text-green-600">-8.2% from yesterday</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Error Rate</h3>
+                                <i data-lucide="alert-triangle" class="w-5 h-5 text-red-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">0.12%</div>
+                            <div class="text-sm text-red-600">+0.03% from yesterday</div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Users</h3>
+                                <i data-lucide="users" class="w-5 h-5 text-purple-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold text-gray-900 dark:text-white mb-1">8,472</div>
+                            <div class="text-sm text-green-600">+5.7% from yesterday</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <!-- Request Volume Chart -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Request Volume</h3>
+                            <div class="h-64 flex items-end justify-between space-x-2">
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 120px;"></div>
+                                    <span class="text-xs text-gray-500">00:00</span>
+                                </div>
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 80px;"></div>
+                                    <span class="text-xs text-gray-500">04:00</span>
+                                </div>
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 60px;"></div>
+                                    <span class="text-xs text-gray-500">08:00</span>
+                                </div>
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 180px;"></div>
+                                    <span class="text-xs text-gray-500">12:00</span>
+                                </div>
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 160px;"></div>
+                                    <span class="text-xs text-gray-500">16:00</span>
+                                </div>
+                                <div class="flex flex-col items-center space-y-2">
+                                    <div class="w-8 bg-primary rounded-t" style="height: 140px;"></div>
+                                    <span class="text-xs text-gray-500">20:00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Response Times -->
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6">Response Time Distribution</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">< 100ms</span>
+                                    <div class="flex-1 mx-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-green-500 h-2 rounded-full" style="width: 65%;"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white">65%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">100-500ms</span>
+                                    <div class="flex-1 mx-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 28%;"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white">28%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">500ms-1s</span>
+                                    <div class="flex-1 mx-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-orange-500 h-2 rounded-full" style="width: 5%;"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white">5%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">> 1s</span>
+                                    <div class="flex-1 mx-4 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                        <div class="bg-red-500 h-2 rounded-full" style="width: 2%;"></div>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-white">2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Rules -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Alert Rules</h3>
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                Add Alert Rule
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-600">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Rule Name</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Condition</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Status</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Last Triggered</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-gray-600 dark:text-gray-300">
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">High Error Rate</td>
+                                        <td class="py-3 px-4">Error rate > 1%</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Active</span>
+                                        </td>
+                                        <td class="py-3 px-4">Never</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 dark:text-blue-400 hover:underline">Edit</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">Slow Response</td>
+                                        <td class="py-3 px-4">Avg response > 500ms</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Active</span>
+                                        </td>
+                                        <td class="py-3 px-4">2 hours ago</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 dark:text-blue-400 hover:underline">Edit</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-700">
+                                        <td class="py-3 px-4">Service Down</td>
+                                        <td class="py-3 px-4">Health check fails</td>
+                                        <td class="py-3 px-4">
+                                            <span class="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-full text-xs">Triggered</span>
+                                        </td>
+                                        <td class="py-3 px-4">5 minutes ago</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-blue-600 dark:text-blue-400 hover:underline">Edit</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Community Forum Tool -->
+            <div id="community-tool" class="tool-content hidden p-6">
+                <div class="max-w-6xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Community Forum</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Connect, discuss, and collaborate with the community</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                        <!-- Forum Categories -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Categories</h3>
+                                
+                                <div class="space-y-2">
+                                    <button class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 category-item active" data-category="general">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-medium text-gray-900 dark:text-white">General</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">142</span>
+                                        </div>
+                                    </button>
+                                    
+                                    <button class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 category-item" data-category="development">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-medium text-gray-900 dark:text-white">Development</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">89</span>
+                                        </div>
+                                    </button>
+                                    
+                                    <button class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 category-item" data-category="support">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-medium text-gray-900 dark:text-white">Support</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">67</span>
+                                        </div>
+                                    </button>
+                                    
+                                    <button class="w-full text-left p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 category-item" data-category="announcements">
+                                        <div class="flex items-center justify-between">
+                                            <span class="font-medium text-gray-900 dark:text-white">Announcements</span>
+                                            <span class="text-xs text-gray-500 dark:text-gray-400">23</span>
+                                        </div>
+                                    </button>
+                                </div>
+
+                                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Events</h4>
+                                    <div class="space-y-3">
+                                        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                            <div class="text-sm font-medium text-blue-900 dark:text-blue-300">Developer Meetup</div>
+                                            <div class="text-xs text-blue-700 dark:text-blue-400">Jan 20, 2024</div>
+                                        </div>
+                                        <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                                            <div class="text-sm font-medium text-green-900 dark:text-green-300">Product Launch</div>
+                                            <div class="text-xs text-green-700 dark:text-green-400">Feb 5, 2024</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discussion Threads -->
+                        <div class="lg:col-span-3 space-y-6">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <select class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                                        <option>Latest</option>
+                                        <option>Most Popular</option>
+                                        <option>Trending</option>
+                                    </select>
+                                </div>
+                                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors">
+                                    New Discussion
+                                </button>
+                            </div>
+
+                            <div class="space-y-4">
+                                <!-- Discussion Thread 1 -->
+                                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                                            <span class="text-white font-semibold">JD</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2 mb-2">
+                                                <h4 class="font-semibold text-gray-900 dark:text-white">John Developer</h4>
+                                                <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs">Developer</span>
+                                                <span class="text-sm text-gray-500 dark:text-gray-400">2 hours ago</span>
+                                            </div>
+                                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Best practices for World ID integration</h3>
+                                            <p class="text-gray-600 dark:text-gray-300 mb-4">I'm working on integrating World ID into my application and wondering about the recommended patterns for handling verification flows...</p>
+                                            <div class="flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                                    <span>12 replies</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                                    <span>24 likes</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                    <span>156 views</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Discussion Thread 2 -->
+                                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                                            <span class="text-white font-semibold">SM</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2 mb-2">
+                                                <h4 class="font-semibold text-gray-900 dark:text-white">Sarah Martinez</h4>
+                                                <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">Team</span>
+                                                <span class="text-sm text-gray-500 dark:text-gray-400">4 hours ago</span>
+                                            </div>
+                                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">API rate limits and optimization strategies</h3>
+                                            <p class="text-gray-600 dark:text-gray-300 mb-4">Let's discuss effective strategies for handling API rate limits and optimizing request patterns for better performance...</p>
+                                            <div class="flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                                    <span>8 replies</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                                    <span>18 likes</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                    <span>92 views</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Discussion Thread 3 -->
+                                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
+                                            <span class="text-white font-semibold">AL</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center space-x-2 mb-2">
+                                                <h4 class="font-semibold text-gray-900 dark:text-white">Alex Liu</h4>
+                                                <span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded-full text-xs">Community</span>
+                                                <span class="text-sm text-gray-500 dark:text-gray-400">1 day ago</span>
+                                            </div>
+                                            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">Feature request: Enhanced analytics dashboard</h3>
+                                            <p class="text-gray-600 dark:text-gray-300 mb-4">Would love to see more granular analytics options in the dashboard, particularly for tracking user engagement metrics...</p>
+                                            <div class="flex items-center space-x-6 text-sm text-gray-500 dark:text-gray-400">
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                                    <span>15 replies</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                                    <span>31 likes</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                                    <span>203 views</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-center">
+                                <button class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                    Load More Discussions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Tool -->
+            <div id="assistant-tool" class="tool-content hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">AI Assistant</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Intelligent code generation and context-aware assistance</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Quick Actions -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+                                
+                                <div class="space-y-3">
+                                    <button class="w-full p-3 text-left border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors quick-action" data-template="api-integration">
+                                        <div class="font-medium text-gray-900 dark:text-white mb-1">API Integration Help</div>
+                                        <div class="text-sm text-gray-600 dark:text-gray-400">Get assistance with API endpoints</div>
+                                    </button>
+                                    
+                                    <button class="w-full p-3 text-left border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors quick-action" data-template="code-generation">
+                                        <div class="font-medium text-gray-900 dark:text-white mb-1">Generate SDK Snippet</div>
+                                        <div class="text-sm text-gray-600 dark:text-gray-400">Create code examples</div>
+                                    </button>
+                                    
+                                    <button class="w-full p-3 text-left border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors quick-action" data-template="troubleshooting">
+                                        <div class="font-medium text-gray-900 dark:text-white mb-1">Troubleshooting</div>
+                                        <div class="text-sm text-gray-600 dark:text-gray-400">Debug issues and errors</div>
+                                    </button>
+                                    
+                                    <button class="w-full p-3 text-left border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors quick-action" data-template="best-practices">
+                                        <div class="font-medium text-gray-900 dark:text-white mb-1">Best Practices</div>
+                                        <div class="text-sm text-gray-600 dark:text-gray-400">Learn implementation patterns</div>
+                                    </button>
+                                </div>
+
+                                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Recent Sessions</h4>
+                                    <div class="space-y-2 text-sm">
+                                        <div class="text-gray-600 dark:text-gray-400">World ID integration</div>
+                                        <div class="text-gray-600 dark:text-gray-400">Rate limiting strategies</div>
+                                        <div class="text-gray-600 dark:text-gray-400">Error handling patterns</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Interface -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 h-[600px] flex flex-col">
+                                <!-- Chat Header -->
+                                <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                            <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-medium text-gray-900 dark:text-white">AI Assistant</h3>
+                                            <div class="flex items-center space-x-2 text-sm text-green-600">
+                                                <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                                <span>Online</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                        <i data-lucide="more-vertical" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Chat Messages -->
+                                <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                            <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2">
+                                                <p class="text-gray-900 dark:text-white">Hello! I'm your AI assistant for Tools For Humanity. I can help you with API integration, code generation, troubleshooting, and best practices. What would you like to work on today?</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Chat Input -->
+                                <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+                                    <div class="flex space-x-3">
+                                        <textarea
+                                            id="chat-input"
+                                            placeholder="Ask me anything about Tools For Humanity..."
+                                            rows="2"
+                                            class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base focus:ring-2 focus:ring-primary focus:border-transparent"
+                                        ></textarea>
+                                        <button id="send-message" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors self-end">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                        <span>Press Shift + Enter for new line</span>
+                                        <span id="loading-indicator" class="hidden">AI is thinking...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Sandbox Tool -->
+            <div id="sandbox-tool" class="tool-content hidden p-6">
+                <div class="max-w-7xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Code Sandbox</h2>
+                        <p class="text-gray-600 dark:text-gray-400">In-browser IDE with secure execution environment</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- File Explorer -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Files</h3>
+                                    <button class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="space-y-1">
+                                    <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer file-item active" data-file="index.js">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-yellow-500"></i>
+                                        <span class="text-sm text-gray-900 dark:text-white">index.js</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer file-item" data-file="auth.js">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-yellow-500"></i>
+                                        <span class="text-sm text-gray-900 dark:text-white">auth.js</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer file-item" data-file="config.json">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i>
+                                        <span class="text-sm text-gray-900 dark:text-white">config.json</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Templates</h4>
+                                    <div class="space-y-2">
+                                        <button class="w-full text-left p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-sm template-btn" data-template="world-id">
+                                            World ID Integration
+                                        </button>
+                                        <button class="w-full text-left p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-sm template-btn" data-template="api-client">
+                                            API Client
+                                        </button>
+                                        <button class="w-full text-left p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 text-sm template-btn" data-template="webhook">
+                                            Webhook Handler
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Code Editor & Output -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Code Editor -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                                <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                                    <div class="flex items-center space-x-4">
+                                        <span class="font-medium text-gray-900 dark:text-white" id="current-file">index.js</span>
+                                        <select id="language-select" class="px-2 py-1 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
+                                            <option value="javascript">JavaScript</option>
+                                            <option value="python">Python</option>
+                                            <option value="json">JSON</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <button id="run-code" class="px-3 py-1 bg-primary text-white rounded hover:bg-primary-dark transition-colors text-sm">
+                                            Run
+                                        </button>
+                                        <button class="px-3 py-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors text-sm">
+                                            Save
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="p-4">
+                                    <textarea
+                                        id="code-editor"
+                                        rows="16"
+                                        class="w-full font-mono text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded p-3 resize-none text-gray-900 dark:text-white text-base"
+                                        placeholder="// Start coding here..."
+                                    >// World ID Integration Example
+const worldID = require('@worldcoin/idkit-js');
+
+// Initialize World ID
+const config = {
+  app_id: 'your_app_id',
+  action: 'verify_human',
+  signal: 'user_verification'
+};
+
+// Verify user identity
+async function verifyUser(proof) {
+  try {
+    const result = await worldID.verify(proof);
+    console.log('Verification successful:', result);
+    return result;
+  } catch (error) {
+    console.error('Verification failed:', error);
+    throw error;
+  }
+}
+
+// Example usage
+const userProof = {
+  merkle_root: "0x123...",
+  nullifier_hash: "0x456...", 
+  proof: "0x789..."
+};
+
+verifyUser(userProof)
+  .then(result => console.log('User verified!'))
+  .catch(err => console.log('Verification error'));</textarea>
+                                </div>
+                            </div>
+
+                            <!-- Output Console -->
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                                <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                                    <h3 class="font-medium text-gray-900 dark:text-white">Console Output</h3>
+                                    <button id="clear-console" class="px-3 py-1 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-500 transition-colors text-sm">
+                                        Clear
+                                    </button>
+                                </div>
+                                
+                                <div class="p-4">
+                                    <pre id="console-output" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded p-3 text-sm font-mono text-gray-900 dark:text-white min-h-[120px] whitespace-pre-wrap">Ready to execute code...</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"></div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            
+            // Navigation functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const toolContents = document.querySelectorAll('.tool-content');
+            const toolCards = document.querySelectorAll('.tool-card');
+            
+            function showTool(toolName) {
+                // Hide all tool contents
+                toolContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Show selected tool
+                const selectedTool = document.getElementById(`${toolName}-tool`);
+                if (selectedTool) {
+                    selectedTool.classList.remove('hidden');
+                }
+                
+                // Update navigation active state
+                navItems.forEach(item => {
+                    item.classList.remove('active', 'bg-primary', 'text-white');
+                    item.classList.add('text-gray-700', 'dark:text-gray-300');
+                });
+                
+                const activeNav = document.querySelector(`[data-tool="${toolName}"]`);
+                if (activeNav && activeNav.classList.contains('nav-item')) {
+                    activeNav.classList.add('active', 'bg-primary', 'text-white');
+                    activeNav.classList.remove('text-gray-700', 'dark:text-gray-300');
+                }
+            }
+            
+            // Navigation click handlers
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const tool = item.getAttribute('data-tool');
+                    showTool(tool);
+                    
+                    // Close sidebar on mobile
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('sidebar-overlay');
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                });
+            });
+            
+            // Tool card click handlers
+            toolCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const tool = card.getAttribute('data-tool');
+                    showTool(tool);
+                });
+            });
+            
+            // Sidebar toggle
+            const toggleSidebar = document.getElementById('toggleSidebar');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            
+            toggleSidebar?.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+                sidebarOverlay.classList.toggle('hidden');
+            });
+            
+            sidebarOverlay?.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            });
+
+            // API Explorer functionality
+            const endpointItems = document.querySelectorAll('.endpoint-item');
+            endpointItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    endpointItems.forEach(i => i.classList.remove('active', 'bg-blue-50', 'dark:bg-blue-900/20'));
+                    item.classList.add('active', 'bg-blue-50', 'dark:bg-blue-900/20');
+                });
+            });
+
+            // Community Forum functionality
+            const categoryItems = document.querySelectorAll('.category-item');
+            categoryItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    categoryItems.forEach(i => i.classList.remove('active', 'bg-blue-50', 'dark:bg-blue-900/20'));
+                    item.classList.add('active', 'bg-blue-50', 'dark:bg-blue-900/20');
+                });
+            });
+
+            // AI Assistant functionality
+            setupAIAssistant();
+
+            // Code Sandbox functionality
+            setupCodeSandbox();
+        });
+
+        // AI Assistant setup
+        function setupAIAssistant() {
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const sendButton = document.getElementById('send-message');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const quickActions = document.querySelectorAll('.quick-action');
+
+            // Quick action templates
+            const templates = {
+                'api-integration': "I need help integrating the World ID API into my application. Can you provide guidance on the authentication flow and best practices?",
+                'code-generation': "Can you generate a JavaScript code snippet for verifying World ID proofs in a Node.js application?",
+                'troubleshooting': "I'm getting an error when trying to verify a World ID proof. The error message is 'Invalid proof format'. How can I fix this?",
+                'best-practices': "What are the security best practices when implementing World ID verification in a production environment?"
+            };
+
+            // Quick action handlers
+            quickActions.forEach(action => {
+                action.addEventListener('click', () => {
+                    const template = action.getAttribute('data-template');
+                    const message = templates[template];
+                    if (message) {
+                        chatInput.value = message;
+                        chatInput.focus();
+                    }
+                });
+            });
+
+            // Send message function
+            async function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                // Add user message to chat
+                addMessageToChat(message, 'user');
+                chatInput.value = '';
+
+                // Show loading indicator
+                loadingIndicator.classList.remove('hidden');
+
+                try {
+                    // Register handler for AI response
+                    if (window.Poe && window.Poe.registerHandler) {
+                        window.Poe.registerHandler('ai-assistant-handler', (result) => {
+                            const response = result.responses[0];
+                            
+                            if (response.status === 'incomplete') {
+                                // Update the assistant's message with streaming content
+                                updateLastAssistantMessage(response.content);
+                            } else if (response.status === 'complete') {
+                                // Final update
+                                updateLastAssistantMessage(response.content);
+                                loadingIndicator.classList.add('hidden');
+                            } else if (response.status === 'error') {
+                                updateLastAssistantMessage('I apologize, but I encountered an error. Please try again.');
+                                loadingIndicator.classList.add('hidden');
+                            }
+                        });
+
+                        // Send message to Claude with context about Tools For Humanity
+                        await window.Poe.sendUserMessage(
+                            `@Claude-Sonnet-4 You are an AI assistant for Tools For Humanity, helping developers with World ID integration, API usage, troubleshooting, and best practices. Please provide helpful, technical guidance for this question: ${message}`,
+                            {
+                                handler: 'ai-assistant-handler',
+                                stream: true,
+                                openChat: false
+                            }
+                        );
+
+                        // Add placeholder for assistant response
+                        addMessageToChat('', 'assistant');
+                    } else {
+                        // Fallback for when Poe API is not available
+                        setTimeout(() => {
+                            addMessageToChat('I understand you\'re asking about Tools For Humanity. While I\'d love to help with your specific question, the AI assistant service is currently unavailable. Please try again later or visit our documentation for detailed guidance.', 'assistant');
+                            loadingIndicator.classList.add('hidden');
+                        }, 1000);
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    addMessageToChat('I apologize, but I encountered an error. Please try again.', 'assistant');
+                    loadingIndicator.classList.add('hidden');
+                }
+            }
+
+            function addMessageToChat(message, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('flex', 'items-start', 'space-x-3');
+                
+                if (sender === 'user') {
+                    messageDiv.classList.add('flex-row-reverse', 'space-x-reverse');
+                    messageDiv.innerHTML = `
+                        <div class="w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center">
+                            <i data-lucide="user" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-primary text-white rounded-lg px-4 py-2 max-w-md ml-auto">
+                                <p>${message}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    messageDiv.innerHTML = `
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg px-4 py-2 assistant-message">
+                                <p class="text-gray-900 dark:text-white">${message}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                chatMessages.appendChild(messageDiv);
+                lucide.createIcons();
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function updateLastAssistantMessage(content) {
+                const lastAssistantMessage = chatMessages.querySelector('.assistant-message:last-of-type p');
+                if (lastAssistantMessage) {
+                    // Parse markdown if marked.js is available
+                    if (typeof marked !== 'undefined') {
+                        lastAssistantMessage.innerHTML = marked.parse(content);
+                    } else {
+                        lastAssistantMessage.textContent = content;
+                    }
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }
+
+            // Event listeners
+            sendButton?.addEventListener('click', sendMessage);
+            
+            chatInput?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        // Code Sandbox setup
+        function setupCodeSandbox() {
+            const fileItems = document.querySelectorAll('.file-item');
+            const templateBtns = document.querySelectorAll('.template-btn');
+            const codeEditor = document.getElementById('code-editor');
+            const runCodeBtn = document.getElementById('run-code');
+            const clearConsoleBtn = document.getElementById('clear-console');
+            const consoleOutput = document.getElementById('console-output');
+            const currentFileSpan = document.getElementById('current-file');
+
+            // File templates
+            const fileContents = {
+                'index.js': `// World ID Integration Example
+const worldID = require('@worldcoin/idkit-js');
+
+// Initialize World ID
+const config = {
+  app_id: 'your_app_id',
+  action: 'verify_human',
+  signal: 'user_verification'
+};
+
+// Verify user identity
+async function verifyUser(proof) {
+  try {
+    const result = await worldID.verify(proof);
+    console.log('Verification successful:', result);
+    return result;
+  } catch (error) {
+    console.error('Verification failed:', error);
+    throw error;
+  }
+}
+
+// Example usage
+const userProof = {
+  merkle_root: "0x123...",
+  nullifier_hash: "0x456...", 
+  proof: "0x789..."
+};
+
+verifyUser(userProof)
+  .then(result => console.log('User verified!'))
+  .catch(err => console.log('Verification error'));`,
+
+                'auth.js': `// Authentication module
+class AuthManager {
+  constructor(appId) {
+    this.appId = appId;
+    this.isAuthenticated = false;
+  }
+
+  async authenticate(worldIdProof) {
+    try {
+      const response = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          app_id: this.appId,
+          proof: worldIdProof
+        })
+      });
+
+      const result = await response.json();
+      this.isAuthenticated = result.success;
+      
+      console.log('Authentication result:', result);
+      return result;
+    } catch (error) {
+      console.error('Authentication error:', error);
+      throw error;
+    }
+  }
+}
+
+module.exports = AuthManager;`,
+
+                'config.json': `{
+  "app_name": "Tools For Humanity Integration",
+  "api_version": "v2.1",
+  "endpoints": {
+    "verify": "/api/auth/verify",
+    "profile": "/api/user/profile",
+    "metrics": "/api/analytics/metrics"
+  },
+  "world_id": {
+    "app_id": "your_app_id_here",
+    "action": "verify_human",
+    "signal": "user_verification"
+  },
+  "security": {
+    "rate_limit": 100,
+    "timeout": 5000,
+    "retry_attempts": 3
+  }
+}`
+            };
+
+            const codeTemplates = {
+                'world-id': `// World ID Integration Template
+import { IDKitWidget, CredentialType, ISuccessResult } from '@worldcoin/idkit'
+
+function App() {
+  const handleProof = (result: ISuccessResult) => {
+    // Handle the proof returned by the widget
+    console.log(result);
+  };
+
+  const onSuccess = (result: ISuccessResult) => {
+    console.log("Success", result);
+  };
+
+  return (
+    <IDKitWidget
+      app_id="app_your_app_id"
+      action="my_action"
+      onSuccess={onSuccess}
+      handleVerify={handleProof}
+      credential_types={[CredentialType.Orb, CredentialType.Phone]}
+    >
+      {({ open }) => <button onClick={open}>Verify with World ID</button>}
+    </IDKitWidget>
+  );
+}`,
+
+                'api-client': `// API Client Template
+class ToolsForHumanityClient {
+  constructor(apiKey, baseUrl = 'https://api.toolsforhumanity.com') {
+    this.apiKey = apiKey;
+    this.baseUrl = baseUrl;
+  }
+
+  async request(endpoint, options = {}) {
+    const url = \`\${this.baseUrl}\${endpoint}\`;
+    const headers = {
+      'Authorization': \`Bearer \${this.apiKey}\`,
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers
+      });
+
+      if (!response.ok) {
+        throw new Error(\`HTTP error! status: \${response.status}\`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('API request failed:', error);
+      throw error;
+    }
+  }
+
+  async verifyIdentity(proof) {
+    return this.request('/auth/verify', {
+      method: 'POST',
+      body: JSON.stringify({ proof })
+    });
+  }
+
+  async getUserProfile(userId) {
+    return this.request(\`/users/\${userId}\`);
+  }
+}`,
+
+                'webhook': `// Webhook Handler Template
+const express = require('express');
+const crypto = require('crypto');
+
+const app = express();
+app.use(express.json());
+
+// Webhook signature verification
+function verifyWebhookSignature(payload, signature, secret) {
+  const hmac = crypto.createHmac('sha256', secret);
+  hmac.update(payload, 'utf8');
+  const calculatedSignature = \`sha256=\${hmac.digest('hex')}\`;
+  
+  return crypto.timingSafeEqual(
+    Buffer.from(signature, 'utf8'),
+    Buffer.from(calculatedSignature, 'utf8')
+  );
+}
+
+// Webhook endpoint
+app.post('/webhooks/world-id', (req, res) => {
+  const signature = req.get('X-Webhook-Signature');
+  const payload = JSON.stringify(req.body);
+  
+  if (!verifyWebhookSignature(payload, signature, process.env.WEBHOOK_SECRET)) {
+    return res.status(401).send('Unauthorized');
+  }
+
+  const { event_type, data } = req.body;
+  
+  switch (event_type) {
+    case 'verification.completed':
+      handleVerificationCompleted(data);
+      break;
+    case 'verification.failed':
+      handleVerificationFailed(data);
+      break;
+    default:
+      console.log('Unknown event type:', event_type);
+  }
+
+  res.status(200).send('OK');
+});
+
+function handleVerificationCompleted(data) {
+  console.log('Verification completed:', data);
+  // Add your business logic here
+}
+
+function handleVerificationFailed(data) {
+  console.log('Verification failed:', data);
+  // Add your error handling here
+}
+
+app.listen(3000, () => {
+  console.log('Webhook server listening on port 3000');
+});`
+            };
+
+            // File item click handlers
+            fileItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    fileItems.forEach(i => i.classList.remove('active', 'bg-blue-50', 'dark:bg-blue-900/20'));
+                    item.classList.add('active', 'bg-blue-50', 'dark:bg-blue-900/20');
+                    
+                    const fileName = item.getAttribute('data-file');
+                    currentFileSpan.textContent = fileName;
+                    
+                    if (fileContents[fileName]) {
+                        codeEditor.value = fileContents[fileName];
+                    }
+                });
+            });
+
+            // Template button handlers
+            templateBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const template = btn.getAttribute('data-template');
+                    if (codeTemplates[template]) {
+                        codeEditor.value = codeTemplates[template];
+                    }
+                });
+            });
+
+            // Run code button
+            runCodeBtn?.addEventListener('click', () => {
+                const code = codeEditor.value;
+                runCode(code);
+            });
+
+            // Clear console button
+            clearConsoleBtn?.addEventListener('click', () => {
+                consoleOutput.textContent = 'Console cleared...';
+            });
+
+            function runCode(code) {
+                consoleOutput.textContent = 'Executing code...\n';
+                
+                setTimeout(() => {
+                    // Simulate code execution
+                    try {
+                        if (code.includes('console.log')) {
+                            const output = `> Executing code...
+> Setting up World ID configuration...
+> Verification successful: {
+    "success": true,
+    "user_id": "world_id_0x7f8a...b2c4",
+    "verified": true,
+    "proof_hash": "0x3d2f...8a1b",
+    "timestamp": ${Date.now()}
+  }
+> User verified!
+> Execution completed successfully.`;
+                            consoleOutput.textContent = output;
+                        } else {
+                            consoleOutput.textContent = '> Code executed successfully.\n> No console output generated.';
+                        }
+                    } catch (error) {
+                        consoleOutput.textContent = `> Error: ${error.message}`;
+                    }
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>

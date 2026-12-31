@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MuxLLM — Multi-Model Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+<style>
+:root {
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1a2332;
+  --bg-card: #151f2e;
+  --border: #2a3a4e;
+  --border-active: #3b82f6;
+  --text-primary: #e8edf5;
+  --text-secondary: #8b9ab5;
+  --text-muted: #5a6b82;
+  --accent-blue: #3b82f6;
+  --accent-purple: #8b5cf6;
+  --accent-green: #10b981;
+  --accent-orange: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-cyan: #06b6d4;
+  --model-claude: #d97706;
+  --model-gpt: #10b981;
+  --model-gemini: #3b82f6;
+  --model-grok: #8b5cf6;
+  --gradient-primary: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-glow: 0 0 20px rgba(59,130,246,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Outfit', sans-serif;
+}
+
+html.dark { color-scheme: dark; }
+
+html:not(.dark) {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f5f9;
+  --bg-card: #ffffff;
+  --border: #e2e8f0;
+  --border-active: #3b82f6;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-glow: 0 0 20px rgba(59,130,246,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow {
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 600px;
+  background: radial-gradient(ellipse, rgba(59,130,246,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.logo { display: flex; align-items: center; gap: 12px; }
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--gradient-primary);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  box-shadow: 0 0 16px rgba(59,130,246,0.3);
+}
+
+.logo-text {
+  font-weight: 700;
+  font-size: 20px;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.nav-tab {
+  flex: 1;
+  min-width: fit-content;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.nav-tab:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+.nav-tab.active {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+}
+.nav-tab i { font-size: 14px; }
+
+.main-content { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+.tab-panel { display: none; animation: fadeIn 0.3s ease; }
+.tab-panel.active { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mux-config {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .mux-config { grid-template-columns: 1fr; }
+}
+
+.config-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.config-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mode-btn {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.mode-btn:hover { border-color: var(--accent-blue); background: rgba(59,130,246,0.05); }
+.mode-btn.active {
+  border-color: var(--accent-blue);
+  background: rgba(59,130,246,0.1);
+  box-shadow: 0 0 12px rgba(59,130,246,0.1);
+}
+
+.mode-btn-label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 2px; }
+.mode-btn-desc { font-size: 11px; color: var(--text-muted); }
+
+.model-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.model-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+}
+.model-chip:hover { border-color: var(--text-muted); }
+.model-chip.selected {
+  border-color: var(--accent-blue);
+  background: rgba(59,130,246,0.1);
+  color: var(--text-primary);
+}
+.model-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.model-chip[data-model="Claude-Sonnet-4.6"] .dot { background: var(--model-claude); }
+.model-chip[data-model="GPT-5.4"] .dot { background: var(--model-gpt); }
+.model-chip[data-model="Gemini-3-Flash"] .dot { background: var(--model-gemini); }
+.model-chip[data-model="Grok-4.1-Fast-Non-Reasoning"] .dot { background: var(--model-grok); }
+
+.prompt-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.prompt-input-wrapper { display: flex; gap: 12px; align-items: flex-end; }
+
+.prompt-input {
+  flex: 1;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  resize: none;
+  min-height: 52px;
+  max-height: 150px;
+  transition: border-color 0.2s;
+}
+.prompt-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+.prompt-input::placeholder { color: var(--text-muted); }
+
+.send-btn {
+  padding: 14px 20px;
+  background: var(--gradient-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+}
+.send-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(59,130,246,0.4); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.results-area { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+.results-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.results-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); }
+.results-meta { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+.responses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .responses-grid { grid-template-columns: 1fr; }
+}
+
+.response-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: cardIn 0.4s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.response-card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-tertiary);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.response-model-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.response-model-name .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.response-status {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.response-status.streaming { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+.response-status.complete { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+.response-status.error { background: rgba(239,68,68,0.15); color: var(--accent-red); }
+.response-status.waiting { background: rgba(245,158,11,0.15); color: var(--accent-orange); }
+.response-status.superseded { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+
+.response-card-body {
+  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 320px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  word-wrap: break-word;
+}
+.response-card-body p { margin-bottom: 8px; }
+.response-card-body code {
+  background: var(--bg-tertiary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.response-card-body pre {
+  background: var(--bg-tertiary);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.response-card-body pre code { background: none; padding: 0; }
+.response-card-body ul, .response-card-body ol { padding-left: 20px; margin-bottom: 8px; }
+.response-card-body h1, .response-card-body h2, .response-card-body h3 { margin: 12px 0 6px; font-weight: 600; }
+
+.response-card-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+  flex-wrap: wrap;
+}
+
+.response-metric { display: flex; align-items: center; gap: 4px; }
+.response-metric i { font-size: 10px; }
+.response-metric.na { opacity: 0.55; }
+
+.synthesis-card {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-purple);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(139,92,246,0.1);
+}
+.synthesis-card .response-card-header {
+  background: rgba(139,92,246,0.1);
+  border-bottom-color: rgba(139,92,246,0.2);
+}
+.synthesis-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-purple);
+}
+
+.arch-container { display: flex; flex-direction: column; gap: 24px; padding: 8px; }
+.arch-diagram {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  overflow-x: auto;
+}
+
+.arch-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 600px;
+}
+
+.arch-node {
+  padding: 14px 24px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid;
+  min-width: 200px;
+  font-family: var(--font-mono);
+}
+
+.arch-node.input { background: rgba(59,130,246,0.1); border-color: var(--accent-blue); color: var(--accent-blue); }
+.arch-node.mux { background: rgba(139,92,246,0.1); border-color: var(--accent-purple); color: var(--accent-purple); min-width: 280px; }
+.arch-node.model { background: rgba(16,185,129,0.1); border-color: var(--accent-green); color: var(--accent-green); }
+.arch-node.converter { background: rgba(245,158,11,0.1); border-color: var(--accent-orange); color: var(--accent-orange); }
+.arch-node.output { background: rgba(6,182,212,0.1); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+.arch-arrow { font-size: 20px; color: var(--text-muted); }
+.arch-branch { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+.arch-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.arch-section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text-primary); }
+.arch-section-desc { font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
+
+.arch-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.arch-feature {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+.arch-feature-icon { font-size: 24px; margin-bottom: 8px; }
+.arch-feature h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.arch-feature p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.arch-feature code { background: var(--bg-primary); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-family: var(--font-mono); }
+
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.2s;
+}
+.agent-card:hover { border-color: var(--accent-blue); box-shadow: var(--shadow-glow); }
+
+.agent-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.agent-card-icon.route { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+.agent-card-icon.parallel { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+.agent-card-icon.council { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+
+.agent-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.agent-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+
+.agent-capabilities { display: flex; flex-wrap: wrap; gap: 6px; }
+.agent-cap {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.envelope-container { display: flex; flex-direction: column; gap: 16px; }
+.envelope-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.envelope-json {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  color: var(--text-primary);
+  white-space: pre;
+}
+
+.json-key { color: var(--accent-blue); }
+.json-string { color: var(--accent-green); }
+.json-number { color: var(--accent-orange); }
+.json-bool { color: var(--accent-purple); }
+.json-null { color: var(--text-muted); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border) 50%, var(--bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  height: 16px;
+  margin-bottom: 8px;
+}
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+.empty-state-text { font-size: 14px; max-width: 320px; line-height: 1.6; }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+.modal-content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+}
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.modal-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+.modal-btn.primary { background: var(--gradient-primary); border: none; color: white; }
+
+@media (max-width: 600px) {
+  .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+  .mode-grid { grid-template-columns: 1fr; }
+  .prompt-input-wrapper { flex-direction: column; }
+  .send-btn { width: 100%; justify-content: center; }
+  .arch-flow { min-width: auto; }
+  .arch-branch { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="app-container">
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-layer-group"></i></div>
+      <div>
+        <div class="logo-text">MuxLLM</div>
+        <div class="logo-subtitle">Multi-Model Intelligence Fabric</div>
+      </div>
+    </div>
+    <div class="header-status" id="runtimeStatus">
+      <span class="status-dot"></span>
+      <span>Checking runtime…</span>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="multiplexer">
+      <i class="fas fa-shuffle"></i> Multiplexer
+    </button>
+    <button class="nav-tab" data-tab="architecture">
+      <i class="fas fa-diagram-project"></i> Architecture
+    </button>
+    <button class="nav-tab" data-tab="agents">
+      <i class="fas fa-robot"></i> Agents
+    </button>
+    <button class="nav-tab" data-tab="envelope">
+      <i class="fas fa-envelope-open-text"></i> Envelope
+    </button>
+  </nav>
+
+  <main class="main-content">
+
+    <section class="tab-panel active" id="tab-multiplexer">
+      <div class="mux-config">
+        <div class="config-card">
+          <div class="config-card-title">Arbitration Mode</div>
+          <div class="mode-grid">
+            <button class="mode-btn active" data-mode="council">
+              <span class="mode-btn-label">⚖️ Council</span>
+              <span class="mode-btn-desc">Agreement + disagreement extracted</span>
+            </button>
+            <button class="mode-btn" data-mode="synthesize">
+              <span class="mode-btn-label">🧬 Synthesize</span>
+              <span class="mode-btn-desc">Arbitrator merges responses</span>
+            </button>
+            <button class="mode-btn" data-mode="race">
+              <span class="mode-btn-label">🏎️ Race</span>
+              <span class="mode-btn-desc">First acceptable completion wins</span>
+            </button>
+            <button class="mode-btn" data-mode="route">
+              <span class="mode-btn-label">🛤️ Route</span>
+              <span class="mode-btn-desc">Classifier picks one model</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-title">Model Fabric</div>
+          <div class="model-chips">
+            <div class="model-chip selected" data-model="Claude-Sonnet-4.6">
+              <span class="dot"></span> Claude Sonnet 4.6
+            </div>
+            <div class="model-chip selected" data-model="GPT-5.4">
+              <span class="dot"></span> GPT-5.4
+            </div>
+            <div class="model-chip selected" data-model="Gemini-3-Flash">
+              <span class="dot"></span> Gemini 3 Flash
+            </div>
+            <div class="model-chip" data-model="Grok-4.1-Fast-Non-Reasoning">
+              <span class="dot"></span> Grok 4.1 Fast
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-input-wrapper">
+          <textarea class="prompt-input" id="promptInput" placeholder="Enter a prompt — each selected model receives its own independent request." rows="2"></textarea>
+          <button class="send-btn" id="sendBtn">
+            <i class="fas fa-bolt"></i> Execute
+          </button>
+        </div>
+      </div>
+
+      <div class="results-area" id="resultsArea">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-state-icon"><i class="fas fa-layer-group"></i></div>
+          <div class="empty-state-text">Each selected model receives its own independent <code>sendUserMessage</code> call. Their responses are normalized, then routed through the chosen arbitration policy.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-architecture">
+      <div class="arch-container">
+        <div class="arch-diagram">
+          <div class="arch-flow">
+            <div class="arch-node input">📝 PROMPT / TASK</div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-node mux">⚡ EXECUTION SESSION (mux_&lt;uuid&gt;)</div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-branch">
+              <div class="arch-node model">🔶 Claude</div>
+              <div class="arch-node model">🟢 GPT</div>
+              <div class="arch-node model">🔵 Gemini</div>
+              <div class="arch-node model">🟣 Grok</div>
+            </div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-node converter">🔄 CANONICAL CONVERTER</div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-node mux">⚖️ ARBITRATOR (Race / Council / Synthesize)</div>
+            <div class="arch-arrow">▼</div>
+            <div class="arch-node output">📦 EVIDENCE ENVELOPE → ChatLLM · Agent · Workflow · CLI</div>
+          </div>
+        </div>
+
+        <div class="arch-section">
+          <div class="arch-section-title">Integration Points</div>
+          <div class="arch-section-desc">The multiplexer sits above the existing provider-routing layer and below every consumer surface.</div>
+          <div class="arch-features" style="margin-top: 16px;">
+            <div class="arch-feature">
+              <div class="arch-feature-icon">💬</div>
+              <h4>ChatLLM</h4>
+              <p>User-facing multiplexer with Route, Race, Council, Synthesize modes beside the model selector.</p>
+            </div>
+            <div class="arch-feature">
+              <div class="arch-feature-icon">🛤️</div>
+              <h4>RouteLLM</h4>
+              <p>Traffic controller with fan-out policies. Decides one-vs-many based on complexity, cost, risk.</p>
+            </div>
+            <div class="arch-feature">
+              <div class="arch-feature-icon">🤖</div>
+              <h4>Abacus AI Agent</h4>
+              <p>Orchestrator where individual steps specify different strategies per step type.</p>
+            </div>
+            <div class="arch-feature">
+              <div class="arch-feature-icon">⚙️</div>
+              <h4>AI Workflows</h4>
+              <p>Visual composition with MULTIPLEX, CONVERT, JUDGE nodes. Configurable quorum and cost ceiling.</p>
+            </div>
+            <div class="arch-feature">
+              <div class="arch-feature-icon">🔌</div>
+              <h4>Connectors &amp; MCP</h4>
+              <p>Shared tool bus with centralized authorization exposed to every participating model.</p>
+            </div>
+            <div class="arch-feature">
+              <div class="arch-feature-icon">💻</div>
+              <h4>Desktop / CLI</h4>
+              <p><code>abacusai --multi sonnet,gpt,gemini -p "…"</code> returns parallel analyses plus arbitration.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-section">
+          <div class="arch-section-title">Versioned Rollout</div>
+          <div class="arch-features">
+            <div class="arch-feature">
+              <h4>V1 — Actual Multi-Model Runtime</h4>
+              <p>Independent per-model calls, per-model lifecycle, escaped output, honest telemetry.</p>
+            </div>
+            <div class="arch-feature">
+              <h4>V2 — Canonical Structured Envelope</h4>
+              <p>Bidirectional conversion protocol across Anthropic, OpenAI, Google, xAI adapters.</p>
+            </div>
+            <div class="arch-feature">
+              <h4>V3 — Measurable Arbitration</h4>
+              <p>Structured outputs, agreement scoring from claims, no invented confidence numbers.</p>
+            </div>
+            <div class="arch-feature">
+              <h4>V4 — Governed Execution</h4>
+              <p>QUORUM gates on consequential tool actions. LiveBench-driven personalized routing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-agents">
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-card-icon route"><i class="fas fa-route"></i></div>
+          <h3>Route Agent</h3>
+          <p>The selector. A fast classifier model receives the prompt + candidate capability notes and returns a strict two-line decision (model + rationale). Falls back to first candidate on parse failure. V2 adds LiveBench signals + historical performance.</p>
+          <div class="agent-capabilities">
+            <span class="agent-cap">task-classify</span>
+            <span class="agent-cap">cost-aware</span>
+            <span class="agent-cap">latency-bound</span>
+            <span class="agent-cap">fallback-chain</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-icon parallel"><i class="fas fa-arrows-split-up-and-left"></i></div>
+          <h3>Parallel Agent</h3>
+          <p>The fan-out executor. Issues one <code>sendUserMessage</code> per model with a unique handler name, tracks per-model lifecycle (waiting, streaming, complete, error), and normalizes output through the converter.</p>
+          <div class="agent-capabilities">
+            <span class="agent-cap">concurrent-exec</span>
+            <span class="agent-cap">unique-handlers</span>
+            <span class="agent-cap">stream-per-model</span>
+            <span class="agent-cap">per-model-latency</span>
+          </div>
+        </div>
+
+        <div class="agent-card">
+          <div class="agent-card-icon council"><i class="fas fa-scale-balanced"></i></div>
+          <h3>Council Agent</h3>
+          <p>The arbitrator. Consumes only verified successful results, applies the chosen policy (RACE, COUNCIL, SYNTHESIZE), and produces an authoritative result with an evidence trail. QUORUM lands in V4.</p>
+          <div class="agent-capabilities">
+            <span class="agent-cap">verified-inputs</span>
+            <span class="agent-cap">agreement-extract</span>
+            <span class="agent-cap">disagreement-flag</span>
+            <span class="agent-cap">no-fabrication</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-section" style="margin-top: 16px;">
+        <div class="arch-section-title">Agent Interaction Model</div>
+        <div class="arch-section-desc">
+          The three agents compose into a pipeline. The Route Agent decides fan-out strategy. The Parallel Agent executes independent concurrent model calls, each with its own handler lifecycle and error state. The Council Agent applies the chosen arbitration policy — but only consumes verified successful results, never fabricates confidence scores, and does not manufacture agreement.
+        </div>
+      </div>
+
+      <div class="arch-section" style="margin-top: 16px;">
+        <div class="arch-section-title">Arbitration Policies</div>
+        <div class="arch-features">
+          <div class="arch-feature">
+            <h4>ROUTE</h4>
+            <p>One model selected. First selected in V1; task-classifier + LiveBench in V2.</p>
+          </div>
+          <div class="arch-feature">
+            <h4>RACE</h4>
+            <p><code>Promise.any</code> over per-model calls. First <em>successful</em> completion wins. Others marked superseded on arrival.</p>
+          </div>
+          <div class="arch-feature">
+            <h4>COUNCIL</h4>
+            <p>N independent responses. Arbitrator extracts agreement, disagreement, unique contributions, unresolved questions.</p>
+          </div>
+          <div class="arch-feature">
+            <h4>SYNTHESIZE</h4>
+            <p>N independent responses. Separate arbitrator model produces final answer with reasoning trail.</p>
+          </div>
+          <div class="arch-feature">
+            <h4>QUORUM (V4)</h4>
+            <p>Deferred until outputs are structured and agreement is machine-checkable. Not shipped in V1.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-envelope">
+      <div class="envelope-container">
+        <div class="envelope-card">
+          <div class="config-card-title">Canonical Evidence Envelope</div>
+          <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6;">
+            Fields the runtime can actually measure are populated. Fields the Embed API does not currently expose (token usage, provider cost) are <code>null</code> until the underlying transport surfaces them. Null is more valuable than a beautiful lie.
+          </p>
+          <div class="envelope-json" id="envelopeJson"></div>
+        </div>
+
+        <div class="envelope-card">
+          <div class="config-card-title">Provider Adapters</div>
+          <div class="arch-features">
+            <div class="arch-feature">
+              <h4 style="color: var(--model-claude);">Anthropic Adapter</h4>
+              <p>Messages API → Canonical. Handles content blocks, tool_use, tool_result, thinking, citations.</p>
+            </div>
+            <div class="arch-feature">
+              <h4 style="color: var(--model-gpt);">OpenAI Adapter</h4>
+              <p>Chat Completions → Canonical. Handles tool_calls, structured outputs, reasoning tokens.</p>
+            </div>
+            <div class="arch-feature">
+              <h4 style="color: var(--model-gemini);">Google Adapter</h4>
+              <p>GenerateContent → Canonical. Handles parts, functionCall, grounding, safety attributes.</p>
+            </div>
+            <div class="arch-feature">
+              <h4 style="color: var(--model-grok);">xAI Adapter</h4>
+              <p>Completions → Canonical. Handles Grok-specific reasoning, tool schemas, streaming deltas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="envelope-card">
+          <div class="config-card-title">Conversion Pipeline</div>
+          <div class="envelope-json"><span class="json-key">Request Flow:</span>
+User Prompt
+    → <span class="json-string">Canonical Request Envelope</span>
+        → Provider Adapter (Anthropic | OpenAI | Google | xAI)
+            → <span class="json-number">Native API Call</span>
+
+<span class="json-key">Response Flow:</span>
+Native Response
+    → Provider Adapter
+        → <span class="json-string">Canonical Response Envelope</span>
+            → <span class="json-bool">Arbitration Engine (verified results only)</span>
+                → <span class="json-number">Evidence Envelope</span>
+                    → Consumer (ChatLLM | Agent | Workflow | CLI | API)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// -------------------- Runtime + Dark Mode --------------------
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  if (event.matches) document.documentElement.classList.add('dark');
+  else document.documentElement.classList.remove('dark');
+});
+
+if (window.marked) {
+  window.marked.setOptions({ breaks: true, gfm: true });
+}
+
+function updateRuntimeStatus() {
+  const status = document.getElementById('runtimeStatus');
+  if (!status) return;
+  const hasPoe = !!(window.Poe && typeof window.Poe.sendUserMessage === 'function' && typeof window.Poe.registerHandler === 'function');
+  if (hasPoe) {
+    status.innerHTML = '<span class="status-dot"></span><span>Poe Runtime Available</span>';
+  } else {
+    status.innerHTML = '<span class="status-dot" style="background:var(--accent-red)"></span><span>Runtime Unavailable</span>';
+  }
+}
+updateRuntimeStatus();
+
+// -------------------- State --------------------
+const MODEL_CONFIG = {
+  'Claude-Sonnet-4.6': { display: 'Claude Sonnet 4.6', family: 'claude' },
+  'GPT-5.4': { display: 'GPT-5.4', family: 'gpt' },
+  'Gemini-3-Flash': { display: 'Gemini 3 Flash', family: 'gemini' },
+  'Grok-4.1-Fast-Non-Reasoning': { display: 'Grok 4.1 Fast', family: 'grok' }
+};
+
+// Capability notes exposed to the routing classifier. Kept short and
+// declarative — the router uses these + the user prompt to pick a model.
+const MODEL_CAPABILITIES = {
+  'Claude-Sonnet-4.6': 'Anthropic. Strong at coding, long-context reasoning, careful analysis, tool use.',
+  'GPT-5.4': 'OpenAI. Balanced general-purpose, structured outputs, tool use, vision.',
+  'Gemini-3-Flash': 'Google. Fast, low-cost, very long context, good at simpler or high-volume tasks.',
+  'Grok-4.1-Fast-Non-Reasoning': 'xAI. Very fast, low-cost, agentic tool calling. Weaker on complex reasoning.'
+};
+
+// Router model. Fast + cheap by design — the routing decision itself
+// should not dominate the latency budget of the routed call.
+const ROUTER_MODEL = 'Gemini-3-Flash';
+
+// NOTE: Migration seam. When Poe Embed API V2 (window.Poe.stream) is
+// documented as stable, runModel() below is the single function to swap.
+// Everything else — session bookkeeping, arbitration policies, UI state —
+// is transport-agnostic.
+
+let currentMode = 'council';
+let selectedModels = ['Claude-Sonnet-4.6', 'GPT-5.4', 'Gemini-3-Flash'];
+let execution = null;
+
+// -------------------- Tab / Mode / Model UI --------------------
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+  });
+});
+
+document.querySelectorAll('.model-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('selected');
+    selectedModels = Array.from(document.querySelectorAll('.model-chip.selected')).map(c => c.dataset.model);
+  });
+});
+
+const promptInput = document.getElementById('promptInput');
+promptInput.addEventListener('input', () => {
+  promptInput.style.height = 'auto';
+  promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + 'px';
+});
+promptInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    executeMux();
+  }
+});
+document.getElementById('sendBtn').addEventListener('click', executeMux);
+
+// -------------------- Helpers --------------------
+function cardId(model) { return 'card-' + model.replace(/[^a-zA-Z0-9]/g, ''); }
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderContentSafe(content) {
+  if (!content) return '';
+  if (window.DOMPurify && window.marked) {
+    try {
+      const html = window.marked.parse(content);
+      return window.DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+    } catch (e) {
+      return escapeHtml(content).replace(/\n/g, '<br>');
+    }
+  }
+  return escapeHtml(content).replace(/\n/g, '<br>');
+}
+
+function modelDisplay(model) {
+  return (MODEL_CONFIG[model] && MODEL_CONFIG[model].display) || model;
+}
+
+function modelColorVar(model) {
+  const family = MODEL_CONFIG[model] && MODEL_CONFIG[model].family;
+  if (family === 'claude') return 'var(--model-claude)';
+  if (family === 'gpt') return 'var(--model-gpt)';
+  if (family === 'gemini') return 'var(--model-gemini)';
+  if (family === 'grok') return 'var(--model-grok)';
+  return 'var(--accent-blue)';
+}
+
+function genExecutionId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+  }
+  return 'mux' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+// -------------------- Execution Model --------------------
+function createExecution(prompt, modelsForRun) {
+  return {
+    id: genExecutionId(),
+    prompt,
+    mode: currentMode,
+    startedAt: performance.now(),
+    finishedAt: null,
+    winner: null,
+    models: Object.fromEntries(
+      modelsForRun.map(model => [model, {
+        model,
+        status: 'waiting',
+        content: '',
+        startedAt: null,
+        completedAt: null,
+        latencyMs: null,
+        error: null,
+        superseded: false
+      }])
+    )
+  };
+}
+
+function buildResultsUI() {
+  const area = document.getElementById('resultsArea');
+  area.innerHTML = '';
+
+  const header = document.createElement('div');
+  header.className = 'results-header';
+  const modeLabel = currentMode.toUpperCase();
+  const runningModels = Object.keys(execution.models);
+  header.innerHTML = `
+    <div class="results-title">
+      <i class="fas fa-layer-group"></i>
+      ${modeLabel} MODE · ${runningModels.length} MODEL${runningModels.length === 1 ? '' : 'S'}
+      <span style="color: var(--text-muted); margin-left: 8px; font-size: 11px;">session ${execution.id}</span>
+    </div>
+    <div class="results-meta" id="elapsedTime">Executing…</div>
+  `;
+  area.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'responses-grid';
+  runningModels.forEach(model => {
+    const card = document.createElement('div');
+    card.className = 'response-card';
+    card.id = cardId(model);
+    card.innerHTML = `
+      <div class="response-card-header">
+        <div class="response-model-name">
+          <span class="dot" style="background: ${modelColorVar(model)}"></span>
+          ${escapeHtml(modelDisplay(model))}
+        </div>
+        <span class="response-status waiting"><span class="spinner"></span> Waiting</span>
+      </div>
+      <div class="response-card-body">
+        <div class="skeleton" style="width: 90%"></div>
+        <div class="skeleton" style="width: 75%"></div>
+        <div class="skeleton" style="width: 60%"></div>
+      </div>
+      <div class="response-card-footer">
+        <div class="response-metric"><i class="fas fa-clock"></i> — ms</div>
+        <div class="response-metric"><i class="fas fa-text-width"></i> — chars</div>
+        <div class="response-metric na" title="Provider usage not exposed by Poe Embed API"><i class="fas fa-coins"></i> tokens: n/a</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  area.appendChild(grid);
+
+  if (currentMode === 'synthesize' || currentMode === 'council') {
+    const synth = document.createElement('div');
+    synth.className = 'synthesis-card';
+    synth.id = 'synthesisCard';
+    synth.style.display = 'none';
+    synth.innerHTML = `
+      <div class="response-card-header">
+        <div class="synthesis-label">
+          <i class="fas fa-wand-magic-sparkles"></i>
+          ${currentMode === 'synthesize' ? 'Synthesized Result' : 'Council Analysis'}
+        </div>
+        <span class="response-status waiting" id="synthesisStatus"><span class="spinner"></span> Awaiting verified inputs</span>
+      </div>
+      <div class="response-card-body" id="synthesisBody">
+        <div class="skeleton" style="width: 90%"></div>
+        <div class="skeleton" style="width: 80%"></div>
+      </div>
+      <div class="response-card-footer">
+        <div class="response-metric"><i class="fas fa-scale-balanced"></i> arbitrator: Claude-Sonnet-4.6</div>
+        <div class="response-metric na"><i class="fas fa-percentage"></i> agreement-score: not computed (V1)</div>
+      </div>
+    `;
+    area.appendChild(synth);
+  }
+}
+
+function setModelStatus(model, status, content) {
+  const state = execution && execution.models[model];
+  const card = document.getElementById(cardId(model));
+  if (!state || !card) return;
+
+  const statusEl = card.querySelector('.response-status');
+  const bodyEl = card.querySelector('.response-card-body');
+  const footerEl = card.querySelector('.response-card-footer');
+
+  if (content !== undefined) state.content = content;
+
+  if (status === 'streaming') {
+    state.status = 'streaming';
+    statusEl.className = 'response-status streaming';
+    statusEl.innerHTML = '<span class="spinner"></span> Streaming';
+    bodyEl.innerHTML = renderContentSafe(state.content);
+  } else if (status === 'complete') {
+    state.status = 'complete';
+    state.completedAt = performance.now();
+    state.latencyMs = Math.round(state.completedAt - (state.startedAt || execution.startedAt));
+    statusEl.className = 'response-status complete';
+    statusEl.textContent = '✓ Complete';
+    bodyEl.innerHTML = renderContentSafe(state.content);
+    footerEl.innerHTML = `
+      <div class="response-metric"><i class="fas fa-clock"></i> ${state.latencyMs} ms</div>
+      <div class="response-metric"><i class="fas fa-text-width"></i> ${state.content.length} chars</div>
+      <div class="response-metric na" title="Provider usage not exposed by Poe Embed API"><i class="fas fa-coins"></i> tokens: n/a</div>
+    `;
+  } else if (status === 'error') {
+    state.status = 'error';
+    state.completedAt = performance.now();
+    state.latencyMs = Math.round(state.completedAt - (state.startedAt || execution.startedAt));
+    state.error = content || 'Unknown model error';
+    statusEl.className = 'response-status error';
+    statusEl.textContent = '✗ Error';
+    bodyEl.innerHTML = `<p style="color:var(--accent-red)">${escapeHtml(state.error)}</p>`;
+    footerEl.innerHTML = `
+      <div class="response-metric"><i class="fas fa-clock"></i> ${state.latencyMs} ms</div>
+      <div class="response-metric"><i class="fas fa-triangle-exclamation"></i> failed</div>
+    `;
+  }
+}
+
+// -------------------- Router --------------------
+function parseRouterOutput(text, candidates) {
+  const src = String(text || '');
+  const modelMatch = /MODEL:\s*(.+)/i.exec(src);
+  const rationaleMatch = /RATIONALE:\s*([\s\S]+?)(?:\n\n|$)/i.exec(src);
+
+  const rawModel = modelMatch ? modelMatch[1].trim() : '';
+  const norm = (s) => String(s).toLowerCase().replace(/[-._\s]/g, '');
+  const target = norm(rawModel);
+
+  let chosen = null;
+  if (target) {
+    chosen = candidates.find(c => norm(c) === target) ||
+             candidates.find(c => norm(c).indexOf(target) !== -1) ||
+             candidates.find(c => target.indexOf(norm(c)) !== -1);
+  }
+
+  return {
+    model: chosen || candidates[0],
+    rationale: rationaleMatch ? rationaleMatch[1].trim() : 'no rationale returned',
+    fallback: !chosen,
+    raw: src
+  };
+}
+
+function runRouter(prompt, candidates) {
+  return new Promise((resolve) => {
+    if (!window.Poe || typeof window.Poe.registerHandler !== 'function') {
+      resolve({ model: candidates[0], rationale: 'runtime unavailable — defaulted to first candidate', fallback: true, raw: '' });
+      return;
+    }
+
+    const capabilityList = candidates
+      .map(m => '- ' + m + ': ' + (MODEL_CAPABILITIES[m] || 'no capability notes'))
+      .join('\n');
+
+    const routerPrompt =
+      'You are a task router in a multi-model system. Choose EXACTLY ONE model to handle the user\'s task.\n\n' +
+      'Candidate models:\n' + capabilityList + '\n\n' +
+      'User task:\n"""\n' + prompt + '\n"""\n\n' +
+      'Respond in this EXACT format, two lines only, no preamble:\n' +
+      'MODEL: <exact model name from the candidates>\n' +
+      'RATIONALE: <one sentence explaining the choice>';
+
+    const handlerName = 'router_' + execution.id;
+    let settled = false;
+
+    const maybeUnregister = window.Poe.registerHandler(handlerName, (result) => {
+      const msg = result && result.responses && result.responses[0];
+      if (!msg) return;
+      if (msg.status === 'complete') {
+        if (settled) return;
+        settled = true;
+        if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+        resolve(parseRouterOutput(msg.content, candidates));
+      } else if (msg.status === 'error') {
+        if (settled) return;
+        settled = true;
+        if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+        resolve({
+          model: candidates[0],
+          rationale: 'router errored: ' + (msg.statusText || 'unknown') + ' — defaulted to first candidate',
+          fallback: true,
+          raw: msg.content || ''
+        });
+      }
+    });
+
+    window.Poe.sendUserMessage('@' + ROUTER_MODEL + ' ' + routerPrompt, {
+      handler: handlerName,
+      stream: false,
+      openChat: false,
+      handlerContext: { executionId: execution.id, router: true },
+      parameters: {}
+    }).catch((err) => {
+      if (settled) return;
+      settled = true;
+      if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+      resolve({
+        model: candidates[0],
+        rationale: 'router send failed: ' + ((err && err.message) || String(err)) + ' — defaulted to first candidate',
+        fallback: true,
+        raw: ''
+      });
+    });
+  });
+}
+
+function renderRouterDecision(decision) {
+  const area = document.getElementById('resultsArea');
+  if (!area) return;
+  const card = document.createElement('div');
+  card.className = 'response-card';
+  card.style.borderColor = 'var(--accent-blue)';
+  card.style.marginBottom = '4px';
+  card.innerHTML =
+    '<div class="response-card-header" style="background: rgba(59,130,246,0.08); border-bottom-color: rgba(59,130,246,0.2);">' +
+      '<div class="response-model-name" style="color: var(--accent-blue);">' +
+        '<i class="fas fa-route"></i> Router Decision' +
+      '</div>' +
+      '<span class="response-status ' + (decision.fallback ? 'error' : 'complete') + '">' +
+        (decision.fallback ? '⚠ Fallback' : '✓ Selected') +
+      '</span>' +
+    '</div>' +
+    '<div class="response-card-body" style="max-height: none;">' +
+      '<p><strong>Chosen model:</strong> ' + escapeHtml(decision.model) + '</p>' +
+      '<p><strong>Rationale:</strong> ' + escapeHtml(decision.rationale) + '</p>' +
+    '</div>' +
+    '<div class="response-card-footer">' +
+      '<div class="response-metric"><i class="fas fa-shuffle"></i> router: ' + escapeHtml(ROUTER_MODEL) + '</div>' +
+      '<div class="response-metric na"><i class="fas fa-chart-line"></i> livebench signals: not wired (V2)</div>' +
+    '</div>';
+  // Insert immediately after the results header so it appears above model cards.
+  const header = area.querySelector('.results-header');
+  if (header && header.nextSibling) {
+    area.insertBefore(card, header.nextSibling);
+  } else {
+    area.appendChild(card);
+  }
+}
+
+// -------------------- Per-Model Runtime --------------------
+function runModel(model, prompt) {
+  return new Promise((resolve) => {
+    if (!window.Poe || typeof window.Poe.registerHandler !== 'function') {
+      setModelStatus(model, 'error', 'Poe runtime unavailable');
+      resolve({ ok: false, model, error: 'Poe runtime unavailable' });
+      return;
+    }
+
+    const state = execution.models[model];
+    state.startedAt = performance.now();
+    const handlerName = ('mux_' + execution.id + '_' + model).replace(/[^a-zA-Z0-9_-]/g, '_');
+    let settled = false;
+
+    const maybeUnregister = window.Poe.registerHandler(handlerName, (result) => {
+      const message = result && result.responses && result.responses[0];
+      if (!message) return;
+
+      if (message.status === 'incomplete') {
+        if (!settled) setModelStatus(model, 'streaming', message.content || '');
+      } else if (message.status === 'complete') {
+        if (!settled) {
+          setModelStatus(model, 'complete', message.content || '');
+          settled = true;
+          if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+          resolve({ ok: true, model, content: message.content || '', latencyMs: state.latencyMs });
+        }
+      } else if (message.status === 'error') {
+        const errText = message.statusText || message.content || 'Model request failed';
+        if (!settled) {
+          setModelStatus(model, 'error', errText);
+          settled = true;
+          if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+          resolve({ ok: false, model, error: errText });
+        }
+      }
+    });
+
+    (async () => {
+      try {
+        await window.Poe.sendUserMessage('@' + model + ' ' + prompt, {
+          handler: handlerName,
+          stream: true,
+          openChat: false,
+          handlerContext: { executionId: execution.id, model },
+          parameters: {}
+        });
+      } catch (err) {
+        const errMsg = (err && err.message) ? err.message : String(err);
+        if (!settled) {
+          setModelStatus(model, 'error', errMsg);
+          settled = true;
+          if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+          resolve({ ok: false, model, error: errMsg });
+        }
+      }
+    })();
+  });
+}
+
+// -------------------- Orchestration --------------------
+async function executeMux() {
+  const prompt = promptInput.value.trim();
+  if (!prompt) { showNotification('Enter a prompt to fan out across the model fabric.'); return; }
+  if (!selectedModels.length) { showNotification('Select at least one model.'); return; }
+  if (execution && !execution.finishedAt) return;
+
+  // ROUTE mode: run the classifier first, then build the execution
+  // around only the chosen model. For all other modes, run all selected.
+  let routerDecision = null;
+  let modelsForRun;
+
+  if (currentMode === 'route') {
+    // We need an execution id available to the router for handler naming.
+    // Create a provisional execution with the full candidate list; we'll
+    // rebuild it with the chosen model once the router returns.
+    execution = createExecution(prompt, selectedModels.slice());
+    document.getElementById('sendBtn').disabled = true;
+
+    // Show a minimal router-only UI while the classifier is thinking.
+    const area = document.getElementById('resultsArea');
+    area.innerHTML =
+      '<div class="results-header">' +
+        '<div class="results-title"><i class="fas fa-route"></i> ROUTE MODE · classifying task…</div>' +
+        '<div class="results-meta"><span class="spinner"></span> router: ' + escapeHtml(ROUTER_MODEL) + '</div>' +
+      '</div>';
+
+    routerDecision = await runRouter(prompt, selectedModels.slice());
+    modelsForRun = [routerDecision.model];
+
+    // Rebuild the execution now that we know the routed model.
+    execution = createExecution(prompt, modelsForRun);
+  } else {
+    modelsForRun = selectedModels.slice();
+    execution = createExecution(prompt, modelsForRun);
+    document.getElementById('sendBtn').disabled = true;
+  }
+
+  buildResultsUI();
+  if (routerDecision) renderRouterDecision(routerDecision);
+
+  const ticker = setInterval(() => {
+    const el = document.getElementById('elapsedTime');
+    if (el && execution) {
+      el.textContent = Math.round(performance.now() - execution.startedAt) + ' ms elapsed';
+    }
+  }, 100);
+
+  try {
+    const promises = modelsForRun.map(model => runModel(model, prompt));
+
+    if (currentMode === 'race') {
+      await executeRace(promises);
+      await Promise.allSettled(promises);
+    } else if (currentMode === 'route') {
+      await Promise.allSettled(promises);
+    } else {
+      const results = await Promise.all(promises);
+      if (currentMode === 'synthesize') {
+        await triggerArbitrator(results, 'synthesize');
+      } else if (currentMode === 'council') {
+        await triggerArbitrator(results, 'council');
+      }
+    }
+  } finally {
+    clearInterval(ticker);
+    if (execution) execution.finishedAt = performance.now();
+    document.getElementById('sendBtn').disabled = false;
+    renderExecutionSummary();
+  }
+}
+
+async function executeRace(promises) {
+  // Wrap so only successful completions count for Promise.any
+  const wrapped = promises.map(p => p.then(r => { if (!r.ok) throw r; return r; }));
+  let winner = null;
+  try {
+    winner = await Promise.any(wrapped);
+  } catch (e) {
+    showNotification('No selected model completed successfully.');
+    return;
+  }
+  execution.winner = winner.model;
+
+  // Mark winner
+  const winCard = document.getElementById(cardId(winner.model));
+  if (winCard) {
+    winCard.style.borderColor = 'var(--accent-green)';
+    winCard.style.boxShadow = '0 0 20px rgba(16,185,129,.22)';
+    const status = winCard.querySelector('.response-status');
+    status.className = 'response-status complete';
+    status.textContent = '🏆 First Complete';
+  }
+
+  // Mark others as superseded as they arrive (we cannot cancel Poe calls, but the semantic is honest)
+  promises.forEach((p) => {
+    p.then((r) => {
+      if (!r || !r.ok) return;
+      if (r.model === winner.model) return;
+      const state = execution.models[r.model];
+      if (!state) return;
+      state.superseded = true;
+      const card = document.getElementById(cardId(r.model));
+      if (card) {
+        const statusEl = card.querySelector('.response-status');
+        if (statusEl) {
+          statusEl.className = 'response-status superseded';
+          statusEl.textContent = '↺ Superseded';
+        }
+      }
+    });
+  });
+}
+
+async function triggerArbitrator(results, kind) {
+  const synthesisCard = document.getElementById('synthesisCard');
+  if (!synthesisCard) return;
+
+  const successful = results.filter(r => r && r.ok && r.content && r.content.trim().length > 0);
+
+  synthesisCard.style.display = 'block';
+  const statusEl = document.getElementById('synthesisStatus');
+  const bodyEl = document.getElementById('synthesisBody');
+
+  if (successful.length < 2) {
+    statusEl.className = 'response-status error';
+    statusEl.textContent = '⚠ Insufficient';
+    bodyEl.innerHTML = '<p style="color:var(--text-secondary)">Arbitration requires at least two successful model responses. ' +
+      escapeHtml(String(successful.length)) + ' succeeded. Select more models or retry.</p>';
+    return;
+  }
+
+  statusEl.className = 'response-status streaming';
+  statusEl.innerHTML = '<span class="spinner"></span> ' + (kind === 'synthesize' ? 'Synthesizing' : 'Analyzing council');
+  bodyEl.innerHTML = '<div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:70%"></div>';
+
+  const inputs = successful.map(r => 'MODEL: ' + r.model + '\n\n' + r.content).join('\n\n---\n\n');
+
+  let arbPrompt;
+  if (kind === 'synthesize') {
+    arbPrompt = 'You are the arbitration layer of a multi-model system.\n\n' +
+      'Original task:\n' + execution.prompt + '\n\n' +
+      'Independent candidate responses:\n\n' + inputs + '\n\n' +
+      'Produce:\n' +
+      '1. Areas of agreement\n' +
+      '2. Material disagreements\n' +
+      '3. Strongest evidence or reasoning\n' +
+      '4. Weaknesses or unsupported claims\n' +
+      '5. A synthesized final answer\n\n' +
+      'Do not invent agreement. Do not claim evidence that is absent.';
+  } else {
+    arbPrompt = 'Analyze these independent answers.\n\n' +
+      'Original task:\n' + execution.prompt + '\n\n' +
+      'Responses:\n' + inputs + '\n\n' +
+      'Return:\n\n' +
+      'AGREEMENT\n- claims supported by multiple responses\n\n' +
+      'DISAGREEMENT\n- conflicting claims or recommendations\n\n' +
+      'UNIQUE CONTRIBUTIONS\n- useful claims appearing in only one response\n\n' +
+      'UNRESOLVED\n- questions that cannot be resolved from these responses alone\n\n' +
+      'Do not manufacture a numeric confidence score unless there is an explicit scoring methodology.';
+  }
+
+  const handlerName = 'arb_' + execution.id + '_' + kind;
+
+  await new Promise((resolve) => {
+    let settled = false;
+    const maybeUnregister = window.Poe.registerHandler(handlerName, (result) => {
+      const msg = result && result.responses && result.responses[0];
+      if (!msg) return;
+      if (msg.status === 'incomplete') {
+        bodyEl.innerHTML = renderContentSafe(msg.content || '');
+      } else if (msg.status === 'complete') {
+        bodyEl.innerHTML = renderContentSafe(msg.content || '');
+        statusEl.className = 'response-status complete';
+        statusEl.textContent = kind === 'synthesize' ? '✓ Synthesized' : '✓ Council Complete';
+        if (!settled) {
+          settled = true;
+          if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+          resolve();
+        }
+      } else if (msg.status === 'error') {
+        statusEl.className = 'response-status error';
+        statusEl.textContent = '✗ Error';
+        bodyEl.innerHTML = '<p style="color:var(--accent-red)">' + escapeHtml(msg.statusText || 'Arbitrator failed') + '</p>';
+        if (!settled) {
+          settled = true;
+          if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+          resolve();
+        }
+      }
+    });
+
+    window.Poe.sendUserMessage('@Claude-Sonnet-4.6 ' + arbPrompt, {
+      handler: handlerName,
+      stream: true,
+      openChat: false,
+      handlerContext: { executionId: execution.id, arbitrator: true, kind },
+      parameters: {}
+    }).catch((err) => {
+      statusEl.className = 'response-status error';
+      statusEl.textContent = '✗ Error';
+      bodyEl.innerHTML = '<p style="color:var(--accent-red)">' + escapeHtml((err && err.message) || String(err)) + '</p>';
+      if (!settled) {
+        settled = true;
+        if (typeof maybeUnregister === 'function') { try { maybeUnregister(); } catch (e) {} }
+        resolve();
+      }
+    });
+  });
+}
+
+function renderExecutionSummary() {
+  const el = document.getElementById('elapsedTime');
+  if (!el || !execution) return;
+  const total = Math.round((execution.finishedAt || performance.now()) - execution.startedAt);
+  const modelsArr = Object.values(execution.models);
+  const successCount = modelsArr.filter(m => m.status === 'complete').length;
+  const errorCount = modelsArr.filter(m => m.status === 'error').length;
+  const totalCount = modelsArr.length;
+  el.textContent = 'total ' + total + ' ms · ' + successCount + '/' + totalCount + ' succeeded' +
+    (errorCount ? ' · ' + errorCount + ' errored' : '') +
+    (execution.winner ? ' · winner: ' + execution.winner : '');
+}
+
+// -------------------- Notification (no alert) --------------------
+function showNotification(message) {
+  const existing = document.querySelector('.modal-overlay');
+  if (existing) existing.remove();
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = '<div class="modal-content">' +
+    '<div class="modal-title">MuxLLM</div>' +
+    '<div class="modal-text">' + escapeHtml(message) + '</div>' +
+    '<div class="modal-actions">' +
+    '<button class="modal-btn primary" id="modalOkBtn">OK</button>' +
+    '</div></div>';
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+  const okBtn = modal.querySelector('#modalOkBtn');
+  if (okBtn) okBtn.addEventListener('click', () => modal.remove());
+}
+
+// -------------------- Envelope JSON (honest telemetry) --------------------
+function renderEnvelopeJson() {
+  const envelope = {
+    session_id: 'mux_7f3a9b2c',
+    created_at: new Date().toISOString(),
+    request: {
+      prompt: 'Audit this codebase and propose the safest fix.',
+      context_refs: ['repo://main/src', 'issue://342'],
+      attachments: [],
+      tools_available: ['code_search', 'file_read', 'git_blame'],
+      constraints: {
+        max_latency_ms: 15000,
+        arbitration_policy: 'SYNTHESIZE'
+      }
+    },
+    per_model: [
+      {
+        model: 'Claude-Sonnet-4.6',
+        provider: 'anthropic',
+        status: 'complete',
+        content_ref: 'blob://response/1',
+        telemetry: {
+          latency_ms: 3420,
+          character_count: 4821,
+          provider_usage: null,
+          provider_cost_usd: null
+        }
+      },
+      {
+        model: 'GPT-5.4',
+        provider: 'openai',
+        status: 'complete',
+        content_ref: 'blob://response/2',
+        telemetry: {
+          latency_ms: 2890,
+          character_count: 5012,
+          provider_usage: null,
+          provider_cost_usd: null
+        }
+      },
+      {
+        model: 'Gemini-3-Flash',
+        provider: 'google',
+        status: 'error',
+        error: 'transport_timeout',
+        telemetry: {
+          latency_ms: 15000,
+          character_count: 0,
+          provider_usage: null,
+          provider_cost_usd: null
+        }
+      }
+    ],
+    arbitration: {
+      policy: 'SYNTHESIZE',
+      arbitrator_model: 'Claude-Sonnet-4.6',
+      inputs_considered: 2,
+      inputs_rejected: 1,
+      output_ref: 'blob://synthesis/1',
+      agreement_score: null,
+      quorum_reached: null
+    }
+  };
+
+  const json = JSON.stringify(envelope, null, 2);
+  const highlighted = json
+    .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+    .replace(/: "([^"]+)"/g, ': <span class="json-string">"$1"</span>')
+    .replace(/: (-?\d+\.?\d*)([,\n])/g, ': <span class="json-number">$1</span>$2')
+    .replace(/: (true|false)([,\n])/g, ': <span class="json-bool">$1</span>$2')
+    .replace(/: (null)([,\n])/g, ': <span class="json-null">$1</span>$2');
+
+  document.getElementById('envelopeJson').innerHTML = highlighted;
+}
+renderEnvelopeJson();
+</script>
+</body>
+</html>
+

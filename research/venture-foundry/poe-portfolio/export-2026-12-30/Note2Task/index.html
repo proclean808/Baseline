@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6 Tab Web Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4A49B8'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-button.active {
+            background-color: #5D5CDE;
+            color: white;
+        }
+        .dark .tab-button.active {
+            background-color: #5D5CDE;
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glassmorphism {
+            background: rgba(24, 24, 24, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .note-item {
+            transition: all 0.2s ease;
+        }
+        .note-item:hover {
+            transform: translateY(-2px);
+        }
+        .task-item {
+            transition: all 0.2s ease;
+        }
+        .task-item.completed {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-primary text-white shadow-lg">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-cube mr-3"></i>
+                    Multi-Tab Dashboard
+                </h1>
+                <div class="flex items-center gap-4">
+                    <button id="header-dark-toggle" class="bg-white/20 hover:bg-white/30 p-2 rounded-lg transition-colors duration-200" title="Toggle Dark Mode">
+                        <i id="dark-icon" class="fas fa-moon text-lg"></i>
+                    </button>
+                    <div class="text-sm opacity-90">
+                        <span id="current-time"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-1 overflow-x-auto">
+                <button class="tab-button active px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>
+                    Dashboard
+                </button>
+                <button class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="notes">
+                    <i class="fas fa-sticky-note mr-2"></i>
+                    Notes
+                </button>
+                <button class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="tasks">
+                    <i class="fas fa-tasks mr-2"></i>
+                    Tasks
+                </button>
+                <button class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="todo">
+                    <i class="fas fa-list-check mr-2"></i>
+                    To-Do
+                </button>
+                <button class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="toolbox">
+                    <i class="fas fa-toolbox mr-2"></i>
+                    ToolBox SDK 🧰
+                </button>
+                <button class="tab-button px-4 py-3 rounded-t-lg font-medium transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 whitespace-nowrap flex items-center" data-tab="settings">
+                    <i class="fas fa-cog mr-2"></i>
+                    Settings
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Quick Stats -->
+                <div class="bg-gradient-to-r from-primary to-primary-dark text-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Total Notes</h3>
+                            <p class="text-3xl font-bold" id="notes-count">0</p>
+                        </div>
+                        <i class="fas fa-sticky-note text-4xl opacity-80"></i>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Completed Tasks</h3>
+                            <p class="text-3xl font-bold" id="completed-tasks">0</p>
+                        </div>
+                        <i class="fas fa-check-circle text-4xl opacity-80"></i>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white p-6 rounded-lg shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold">Pending Tasks</h3>
+                            <p class="text-3xl font-bold" id="pending-tasks">0</p>
+                        </div>
+                        <i class="fas fa-clock text-4xl opacity-80"></i>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="md:col-span-2 lg:col-span-3 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fas fa-history mr-2 text-primary"></i>
+                        Recent Activity
+                    </h3>
+                    <div id="recent-activity" class="space-y-3">
+                        <p class="text-gray-500 dark:text-gray-400">No recent activity</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Tab -->
+        <div id="notes" class="tab-content">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold">My Notes</h2>
+                    <button id="add-note-btn" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-plus mr-2"></i>
+                        New Note
+                    </button>
+                </div>
+
+                <!-- Note Form -->
+                <div id="note-form" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg mb-6 hidden">
+                    <input type="text" id="note-title" placeholder="Note title..." class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    <textarea id="note-content" placeholder="Write your note..." class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 h-32 resize-vertical bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+                    <div class="flex gap-2">
+                        <button id="save-note" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-save mr-2"></i>Save
+                        </button>
+                        <button id="cancel-note" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notes List -->
+                <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Notes will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks" class="tab-content">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold">Task Manager</h2>
+                    <button id="add-task-btn" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
+                        <i class="fas fa-plus mr-2"></i>
+                        New Task
+                    </button>
+                </div>
+
+                <!-- Task Form -->
+                <div id="task-form" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg mb-6 hidden">
+                    <input type="text" id="task-title" placeholder="Task title..." class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    <div class="flex gap-2">
+                        <button id="save-task" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-save mr-2"></i>Add Task
+                        </button>
+                        <button id="cancel-task" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tasks List -->
+                <div id="tasks-list" class="space-y-3">
+                    <!-- Tasks will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- To-Do Tab -->
+        <div id="todo" class="tab-content">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold">To-Do List</h2>
+                    <div class="flex gap-2">
+                        <select id="priority-filter" class="text-base p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                            <option value="all">All Priorities</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+                        <button id="add-todo-btn" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
+                            <i class="fas fa-plus mr-2"></i>
+                            New To-Do
+                        </button>
+                    </div>
+                </div>
+
+                <!-- To-Do Form -->
+                <div id="todo-form" class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg mb-6 hidden">
+                    <input type="text" id="todo-title" placeholder="What do you need to do?" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Priority</label>
+                            <select id="todo-priority" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="low">Low Priority</option>
+                                <option value="medium" selected>Medium Priority</option>
+                                <option value="high">High Priority</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Due Date</label>
+                            <input type="date" id="todo-date" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                        </div>
+                    </div>
+                    <textarea id="todo-description" placeholder="Add a description (optional)..." class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg mb-4 h-20 resize-vertical bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+                    <div class="flex gap-2">
+                        <button id="save-todo" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-save mr-2"></i>Add To-Do
+                        </button>
+                        <button id="cancel-todo" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Overview -->
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium">Progress</span>
+                        <span id="todo-progress-text" class="text-sm text-gray-500">0 of 0 completed</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div id="todo-progress-bar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- To-Do List -->
+                <div id="todo-list" class="space-y-3">
+                    <!-- To-Do items will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ToolBox SDK Builder Suite -->
+        <div id="toolbox" class="tab-content">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold mb-2">Founders ToolBox SDK 🧰 Builder Suite</h2>
+                    <p class="text-gray-600 dark:text-gray-400">Essential development tools and SDK builders for modern startups</p>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Left Column: Quick Tools Grid -->
+                    <div class="lg:overflow-y-auto lg:max-h-[calc(100vh-250px)] lg:pr-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- API Key Manager -->
+                            <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">API Key Manager</h3>
+                                    <i class="fas fa-key text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Secure storage and management of your API keys</p>
+                                <button onclick="openTool('api-keys')" class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-50 transition-colors duration-200">
+                                    Manage Keys
+                                </button>
+                            </div>
+
+                            <!-- Code Generator -->
+                            <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">Code Generator</h3>
+                                    <i class="fas fa-code text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Generate boilerplate code for common patterns</p>
+                                <button onclick="openTool('code-gen')" class="bg-white text-green-600 px-4 py-2 rounded-lg font-medium hover:bg-green-50 transition-colors duration-200">
+                                    Generate Code
+                                </button>
+                            </div>
+
+                            <!-- SDK Builder -->
+                            <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">SDK Builder</h3>
+                                    <i class="fas fa-cubes text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Build custom SDKs for your APIs</p>
+                                <button onclick="openTool('sdk-builder')" class="bg-white text-purple-600 px-4 py-2 rounded-lg font-medium hover:bg-purple-50 transition-colors duration-200">
+                                    Build SDK
+                                </button>
+                            </div>
+
+                            <!-- JSON Validator -->
+                            <div class="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">JSON Validator</h3>
+                                    <i class="fas fa-check-circle text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Validate and format JSON data</p>
+                                <button onclick="openTool('json-validator')" class="bg-white text-orange-600 px-4 py-2 rounded-lg font-medium hover:bg-orange-50 transition-colors duration-200">
+                                    Validate JSON
+                                </button>
+                            </div>
+
+                            <!-- URL Encoder -->
+                            <div class="bg-gradient-to-br from-red-500 to-red-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">URL Encoder</h3>
+                                    <i class="fas fa-link text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Encode/decode URLs and parameters</p>
+                                <button onclick="openTool('url-encoder')" class="bg-white text-red-600 px-4 py-2 rounded-lg font-medium hover:bg-red-50 transition-colors duration-200">
+                                    Encode URLs
+                                </button>
+                            </div>
+
+                            <!-- Hash Generator -->
+                            <div class="bg-gradient-to-br from-teal-500 to-teal-600 text-white p-6 rounded-lg shadow-lg">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">Hash Generator</h3>
+                                    <i class="fas fa-hashtag text-2xl opacity-80"></i>
+                                </div>
+                                <p class="text-sm opacity-90 mb-4">Generate secure hashes and UUIDs</p>
+                                <button onclick="openTool('hash-gen')" class="bg-white text-teal-600 px-4 py-2 rounded-lg font-medium hover:bg-teal-50 transition-colors duration-200">
+                                    Generate Hash
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Tool Interface Area (Sticky) -->
+                    <div class="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-250px)] lg:overflow-y-auto">
+                        <div id="tool-interface" class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 min-h-96">
+                            <div class="text-center text-gray-500 dark:text-gray-400 py-16">
+                                <i class="fas fa-tools text-6xl mb-4 opacity-50"></i>
+                                <h3 class="text-xl font-semibold mb-2">Select a Tool</h3>
+                                <p>Choose from the tools on the left to get started with your development workflow</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6">Settings</h2>
+                <div class="space-y-6">
+                    <!-- Appearance -->
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-palette mr-2 text-primary"></i>
+                            Appearance
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span>Dark Mode</span>
+                                <button id="dark-mode-toggle" class="bg-gray-300 dark:bg-gray-600 relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200">
+                                    <span class="sr-only">Toggle dark mode</span>
+                                    <span id="dark-mode-slider" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-200 translate-x-1"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-database mr-2 text-primary"></i>
+                            Data Management
+                        </h3>
+                        <div class="space-y-4">
+                            <button id="export-data" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-download mr-2"></i>Export Data
+                            </button>
+                            <button id="clear-data" class="w-full bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-trash mr-2"></i>Clear All Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-info-circle mr-2 text-primary"></i>
+                            About
+                        </h3>
+                        <p class="text-gray-600 dark:text-gray-400">
+                            Multi-Tab Dashboard v1.0.0<br>
+                            A modern, responsive web application with six functional tabs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Global variables
+        let notes = [];
+        let tasks = [];
+        let activityLog = [];
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            // Add fade-in animation
+            document.getElementById(tabName).classList.add('animate-fade-in');
+            setTimeout(() => {
+                document.getElementById(tabName).classList.remove('animate-fade-in');
+            }, 300);
+        }
+
+        // Add event listeners for tab buttons
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                switchTab(button.dataset.tab);
+            });
+        });
+
+        // Time display
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Notes functionality
+        function addNote() {
+            const title = document.getElementById('note-title').value.trim();
+            const content = document.getElementById('note-content').value.trim();
+            
+            if (!title && !content) {
+                showCustomAlert('Please enter a title or content for the note.');
+                return;
+            }
+            
+            const note = {
+                id: Date.now(),
+                title: title || 'Untitled',
+                content: content,
+                created: new Date().toLocaleString()
+            };
+            
+            notes.push(note);
+            renderNotes();
+            clearNoteForm();
+            updateDashboard();
+            addActivity(`Added note: "${note.title}"`);
+        }
+
+        function deleteNote(id) {
+            const note = notes.find(n => n.id === id);
+            showConfirmDialog(`Are you sure you want to delete "${note.title}"?`, () => {
+                notes = notes.filter(n => n.id !== id);
+                renderNotes();
+                updateDashboard();
+                addActivity(`Deleted note: "${note.title}"`);
+            });
+        }
+
+        function renderNotes() {
+            const notesList = document.getElementById('notes-list');
+            notesList.innerHTML = '';
+            
+            if (notes.length === 0) {
+                notesList.innerHTML = '<div class="col-span-full text-center text-gray-500 dark:text-gray-400 py-8">No notes yet. Create your first note!</div>';
+                return;
+            }
+            
+            notes.forEach(note => {
+                const noteElement = document.createElement('div');
+                noteElement.className = 'note-item bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700';
+                noteElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold text-lg truncate">${note.title}</h3>
+                        <button onclick="deleteNote(${note.id})" class="text-red-500 hover:text-red-700 transition-colors duration-200">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 mb-3 line-clamp-3">${note.content}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-500">${note.created}</p>
+                `;
+                notesList.appendChild(noteElement);
+            });
+        }
+
+        function clearNoteForm() {
+            document.getElementById('note-title').value = '';
+            document.getElementById('note-content').value = '';
+            document.getElementById('note-form').classList.add('hidden');
+        }
+
+        // Tasks functionality
+        function addTask() {
+            const title = document.getElementById('task-title').value.trim();
+            
+            if (!title) {
+                showCustomAlert('Please enter a task title.');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                title: title,
+                completed: false,
+                created: new Date().toLocaleString()
+            };
+            
+            tasks.push(task);
+            renderTasks();
+            clearTaskForm();
+            updateDashboard();
+            addActivity(`Added task: "${task.title}"`);
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            task.completed = !task.completed;
+            renderTasks();
+            updateDashboard();
+            addActivity(`${task.completed ? 'Completed' : 'Reopened'} task: "${task.title}"`);
+        }
+
+        function deleteTask(id) {
+            const task = tasks.find(t => t.id === id);
+            showConfirmDialog(`Are you sure you want to delete "${task.title}"?`, () => {
+                tasks = tasks.filter(t => t.id !== id);
+                renderTasks();
+                updateDashboard();
+                addActivity(`Deleted task: "${task.title}"`);
+            });
+        }
+
+        function renderTasks() {
+            const tasksList = document.getElementById('tasks-list');
+            tasksList.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8">No tasks yet. Add your first task!</div>';
+                return;
+            }
+            
+            tasks.forEach(task => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-item bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 ${task.completed ? 'completed' : ''}`;
+                taskElement.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                                   onchange="toggleTask(${task.id})" 
+                                   class="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded">
+                            <div>
+                                <h3 class="font-semibold ${task.completed ? 'line-through text-gray-500' : ''}">${task.title}</h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-500">${task.created}</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteTask(${task.id})" class="text-red-500 hover:text-red-700 transition-colors duration-200">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                tasksList.appendChild(taskElement);
+            });
+        }
+
+        function clearTaskForm() {
+            document.getElementById('task-title').value = '';
+            document.getElementById('task-form').classList.add('hidden');
+        }
+
+        // To-Do functionality
+        let todos = [];
+        let currentFilter = 'all';
+
+        function addTodo() {
+            const title = document.getElementById('todo-title').value.trim();
+            const priority = document.getElementById('todo-priority').value;
+            const dueDate = document.getElementById('todo-date').value;
+            const description = document.getElementById('todo-description').value.trim();
+            
+            if (!title) {
+                showCustomAlert('Please enter a to-do title.');
+                return;
+            }
+            
+            const todo = {
+                id: Date.now(),
+                title: title,
+                priority: priority,
+                dueDate: dueDate,
+                description: description,
+                completed: false,
+                created: new Date().toLocaleString()
+            };
+            
+            todos.push(todo);
+            renderTodos();
+            clearTodoForm();
+            updateTodoProgress();
+            addActivity(`Added to-do: "${todo.title}"`);
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            todo.completed = !todo.completed;
+            renderTodos();
+            updateTodoProgress();
+            addActivity(`${todo.completed ? 'Completed' : 'Reopened'} to-do: "${todo.title}"`);
+        }
+
+        function deleteTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            showConfirmDialog(`Are you sure you want to delete "${todo.title}"?`, () => {
+                todos = todos.filter(t => t.id !== id);
+                renderTodos();
+                updateTodoProgress();
+                addActivity(`Deleted to-do: "${todo.title}"`);
+            });
+        }
+
+        function renderTodos() {
+            const todosList = document.getElementById('todo-list');
+            todosList.innerHTML = '';
+            
+            // Filter todos based on current filter
+            let filteredTodos = todos;
+            if (currentFilter !== 'all') {
+                filteredTodos = todos.filter(t => t.priority === currentFilter);
+            }
+            
+            if (filteredTodos.length === 0) {
+                todosList.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-8">No to-dos found. Add your first to-do!</div>';
+                return;
+            }
+            
+            // Sort todos: incomplete first, then by priority (high, medium, low)
+            const priorityOrder = { high: 3, medium: 2, low: 1 };
+            filteredTodos.sort((a, b) => {
+                if (a.completed !== b.completed) {
+                    return a.completed - b.completed;
+                }
+                return priorityOrder[b.priority] - priorityOrder[a.priority];
+            });
+            
+            filteredTodos.forEach(todo => {
+                const isOverdue = todo.dueDate && new Date(todo.dueDate) < new Date() && !todo.completed;
+                const priorityColors = {
+                    high: 'border-l-red-500 bg-red-50 dark:bg-red-900/20',
+                    medium: 'border-l-yellow-500 bg-yellow-50 dark:bg-yellow-900/20',
+                    low: 'border-l-green-500 bg-green-50 dark:bg-green-900/20'
+                };
+                
+                const todoElement = document.createElement('div');
+                todoElement.className = `task-item bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border-l-4 ${priorityColors[todo.priority]} ${todo.completed ? 'completed opacity-60' : ''} ${isOverdue ? 'ring-2 ring-red-300' : ''}`;
+                
+                const dueDateDisplay = todo.dueDate ? 
+                    `<span class="text-xs ${isOverdue ? 'text-red-600 font-semibold' : 'text-gray-500'}">${isOverdue ? '⚠️ ' : ''}Due: ${new Date(todo.dueDate).toLocaleDateString()}</span>` : '';
+                
+                todoElement.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-3 flex-1">
+                            <input type="checkbox" ${todo.completed ? 'checked' : ''} 
+                                   onchange="toggleTodo(${todo.id})" 
+                                   class="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded mt-1">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="font-semibold ${todo.completed ? 'line-through text-gray-500' : ''}">${todo.title}</h3>
+                                    <span class="px-2 py-1 text-xs rounded-full ${
+                                        todo.priority === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' :
+                                        todo.priority === 'medium' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                                        'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                                    }">${todo.priority}</span>
+                                </div>
+                                ${todo.description ? `<p class="text-sm text-gray-600 dark:text-gray-400 mb-2 ${todo.completed ? 'line-through' : ''}">${todo.description}</p>` : ''}
+                                <div class="flex justify-between text-xs text-gray-500 dark:text-gray-500">
+                                    <span>Created: ${todo.created}</span>
+                                    ${dueDateDisplay}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteTodo(${todo.id})" class="text-red-500 hover:text-red-700 transition-colors duration-200 ml-2">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                todosList.appendChild(todoElement);
+            });
+        }
+
+        function clearTodoForm() {
+            document.getElementById('todo-title').value = '';
+            document.getElementById('todo-priority').value = 'medium';
+            document.getElementById('todo-date').value = '';
+            document.getElementById('todo-description').value = '';
+            document.getElementById('todo-form').classList.add('hidden');
+        }
+
+        function updateTodoProgress() {
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            
+            document.getElementById('todo-progress-text').textContent = `${completed} of ${total} completed`;
+            document.getElementById('todo-progress-bar').style.width = `${percentage}%`;
+        }
+
+        function filterTodos(priority) {
+            currentFilter = priority;
+            renderTodos();
+        }
+
+        // ToolBox SDK functionality
+        let apiKeys = [];
+
+        function openTool(toolName) {
+            const toolInterface = document.getElementById('tool-interface');
+            
+            switch(toolName) {
+                case 'api-keys':
+                    renderApiKeyManager();
+                    break;
+                case 'code-gen':
+                    renderCodeGenerator();
+                    break;
+                case 'sdk-builder':
+                    renderSDKBuilder();
+                    break;
+                case 'json-validator':
+                    renderJSONValidator();
+                    break;
+                case 'url-encoder':
+                    renderURLEncoder();
+                    break;
+                case 'hash-gen':
+                    renderHashGenerator();
+                    break;
+                default:
+                    toolInterface.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-16">Tool not found</div>';
+            }
+            
+            addActivity(`Opened ${toolName.replace('-', ' ')} tool`);
+        }
+
+        function renderApiKeyManager() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-key mr-2 text-blue-500"></i>
+                        API Key Manager
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Securely manage your API keys for development</p>
+                </div>
+                
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <input type="text" id="key-name" placeholder="API Key Name (e.g., OpenAI)" class="text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                        <input type="password" id="key-value" placeholder="API Key Value" class="text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                    </div>
+                    <button onclick="addApiKey()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                        <i class="fas fa-plus mr-2"></i>Add API Key
+                    </button>
+                </div>
+                
+                <div id="api-keys-list" class="space-y-3">
+                    ${apiKeys.length === 0 ? '<p class="text-gray-500 dark:text-gray-400 text-center py-8">No API keys stored yet</p>' : ''}
+                </div>
+            `;
+            renderApiKeys();
+        }
+
+        function renderCodeGenerator() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-code mr-2 text-green-500"></i>
+                        Code Generator
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Generate boilerplate code for common patterns</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Template Type</label>
+                        <select id="code-template" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-4">
+                            <option value="react-component">React Component</option>
+                            <option value="api-endpoint">API Endpoint</option>
+                            <option value="database-model">Database Model</option>
+                            <option value="test-suite">Test Suite</option>
+                        </select>
+                        
+                        <label class="block text-sm font-medium mb-2">Component/Function Name</label>
+                        <input type="text" id="code-name" placeholder="MyComponent" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-4">
+                        
+                        <button onclick="generateCode()" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-magic mr-2"></i>Generate Code
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Generated Code</label>
+                        <textarea id="generated-code" readonly class="w-full h-64 text-sm p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono" placeholder="Generated code will appear here..."></textarea>
+                        <button onclick="copyToClipboard('generated-code')" class="mt-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-copy mr-2"></i>Copy Code
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderJSONValidator() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-check-circle mr-2 text-orange-500"></i>
+                        JSON Validator & Formatter
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Validate, format, and minify JSON data</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Input JSON</label>
+                        <textarea id="json-input" placeholder='{"name": "example", "value": 123}' class="w-full h-64 text-sm p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white font-mono"></textarea>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="validateJSON()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-check mr-2"></i>Validate
+                            </button>
+                            <button onclick="formatJSON()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-indent mr-2"></i>Format
+                            </button>
+                            <button onclick="minifyJSON()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-compress mr-2"></i>Minify
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Output / Validation Result</label>
+                        <div id="json-result" class="w-full h-64 text-sm p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono overflow-auto"></div>
+                        <button onclick="copyToClipboard('json-result')" class="mt-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-copy mr-2"></i>Copy Result
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderURLEncoder() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-link mr-2 text-red-500"></i>
+                        URL Encoder / Decoder
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Encode and decode URLs and query parameters</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Input Text/URL</label>
+                        <textarea id="url-input" placeholder="https://example.com/path?param=hello world&other=value" class="w-full h-24 text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="encodeURL()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-lock mr-2"></i>Encode
+                            </button>
+                            <button onclick="decodeURL()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-unlock mr-2"></i>Decode
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Result</label>
+                        <textarea id="url-result" readonly class="w-full h-24 text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"></textarea>
+                        <button onclick="copyToClipboard('url-result')" class="mt-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-copy mr-2"></i>Copy Result
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHashGenerator() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-hashtag mr-2 text-teal-500"></i>
+                        Hash & UUID Generator
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Generate secure hashes and unique identifiers</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold mb-3">UUID Generator</h4>
+                        <div class="space-y-3 mb-6">
+                            <button onclick="generateUUID()" class="w-full bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-refresh mr-2"></i>Generate UUID
+                            </button>
+                            <input type="text" id="uuid-result" readonly class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono">
+                        </div>
+                        
+                        <h4 class="font-semibold mb-3">Random String Generator</h4>
+                        <div class="space-y-3">
+                            <div class="flex gap-2">
+                                <input type="number" id="string-length" value="16" min="1" max="128" class="text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white w-20">
+                                <button onclick="generateRandomString()" class="flex-1 bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                                    Generate Random String
+                                </button>
+                            </div>
+                            <input type="text" id="random-string-result" readonly class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold mb-3">Text Hash Generator</h4>
+                        <textarea id="hash-input" placeholder="Enter text to hash..." class="w-full h-24 text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-3"></textarea>
+                        <button onclick="generateHash()" class="w-full bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg transition-colors duration-200 mb-3">
+                            <i class="fas fa-lock mr-2"></i>Generate Hash (Simulated)
+                        </button>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">MD5 (Simulated)</label>
+                                <input type="text" id="md5-result" readonly class="w-full text-sm p-2 border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 mb-1">SHA-256 (Simulated)</label>
+                                <input type="text" id="sha256-result" readonly class="w-full text-sm p-2 border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSDKBuilder() {
+            const toolInterface = document.getElementById('tool-interface');
+            toolInterface.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold mb-2 flex items-center">
+                        <i class="fas fa-cubes mr-2 text-purple-500"></i>
+                        SDK Builder
+                    </h3>
+                    <p class="text-gray-600 dark:text-gray-400">Generate SDK templates for your APIs</p>
+                </div>
+                
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6">
+                    <div class="flex items-center">
+                        <i class="fas fa-info-circle text-yellow-600 mr-2"></i>
+                        <span class="text-yellow-800 dark:text-yellow-200">Coming Soon: Full SDK generation with OpenAPI spec support</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">API Base URL</label>
+                        <input type="text" id="api-base-url" placeholder="https://api.example.com/v1" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-4">
+                        
+                        <label class="block text-sm font-medium mb-2">SDK Language</label>
+                        <select id="sdk-language" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-4">
+                            <option value="javascript">JavaScript/TypeScript</option>
+                            <option value="python">Python</option>
+                            <option value="go">Go</option>
+                            <option value="java">Java</option>
+                        </select>
+                        
+                        <label class="block text-sm font-medium mb-2">Package Name</label>
+                        <input type="text" id="package-name" placeholder="my-api-client" class="w-full text-base p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white mb-4">
+                        
+                        <button onclick="generateSDK()" class="w-full bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-magic mr-2"></i>Generate SDK Template
+                        </button>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Generated SDK Template</label>
+                        <textarea id="sdk-output" readonly class="w-full h-80 text-sm p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white font-mono" placeholder="SDK template will appear here..."></textarea>
+                        <button onclick="copyToClipboard('sdk-output')" class="mt-2 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-copy mr-2"></i>Copy Template
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Utility functions for tools
+        function addApiKey() {
+            const name = document.getElementById('key-name').value.trim();
+            const value = document.getElementById('key-value').value.trim();
+            
+            if (!name || !value) {
+                showCustomAlert('Please enter both name and value for the API key.');
+                return;
+            }
+            
+            apiKeys.push({
+                id: Date.now(),
+                name: name,
+                value: value,
+                created: new Date().toLocaleString()
+            });
+            
+            document.getElementById('key-name').value = '';
+            document.getElementById('key-value').value = '';
+            renderApiKeys();
+            addActivity(`Added API key: ${name}`);
+        }
+
+        function renderApiKeys() {
+            const container = document.getElementById('api-keys-list');
+            if (!container) return;
+            
+            if (apiKeys.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center py-8">No API keys stored yet</p>';
+                return;
+            }
+            
+            container.innerHTML = apiKeys.map(key => `
+                <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${key.name}</h4>
+                            <p class="text-sm text-gray-500 font-mono">${key.value.replace(/./g, '•').substring(0, 20)}...</p>
+                            <p class="text-xs text-gray-400 mt-1">Added: ${key.created}</p>
+                        </div>
+                        <button onclick="deleteApiKey(${key.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteApiKey(id) {
+            const key = apiKeys.find(k => k.id === id);
+            showConfirmDialog(`Delete API key "${key.name}"?`, () => {
+                apiKeys = apiKeys.filter(k => k.id !== id);
+                renderApiKeys();
+                addActivity(`Deleted API key: ${key.name}`);
+            });
+        }
+
+        function generateCode() {
+            const template = document.getElementById('code-template').value;
+            const name = document.getElementById('code-name').value.trim() || 'MyComponent';
+            const output = document.getElementById('generated-code');
+            
+            const templates = {
+                'react-component': `import React, { useState } from 'react';
+
+interface ${name}Props {
+  // Define your props here
+}
+
+const ${name}: React.FC<${name}Props> = (props) => {
+  const [state, setState] = useState();
+
+  return (
+    <div className="${name.toLowerCase()}">
+      <h1>${name}</h1>
+      {/* Your component content here */}
+    </div>
+  );
+};
+
+export default ${name};`,
+                'api-endpoint': `// Express.js API endpoint
+app.get('/api/${name.toLowerCase()}', async (req, res) => {
+  try {
+    // Your logic here
+    const result = await ${name}Service.getData();
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.post('/api/${name.toLowerCase()}', async (req, res) => {
+  try {
+    const { body } = req;
+    const result = await ${name}Service.create(body);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});`,
+                'database-model': `// Mongoose/MongoDB Model
+const mongoose = require('mongoose');
+
+const ${name}Schema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  updatedAt: {
+    type: Date,
+    default: Date.now
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model('${name}', ${name}Schema);`,
+                'test-suite': `// Jest test suite
+import { render, screen, fireEvent } from '@testing-library/react';
+import ${name} from './${name}';
+
+describe('${name}', () => {
+  test('renders correctly', () => {
+    render(<${name} />);
+    expect(screen.getByText('${name}')).toBeInTheDocument();
+  });
+
+  test('handles user interaction', () => {
+    render(<${name} />);
+    const button = screen.getByRole('button');
+    fireEvent.click(button);
+    // Add your assertions here
+  });
+
+  test('handles props correctly', () => {
+    const mockProps = {
+      // Define test props
+    };
+    render(<${name} {...mockProps} />);
+    // Add your assertions here
+  });
+});`
+            };
+            
+            output.value = templates[template] || '// Template not found';
+            addActivity(`Generated ${template} code for ${name}`);
+        }
+
+        function generateSDK() {
+            const baseUrl = document.getElementById('api-base-url').value.trim();
+            const language = document.getElementById('sdk-language').value;
+            const packageName = document.getElementById('package-name').value.trim();
+            const output = document.getElementById('sdk-output');
+            
+            const templates = {
+                'javascript': `// ${packageName} SDK for JavaScript/TypeScript
+class ${packageName.replace(/-/g, '').charAt(0).toUpperCase() + packageName.replace(/-/g, '').slice(1)}Client {
+  constructor(apiKey, baseURL = '${baseUrl}') {
+    this.apiKey = apiKey;
+    this.baseURL = baseURL;
+  }
+
+  async request(endpoint, options = {}) {
+    const url = \`\${this.baseURL}\${endpoint}\`;
+    const config = {
+      headers: {
+        'Authorization': \`Bearer \${this.apiKey}\`,
+        'Content-Type': 'application/json',
+        ...options.headers
+      },
+      ...options
+    };
+
+    const response = await fetch(url, config);
+    return response.json();
+  }
+
+  async get(endpoint) {
+    return this.request(endpoint, { method: 'GET' });
+  }
+
+  async post(endpoint, data) {
+    return this.request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+}
+
+module.exports = ${packageName.replace(/-/g, '').charAt(0).toUpperCase() + packageName.replace(/-/g, '').slice(1)}Client;`,
+                'python': `# ${packageName} SDK for Python
+import requests
+from typing import Dict, Any, Optional
+
+class ${packageName.replace('-', '_').title().replace('_', '')}Client:
+    def __init__(self, api_key: str, base_url: str = "${baseUrl}"):
+        self.api_key = api_key
+        self.base_url = base_url
+        self.session = requests.Session()
+        self.session.headers.update({
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        })
+
+    def _request(self, method: str, endpoint: str, **kwargs) -> Dict[str, Any]:
+        url = f"{self.base_url}{endpoint}"
+        response = self.session.request(method, url, **kwargs)
+        response.raise_for_status()
+        return response.json()
+
+    def get(self, endpoint: str, params: Optional[Dict] = None) -> Dict[str, Any]:
+        return self._request("GET", endpoint, params=params)
+
+    def post(self, endpoint: str, data: Optional[Dict] = None) -> Dict[str, Any]:
+        return self._request("POST", endpoint, json=data)`
+            };
+            
+            output.value = templates[language] || '// SDK template for this language is not yet available';
+            addActivity(`Generated ${language} SDK template for ${packageName}`);
+        }
+
+        function validateJSON() {
+            const input = document.getElementById('json-input').value.trim();
+            const result = document.getElementById('json-result');
+            
+            if (!input) {
+                result.textContent = 'Please enter JSON to validate';
+                return;
+            }
+            
+            try {
+                JSON.parse(input);
+                result.innerHTML = '<div class="text-green-600 font-semibold">✓ Valid JSON</div>';
+                addActivity('Validated JSON successfully');
+            } catch (error) {
+                result.innerHTML = `<div class="text-red-600 font-semibold">✗ Invalid JSON</div><div class="text-sm mt-2">${error.message}</div>`;
+                addActivity('JSON validation failed');
+            }
+        }
+
+        function formatJSON() {
+            const input = document.getElementById('json-input').value.trim();
+            const result = document.getElementById('json-result');
+            
+            try {
+                const parsed = JSON.parse(input);
+                result.textContent = JSON.stringify(parsed, null, 2);
+                addActivity('Formatted JSON');
+            } catch (error) {
+                result.innerHTML = `<div class="text-red-600">Error: ${error.message}</div>`;
+            }
+        }
+
+        function minifyJSON() {
+            const input = document.getElementById('json-input').value.trim();
+            const result = document.getElementById('json-result');
+            
+            try {
+                const parsed = JSON.parse(input);
+                result.textContent = JSON.stringify(parsed);
+                addActivity('Minified JSON');
+            } catch (error) {
+                result.innerHTML = `<div class="text-red-600">Error: ${error.message}</div>`;
+            }
+        }
+
+        function encodeURL() {
+            const input = document.getElementById('url-input').value;
+            const result = document.getElementById('url-result');
+            result.value = encodeURIComponent(input);
+            addActivity('Encoded URL');
+        }
+
+        function decodeURL() {
+            const input = document.getElementById('url-input').value;
+            const result = document.getElementById('url-result');
+            try {
+                result.value = decodeURIComponent(input);
+                addActivity('Decoded URL');
+            } catch (error) {
+                result.value = 'Error: Invalid URL encoding';
+            }
+        }
+
+        function generateUUID() {
+            const result = document.getElementById('uuid-result');
+            result.value = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+            addActivity('Generated UUID');
+        }
+
+        function generateRandomString() {
+            const length = parseInt(document.getElementById('string-length').value);
+            const result = document.getElementById('random-string-result');
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let randomString = '';
+            for (let i = 0; i < length; i++) {
+                randomString += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            result.value = randomString;
+            addActivity(`Generated ${length}-character random string`);
+        }
+
+        function generateHash() {
+            const input = document.getElementById('hash-input').value;
+            const md5Result = document.getElementById('md5-result');
+            const sha256Result = document.getElementById('sha256-result');
+            
+            if (!input) {
+                md5Result.value = '';
+                sha256Result.value = '';
+                return;
+            }
+            
+            // Simulated hash values (in real implementation, use crypto libraries)
+            md5Result.value = 'md5-' + btoa(input).substring(0, 32);
+            sha256Result.value = 'sha256-' + btoa(input + 'salt').substring(0, 64);
+            addActivity('Generated hash values (simulated)');
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.value || element.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback
+                const originalText = element.nextElementSibling?.textContent;
+                if (element.nextElementSibling?.tagName === 'BUTTON') {
+                    element.nextElementSibling.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+                    setTimeout(() => {
+                        element.nextElementSibling.innerHTML = '<i class="fas fa-copy mr-2"></i>Copy';
+                    }, 2000);
+                }
+                addActivity('Copied to clipboard');
+            });
+        }
+
+        // Dashboard updates
+        function updateDashboard() {
+            document.getElementById('notes-count').textContent = notes.length;
+            document.getElementById('completed-tasks').textContent = tasks.filter(t => t.completed).length;
+            document.getElementById('pending-tasks').textContent = tasks.filter(t => !t.completed).length;
+            
+            renderRecentActivity();
+        }
+
+        function addActivity(action) {
+            activityLog.unshift({
+                action: action,
+                time: new Date().toLocaleTimeString()
+            });
+            
+            // Keep only last 5 activities
+            if (activityLog.length > 5) {
+                activityLog = activityLog.slice(0, 5);
+            }
+            
+            renderRecentActivity();
+        }
+
+        function renderRecentActivity() {
+            const activityContainer = document.getElementById('recent-activity');
+            
+            if (activityLog.length === 0) {
+                activityContainer.innerHTML = '<p class="text-gray-500 dark:text-gray-400">No recent activity</p>';
+                return;
+            }
+            
+            activityContainer.innerHTML = activityLog.map(activity => `
+                <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700 last:border-b-0">
+                    <span class="text-sm">${activity.action}</span>
+                    <span class="text-xs text-gray-500 dark:text-gray-400">${activity.time}</span>
+                </div>
+            `).join('');
+        }
+
+        // Settings functionality
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            updateDarkModeToggle();
+        }
+
+        function updateDarkModeToggle() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const slider = document.getElementById('dark-mode-slider');
+            const toggle = document.getElementById('dark-mode-toggle');
+            const headerIcon = document.getElementById('dark-icon');
+            
+            if (isDark) {
+                slider.classList.add('translate-x-6');
+                toggle.classList.add('bg-primary');
+                toggle.classList.remove('bg-gray-300');
+                headerIcon.className = 'fas fa-sun text-lg';
+            } else {
+                slider.classList.remove('translate-x-6');
+                toggle.classList.remove('bg-primary');
+                toggle.classList.add('bg-gray-300');
+                headerIcon.className = 'fas fa-moon text-lg';
+            }
+        }
+
+        function exportData() {
+            const data = {
+                notes: notes,
+                tasks: tasks,
+                exported: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dashboard-data.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addActivity('Exported data');
+        }
+
+        function clearAllData() {
+            showConfirmDialog('Are you sure you want to clear all data? This action cannot be undone.', () => {
+                notes = [];
+                tasks = [];
+                activityLog = [];
+                renderNotes();
+                renderTasks();
+                updateDashboard();
+                showCustomAlert('All data has been cleared.');
+            });
+        }
+
+        // Custom alert and confirm dialogs
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-primary-dark rounded transition-colors duration-200" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors duration-200" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded transition-colors duration-200" onclick="this.closest('.fixed').remove(); (${onConfirm})()">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Event listeners
+        document.getElementById('add-note-btn').addEventListener('click', () => {
+            document.getElementById('note-form').classList.toggle('hidden');
+        });
+
+        document.getElementById('save-note').addEventListener('click', addNote);
+        document.getElementById('cancel-note').addEventListener('click', clearNoteForm);
+
+        document.getElementById('add-task-btn').addEventListener('click', () => {
+            document.getElementById('task-form').classList.toggle('hidden');
+        });
+
+        document.getElementById('save-task').addEventListener('click', addTask);
+        document.getElementById('cancel-task').addEventListener('click', clearTaskForm);
+
+        document.getElementById('add-todo-btn').addEventListener('click', () => {
+            document.getElementById('todo-form').classList.toggle('hidden');
+        });
+
+        document.getElementById('save-todo').addEventListener('click', addTodo);
+        document.getElementById('cancel-todo').addEventListener('click', clearTodoForm);
+
+        document.getElementById('priority-filter').addEventListener('change', (e) => {
+            filterTodos(e.target.value);
+        });
+
+        document.getElementById('dark-mode-toggle').addEventListener('click', toggleDarkMode);
+        document.getElementById('header-dark-toggle').addEventListener('click', toggleDarkMode);
+        document.getElementById('export-data').addEventListener('click', exportData);
+        document.getElementById('clear-data').addEventListener('click', clearAllData);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (document.activeElement === document.getElementById('note-title') || 
+                    document.activeElement === document.getElementById('note-content')) {
+                    if (e.ctrlKey || e.metaKey) {
+                        addNote();
+                    }
+                }
+                if (document.activeElement === document.getElementById('task-title')) {
+                    addTask();
+                }
+                if (document.activeElement === document.getElementById('todo-title')) {
+                    addTodo();
+                }
+            }
+        });
+
+        // Initialize
+        updateDashboard();
+        updateDarkModeToggle();
+    </script>
+</body>
+</html>
+
+

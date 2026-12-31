@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperGPT - Multi-Agent DevOps Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .drag-ghost { opacity: 0.5; transform: rotate(5deg); }
+        .drop-zone { border: 2px dashed #5D5CDE; background: rgba(93, 92, 222, 0.1); }
+        .connection-line { stroke: #5D5CDE; stroke-width: 2; fill: none; }
+        .node-connector { width: 8px; height: 8px; border-radius: 50%; background: #5D5CDE; position: absolute; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-sans">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-white">SuperGPT Platform</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 text-sm">
+                        <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                        <span class="text-gray-600 dark:text-gray-400">All Systems Operational</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-6">
+            <div class="flex space-x-8" role="tablist">
+                <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm transition-colors active" data-tab="architecture">
+                    <i data-lucide="network" class="w-4 h-4 inline mr-2"></i>Architecture
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm transition-colors" data-tab="workflow">
+                    <i data-lucide="git-branch" class="w-4 h-4 inline mr-2"></i>SIM Studio
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm transition-colors" data-tab="agents">
+                    <i data-lucide="users" class="w-4 h-4 inline mr-2"></i>Agent Swarm
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm transition-colors" data-tab="sandbox">
+                    <i data-lucide="shield" class="w-4 h-4 inline mr-2"></i>Decompile Sandbox
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 font-medium text-sm transition-colors" data-tab="router">
+                    <i data-lucide="zap" class="w-4 h-4 inline mr-2"></i>Model Router
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-hidden">
+        <!-- Architecture Tab -->
+        <div id="architecture" class="tab-content active p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
+                <!-- Architecture Overview -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 h-full">
+                        <h3 class="text-lg font-semibold mb-4">System Architecture</h3>
+                        <div class="relative h-96 bg-gray-50 dark:bg-gray-900 rounded-lg p-4 overflow-hidden">
+                            <!-- Control Plane -->
+                            <div class="absolute top-4 left-4 right-4 h-20 bg-blue-100 dark:bg-blue-900 rounded-lg p-3 border-2 border-blue-300 dark:border-blue-700">
+                                <h4 class="font-medium text-blue-800 dark:text-blue-200 mb-1">Control Plane</h4>
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-blue-200 dark:bg-blue-800 rounded text-xs">API Gateway</span>
+                                    <span class="px-2 py-1 bg-blue-200 dark:bg-blue-800 rounded text-xs">Orchestrator</span>
+                                    <span class="px-2 py-1 bg-blue-200 dark:bg-blue-800 rounded text-xs">Router</span>
+                                </div>
+                            </div>
+
+                            <!-- Data/Model Plane -->
+                            <div class="absolute top-28 left-4 right-1/2 h-20 bg-green-100 dark:bg-green-900 rounded-lg p-3 border-2 border-green-300 dark:border-green-700 mr-2">
+                                <h4 class="font-medium text-green-800 dark:text-green-200 mb-1">Data/Model Plane</h4>
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-green-200 dark:bg-green-800 rounded text-xs">Qwen vLLM</span>
+                                    <span class="px-2 py-1 bg-green-200 dark:bg-green-800 rounded text-xs">Cerebras</span>
+                                </div>
+                            </div>
+
+                            <!-- Execution Plane -->
+                            <div class="absolute top-28 right-4 left-1/2 h-20 bg-purple-100 dark:bg-purple-900 rounded-lg p-3 border-2 border-purple-300 dark:border-purple-700 ml-2">
+                                <h4 class="font-medium text-purple-800 dark:text-purple-200 mb-1">Execution Plane</h4>
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-purple-200 dark:bg-purple-800 rounded text-xs">Agents</span>
+                                    <span class="px-2 py-1 bg-purple-200 dark:bg-purple-800 rounded text-xs">Sandbox</span>
+                                </div>
+                            </div>
+
+                            <!-- Observability -->
+                            <div class="absolute bottom-4 left-4 right-4 h-20 bg-orange-100 dark:bg-orange-900 rounded-lg p-3 border-2 border-orange-300 dark:border-orange-700">
+                                <h4 class="font-medium text-orange-800 dark:text-orange-200 mb-1">Observability</h4>
+                                <div class="flex space-x-2">
+                                    <span class="px-2 py-1 bg-orange-200 dark:bg-orange-800 rounded text-xs">OpenTelemetry</span>
+                                    <span class="px-2 py-1 bg-orange-200 dark:bg-orange-800 rounded text-xs">Prometheus</span>
+                                    <span class="px-2 py-1 bg-orange-200 dark:bg-orange-800 rounded text-xs">Grafana</span>
+                                </div>
+                            </div>
+
+                            <!-- Connection lines -->
+                            <svg class="absolute inset-0 pointer-events-none">
+                                <line x1="50%" y1="24" x2="25%" y2="28" class="connection-line" />
+                                <line x1="50%" y1="24" x2="75%" y2="28" class="connection-line" />
+                                <line x1="25%" y1="48" x2="50%" y2="100%" class="connection-line" />
+                                <line x1="75%" y1="48" x2="50%" y2="100%" class="connection-line" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Metrics -->
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <h4 class="font-medium mb-3">System Health</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">API Latency (p95)</span>
+                                <span class="text-sm font-medium text-green-600">187ms</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Availability</span>
+                                <span class="text-sm font-medium text-green-600">99.97%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Active Agents</span>
+                                <span class="text-sm font-medium">24</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Queue Depth</span>
+                                <span class="text-sm font-medium">3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <h4 class="font-medium mb-3">Resource Usage</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>CPU</span>
+                                    <span>67%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 67%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Memory</span>
+                                    <span>43%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 43%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Storage</span>
+                                    <span>28%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-purple-500 h-2 rounded-full" style="width: 28%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIM Studio Tab -->
+        <div id="workflow" class="tab-content p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 h-full">
+                <!-- Toolbox -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                    <h3 class="font-semibold mb-4">Node Library</h3>
+                    <div class="space-y-2">
+                        <div class="draggable-node p-3 bg-blue-100 dark:bg-blue-900 rounded-lg cursor-move border border-blue-300 dark:border-blue-700" data-type="agent" draggable="true">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="user" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">Agent</span>
+                            </div>
+                        </div>
+                        <div class="draggable-node p-3 bg-green-100 dark:bg-green-900 rounded-lg cursor-move border border-green-300 dark:border-green-700" data-type="tool" draggable="true">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="wrench" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">Tool</span>
+                            </div>
+                        </div>
+                        <div class="draggable-node p-3 bg-purple-100 dark:bg-purple-900 rounded-lg cursor-move border border-purple-300 dark:border-purple-700" data-type="gate" draggable="true">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">Policy Gate</span>
+                            </div>
+                        </div>
+                        <div class="draggable-node p-3 bg-orange-100 dark:bg-orange-900 rounded-lg cursor-move border border-orange-300 dark:border-orange-700" data-type="human" draggable="true">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="hand" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">Human Review</span>
+                            </div>
+                        </div>
+                        <div class="draggable-node p-3 bg-red-100 dark:bg-red-900 rounded-lg cursor-move border border-red-300 dark:border-red-700" data-type="eval" draggable="true">
+                            <div class="flex items-center space-x-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span class="text-sm font-medium">Eval Check</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas -->
+                <div class="lg:col-span-3">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 h-full">
+                        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                            <h3 class="font-semibold">Workflow Designer</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600" onclick="runWorkflow()">
+                                    <i data-lucide="play" class="w-4 h-4 inline mr-1"></i>Run
+                                </button>
+                                <button class="px-3 py-1 bg-gray-500 text-white rounded text-sm hover:bg-gray-600" onclick="clearCanvas()">
+                                    <i data-lucide="trash-2" class="w-4 h-4 inline mr-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                        <div id="workflow-canvas" class="relative h-96 bg-gray-50 dark:bg-gray-900 p-4 overflow-hidden">
+                            <!-- Sample workflow nodes will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Swarm Tab -->
+        <div id="agents" class="tab-content p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Active Agents -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold mb-4">Active Agent Swarm</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="agent-card p-4 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-200">Planner</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-blue-600 dark:text-blue-300">Breaking down complex tasks</p>
+                                <div class="mt-2 text-xs text-blue-500 dark:text-blue-400">Tasks: 3 | Load: 67%</div>
+                            </div>
+                            
+                            <div class="agent-card p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-green-800 dark:text-green-200">Researcher</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-green-600 dark:text-green-300">Gathering information</p>
+                                <div class="mt-2 text-xs text-green-500 dark:text-green-400">Tasks: 5 | Load: 89%</div>
+                            </div>
+
+                            <div class="agent-card p-4 bg-purple-50 dark:bg-purple-900 rounded-lg border border-purple-200 dark:border-purple-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-purple-800 dark:text-purple-200">Coder</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-purple-600 dark:text-purple-300">Writing implementation</p>
+                                <div class="mt-2 text-xs text-purple-500 dark:text-purple-400">Tasks: 2 | Load: 45%</div>
+                            </div>
+
+                            <div class="agent-card p-4 bg-orange-50 dark:bg-orange-900 rounded-lg border border-orange-200 dark:border-orange-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-orange-800 dark:text-orange-200">Reviewer</h4>
+                                    <div class="w-2 h-2 bg-yellow-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-orange-600 dark:text-orange-300">Code review in progress</p>
+                                <div class="mt-2 text-xs text-orange-500 dark:text-orange-400">Tasks: 1 | Load: 23%</div>
+                            </div>
+
+                            <div class="agent-card p-4 bg-red-50 dark:bg-red-900 rounded-lg border border-red-200 dark:border-red-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-red-800 dark:text-red-200">Decompiler</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-red-600 dark:text-red-300">Binary analysis</p>
+                                <div class="mt-2 text-xs text-red-500 dark:text-red-400">Tasks: 4 | Load: 78%</div>
+                            </div>
+
+                            <div class="agent-card p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-gray-800 dark:text-gray-200">SRE</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">Monitoring systems</p>
+                                <div class="mt-2 text-xs text-gray-500 dark:text-gray-400">Tasks: 1 | Load: 12%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Communication Log -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                    <h3 class="font-semibold mb-4">Agent Communication</h3>
+                    <div id="agent-log" class="space-y-3 h-96 overflow-y-auto">
+                        <!-- Communication messages will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decompile Sandbox Tab -->
+        <div id="sandbox" class="tab-content p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Job Submission -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold mb-4">Submit Decompile Job</h3>
+                    <form class="space-y-4" onsubmit="submitDecompileJob(event)">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Binary File</label>
+                            <input type="file" class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" accept=".bin,.exe,.elf">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Analysis Profile</label>
+                            <select class="w-full p-3 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
+                                <option>strict (no network)</option>
+                                <option>standard (limited network)</option>
+                                <option>deep (with emulation)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tools</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2">
+                                    <span class="text-sm">Ghidra Headless</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2">
+                                    <span class="text-sm">Radare2</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2">
+                                    <span class="text-sm">Frida (requires network)</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2">
+                                    <span class="text-sm">YARA Scanner</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            Submit Job
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Job Queue -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold mb-4">Active Jobs</h3>
+                    <div class="space-y-3">
+                        <div class="p-4 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-blue-800 dark:text-blue-200">malware.exe</h4>
+                                <span class="px-2 py-1 bg-blue-200 dark:bg-blue-800 text-xs rounded">Running</span>
+                            </div>
+                            <p class="text-sm text-blue-600 dark:text-blue-300 mb-2">Profile: strict | Tools: Ghidra, r2</p>
+                            <div class="w-full bg-blue-100 dark:bg-blue-800 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: 67%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-blue-500 dark:text-blue-400 mt-1">
+                                <span>67% complete</span>
+                                <span>2m 34s elapsed</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-yellow-50 dark:bg-yellow-900 rounded-lg border border-yellow-200 dark:border-yellow-700">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-yellow-800 dark:text-yellow-200">sample.bin</h4>
+                                <span class="px-2 py-1 bg-yellow-200 dark:bg-yellow-800 text-xs rounded">Queued</span>
+                            </div>
+                            <p class="text-sm text-yellow-600 dark:text-yellow-300">Profile: deep | Tools: All</p>
+                            <div class="text-xs text-yellow-500 dark:text-yellow-400 mt-2">Position: 2 in queue</div>
+                        </div>
+
+                        <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-medium text-green-800 dark:text-green-200">trojan.elf</h4>
+                                <span class="px-2 py-1 bg-green-200 dark:bg-green-800 text-xs rounded">Complete</span>
+                            </div>
+                            <p class="text-sm text-green-600 dark:text-green-300 mb-2">Profile: standard | 47 artifacts extracted</p>
+                            <button class="text-xs text-green-600 dark:text-green-400 hover:underline">Download SARIF Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Router Tab -->
+        <div id="router" class="tab-content p-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Routing Dashboard -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-semibold mb-4">Model Routing Dashboard</h3>
+                        
+                        <!-- Current Routes -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-green-800 dark:text-green-200">Qwen Local (vLLM)</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <div class="space-y-1 text-sm text-green-600 dark:text-green-300">
+                                    <div class="flex justify-between">
+                                        <span>Active Requests:</span>
+                                        <span class="font-medium">24</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Avg Latency:</span>
+                                        <span class="font-medium">840ms</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Cost/1K tokens:</span>
+                                        <span class="font-medium">$0.002</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200 dark:border-blue-700">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-blue-800 dark:text-blue-200">Cerebras Inference</h4>
+                                    <div class="w-2 h-2 bg-green-500 rounded-full pulse"></div>
+                                </div>
+                                <div class="space-y-1 text-sm text-blue-600 dark:text-blue-300">
+                                    <div class="flex justify-between">
+                                        <span>Active Requests:</span>
+                                        <span class="font-medium">12</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Avg Latency:</span>
+                                        <span class="font-medium">180ms</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Cost/1K tokens:</span>
+                                        <span class="font-medium">$0.018</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Routing Policy -->
+                        <div class="mb-6">
+                            <h4 class="font-medium mb-3">Active Routing Rules</h4>
+                            <div class="space-y-2">
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded border">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="zap" class="w-4 h-4 text-yellow-500"></i>
+                                        <span class="text-sm">SLO &lt; 500ms → Cerebras</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded border">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="coins" class="w-4 h-4 text-green-500"></i>
+                                        <span class="text-sm">Cost Sensitivity: High → Qwen Local</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded border">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i>
+                                        <span class="text-sm">Context &gt; 64K tokens → Cerebras</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded border">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="wrench" class="w-4 h-4 text-purple-500"></i>
+                                        <span class="text-sm">Local Tools Required → Qwen Local</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Routing Decisions -->
+                        <div>
+                            <h4 class="font-medium mb-3">Recent Routing Decisions</h4>
+                            <div id="routing-log" class="space-y-2 max-h-64 overflow-y-auto">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="space-y-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <h4 class="font-medium mb-3">Cost Analysis (24h)</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Total Requests</span>
+                                <span class="text-sm font-medium">18,742</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Qwen Local</span>
+                                <span class="text-sm font-medium text-green-600">$24.60</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Cerebras</span>
+                                <span class="text-sm font-medium text-blue-600">$387.20</span>
+                            </div>
+                            <div class="border-t pt-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium">Total Cost</span>
+                                    <span class="text-sm font-bold">$411.80</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <h4 class="font-medium mb-3">Response Times</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Qwen p95</span>
+                                    <span>1.2s</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Cerebras p95</span>
+                                    <span>280ms</span>
+                                </div>
+                                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 14%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <h4 class="font-medium mb-3">Cache Hit Rate</h4>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-1">87.3%</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">Prompt cache hits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Tab management
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.dataset.tab;
+                
+                // Update active tab button
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active', 'border-blue-500', 'text-blue-600');
+                    btn.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                });
+                button.classList.add('active', 'border-blue-500', 'text-blue-600');
+                button.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+
+                // Show active tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Initialize first tab as active
+        document.querySelector('.tab-button').click();
+
+        // Workflow Designer - Drag and Drop
+        let draggedNode = null;
+        let nodeCounter = 0;
+
+        document.querySelectorAll('.draggable-node').forEach(node => {
+            node.addEventListener('dragstart', (e) => {
+                draggedNode = e.target;
+                e.target.classList.add('drag-ghost');
+            });
+
+            node.addEventListener('dragend', (e) => {
+                e.target.classList.remove('drag-ghost');
+            });
+        });
+
+        const canvas = document.getElementById('workflow-canvas');
+        canvas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            canvas.classList.add('drop-zone');
+        });
+
+        canvas.addEventListener('dragleave', (e) => {
+            if (!canvas.contains(e.relatedTarget)) {
+                canvas.classList.remove('drop-zone');
+            }
+        });
+
+        canvas.addEventListener('drop', (e) => {
+            e.preventDefault();
+            canvas.classList.remove('drop-zone');
+            
+            if (draggedNode) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                createWorkflowNode(draggedNode.dataset.type, x, y);
+            }
+        });
+
+        function createWorkflowNode(type, x, y) {
+            const nodeId = `node-${++nodeCounter}`;
+            const colors = {
+                agent: 'bg-blue-100 dark:bg-blue-900 border-blue-300 dark:border-blue-700',
+                tool: 'bg-green-100 dark:bg-green-900 border-green-300 dark:border-green-700',
+                gate: 'bg-purple-100 dark:bg-purple-900 border-purple-300 dark:border-purple-700',
+                human: 'bg-orange-100 dark:bg-orange-900 border-orange-300 dark:border-orange-700',
+                eval: 'bg-red-100 dark:bg-red-900 border-red-300 dark:border-red-700'
+            };
+
+            const icons = {
+                agent: 'user',
+                tool: 'wrench', 
+                gate: 'shield-check',
+                human: 'hand',
+                eval: 'check-circle'
+            };
+
+            const node = document.createElement('div');
+            node.className = `absolute p-3 rounded-lg border-2 cursor-move ${colors[type]}`;
+            node.style.left = `${x}px`;
+            node.style.top = `${y}px`;
+            node.id = nodeId;
+
+            node.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="${icons[type]}" class="w-4 h-4"></i>
+                    <span class="text-sm font-medium capitalize">${type}</span>
+                    <button onclick="removeNode('${nodeId}')" class="ml-2 text-red-500 hover:text-red-700">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <div class="node-connector" style="top: 50%; right: -4px;"></div>
+                <div class="node-connector" style="top: 50%; left: -4px;"></div>
+            `;
+
+            canvas.appendChild(node);
+            lucide.createIcons();
+
+            // Make node draggable
+            let isDragging = false;
+            let startX, startY, nodeX, nodeY;
+
+            node.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                nodeX = parseInt(node.style.left);
+                nodeY = parseInt(node.style.top);
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                
+                const deltaX = e.clientX - startX;
+                const deltaY = e.clientY - startY;
+                
+                node.style.left = `${nodeX + deltaX}px`;
+                node.style.top = `${nodeY + deltaY}px`;
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+        }
+
+        function removeNode(nodeId) {
+            document.getElementById(nodeId).remove();
+        }
+
+        function clearCanvas() {
+            const nodes = canvas.querySelectorAll('[id^="node-"]');
+            nodes.forEach(node => node.remove());
+            nodeCounter = 0;
+        }
+
+        function runWorkflow() {
+            const nodes = canvas.querySelectorAll('[id^="node-"]');
+            if (nodes.length === 0) {
+                showCustomAlert('Please add some nodes to the workflow first.');
+                return;
+            }
+            
+            // Animate workflow execution
+            nodes.forEach((node, index) => {
+                setTimeout(() => {
+                    node.style.animation = 'pulse 1s ease-in-out';
+                    setTimeout(() => {
+                        node.style.animation = '';
+                    }, 1000);
+                }, index * 500);
+            });
+            
+            showCustomAlert('Workflow execution started! Check the Agent Swarm tab for activity.');
+        }
+
+        // Agent Communication Log
+        const agentMessages = [
+            { agent: 'Planner', message: 'Breaking down task into 5 subtasks', time: '2 mins ago', type: 'info' },
+            { agent: 'Researcher', message: 'Found 12 relevant documentation sources', time: '1 min ago', type: 'success' },
+            { agent: 'Coder', message: 'Started implementation of auth module', time: '45 sec ago', type: 'info' },
+            { agent: 'Reviewer', message: 'Flagged potential security issue in login.py', time: '30 sec ago', type: 'warning' },
+            { agent: 'Decompiler', message: 'Extracted 47 artifacts from binary sample', time: '15 sec ago', type: 'success' },
+            { agent: 'SRE', message: 'Monitoring metrics show normal operation', time: '5 sec ago', type: 'info' }
+        ];
+
+        function populateAgentLog() {
+            const log = document.getElementById('agent-log');
+            const typeColors = {
+                info: 'bg-blue-50 dark:bg-blue-900 border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-200',
+                success: 'bg-green-50 dark:bg-green-900 border-green-200 dark:border-green-700 text-green-800 dark:text-green-200',
+                warning: 'bg-yellow-50 dark:bg-yellow-900 border-yellow-200 dark:border-yellow-700 text-yellow-800 dark:text-yellow-200'
+            };
+
+            agentMessages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `p-3 rounded-lg border ${typeColors[msg.type]}`;
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="font-medium">${msg.agent}</span>
+                        <span class="text-xs opacity-75">${msg.time}</span>
+                    </div>
+                    <p class="text-sm">${msg.message}</p>
+                `;
+                log.appendChild(div);
+            });
+        }
+
+        // Model Router Log
+        const routingDecisions = [
+            { request: 'code-review-task', route: 'Qwen Local', reason: 'Local tools required', latency: '890ms', cost: '$0.002' },
+            { request: 'long-context-analysis', route: 'Cerebras', reason: '128K tokens > 64K limit', latency: '240ms', cost: '$0.089' },
+            { request: 'quick-validation', route: 'Cerebras', reason: 'SLO < 500ms', latency: '180ms', cost: '$0.012' },
+            { request: 'batch-processing', route: 'Qwen Local', reason: 'Cost sensitivity: high', latency: '1.2s', cost: '$0.004' },
+            { request: 'real-time-chat', route: 'Cerebras', reason: 'Priority: p0', latency: '160ms', cost: '$0.008' }
+        ];
+
+        function populateRoutingLog() {
+            const log = document.getElementById('routing-log');
+            
+            routingDecisions.forEach((decision, index) => {
+                const div = document.createElement('div');
+                const routeColor = decision.route === 'Cerebras' ? 'text-blue-600 dark:text-blue-400' : 'text-green-600 dark:text-green-400';
+                
+                div.className = 'p-2 bg-gray-50 dark:bg-gray-900 rounded border text-xs';
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-medium">${decision.request}</span>
+                        <span class="${routeColor}">${decision.route}</span>
+                    </div>
+                    <div class="text-gray-600 dark:text-gray-400">${decision.reason}</div>
+                    <div class="flex justify-between mt-1 text-gray-500 dark:text-gray-500">
+                        <span>${decision.latency}</span>
+                        <span>${decision.cost}</span>
+                    </div>
+                `;
+                log.appendChild(div);
+            });
+        }
+
+        // Decompile Job Submission
+        function submitDecompileJob(event) {
+            event.preventDefault();
+            
+            const fileInput = event.target.querySelector('input[type="file"]');
+            if (!fileInput.files.length) {
+                showCustomAlert('Please select a binary file to analyze.');
+                return;
+            }
+            
+            // Simulate job submission
+            showCustomAlert('Decompile job submitted successfully! Job ID: #DJ-' + Math.random().toString(36).substr(2, 9).toUpperCase());
+        }
+
+        // Custom alert function (since alert() is not allowed)
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i data-lucide="info" class="w-5 h-5 text-blue-500"></i>
+                        <h3 class="font-medium text-gray-900 dark:text-gray-100">Information</h3>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 rounded" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            lucide.createIcons();
+        }
+
+        // Simulate real-time updates
+        function simulateRealtimeUpdates() {
+            // Update agent task counts randomly
+            setInterval(() => {
+                const agents = document.querySelectorAll('.agent-card');
+                agents.forEach(agent => {
+                    const taskSpan = agent.querySelector('div:last-child');
+                    if (taskSpan) {
+                        const currentTasks = parseInt(taskSpan.textContent.match(/Tasks: (\d+)/)[1]);
+                        const newTasks = Math.max(0, currentTasks + (Math.random() > 0.7 ? (Math.random() > 0.5 ? 1 : -1) : 0));
+                        const load = Math.min(100, Math.max(10, newTasks * 15 + Math.random() * 20));
+                        taskSpan.textContent = `Tasks: ${newTasks} | Load: ${Math.round(load)}%`;
+                    }
+                });
+            }, 5000);
+
+            // Add new agent messages occasionally
+            setInterval(() => {
+                if (Math.random() > 0.8) {
+                    const newMessages = [
+                        { agent: 'Planner', message: 'Optimizing task dependency graph', type: 'info' },
+                        { agent: 'Coder', message: 'Completed unit tests for new feature', type: 'success' },
+                        { agent: 'Reviewer', message: 'Code review passed with suggestions', type: 'info' },
+                        { agent: 'SRE', message: 'Deployed canary to 5% of traffic', type: 'success' }
+                    ];
+                    
+                    const randomMessage = newMessages[Math.floor(Math.random() * newMessages.length)];
+                    const log = document.getElementById('agent-log');
+                    
+                    if (log) {
+                        const typeColors = {
+                            info: 'bg-blue-50 dark:bg-blue-900 border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-200',
+                            success: 'bg-green-50 dark:bg-green-900 border-green-200 dark:border-green-700 text-green-800 dark:text-green-200',
+                            warning: 'bg-yellow-50 dark:bg-yellow-900 border-yellow-200 dark:border-yellow-700 text-yellow-800 dark:text-yellow-200'
+                        };
+
+                        const div = document.createElement('div');
+                        div.className = `p-3 rounded-lg border ${typeColors[randomMessage.type]}`;
+                        div.innerHTML = `
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="font-medium">${randomMessage.agent}</span>
+                                <span class="text-xs opacity-75">just now</span>
+                            </div>
+                            <p class="text-sm">${randomMessage.message}</p>
+                        `;
+                        
+                        log.insertBefore(div, log.firstChild);
+                        
+                        // Keep only last 10 messages
+                        while (log.children.length > 10) {
+                            log.removeChild(log.lastChild);
+                        }
+                    }
+                }
+            }, 8000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            populateAgentLog();
+            populateRoutingLog();
+            simulateRealtimeUpdates();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusYC — Deploy Your AI Co-Pilot in Minutes</title>
+  <meta
+    name="description"
+    content="Build, test, and deploy personalized AI agents for your workflow from a single no-code workspace."
+  />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="color-scheme" content="dark light" />
+
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --panel:#0f172a;
+      --panel-2:#111c30;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --brand:#7c3aed;
+      --brand-2:#22d3ee;
+      --ring:#a78bfa;
+      --ok:#10b981;
+      --warn:#f59e0b;
+      --err:#ef4444;
+      --border:rgba(148,163,184,.18);
+      --border-strong:rgba(148,163,184,.35);
+      --max:1120px;
+      --radius:16px;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f8fafc;
+        --panel:#ffffff;
+        --panel-2:#f1f5f9;
+        --text:#0f172a;
+        --muted:#475569;
+        --border:rgba(15,23,42,.12);
+        --border-strong:rgba(15,23,42,.22);
+        --shadow:0 10px 30px rgba(2,6,23,.08);
+      }
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    html,body{
+      margin:0;
+      padding:0;
+      background:var(--bg);
+      color:var(--text);
+      font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,
+        BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    }
+
+    body{min-height:100vh}
+    a{color:inherit;text-decoration:none}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    img,svg{display:block}
+    [hidden]{display:none !important}
+
+    .skip-link{
+      position:absolute;
+      left:-999px;
+      top:12px;
+      z-index:999;
+      background:var(--panel);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid var(--border);
+    }
+
+    .skip-link:focus{left:12px}
+
+    .container{
+      width:min(100% - 40px,var(--max));
+      margin-inline:auto;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.6rem;
+      min-height:46px;
+      border:1px solid transparent;
+      padding:.8rem 1.2rem;
+      border-radius:12px;
+      font-weight:700;
+      transition:
+        transform .2s,
+        filter .2s,
+        border-color .2s,
+        background-color .2s;
+      background:var(--brand);
+      color:#fff;
+      box-shadow:var(--shadow);
+    }
+
+    .btn:hover{
+      filter:brightness(1.08);
+      transform:translateY(-1px);
+    }
+
+    .btn:focus-visible{
+      outline:3px solid rgba(167,139,250,.35);
+      outline-offset:2px;
+    }
+
+    .btn.secondary{
+      background:transparent;
+      border-color:var(--brand);
+      color:var(--brand);
+      box-shadow:none;
+    }
+
+    .btn.ghost{
+      background:transparent;
+      border-color:var(--border-strong);
+      color:var(--text);
+      box-shadow:none;
+    }
+
+    .btn.small{
+      min-height:38px;
+      padding:.55rem .85rem;
+      font-size:14px;
+    }
+
+    .btn[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      border-bottom:1px solid var(--border);
+      backdrop-filter:saturate(180%) blur(10px);
+      background:color-mix(in srgb,var(--bg) 88%,transparent);
+    }
+
+    nav{
+      min-height:68px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
+
+    nav .left{
+      display:flex;
+      align-items:center;
+      gap:22px;
+    }
+
+    .brand{
+      display:inline-flex;
+      align-items:center;
+      gap:.7rem;
+      font-weight:800;
+      font-size:18px;
+      letter-spacing:-.01em;
+    }
+
+    .brand .mark{
+      width:28px;
+      height:28px;
+      flex:0 0 28px;
+      border-radius:8px;
+      background:
+        conic-gradient(
+          from 0deg,
+          var(--brand),
+          var(--brand-2),
+          var(--brand)
+        );
+      box-shadow:0 0 0 4px rgba(124,58,237,.18);
+    }
+
+    .navlinks{
+      display:flex;
+      gap:22px;
+    }
+
+    .navlinks a,
+    .mobile-menu a{
+      color:var(--muted);
+      transition:color .2s;
+    }
+
+    .navlinks a:hover,
+    .mobile-menu a:hover{
+      color:var(--text);
+    }
+
+    .nav-cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .mobile-toggle{
+      display:none;
+      min-width:42px;
+      min-height:42px;
+      place-items:center;
+      background:transparent;
+      border:1px solid var(--border-strong);
+      border-radius:10px;
+      color:var(--text);
+    }
+
+    .mobile-menu{
+      display:none;
+      position:absolute;
+      top:60px;
+      right:20px;
+      min-width:220px;
+      flex-direction:column;
+      gap:4px;
+      padding:10px;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      z-index:100;
+    }
+
+    .mobile-menu a{
+      padding:10px;
+      border-radius:8px;
+    }
+
+    .mobile-menu a:hover{
+      background:var(--panel-2);
+    }
+
+    .mobile-menu.active{
+      display:flex;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      pointer-events:none;
+      position:absolute;
+      inset:-30%;
+      background:
+        radial-gradient(
+          600px 400px at 20% 10%,
+          rgba(124,58,237,.22),
+          transparent 60%
+        ),
+        radial-gradient(
+          700px 450px at 80% -10%,
+          rgba(34,211,238,.18),
+          transparent 60%
+        );
+    }
+
+    .hero-inner{
+      position:relative;
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:48px;
+      align-items:center;
+      padding:80px 0 56px;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:.5rem;
+      align-items:center;
+      margin-bottom:16px;
+      padding:6px 12px;
+      border-radius:999px;
+      border:1px solid rgba(124,58,237,.25);
+      background:rgba(124,58,237,.12);
+      color:#c4b5fd;
+      font-size:13px;
+      font-weight:800;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .hero h1{
+      margin:0 0 14px;
+      max-width:720px;
+      font-size:clamp(34px,5vw,56px);
+      line-height:1.08;
+      letter-spacing:-.035em;
+    }
+
+    .hero h1 em{
+      color:var(--brand);
+      font-style:normal;
+    }
+
+    .hero p{
+      max-width:600px;
+      margin:0 0 24px;
+      color:var(--muted);
+      font-size:18px;
+      line-height:1.65;
+    }
+
+    .hero .cta{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .hero-card,
+    .card,
+    .modal-card{
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero-card{padding:24px}
+
+    .builder-kicker{
+      margin:0 0 6px;
+      font-weight:800;
+    }
+
+    .builder-sub{
+      margin:0 0 14px;
+      color:var(--muted);
+    }
+
+    .steps{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .step{
+      padding:9px 6px;
+      border-radius:10px;
+      border:1px dashed var(--border-strong);
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .step.active{
+      color:#fff;
+      background:rgba(124,58,237,.18);
+      border-style:solid;
+      border-color:rgba(124,58,237,.55);
+    }
+
+    .form{
+      display:grid;
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .input{
+      display:grid;
+      gap:6px;
+    }
+
+    label{
+      font-size:14px;
+      font-weight:600;
+      color:var(--muted);
+    }
+
+    input,
+    textarea,
+    select{
+      width:100%;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid var(--border-strong);
+      background:transparent;
+      color:var(--text);
+      font-size:16px;
+      transition:border-color .2s,box-shadow .2s;
+    }
+
+    input::placeholder,
+    textarea::placeholder{
+      color:color-mix(in srgb,var(--muted) 80%,transparent);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus{
+      outline:none;
+      border-color:var(--ring);
+      box-shadow:0 0 0 3px rgba(167,139,250,.2);
+    }
+
+    .helper{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .status{
+      display:none;
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:10px;
+      font-size:13px;
+    }
+
+    .status.show{display:block}
+
+    .status.ok{
+      background:rgba(16,185,129,.12);
+      border:1px solid rgba(16,185,129,.3);
+      color:#6ee7b7;
+    }
+
+    .status.err{
+      background:rgba(239,68,68,.12);
+      border:1px solid rgba(239,68,68,.3);
+      color:#fca5a5;
+    }
+
+    .trust{
+      position:relative;
+      padding:28px 0 48px;
+    }
+
+    .trust h4{
+      margin:0 0 16px;
+      color:var(--muted);
+      text-transform:uppercase;
+      font-weight:800;
+      letter-spacing:.08em;
+      font-size:12px;
+      text-align:center;
+    }
+
+    .logos{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+    }
+
+    .logo{
+      min-height:52px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(148,163,184,.06),
+          transparent
+        );
+      color:var(--muted);
+      font-weight:800;
+    }
+
+    section{
+      padding:64px 0;
+      scroll-margin-top:86px;
+    }
+
+    .section-title{
+      margin:0 0 10px;
+      font-size:36px;
+      font-weight:850;
+      text-align:center;
+      letter-spacing:-.02em;
+    }
+
+    .section-subtitle{
+      max-width:680px;
+      margin:0 auto 24px;
+      color:var(--muted);
+      text-align:center;
+      font-size:18px;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:24px;
+      margin-top:32px;
+    }
+
+    .card{
+      padding:24px;
+      transition:transform .2s,border-color .2s;
+    }
+
+    .card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(124,58,237,.45);
+    }
+
+    .card h3{
+      margin:0 0 6px;
+      font-size:20px;
+    }
+
+    .muted{color:var(--muted)}
+
+    .skills{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .chip{
+      padding:6px 12px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(148,163,184,.07);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .builder-workspace{
+      display:grid;
+      grid-template-columns:.8fr 1.2fr;
+      gap:24px;
+      align-items:start;
+      margin-top:32px;
+    }
+
+    .progress-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .progress-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--panel);
+    }
+
+    .progress-dot{
+      width:28px;
+      height:28px;
+      display:grid;
+      place-items:center;
+      flex:0 0 28px;
+      border-radius:50%;
+      border:1px solid var(--border-strong);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .progress-item.active .progress-dot{
+      background:var(--brand);
+      color:white;
+      border-color:var(--brand);
+    }
+
+    .workspace-panel{padding:24px}
+    .workspace-panel h3{margin-top:0}
+
+    .workspace-actions{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:18px;
+    }
+
+    .summary-box{
+      margin-top:16px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:var(--panel-2);
+      font-size:14px;
+    }
+
+    .summary-box dl{
+      margin:0;
+      display:grid;
+      grid-template-columns:120px 1fr;
+      gap:8px 12px;
+    }
+
+    .summary-box dt{color:var(--muted)}
+    .summary-box dd{
+      margin:0;
+      overflow-wrap:anywhere;
+    }
+
+    footer{
+      padding:48px 0;
+      border-top:1px solid var(--border);
+    }
+
+    .foot-grid{
+      display:grid;
+      grid-template-columns:2fr repeat(3,1fr);
+      gap:24px;
+    }
+
+    .foot-grid h5{
+      margin:0 0 8px;
+      font-size:16px;
+    }
+
+    .foot-grid a{
+      display:block;
+      margin:8px 0;
+      color:var(--muted);
+      transition:color .2s;
+    }
+
+    .foot-grid a:hover{color:var(--text)}
+
+    .copyright{
+      margin-top:24px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      z-index:200;
+      display:grid;
+      place-items:center;
+      padding:20px;
+      background:rgba(2,6,23,.72);
+      backdrop-filter:blur(8px);
+    }
+
+    .modal-card{
+      width:min(100%,560px);
+      max-height:min(90vh,700px);
+      overflow:auto;
+      padding:24px;
+    }
+
+    .modal-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:14px;
+    }
+
+    .modal-head h2{
+      margin:0;
+      font-size:24px;
+    }
+
+    .icon-btn{
+      width:40px;
+      height:40px;
+      display:grid;
+      place-items:center;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--text);
+    }
+
+    @media (max-width:960px){
+      .hero-inner{
+        grid-template-columns:1fr;
+        padding:48px 0;
+      }
+
+      .grid-3,
+      .builder-workspace{
+        grid-template-columns:1fr;
+      }
+
+      .logos{
+        grid-template-columns:repeat(2,1fr);
+      }
+
+      .foot-grid{
+        grid-template-columns:1fr 1fr;
+      }
+
+      .navlinks{display:none}
+      .mobile-toggle{display:grid}
+    }
+
+    @media (max-width:640px){
+      .container{
+        width:min(100% - 28px,var(--max));
+      }
+
+      .nav-cta > .btn{display:none}
+      .foot-grid{grid-template-columns:1fr}
+      .section-title{font-size:28px}
+
+      .hero h1{
+        font-size:clamp(30px,9vw,40px);
+      }
+
+      .hero p,
+      .section-subtitle{
+        font-size:16px;
+      }
+
+      .steps{
+        grid-template-columns:repeat(5,minmax(58px,1fr));
+        overflow-x:auto;
+        padding-bottom:4px;
+      }
+
+      .hero-card,
+      .card,
+      .workspace-panel{
+        padding:18px;
+      }
+
+      .workspace-actions{
+        flex-direction:column-reverse;
+      }
+
+      .workspace-actions .btn{
+        width:100%;
+      }
+
+      .summary-box dl{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *{
+        scroll-behavior:auto !important;
+        transition:none !important;
+        animation:none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header>
+    <div class="container">
+      <nav aria-label="Primary">
+        <div class="left">
+          <a href="#top" class="brand" aria-label="NexusYC home">
+            <span class="mark" aria-hidden="true"></span>
+            <span>NexusYC</span>
+          </a>
+
+          <div class="navlinks">
+            <a href="#features">Features</a>
+            <a href="#use-cases">Use Cases</a>
+            <a href="#builder">Builder</a>
+          </div>
+        </div>
+
+        <div class="nav-cta">
+          <button
+            class="btn ghost small"
+            type="button"
+            data-open-modal="signin"
+          >
+            Sign In
+          </button>
+
+          <a class="btn small" href="#builder">
+            Get Started
+          </a>
+
+          <button
+            class="mobile-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu-links"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <div
+        class="mobile-menu"
+        id="mobile-menu-links"
+        aria-label="Mobile navigation"
+      >
+        <a href="#features">Features</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#builder">Builder</a>
+
+        <button
+          class="btn ghost small"
+          type="button"
+          data-open-modal="signin"
+        >
+          Sign In
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+
+        <div>
+          <span class="pill">
+            AI Operations Workspace
+          </span>
+
+          <h1>
+            Deploy Your
+            <em>Hyper-Personalized</em>
+            AI Co-Pilot
+          </h1>
+
+          <p>
+            Build, test, and deploy agents around your company's
+            knowledge and workflows. Start with one operational task,
+            connect the required context, then expand capability as
+            the agent proves itself.
+          </p>
+
+          <div class="cta">
+            <a href="#builder" class="btn">
+              Start Building
+            </a>
+
+            <button
+              class="btn secondary"
+              type="button"
+              data-open-modal="demo"
+            >
+              Watch Demo
+            </button>
+          </div>
+        </div>
+
+        <aside
+          class="hero-card"
+          aria-label="Quick agent builder"
+        >
+          <p class="builder-kicker">
+            Build Your First Agent
+          </p>
+
+          <p class="builder-sub">
+            Define the initial job.
+            We will carry it into the builder.
+          </p>
+
+          <div
+            class="steps"
+            aria-label="Builder steps"
+          >
+            <div class="step active">Create</div>
+            <div class="step">Knowledge</div>
+            <div class="step">Skills</div>
+            <div class="step">Test</div>
+            <div class="step">Deploy</div>
+          </div>
+
+          <form
+            class="form"
+            id="quick-agent-form"
+            novalidate
+          >
+            <div class="input">
+              <label for="agent-name">
+                Agent Name
+              </label>
+
+              <input
+                id="agent-name"
+                name="agent-name"
+                maxlength="80"
+                autocomplete="off"
+                placeholder="e.g., Onboarding Specialist"
+                required
+              />
+            </div>
+
+            <div class="input">
+              <label for="agent-desc">
+                Description
+              </label>
+
+              <textarea
+                id="agent-desc"
+                name="agent-desc"
+                rows="3"
+                maxlength="500"
+                placeholder="Describe the goal, expected behavior, and primary job..."
+                required
+              ></textarea>
+
+              <span class="helper">
+                Keep the first deployment narrow and measurable.
+              </span>
+            </div>
+
+            <button
+              class="btn"
+              type="submit"
+            >
+              Continue to Builder
+            </button>
+
+            <div
+              class="status"
+              id="quick-status"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </form>
+        </aside>
+      </div>
+
+      <div class="container trust">
+        <h4>
+          Built for modern startup operations
+        </h4>
+
+        <div
+          class="logos"
+          aria-label="Example supported operating areas"
+        >
+          <div class="logo">Sales</div>
+          <div class="logo">Operations</div>
+          <div class="logo">Marketing</div>
+          <div class="logo">Analytics</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+
+        <h2 class="section-title">
+          An Operating Layer for AI Workflows
+        </h2>
+
+        <p class="section-subtitle">
+          Start with a single agent, then connect approved models,
+          knowledge sources, integrations, and deployment targets.
+        </p>
+
+        <div class="grid-3">
+
+          <article class="card">
+            <h3>No-Code Agent Builder</h3>
+            <p class="muted">
+              Define the job, context, constraints, and expected
+              output without writing application code.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Knowledge Grounding</h3>
+            <p class="muted">
+              Attach documents, structured data, and live sources
+              so agents operate from relevant context.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Integration Layer</h3>
+            <p class="muted">
+              Connect approved tools and services through a modular
+              capability layer rather than hard-wiring each workflow.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Governed Execution</h3>
+            <p class="muted">
+              Separate agent reasoning from execution authority using
+              validation, approval, and policy controls.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Flexible Deployment</h3>
+            <p class="muted">
+              Design agents for web, internal operations, messaging
+              surfaces, or embedded application workflows.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Model Flexible</h3>
+            <p class="muted">
+              Architect workflows so model providers can be selected
+              or changed without rebuilding the entire operating layer.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="use-cases"
+      style="
+        background:
+          linear-gradient(
+            180deg,
+            rgba(124,58,237,.06),
+            transparent
+          )
+      "
+    >
+      <div class="container">
+
+        <h2 class="section-title">
+          Execute Faster, Decide Smarter
+        </h2>
+
+        <p class="section-subtitle">
+          Use agents for bounded operating functions with explicit
+          inputs, outputs, and controls.
+        </p>
+
+        <div class="grid-3">
+
+          <article class="card">
+            <h3>Sales Co-Pilot</h3>
+
+            <p class="muted">
+              Research accounts, prepare outreach, summarize calls,
+              and organize follow-up work.
+            </p>
+
+            <div class="skills">
+              <span class="chip">Company Research</span>
+              <span class="chip">Outreach Drafting</span>
+              <span class="chip">Call Summaries</span>
+              <span class="chip">CRM Workflows</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Marketing Co-Pilot</h3>
+
+            <p class="muted">
+              Generate campaign drafts, organize content workflows,
+              and synthesize performance inputs.
+            </p>
+
+            <div class="skills">
+              <span class="chip">Content Drafting</span>
+              <span class="chip">Campaign Ops</span>
+              <span class="chip">Analytics</span>
+              <span class="chip">SEO Support</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>BI Co-Pilot</h3>
+
+            <p class="muted">
+              Translate business questions into structured analysis
+              and decision-support outputs.
+            </p>
+
+            <div class="skills">
+              <span class="chip">Natural Language Query</span>
+              <span class="chip">Reporting</span>
+              <span class="chip">Trend Detection</span>
+              <span class="chip">Forecast Support</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="builder">
+      <div class="container">
+
+        <h2 class="section-title">
+          Agent Builder
+        </h2>
+
+        <p class="section-subtitle">
+          This drop-in prototype persists the draft locally in the
+          browser and walks through the five deployment stages.
+        </p>
+
+        <div class="builder-workspace">
+
+          <aside
+            class="progress-list"
+            aria-label="Agent build progress"
+          >
+
+            <div
+              class="progress-item active"
+              data-step-indicator="0"
+            >
+              <span class="progress-dot">1</span>
+              <div>
+                <strong>Create</strong><br>
+                <span class="muted">Define the job</span>
+              </div>
+            </div>
+
+            <div
+              class="progress-item"
+              data-step-indicator="1"
+            >
+              <span class="progress-dot">2</span>
+              <div>
+                <strong>Knowledge</strong><br>
+                <span class="muted">Choose context</span>
+              </div>
+            </div>
+
+            <div
+              class="progress-item"
+              data-step-indicator="2"
+            >
+              <span class="progress-dot">3</span>
+              <div>
+                <strong>Skills</strong><br>
+                <span class="muted">Choose capabilities</span>
+              </div>
+            </div>
+
+            <div
+              class="progress-item"
+              data-step-indicator="3"
+            >
+              <span class="progress-dot">4</span>
+              <div>
+                <strong>Test</strong><br>
+                <span class="muted">Validate behavior</span>
+              </div>
+            </div>
+
+            <div
+              class="progress-item"
+              data-step-indicator="4"
+            >
+              <span class="progress-dot">5</span>
+              <div>
+                <strong>Deploy</strong><br>
+                <span class="muted">Select target</span>
+              </div>
+            </div>
+
+          </aside>
+
+          <section
+            class="card workspace-panel"
+            aria-live="polite"
+          >
+
+            <form
+              id="builder-form"
+              novalidate
+            >
+
+              <div data-step-panel="0">
+                <h3>1. Create</h3>
+
+                <div class="form">
+                  <div class="input">
+                    <label for="builder-name">
+                      Agent Name
+                    </label>
+
+                    <input
+                      id="builder-name"
+                      maxlength="80"
+                      required
+                    />
+                  </div>
+
+                  <div class="input">
+                    <label for="builder-description">
+                      Primary Job
+                    </label>
+
+                    <textarea
+                      id="builder-description"
+                      rows="5"
+                      maxlength="700"
+                      required
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                data-step-panel="1"
+                hidden
+              >
+                <h3>2. Knowledge</h3>
+
+                <div class="form">
+                  <div class="input">
+
+                    <label for="knowledge-source">
+                      Primary Knowledge Source
+                    </label>
+
+                    <select id="knowledge-source">
+                      <option value="company-docs">
+                        Company documents
+                      </option>
+
+                      <option value="crm">
+                        CRM / customer records
+                      </option>
+
+                      <option value="database">
+                        Database / warehouse
+                      </option>
+
+                      <option value="web">
+                        Approved web sources
+                      </option>
+
+                      <option value="none">
+                        No external knowledge yet
+                      </option>
+                    </select>
+
+                  </div>
+
+                  <div class="input">
+                    <label for="knowledge-notes">
+                      Knowledge Notes
+                    </label>
+
+                    <textarea
+                      id="knowledge-notes"
+                      rows="4"
+                      maxlength="700"
+                      placeholder="Describe what the agent may use and any boundaries."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                data-step-panel="2"
+                hidden
+              >
+                <h3>3. Skills</h3>
+
+                <div class="form">
+
+                  <div class="input">
+                    <label for="skill-set">
+                      Initial Capability Set
+                    </label>
+
+                    <select id="skill-set">
+                      <option value="research">
+                        Research + summarize
+                      </option>
+
+                      <option value="drafting">
+                        Draft + transform content
+                      </option>
+
+                      <option value="analysis">
+                        Analyze + report
+                      </option>
+
+                      <option value="workflow">
+                        Workflow assistance
+                      </option>
+
+                      <option value="custom">
+                        Custom capability
+                      </option>
+                    </select>
+                  </div>
+
+                  <div class="input">
+                    <label for="skill-notes">
+                      Capability Constraints
+                    </label>
+
+                    <textarea
+                      id="skill-notes"
+                      rows="4"
+                      maxlength="700"
+                      placeholder="State actions that require approval or must remain read-only."
+                    ></textarea>
+                  </div>
+
+                </div>
+              </div>
+
+              <div
+                data-step-panel="3"
+                hidden
+              >
+                <h3>4. Test</h3>
+
+                <div class="form">
+
+                  <div class="input">
+                    <label for="test-prompt">
+                      Test Prompt
+                    </label>
+
+                    <textarea
+                      id="test-prompt"
+                      rows="4"
+                      maxlength="700"
+                      placeholder="Enter a representative task for the agent."
+                    ></textarea>
+                  </div>
+
+                  <button
+                    class="btn ghost"
+                    id="run-test"
+                    type="button"
+                  >
+                    Run Local Prototype Test
+                  </button>
+
+                  <div
+                    class="status"
+                    id="test-status"
+                    role="status"
+                    aria-live="polite"
+                  ></div>
+
+                </div>
+              </div>
+
+              <div
+                data-step-panel="4"
+                hidden
+              >
+                <h3>5. Deploy</h3>
+
+                <div class="form">
+
+                  <div class="input">
+                    <label for="deploy-target">
+                      Deployment Target
+                    </label>
+
+                    <select id="deploy-target">
+                      <option value="web">
+                        Web application
+                      </option>
+
+                      <option value="internal">
+                        Internal workspace
+                      </option>
+
+                      <option value="messaging">
+                        Messaging surface
+                      </option>
+
+                      <option value="api">
+                        API / backend workflow
+                      </option>
+                    </select>
+                  </div>
+
+                  <div
+                    class="summary-box"
+                    id="agent-summary"
+                  ></div>
+
+                  <button
+                    class="btn"
+                    id="deploy-button"
+                    type="button"
+                  >
+                    Create Deployment Draft
+                  </button>
+
+                  <div
+                    class="status"
+                    id="deploy-status"
+                    role="status"
+                    aria-live="polite"
+                  ></div>
+
+                </div>
+              </div>
+
+              <div class="workspace-actions">
+
+                <button
+                  class="btn ghost"
+                  id="prev-step"
+                  type="button"
+                  disabled
+                >
+                  Back
+                </button>
+
+                <button
+                  class="btn"
+                  id="next-step"
+                  type="button"
+                >
+                  Next
+                </button>
+
+              </div>
+            </form>
+
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      style="
+        padding:64px 0;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(34,211,238,.08),
+            transparent
+          )
+      "
+    >
+      <div
+        class="container"
+        style="text-align:center"
+      >
+
+        <h2 class="section-title">
+          Start with one bounded workflow
+        </h2>
+
+        <p class="section-subtitle">
+          Validate utility, controls, and operational fit before
+          expanding autonomy or adding additional integrations.
+        </p>
+
+        <div
+          style="
+            display:flex;
+            gap:12px;
+            justify-content:center;
+            flex-wrap:wrap
+          "
+        >
+          <a
+            class="btn"
+            href="#builder"
+          >
+            Start Building
+          </a>
+
+          <button
+            class="btn secondary"
+            type="button"
+            data-open-modal="demo"
+          >
+            View Demo Flow
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container foot-grid">
+
+      <div>
+        <a
+          href="#top"
+          class="brand"
+        >
+          <span
+            class="mark"
+            aria-hidden="true"
+          ></span>
+
+          <span>NexusYC</span>
+        </a>
+
+        <p
+          class="muted"
+          style="margin:10px 0 0"
+        >
+          AI operations workspace for configurable agent workflows.
+        </p>
+
+        <p class="copyright">
+          ©
+          <span id="year"></span>
+          NexusYC. All rights reserved.
+        </p>
+      </div>
+
+      <div>
+        <h5>Product</h5>
+        <a href="#features">Features</a>
+        <a href="#builder">Builder</a>
+        <a href="#use-cases">Use Cases</a>
+      </div>
+
+      <div>
+        <h5>Company</h5>
+        <a href="#top">About</a>
+        <a href="mailto:hello@example.com">Contact</a>
+      </div>
+
+      <div>
+        <h5>Resources</h5>
+
+        <button
+          class="btn ghost small"
+          type="button"
+          data-open-modal="demo"
+        >
+          Demo
+        </button>
+      </div>
+
+    </div>
+  </footer>
+
+  <div
+    class="modal"
+    id="modal-signin"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="signin-title"
+    hidden
+  >
+    <div class="modal-card">
+
+      <div class="modal-head">
+        <h2 id="signin-title">
+          Sign In
+        </h2>
+
+        <button
+          class="icon-btn"
+          type="button"
+          data-close-modal
+          aria-label="Close sign in"
+        >
+          ×
+        </button>
+      </div>
+
+      <p class="muted">
+        Authentication is intentionally stubbed in this single-file
+        drop-in. Wire this form to your identity provider.
+      </p>
+
+      <form
+        class="form"
+        id="signin-form"
+      >
+
+        <div class="input">
+          <label for="signin-email">
+            Email
+          </label>
+
+          <input
+            id="signin-email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@company.com"
+          />
+        </div>
+
+        <button
+          class="btn"
+          type="submit"
+        >
+          Continue
+        </button>
+
+        <div
+          class="status"
+          id="signin-status"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+      </form>
+    </div>
+  </div>
+
+  <div
+    class="modal"
+    id="modal-demo"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="demo-title"
+    hidden
+  >
+    <div class="modal-card">
+
+      <div class="modal-head">
+        <h2 id="demo-title">
+          Demo Flow
+        </h2>
+
+        <button
+          class="icon-btn"
+          type="button"
+          data-close-modal
+          aria-label="Close demo"
+        >
+          ×
+        </button>
+      </div>
+
+      <p class="muted">
+        Create → Knowledge → Skills → Test → Deploy.
+        This standalone prototype keeps the configuration in local
+        browser storage so the complete flow can be tested without
+        a backend.
+      </p>
+
+      <div class="summary-box">
+        <strong>
+          Production integration points
+        </strong>
+
+        <p
+          class="muted"
+          style="margin-bottom:0"
+        >
+          Replace localStorage with your application state API,
+          replace the local test simulator with your model/runtime
+          endpoint, connect authentication, and map deployment
+          targets to real provisioning workflows.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "nexusyc-agent-draft-v1";
+
+      const state = {
+        step: 0,
+
+        draft: {
+          name: "",
+          description: "",
+          knowledgeSource: "company-docs",
+          knowledgeNotes: "",
+          skillSet: "research",
+          skillNotes: "",
+          testPrompt: "",
+          deployTarget: "web"
+        }
+      };
+
+      const $ = (
+        selector,
+        root = document
+      ) => root.querySelector(selector);
+
+      const $$ = (
+        selector,
+        root = document
+      ) => Array.from(
+        root.querySelectorAll(selector)
+      );
+
+      const els = {
+        mobileToggle:
+          $(".mobile-toggle"),
+
+        mobileMenu:
+          $("#mobile-menu-links"),
+
+        quickForm:
+          $("#quick-agent-form"),
+
+        quickName:
+          $("#agent-name"),
+
+        quickDesc:
+          $("#agent-desc"),
+
+        quickStatus:
+          $("#quick-status"),
+
+        builderForm:
+          $("#builder-form"),
+
+        builderName:
+          $("#builder-name"),
+
+        builderDescription:
+          $("#builder-description"),
+
+        knowledgeSource:
+          $("#knowledge-source"),
+
+        knowledgeNotes:
+          $("#knowledge-notes"),
+
+        skillSet:
+          $("#skill-set"),
+
+        skillNotes:
+          $("#skill-notes"),
+
+        testPrompt:
+          $("#test-prompt"),
+
+        deployTarget:
+          $("#deploy-target"),
+
+        prev:
+          $("#prev-step"),
+
+        next:
+          $("#next-step"),
+
+        runTest:
+          $("#run-test"),
+
+        testStatus:
+          $("#test-status"),
+
+        deployButton:
+          $("#deploy-button"),
+
+        deployStatus:
+          $("#deploy-status"),
+
+        summary:
+          $("#agent-summary"),
+
+        year:
+          $("#year")
+      };
+
+      function setStatus(
+        el,
+        message,
+        type = "ok"
+      ){
+        el.textContent = message;
+        el.className =
+          `status show ${type}`;
+      }
+
+      function clearStatus(el){
+        el.textContent = "";
+        el.className = "status";
+      }
+
+      function saveState(){
+        try{
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(state.draft)
+          );
+        }catch(_){}
+      }
+
+      function loadState(){
+        try{
+          const raw =
+            localStorage.getItem(
+              STORAGE_KEY
+            );
+
+          if(!raw) return;
+
+          const parsed =
+            JSON.parse(raw);
+
+          state.draft = {
+            ...state.draft,
+            ...parsed
+          };
+
+        }catch(_){}
+      }
+
+      function hydrateFields(){
+        els.builderName.value =
+          state.draft.name || "";
+
+        els.builderDescription.value =
+          state.draft.description || "";
+
+        els.knowledgeSource.value =
+          state.draft.knowledgeSource
+          || "company-docs";
+
+        els.knowledgeNotes.value =
+          state.draft.knowledgeNotes || "";
+
+        els.skillSet.value =
+          state.draft.skillSet
+          || "research";
+
+        els.skillNotes.value =
+          state.draft.skillNotes || "";
+
+        els.testPrompt.value =
+          state.draft.testPrompt || "";
+
+        els.deployTarget.value =
+          state.draft.deployTarget
+          || "web";
+      }
+
+      function collectFields(){
+
+        state.draft.name =
+          els.builderName
+            .value
+            .trim();
+
+        state.draft.description =
+          els.builderDescription
+            .value
+            .trim();
+
+        state.draft.knowledgeSource =
+          els.knowledgeSource.value;
+
+        state.draft.knowledgeNotes =
+          els.knowledgeNotes
+            .value
+            .trim();
+
+        state.draft.skillSet =
+          els.skillSet.value;
+
+        state.draft.skillNotes =
+          els.skillNotes
+            .value
+            .trim();
+
+        state.draft.testPrompt =
+          els.testPrompt
+            .value
+            .trim();
+
+        state.draft.deployTarget =
+          els.deployTarget.value;
+
+        saveState();
+      }
+
+      function validateStep(step){
+
+        collectFields();
+
+        if(step === 0){
+
+          if(
+            !state.draft.name ||
+            !state.draft.description
+          ){
+            els.builderName
+              .reportValidity();
+
+            els.builderDescription
+              .reportValidity();
+
+            return false;
+          }
+        }
+
+        return true;
+      }
+
+      function renderSummary(){
+
+        collectFields();
+
+        els.summary.innerHTML = `
+          <dl>
+
+            <dt>Name</dt>
+            <dd>
+              ${escapeHtml(
+                state.draft.name
+                || "Untitled agent"
+              )}
+            </dd>
+
+            <dt>Job</dt>
+            <dd>
+              ${escapeHtml(
+                state.draft.description
+                || "Not defined"
+              )}
+            </dd>
+
+            <dt>Knowledge</dt>
+            <dd>
+              ${escapeHtml(
+                labelForSelect(
+                  els.knowledgeSource
+                )
+              )}
+            </dd>
+
+            <dt>Skills</dt>
+            <dd>
+              ${escapeHtml(
+                labelForSelect(
+                  els.skillSet
+                )
+              )}
+            </dd>
+
+            <dt>Target</dt>
+            <dd>
+              ${escapeHtml(
+                labelForSelect(
+                  els.deployTarget
+                )
+              )}
+            </dd>
+
+          </dl>
+        `;
+      }
+
+      function labelForSelect(select){
+        return (
+          select
+            .options[
+              select.selectedIndex
+            ]?.text
+          || ""
+        );
+      }
+
+      function escapeHtml(value){
+
+        return String(value).replace(
+          /[&<>"']/g,
+
+          char => ({
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+          })[char]
+        );
+      }
+
+      function renderStep(){
+
+        $$(
+          "[data-step-panel]"
+        ).forEach(
+          (panel,index) => {
+            panel.hidden =
+              index !== state.step;
+          }
+        );
+
+        $$(
+          "[data-step-indicator]"
+        ).forEach(
+          (item,index) => {
+            item.classList.toggle(
+              "active",
+              index === state.step
+            );
+          }
+        );
+
+        els.prev.disabled =
+          state.step === 0;
+
+        els.next.hidden =
+          state.step === 4;
+
+        if(state.step === 4){
+          renderSummary();
+        }
+      }
+
+      function goToStep(nextStep){
+
+        if(
+          nextStep > state.step &&
+          !validateStep(state.step)
+        ){
+          return;
+        }
+
+        state.step = Math.max(
+          0,
+          Math.min(
+            4,
+            nextStep
+          )
+        );
+
+        renderStep();
+      }
+
+      function toggleMenu(force){
+
+        const shouldOpen =
+          typeof force === "boolean"
+            ? force
+            : !els.mobileMenu
+                .classList
+                .contains("active");
+
+        els.mobileMenu
+          .classList
+          .toggle(
+            "active",
+            shouldOpen
+          );
+
+        els.mobileToggle
+          .setAttribute(
+            "aria-expanded",
+            String(shouldOpen)
+          );
+      }
+
+      function openModal(name){
+
+        const modal =
+          $(`#modal-${name}`);
+
+        if(!modal) return;
+
+        modal.hidden = false;
+
+        document.body.style.overflow =
+          "hidden";
+
+        requestAnimationFrame(() => {
+
+          const focusTarget = $(
+            "input,button,textarea,select,a[href]",
+            modal
+          );
+
+          focusTarget?.focus();
+        });
+      }
+
+      function closeModal(modal){
+
+        if(!modal) return;
+
+        modal.hidden = true;
+
+        document.body.style.overflow =
+          "";
+      }
+
+      els.mobileToggle
+        .addEventListener(
+          "click",
+          () => toggleMenu()
+        );
+
+      $$(
+        "#mobile-menu-links a, #mobile-menu-links button"
+      ).forEach(item => {
+
+        item.addEventListener(
+          "click",
+          () => toggleMenu(false)
+        );
+      });
+
+      document.addEventListener(
+        "click",
+        event => {
+
+          if(
+            els.mobileMenu
+              .classList
+              .contains("active")
+            &&
+            !els.mobileMenu
+              .contains(event.target)
+            &&
+            !els.mobileToggle
+              .contains(event.target)
+          ){
+            toggleMenu(false);
+          }
+        }
+      );
+
+      document.addEventListener(
+        "keydown",
+        event => {
+
+          if(event.key === "Escape"){
+
+            toggleMenu(false);
+
+            const openModalEl =
+              $(".modal:not([hidden])");
+
+            if(openModalEl){
+              closeModal(
+                openModalEl
+              );
+            }
+          }
+        }
+      );
+
+      $$(
+        "[data-open-modal]"
+      ).forEach(button => {
+
+        button.addEventListener(
+          "click",
+          () => openModal(
+            button.dataset.openModal
+          )
+        );
+      });
+
+      $$(
+        "[data-close-modal]"
+      ).forEach(button => {
+
+        button.addEventListener(
+          "click",
+          () => closeModal(
+            button.closest(".modal")
+          )
+        );
+      });
+
+      $$(".modal")
+        .forEach(modal => {
+
+          modal.addEventListener(
+            "click",
+            event => {
+
+              if(event.target === modal){
+                closeModal(modal);
+              }
+            }
+          );
+        });
+
+      els.quickForm
+        .addEventListener(
+          "submit",
+          event => {
+
+            event.preventDefault();
+
+            clearStatus(
+              els.quickStatus
+            );
+
+            const name =
+              els.quickName
+                .value
+                .trim();
+
+            const description =
+              els.quickDesc
+                .value
+                .trim();
+
+            if(
+              !name ||
+              !description
+            ){
+              setStatus(
+                els.quickStatus,
+                "Enter both an agent name and a primary job.",
+                "err"
+              );
+
+              return;
+            }
+
+            state.draft.name =
+              name;
+
+            state.draft.description =
+              description;
+
+            hydrateFields();
+            saveState();
+
+            setStatus(
+              els.quickStatus,
+              "Draft captured. Opening the builder.",
+              "ok"
+            );
+
+            setTimeout(() => {
+
+              document
+                .getElementById(
+                  "builder"
+                )
+                .scrollIntoView({
+                  behavior:"smooth",
+                  block:"start"
+                });
+
+              els.builderName.focus({
+                preventScroll:true
+              });
+
+            },120);
+          }
+        );
+
+      els.prev.addEventListener(
+        "click",
+        () => goToStep(
+          state.step - 1
+        )
+      );
+
+      els.next.addEventListener(
+        "click",
+        () => goToStep(
+          state.step + 1
+        )
+      );
+
+      els.builderForm
+        .addEventListener(
+          "input",
+          collectFields
+        );
+
+      els.builderForm
+        .addEventListener(
+          "change",
+          collectFields
+        );
+
+      els.runTest
+        .addEventListener(
+          "click",
+          () => {
+
+            collectFields();
+
+            clearStatus(
+              els.testStatus
+            );
+
+            if(
+              !state.draft.testPrompt
+            ){
+              setStatus(
+                els.testStatus,
+                "Enter a representative test prompt first.",
+                "err"
+              );
+
+              return;
+            }
+
+            setStatus(
+              els.testStatus,
+              `Local prototype test passed: “${
+                state.draft.name
+                || "Agent"
+              }” accepted the task definition. Connect this action to your real runtime endpoint for model execution.`,
+              "ok"
+            );
+          }
+        );
+
+      els.deployButton
+        .addEventListener(
+          "click",
+          () => {
+
+            collectFields();
+
+            clearStatus(
+              els.deployStatus
+            );
+
+            if(
+              !state.draft.name ||
+              !state.draft.description
+            ){
+              setStatus(
+                els.deployStatus,
+                "Return to Create and complete the required fields.",
+                "err"
+              );
+
+              return;
+            }
+
+            setStatus(
+              els.deployStatus,
+              `Deployment draft created for ${
+                labelForSelect(
+                  els.deployTarget
+                )
+              }. No external system was modified.`,
+              "ok"
+            );
+          }
+        );
+
+      $("#signin-form")
+        .addEventListener(
+          "submit",
+          event => {
+
+            event.preventDefault();
+
+            const email =
+              $("#signin-email");
+
+            const status =
+              $("#signin-status");
+
+            clearStatus(status);
+
+            if(
+              !email.checkValidity()
+            ){
+              email.reportValidity();
+              return;
+            }
+
+            setStatus(
+              status,
+              "UI validated. Connect this form to your production authentication provider before launch.",
+              "ok"
+            );
+          }
+        );
+
+      loadState();
+      hydrateFields();
+      renderStep();
+
+      els.year.textContent =
+        new Date().getFullYear();
+
+    })();
+  </script>
+
+</body>
+</html>

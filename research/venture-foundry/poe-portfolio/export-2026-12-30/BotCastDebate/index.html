@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>BotCast Arena | PlatFormula.ONE Founders' ToolKit</title>
+    <meta name="description" content="AI-powered multi-agent debate system with voice control - Part of PlatFormula.ONE SDK"/>
+    <meta name="generator" content="PlatFormula.ONE"/>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .dark {
+            color-scheme: dark;
+        }
+
+        /* Gradient Background */
+        .bg-gradient-to-br {
+            background: linear-gradient(to bottom right, #030712, #000000, #111827);
+        }
+
+        /* Glass Effect */
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(31, 41, 55, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-input {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .glass-input:focus {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Hide Scrollbar */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Primary Color */
+        .text-primary {
+            color: #3b82f6;
+        }
+
+        .bg-primary {
+            background-color: #3b82f6;
+        }
+
+        .bg-primary\/20 {
+            background-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .bg-primary\/30 {
+            background-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .border-primary\/30 {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .border-primary\/50 {
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .hover\:bg-primary\/90:hover {
+            background-color: rgba(59, 130, 246, 0.9);
+        }
+
+        .hover\:bg-primary\/30:hover {
+            background-color: rgba(59, 130, 246, 0.3);
+        }
+
+        /* Button Styles */
+        button {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .model-switch-inactive {
+            background: rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+        }
+
+        .model-switch-inactive:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Input Styles */
+        input[type="range"] {
+            cursor: pointer;
+            accent-color: #3b82f6;
+        }
+
+        input[type="number"] {
+            appearance: textfield;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #3b82f6;
+            border-radius: 12px;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.inactive {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .toggle-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.inactive .toggle-dot {
+            transform: translateX(-24px);
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Voice Control Bar */
+        .voice-control-bar {
+            display: none;
+        }
+
+        .voice-control-bar.active {
+            display: flex;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: -320px;
+                z-index: 50;
+                transition: left 0.3s;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+        }
+
+        /* Muted Text */
+        .text-muted-foreground {
+            color: #9ca3af;
+        }
+
+        /* Utility Classes */
+        .flex { display: flex; }
+        .flex-1 { flex: 1; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .space-x-2 > * + * { margin-left: 0.5rem; }
+        .w-full { width: 100%; }
+        .w-80 { width: 20rem; }
+        .w-10 { width: 2.5rem; }
+        .w-12 { width: 3rem; }
+        .w-20 { width: 5rem; }
+        .w-2 { width: 0.5rem; }
+        .w-4 { width: 1rem; }
+        .w-5 { width: 1.25rem; }
+        .w-6 { width: 1.5rem; }
+        .h-full { height: 100%; }
+        .h-screen { height: 100vh; }
+        .h-2 { height: 0.5rem; }
+        .h-6 { height: 1.5rem; }
+        .h-10 { height: 2.5rem; }
+        .h-16 { height: 4rem; }
+        .h-20 { height: 5rem; }
+        .min-h-screen { min-height: 100vh; }
+        .max-w-md { max-width: 28rem; }
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-8 { padding: 2rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .ml-2 { margin-left: 0.5rem; }
+        .ml-3 { margin-left: 0.75rem; }
+        .mr-2 { margin-right: 0.5rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-full { border-radius: 9999px; }
+        .border { border-width: 1px; }
+        .border-t { border-top-width: 1px; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .text-center { text-align: center; }
+        .text-white { color: white; }
+        .text-gray-500 { color: #6b7280; }
+        .text-green-500 { color: #10b981; }
+        .text-yellow-300 { color: #fcd34d; }
+        .text-red-500 { color: #ef4444; }
+        .bg-black\/30 { background-color: rgba(0, 0, 0, 0.3); }
+        .bg-black\/40 { background-color: rgba(0, 0, 0, 0.4); }
+        .bg-green-500 { background-color: #10b981; }
+        .bg-green-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
+        .bg-red-500\/20 { background-color: rgba(239, 68, 68, 0.2); }
+        .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+        .border-green-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+        .border-red-500\/50 { border-color: rgba(239, 68, 68, 0.5); }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .top-1 { top: 0.25rem; }
+        .right-1 { right: 0.25rem; }
+        .z-10 { z-index: 10; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .gap-1 { gap: 0.25rem; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .appearance-none { appearance: none; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <main class="flex min-h-screen bg-gradient-to-br">
+        <div class="flex w-full h-screen overflow-hidden">
+            
+            <!-- Sidebar Configuration Panel -->
+            <div class="sidebar w-80 h-full relative z-10">
+                <div class="h-full glass overflow-y-auto hide-scrollbar">
+                    <div class="p-4 space-y-6">
+                        
+                        <!-- Header with Voice Control Indicator -->
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-primary">
+                                    <circle cx="12" cy="11" r="1"/>
+                                    <path d="M11 17a1 1 0 0 1 2 0c0 .5-.34 3-.5 4.5a.5.5 0 0 1-1 0c-.16-1.5-.5-4-.5-4.5Z"/>
+                                    <path d="M8 14a5 5 0 1 1 8 0"/>
+                                    <path d="M17 18.5a9 9 0 1 0-10 0"/>
+                                </svg>
+                                BotCast Arena
+                            </h2>
+                            <button class="voice-control-toggle inline-flex items-center justify-center rounded-full w-10 h-10 bg-primary/20 hover:bg-primary/30 border border-primary/50" onclick="toggleVoiceControl()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" x2="12" y1="19" y2="22"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- PlatFormula.ONE Badge -->
+                        <div class="glass-card rounded-lg p-2 bg-primary/20 border border-primary/30 flex items-center justify-center">
+                            <span class="text-xs font-semibold text-primary">PlatFormula.ONE SDK</span>
+                        </div>
+
+                        <!-- Model Selector Tabs -->
+                        <div class="w-full glass-card rounded-xl p-1 mb-4">
+                            <div class="grid grid-cols-2 gap-1 w-full">
+                                <button class="agent-tab py-2 rounded-lg transition-colors text-center bg-primary text-white font-medium" data-agent="1" onclick="switchAgent(1)">Agent 1</button>
+                                <button class="agent-tab py-2 rounded-lg transition-colors text-center model-switch-inactive" data-agent="2" onclick="switchAgent(2)">Agent 2</button>
+                            </div>
+                        </div>
+
+                        <!-- Agent Configuration -->
+                        <div class="agent-config space-y-6" id="agent1-config">
+                            <div class="glass-card rounded-xl p-4">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <span class="h-6 w-6 rounded-full bg-primary/30 flex items-center justify-center mr-2 text-sm">1</span>
+                                    Primary Agent
+                                </h3>
+                                
+                                <div class="space-y-4">
+                                    <!-- Agent Name -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium" for="agent1-name">Agent Name</label>
+                                        <input 
+                                            class="flex h-10 w-full border backdrop-blur-md px-3 py-2 text-sm glass-input rounded-lg bg-black/30 border-white/10" 
+                                            id="agent1-name" 
+                                            placeholder="Primary Analyst"
+                                            value="Primary Analyst"
+                                        />
+                                    </div>
+
+                                    <!-- Model Selection -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium" for="agent1-model">Intelligence Model</label>
+                                        <select 
+                                            class="flex h-10 w-full items-center justify-between glass-input rounded-lg bg-black/30 border-white/10 px-3 py-2"
+                                            id="agent1-model"
+                                        >
+                                            <option>GPT-4 Turbo</option>
+                                            <option>GPT-4</option>
+                                            <option>Claude 3 Opus</option>
+                                            <option>Claude 3 Sonnet</option>
+                                            <option>Gemini Pro</option>
+                                        </select>
+                                        <p class="text-xs text-muted-foreground">Powered by PlatFormula.ONE API Gateway</p>
+                                    </div>
+
+                                    <!-- Voice Settings -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium">Voice Profile</label>
+                                        <select 
+                                            class="flex h-10 w-full items-center justify-between glass-input rounded-lg bg-black/30 border-white/10 px-3 py-2"
+                                            id="agent1-voice"
+                                        >
+                                            <option>Professional - Male</option>
+                                            <option>Professional - Female</option>
+                                            <option>Casual - Male</option>
+                                            <option>Casual - Female</option>
+                                            <option>Authoritative - Male</option>
+                                            <option>Friendly - Female</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Temperature Slider -->
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <label class="text-sm font-medium">Response Style</label>
+                                            <span class="text-sm text-muted-foreground" id="agent1-temp-label">Balanced</span>
+                                        </div>
+                                        <input type="range" min="0" max="100" value="50" class="w-full h-2 rounded-lg appearance-none" id="agent1-temp" oninput="updateTempLabel(1, this.value)" style="background: rgba(148, 163, 184, 0.2);" />
+                                        <div class="flex justify-between text-xs text-muted-foreground">
+                                            <span>Precise</span>
+                                            <span>Creative</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BotCast Settings -->
+                            <div class="glass-card rounded-xl p-4 space-y-4">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    Session Configuration
+                                </h3>
+
+                                <!-- Topic Input -->
+                                <input 
+                                    class="flex h-10 w-full border glass-input rounded-lg px-3 py-2 text-sm" 
+                                    placeholder="Enter discussion topic..."
+                                    id="topic-input"
+                                />
+
+                                <!-- Exchange Rounds -->
+                                <div class="flex items-center space-x-2">
+                                    <label class="text-sm font-medium whitespace-nowrap" for="rounds">Exchange Rounds:</label>
+                                    <input 
+                                        type="number" 
+                                        class="flex h-10 border glass-input rounded-lg px-3 py-2 text-sm w-20" 
+                                        id="rounds" 
+                                        min="1" 
+                                        max="10" 
+                                        value="3"
+                                    />
+                                </div>
+
+                                <!-- Voice/Dashboard Mode Toggle -->
+                                <div class="flex items-center justify-between p-3 glass-input rounded-lg">
+                                    <div class="flex items-center space-x-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                                        </svg>
+                                        <span class="text-sm font-medium">Voice Mode</span>
+                                    </div>
+                                    <button class="toggle-switch" id="voice-mode-toggle" onclick="toggleVoiceMode()">
+                                        <span class="toggle-dot"></span>
+                                    </button>
+                                </div>
+
+                                <!-- Language Selection -->
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium">Session Language</label>
+                                    <select 
+                                        class="flex h-10 w-full items-center justify-between glass-input rounded-lg bg-black/30 border-white/10 px-3 py-2"
+                                        id="language-select"
+                                    >
+                                        <option>🇺🇸 English</option>
+                                        <option>🇪🇸 Spanish</option>
+                                        <option>🇫🇷 French</option>
+                                        <option>🇩🇪 German</option>
+                                        <option>🇨🇳 Chinese</option>
+                                        <option>🇯🇵 Japanese</option>
+                                    </select>
+                                </div>
+
+                                <!-- Start Button -->
+                                <button class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-white hover:bg-primary/90 h-10 px-4 py-2 w-full gap-2" onclick="startBotCast()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                                    </svg>
+                                    Start BotCast
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Agent 2 Configuration (Hidden by default) -->
+                        <div class="agent-config space-y-6 hidden" id="agent2-config">
+                            <div class="glass-card rounded-xl p-4">
+                                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                    <span class="h-6 w-6 rounded-full bg-primary/30 flex items-center justify-center mr-2 text-sm">2</span>
+                                    Secondary Agent
+                                </h3>
+                                
+                                <div class="space-y-4">
+                                    <!-- Agent Name -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium" for="agent2-name">Agent Name</label>
+                                        <input 
+                                            class="flex h-10 w-full border backdrop-blur-md px-3 py-2 text-sm glass-input rounded-lg bg-black/30 border-white/10" 
+                                            id="agent2-name" 
+                                            placeholder="Secondary Analyst"
+                                            value="Secondary Analyst"
+                                        />
+                                    </div>
+
+                                    <!-- Model Selection -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium" for="agent2-model">Intelligence Model</label>
+                                        <select 
+                                            class="flex h-10 w-full items-center justify-between glass-input rounded-lg bg-black/30 border-white/10 px-3 py-2"
+                                            id="agent2-model"
+                                        >
+                                            <option>Claude 3 Opus</option>
+                                            <option>GPT-4 Turbo</option>
+                                            <option>GPT-4</option>
+                                            <option>Claude 3 Sonnet</option>
+                                            <option>Gemini Pro</option>
+                                        </select>
+                                        <p class="text-xs text-muted-foreground">Powered by PlatFormula.ONE API Gateway</p>
+                                    </div>
+
+                                    <!-- Voice Settings -->
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-medium">Voice Profile</label>
+                                        <select 
+                                            class="flex h-10 w-full items-center justify-between glass-input rounded-lg bg-black/30 border-white/10 px-3 py-2"
+                                            id="agent2-voice"
+                                        >
+                                            <option>Professional - Female</option>
+                                            <option>Professional - Male</option>
+                                            <option>Casual - Female</option>
+                                            <option>Casual - Male</option>
+                                            <option>Authoritative - Male</option>
+                                            <option>Friendly - Female</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Temperature Slider -->
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <label class="text-sm font-medium">Response Style</label>
+                                            <span class="text-sm text-muted-foreground" id="agent2-temp-label">Balanced</span>
+                                        </div>
+                                        <input type="range" min="0" max="100" value="50" class="w-full h-2 rounded-lg appearance-none" id="agent2-temp" oninput="updateTempLabel(2, this.value)" style="background: rgba(148, 163, 184, 0.2);" />
+                                        <div class="flex justify-between text-xs text-muted-foreground">
+                                            <span>Precise</span>
+                                            <span>Creative</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 flex flex-col h-full relative">
+                
+                <!-- Top Bar -->
+                <div class="h-16 flex items-center justify-between px-4 glass">
+                    <div class="flex items-center">
+                        <button class="inline-flex items-center justify-center rounded-md h-10 w-10 mr-2" onclick="toggleSidebar()" style="background: rgba(255, 255, 255, 0.05);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="3" rx="2"/>
+                                <path d="M15 3v18"/>
+                                <path d="m8 9 3 3-3 3"/>
+                            </svg>
+                        </button>
+                        <h1 class="text-xl font-semibold">BotCast Arena</h1>
+                        <span class="ml-3 text-xs px-2 py-1 rounded-full bg-primary/20 text-primary border border-primary/30">
+                            SDK v1.0
+                        </span>
+                    </div>
+
+                    <!-- Voice Status Indicator -->
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30">
+                            <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span class="text-xs text-green-500">Voice Ready</span>
+                        </div>
+                        <button class="inline-flex items-center justify-center rounded-full w-10 h-10 bg-black/40 border border-white/10 backdrop-blur-md" onclick="toggleTheme()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-300">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2"/>
+                                <path d="M12 20v2"/>
+                                <path d="m4.93 4.93 1.41 1.41"/>
+                                <path d="m17.66 17.66 1.41 1.41"/>
+                                <path d="M2 12h2"/>
+                                <path d="M20 12h2"/>
+                                <path d="m6.34 17.66-1.41 1.41"/>
+                                <path d="m19.07 4.93-1.41 1.41"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Content Display Area -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4" id="content-area">
+                    <div class="h-full flex items-center justify-center text-gray-500">
+                        <div class="text-center glass-card p-8 rounded-xl max-w-md">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-4 text-primary">
+                                <circle cx="12" cy="11" r="1"/>
+                                <path d="M11 17a1 1 0 0 1 2 0c0 .5-.34 3-.5 4.5a.5.5 0 0 1-1 0c-.16-1.5-.5-4-.5-4.5Z"/>
+                                <path d="M8 14a5 5 0 1 1 8 0"/>
+                                <path d="M17 18.5a9 9 0 1 0-10 0"/>
+                            </svg>
+                            <h3 class="text-xl font-semibold mb-2 text-white">Ready to BotCast</h3>
+                            <p class="text-sm mb-4">Configure your AI agents and start an intelligent multi-agent discussion</p>
+                            <div class="flex items-center justify-center gap-2 text-xs text-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" x2="12" y1="19" y2="22"/>
+                                </svg>
+                                <span>Voice control enabled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voice Control Bar (when active) -->
+                <div class="voice-control-bar h-20 glass border-t border-white/10 px-4 items-center justify-center">
+                    <div class="flex items-center gap-4">
+                        <button class="p-4 rounded-full bg-red-500/20 border border-red-500/50" style="background: rgba(239, 68, 68, 0.2);" onclick="stopListening()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="text-red-500">
+                                <circle cx="12" cy="12" r="10"/>
+                            </svg>
+                        </button>
+                        <div class="text-center">
+                            <div class="text-sm font-medium">Listening...</div>
+                            <div class="text-xs text-muted-foreground">Say a command or topic</div>
+                        </div>
+                        <button class="p-4 rounded-full bg-primary/20 border border-primary/50" onclick="toggleVoiceControl()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="2" x2="22" y1="2" y2="22"/>
+                                <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/>
+                                <path d="M5 10v2a7 7 0 0 0 12 5"/>
+                                <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
+                                <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>
+                                <line x1="12" x2="12" y1="19" y2="22"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentAgent = 1;
+        let voiceModeActive = true;
+        let voiceControlActive = false;
+        let isRunning = false;
+
+        function switchAgent(agentNum) {
+            currentAgent = agentNum;
+            
+            // Update tabs
+            document.querySelectorAll('.agent-tab').forEach(tab => {
+                const agent = parseInt(tab.dataset.agent);
+                if (agent === agentNum) {
+                    tab.className = 'agent-tab py-2 rounded-lg transition-colors text-center bg-primary text-white font-medium';
+                } else {
+                    tab.className = 'agent-tab py-2 rounded-lg transition-colors text-center model-switch-inactive';
+                }
+            });
+
+            // Show/hide config panels
+            document.querySelectorAll('.agent-config').forEach(config => {
+                config.classList.add('hidden');
+            });
+            document.getElementById(`agent${agentNum}-config`).classList.remove('hidden');
+        }
+
+        function toggleVoiceMode() {
+            voiceModeActive = !voiceModeActive;
+            const toggle = document.getElementById('voice-mode-toggle');
+            
+            if (voiceModeActive) {
+                toggle.classList.remove('inactive');
+            } else {
+                toggle.classList.add('inactive');
+            }
+        }
+
+        function toggleVoiceControl() {
+            voiceControlActive = !voiceControlActive;
+            const bar = document.querySelector('.voice-control-bar');
+            
+            if (voiceControlActive) {
+                bar.classList.add('active');
+            } else {
+                bar.classList.remove('active');
+            }
+        }
+
+        function stopListening() {
+            toggleVoiceControl();
+        }
+
+        function updateTempLabel(agentNum, value) {
+            const label = document.getElementById(`agent${agentNum}-temp-label`);
+            if (value < 33) {
+                label.textContent = 'Precise';
+            } else if (value > 66) {
+                label.textContent = 'Creative';
+            } else {
+                label.textContent = 'Balanced';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function toggleTheme() {
+            // Theme toggle placeholder
+            alert('Theme toggle feature - would switch between light/dark modes');
+        }
+
+        function startBotCast() {
+            const topic = document.getElementById('topic-input').value;
+            const rounds = document.getElementById('rounds').value;
+            
+            if (!topic) {
+                alert('Please enter a discussion topic');
+                return;
+            }
+
+            isRunning = true;
+            const contentArea = document.getElementById('content-area');
+            
+            contentArea.innerHTML = `
+                <div class="space-y-4">
+                    <div class="glass-card rounded-xl p-4">
+                        <h2 class="text-lg font-semibold mb-2">BotCast Session Started</h2>
+                        <p class="text-sm text-muted-foreground">Topic: ${topic}</p>
+                        <p class="text-sm text-muted-foreground">Rounds: ${rounds}</p>
+                        <p class="text-sm text-muted-foreground mt-2">Voice Mode: ${voiceModeActive ? 'Enabled' : 'Disabled'}</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="h-8 w-8 rounded-full bg-primary/30 flex items-center justify-center text-sm">1</div>
+                            <span class="font-medium">${document.getElementById('agent1-name').value}</span>
+                        </div>
+                        <p class="text-sm">This is a simulated response from Agent 1. In a real implementation, this would be generated by the ${document.getElementById('agent1-model').value} model through the PlatFormula.ONE API Gateway.</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="h-8 w-8 rounded-full bg-primary/30 flex items-center justify-center text-sm">2</div>
+                            <span class="font-medium">${document.getElementById('agent2-name').value}</span>
+                        </div>
+                        <p class="text-sm">This is a simulated response from Agent 2. In a real implementation, this would be generated by the ${document.getElementById('agent2-model').value} model through the PlatFormula.ONE API Gateway.</p>
+                    </div>
+
+                    <div class="glass-card rounded-xl p-4 bg-primary/10">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Session Progress</span>
+                            <span class="text-sm text-primary">Round 1 of ${rounds}</span>
+                        </div>
+                        <div class="mt-3 h-2 rounded-full bg-black/30 overflow-hidden">
+                            <div class="h-full bg-primary rounded-full" style="width: ${(1/rounds) * 100}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('BotCast Arena initialized - PlatFormula.ONE SDK v1.0');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NightCafe Replica - AI Art Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'bg-light': '#FFFFFF',
+                        'bg-dark': '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .model-card {
+            transition: all 0.3s ease;
+        }
+        .model-card.selected {
+            border-color: #5D5CDE;
+            box-shadow: 0 0 0 2px rgba(93, 92, 222, 0.2);
+        }
+        .suggestion-chip {
+            transition: all 0.2s ease;
+        }
+        .suggestion-chip:hover {
+            background-color: #5D5CDE;
+            color: white;
+        }
+        .generated-image {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="bg-bg-light dark:bg-bg-dark text-gray-900 dark:text-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="flex items-center justify-center mb-4">
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold mr-4">
+                    🚀 Y Combinator Startup
+                </div>
+                <div class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-3 py-1 rounded-full text-sm">
+                    ✨ Powered by JoyceGPT
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold text-primary mb-2">NexusYC Studio</h1>
+            <p class="text-gray-600 dark:text-gray-400">Professional AI Art Generation Platform</p>
+            <p class="text-sm text-gray-500 dark:text-gray-500 mt-2">Connected to NightCafe.studio API</p>
+        </header>
+
+        <!-- API Connection Status -->
+        <div id="apiStatus" class="max-w-4xl mx-auto mb-6">
+            <div id="signedOut" class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-yellow-600 dark:text-yellow-400 mr-3">🔐</div>
+                        <div>
+                            <h3 class="font-semibold text-yellow-800 dark:text-yellow-200">Connect Your NightCafe Account</h3>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300">Sign in to use your NightCafe tokens for real AI generation</p>
+                        </div>
+                    </div>
+                    <button id="signInBtn" class="bg-primary hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition-colors">
+                        Sign In
+                    </button>
+                </div>
+            </div>
+            
+            <div id="signedIn" class="hidden bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-green-600 dark:text-green-400 mr-3">✅</div>
+                        <div>
+                            <h3 class="font-semibold text-green-800 dark:text-green-200">Connected to NightCafe API</h3>
+                            <p class="text-sm text-green-700 dark:text-green-300">Account: <span id="userEmail">your.email@example.com</span> • Credits: <span id="tokenCount">2,847</span></p>
+                        </div>
+                    </div>
+                    <button id="signOutBtn" class="border border-green-600 text-green-600 hover:bg-green-600 hover:text-white px-4 py-2 rounded-lg transition-colors">
+                        Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="flex flex-wrap justify-center mb-8 border-b border-gray-200 dark:border-gray-700">
+            <button class="tab-btn px-6 py-3 font-medium text-primary border-b-2 border-primary" data-tab="create">Create</button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-600 dark:text-gray-400 hover:text-primary" data-tab="models">Models</button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-600 dark:text-gray-400 hover:text-primary" data-tab="modifiers">Modifiers</button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-600 dark:text-gray-400 hover:text-primary" data-tab="settings">Settings</button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-600 dark:text-gray-400 hover:text-primary" data-tab="results">Results</button>
+            <button class="tab-btn px-6 py-3 font-medium text-gray-600 dark:text-gray-400 hover:text-primary" data-tab="support">Support</button>
+        </nav>
+
+        <!-- Tab 1: Create -->
+        <div id="create" class="tab-content active">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Create Your Art</h2>
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <label for="prompt" class="block text-sm font-medium mb-2">Describe your art idea</label>
+                    <textarea id="prompt" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base resize-none" rows="4" placeholder="A serene landscape with mountains and a sunset, painted in oil style..."></textarea>
+                    <button id="generateBtn" class="w-full mt-4 bg-primary hover:bg-purple-600 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                        Generate Image
+                    </button>
+                </div>
+                <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <p class="text-sm text-blue-800 dark:text-blue-200">
+                        💡 <strong>Tip:</strong> Be descriptive! Include style, mood, colors, and composition details for better results.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Models -->
+        <div id="models" class="tab-content">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Choose AI Model</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="model-card bg-white dark:bg-gray-800 rounded-lg p-6 border-2 border-gray-200 dark:border-gray-700 cursor-pointer selected" data-model="stable-diffusion">
+                        <h3 class="text-xl font-bold mb-2">Stable Diffusion</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-3">High-quality, versatile image generation with excellent prompt adherence.</p>
+                        <div class="text-sm text-primary font-medium">✓ Recommended</div>
+                    </div>
+                    <div class="model-card bg-white dark:bg-gray-800 rounded-lg p-6 border-2 border-gray-200 dark:border-gray-700 cursor-pointer" data-model="dalle2">
+                        <h3 class="text-xl font-bold mb-2">DALL·E 2</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-3">Creative and artistic interpretations with unique visual compositions.</p>
+                        <div class="text-sm text-gray-500">Advanced Model</div>
+                    </div>
+                    <div class="model-card bg-white dark:bg-gray-800 rounded-lg p-6 border-2 border-gray-200 dark:border-gray-700 cursor-pointer" data-model="vqgan">
+                        <h3 class="text-xl font-bold mb-2">VQGAN+CLIP</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-3">Artistic and abstract styles with experimental visual approaches.</p>
+                        <div class="text-sm text-gray-500">Experimental</div>
+                    </div>
+                    <div class="model-card bg-white dark:bg-gray-800 rounded-lg p-6 border-2 border-gray-200 dark:border-gray-700 cursor-pointer" data-model="style-transfer">
+                        <h3 class="text-xl font-bold mb-2">Style Transfer</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-3">Apply famous artistic styles to your concepts and ideas.</p>
+                        <div class="text-sm text-gray-500">Specialized</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Modifiers -->
+        <div id="modifiers" class="tab-content">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Add Style Modifiers</h2>
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg mb-6">
+                    <label for="customModifiers" class="block text-sm font-medium mb-2">Custom Modifiers</label>
+                    <input type="text" id="customModifiers" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" placeholder="Enter aesthetic modifiers like surreal, pastel, cinematic...">
+                    <div id="activeModifiers" class="mt-3 flex flex-wrap gap-2"></div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <h3 class="text-lg font-semibold mb-4">Popular Suggestions</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">cinematic</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">surreal</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">pastel colors</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">low poly</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">moody lighting</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">ink wash</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">oil painting</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">digital art</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">photorealistic</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">neon</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">watercolor</span>
+                        <span class="suggestion-chip px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm cursor-pointer">vintage</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Settings -->
+        <div id="settings" class="tab-content">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Generation Settings</h2>
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg space-y-6">
+                    <div>
+                        <label for="guidance" class="block text-sm font-medium mb-2">Guidance Scale: <span id="guidanceValue">15</span></label>
+                        <input type="range" id="guidance" min="5" max="30" value="15" class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>5 (Creative)</span>
+                            <span>30 (Precise)</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="resolution" class="block text-sm font-medium mb-2">Resolution</label>
+                        <select id="resolution" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                            <option value="512x512">512×512 (Standard)</option>
+                            <option value="768x768" selected>768×768 (High Quality)</option>
+                            <option value="1024x1024">1024×1024 (Ultra HD)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
+                        <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                            ⚙️ <strong>Settings Guide:</strong><br>
+                            • Lower guidance = more creative interpretation<br>
+                            • Higher guidance = closer to prompt description<br>
+                            • Higher resolution = better detail but slower generation
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Results -->
+        <div id="results" class="tab-content">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Generated Artwork</h2>
+                <div id="resultContainer" class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <div id="noResults" class="text-center text-gray-500 dark:text-gray-400 py-12">
+                        <div class="text-6xl mb-4">🎨</div>
+                        <p class="text-lg">No artwork generated yet</p>
+                        <p class="text-sm mt-2">Go to the Create tab and click "Generate Image" to start!</p>
+                    </div>
+                    
+                    <div id="resultImage" class="hidden">
+                        <div class="relative">
+                            <div class="generated-image w-full h-96 rounded-lg mb-4 flex items-center justify-center text-white text-xl font-bold">
+                                🖼️ Generated Artwork
+                            </div>
+                            <div class="absolute bottom-2 left-2 bg-black bg-opacity-75 text-white px-3 py-1 rounded text-sm">
+                                <span id="imageCaption">Generated with AI</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <h3 class="font-semibold mb-2">Generation Details</h3>
+                            <div class="text-sm space-y-1">
+                                <p><strong>Model:</strong> <span id="usedModel">Stable Diffusion</span></p>
+                                <p><strong>Resolution:</strong> <span id="usedResolution">768×768</span></p>
+                                <p><strong>Guidance Scale:</strong> <span id="usedGuidance">15</span></p>
+                                <p><strong>Modifiers:</strong> <span id="usedModifiers">None</span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <button id="downloadBtn" class="bg-primary hover:bg-purple-600 text-white py-2 px-4 rounded-lg transition-colors text-sm">
+                                📥 Download
+                            </button>
+                            <button id="shareBtn" class="border border-primary text-primary hover:bg-primary hover:text-white py-2 px-4 rounded-lg transition-colors text-sm">
+                                🔗 Share
+                            </button>
+                            <button id="variationsBtn" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 py-2 px-4 rounded-lg transition-colors text-sm">
+                                🎲 Variations
+                            </button>
+                            <button id="regenerateBtn" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 py-2 px-4 rounded-lg transition-colors text-sm">
+                                🔄 Regenerate
+                            </button>
+                        </div>
+                        
+                        <!-- History Section -->
+                        <div id="historySection" class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                            <h4 class="font-semibold mb-3">Generation History</h4>
+                            <div id="historyContainer" class="space-y-2 max-h-48 overflow-y-auto">
+                                <!-- History items will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: Support -->
+        <div id="support" class="tab-content">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Support & Help</h2>
+                
+                <!-- FAQ Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Frequently Asked Questions</h3>
+                    <div class="space-y-3">
+                        <div class="faq-item border-b border-gray-200 dark:border-gray-700 pb-3">
+                            <button class="faq-question w-full text-left font-medium py-2 flex justify-between items-center">
+                                How do I create better prompts?
+                                <span class="text-primary">+</span>
+                            </button>
+                            <div class="faq-answer hidden pt-2 text-gray-600 dark:text-gray-400">
+                                Be specific and descriptive. Include details about style, colors, composition, lighting, and mood. Use artistic terms like "oil painting," "photorealistic," or "digital art."
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item border-b border-gray-200 dark:border-gray-700 pb-3">
+                            <button class="faq-question w-full text-left font-medium py-2 flex justify-between items-center">
+                                Which AI model should I choose?
+                                <span class="text-primary">+</span>
+                            </button>
+                            <div class="faq-answer hidden pt-2 text-gray-600 dark:text-gray-400">
+                                Stable Diffusion is recommended for most use cases. DALL·E 2 excels at creative interpretations, while VQGAN+CLIP is great for abstract art. Style Transfer works best for applying specific artistic styles.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item border-b border-gray-200 dark:border-gray-700 pb-3">
+                            <button class="faq-question w-full text-left font-medium py-2 flex justify-between items-center">
+                                What do the guidance scale settings mean?
+                                <span class="text-primary">+</span>
+                            </button>
+                            <div class="faq-answer hidden pt-2 text-gray-600 dark:text-gray-400">
+                                Lower values (5-10) give the AI more creative freedom. Higher values (20-30) make the AI follow your prompt more closely. 15 is usually a good balance.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <button class="faq-question w-full text-left font-medium py-2 flex justify-between items-center">
+                                How long does generation take?
+                                <span class="text-primary">+</span>
+                            </button>
+                            <div class="faq-answer hidden pt-2 text-gray-600 dark:text-gray-400">
+                                Generation typically takes 10-60 seconds depending on the model, resolution, and current server load. Higher resolutions take longer to generate.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- About NexusYC -->
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg p-6 shadow-lg mb-6">
+                    <div class="flex items-center mb-4">
+                        <div class="text-3xl mr-3">🚀</div>
+                        <div>
+                            <h3 class="text-xl font-bold">About NexusYC</h3>
+                            <p class="text-purple-100">Y Combinator AI Startup • Powered by JoyceGPT</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <p class="text-sm leading-relaxed">
+                            NexusYC is revolutionizing AI-powered creative tools by seamlessly integrating multiple AI platforms. 
+                            Our mission is to democratize professional-grade AI art generation for creators worldwide.
+                        </p>
+                        <div class="grid md:grid-cols-3 gap-4 text-center">
+                            <div class="bg-white/10 rounded-lg p-3">
+                                <div class="text-2xl mb-1">⚡</div>
+                                <div class="text-sm font-semibold">Lightning Fast</div>
+                                <div class="text-xs text-purple-200">Sub-10s generation</div>
+                            </div>
+                            <div class="bg-white/10 rounded-lg p-3">
+                                <div class="text-2xl mb-1">🎯</div>
+                                <div class="text-sm font-semibold">Precision Tools</div>
+                                <div class="text-xs text-purple-200">Professional controls</div>
+                            </div>
+                            <div class="bg-white/10 rounded-lg p-3">
+                                <div class="text-2xl mb-1">🌐</div>
+                                <div class="text-sm font-semibold">Multi-Platform</div>
+                                <div class="text-xs text-purple-200">Unified API access</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Investment & Partnership -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg mb-6">
+                    <h3 class="text-xl font-semibold mb-4">🤝 Partner With Us</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-purple-600 mb-2">For Investors</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                Join our Y Combinator journey as we build the future of AI-powered creative platforms. 
+                                We're currently raising our seed round.
+                            </p>
+                            <div class="text-xs space-y-1">
+                                <div>• Pre-revenue with strong traction</div>
+                                <div>• Y Combinator backed</div>
+                                <div>• Experienced team</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-purple-600 mb-2">For Enterprises</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                Integrate our AI art generation capabilities into your platform with our enterprise API solution.
+                            </p>
+                            <div class="text-xs space-y-1">
+                                <div>• White-label solutions</div>
+                                <div>• Custom model training</div>
+                                <div>• Enterprise SLA support</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4">Contact NexusYC Team</h3>
+                    <div class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                        <p class="text-sm text-blue-800 dark:text-blue-200">
+                            <strong>Ready to integrate real NightCafe API?</strong><br>
+                            Contact us for production implementation with your actual API credentials.
+                        </p>
+                    </div>
+                    <form id="contactForm" class="space-y-4">
+                        <div>
+                            <label for="name" class="block text-sm font-medium mb-1">Name</label>
+                            <input type="text" id="name" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium mb-1">Email</label>
+                            <input type="email" id="email" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base" required>
+                        </div>
+                        <div>
+                            <label for="inquiry" class="block text-sm font-medium mb-1">Inquiry Type</label>
+                            <select id="inquiry" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base">
+                                <option>General Support</option>
+                                <option>Investment Opportunity</option>
+                                <option>Enterprise Partnership</option>
+                                <option>API Integration</option>
+                                <option>Technical Support</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium mb-1">Message</label>
+                            <textarea id="message" rows="4" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-base resize-none" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-purple-600 text-white py-3 px-6 rounded-lg transition-colors">
+                            Send Message to NexusYC Team
+                        </button>
+                        <div class="text-xs text-gray-500 text-center">
+                            Email: hello@nexusyc.com • We typically respond within 24 hours
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // App state
+        const appState = {
+            prompt: '',
+            selectedModel: 'stable-diffusion',
+            modifiers: '',
+            guidanceScale: 15,
+            resolution: '768x768',
+            hasGenerated: false,
+            isGenerating: false,
+            generationHistory: [],
+            currentSeed: null,
+            activeModifiersList: [],
+            isSignedIn: false,
+            userTokens: 2847,
+            userEmail: 'founder@nexusyc.com'
+        };
+
+        // Model configurations
+        const modelConfigs = {
+            'stable-diffusion': {
+                name: 'Stable Diffusion',
+                generationTime: 8000,
+                color: 'from-blue-400 to-purple-600',
+                strengths: ['Versatile', 'High Quality', 'Fast']
+            },
+            'dalle2': {
+                name: 'DALL·E 2',
+                generationTime: 12000,
+                color: 'from-green-400 to-cyan-600',
+                strengths: ['Creative', 'Artistic', 'Unique']
+            },
+            'vqgan': {
+                name: 'VQGAN+CLIP',
+                generationTime: 15000,
+                color: 'from-purple-400 to-pink-600',
+                strengths: ['Abstract', 'Experimental', 'Artistic']
+            },
+            'style-transfer': {
+                name: 'Style Transfer',
+                generationTime: 6000,
+                color: 'from-yellow-400 to-red-600',
+                strengths: ['Stylized', 'Classic', 'Refined']
+            }
+        };
+
+        // Tab functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active styling from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                btn.classList.add('text-gray-600', 'dark:text-gray-400');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Style active tab button
+            const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            activeBtn.classList.remove('text-gray-600', 'dark:text-gray-400');
+            activeBtn.classList.add('text-primary', 'border-b-2', 'border-primary');
+        }
+
+        // Tab navigation event listeners
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        // Model selection
+        document.querySelectorAll('.model-card').forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove selected class from all cards
+                document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected'));
+                // Add selected class to clicked card
+                card.classList.add('selected');
+                // Update app state
+                appState.selectedModel = card.dataset.model;
+            });
+        });
+
+        // Modifier system functions
+        function addModifier(modifier) {
+            if (!appState.activeModifiersList.includes(modifier)) {
+                appState.activeModifiersList.push(modifier);
+                updateActiveModifiersDisplay();
+                updateModifiersInput();
+            }
+        }
+
+        function removeModifier(modifier) {
+            appState.activeModifiersList = appState.activeModifiersList.filter(m => m !== modifier);
+            updateActiveModifiersDisplay();
+            updateModifiersInput();
+        }
+
+        function updateActiveModifiersDisplay() {
+            const container = document.getElementById('activeModifiers');
+            container.innerHTML = '';
+            
+            appState.activeModifiersList.forEach(modifier => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center px-3 py-1 bg-primary text-white rounded-full text-sm';
+                chip.innerHTML = `
+                    ${modifier}
+                    <button class="ml-2 text-white hover:text-red-200" onclick="removeModifier('${modifier}')">×</button>
+                `;
+                container.appendChild(chip);
+            });
+        }
+
+        function updateModifiersInput() {
+            const input = document.getElementById('customModifiers');
+            input.value = appState.activeModifiersList.join(', ');
+            appState.modifiers = input.value;
+        }
+
+        // Suggestion chips
+        document.querySelectorAll('.suggestion-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const chipValue = chip.textContent;
+                addModifier(chipValue);
+            });
+        });
+
+        // Custom modifiers input
+        document.getElementById('customModifiers').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const value = e.target.value.trim();
+                if (value) {
+                    addModifier(value);
+                    e.target.value = '';
+                }
+            }
+        });
+
+        // Settings updates
+        document.getElementById('guidance').addEventListener('input', (e) => {
+            document.getElementById('guidanceValue').textContent = e.target.value;
+            appState.guidanceScale = e.target.value;
+        });
+
+        document.getElementById('resolution').addEventListener('change', (e) => {
+            appState.resolution = e.target.value;
+        });
+
+        document.getElementById('modifiers').addEventListener('input', (e) => {
+            appState.modifiers = e.target.value;
+        });
+
+        // Generate image functionality
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                showCustomAlert('Please enter a prompt first!', 'error');
+                return;
+            }
+            
+            if (appState.isGenerating) {
+                showCustomAlert('Generation already in progress!', 'warning');
+                return;
+            }
+            
+            appState.prompt = prompt;
+            appState.isGenerating = true;
+            
+            // Update button state
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    Generating...
+                </div>
+            `;
+            
+            // Switch to results tab and show loading
+            switchTab('results');
+            showGenerationProgress();
+            
+            // Simulate generation time based on model
+            const config = modelConfigs[appState.selectedModel];
+            await simulateGeneration(config.generationTime);
+            
+            // Complete generation
+            appState.isGenerating = false;
+            appState.hasGenerated = true;
+            appState.currentSeed = Math.floor(Math.random() * 1000000);
+            
+            // Save to history
+            appState.generationHistory.push({
+                prompt: appState.prompt,
+                model: appState.selectedModel,
+                modifiers: appState.modifiers,
+                guidance: appState.guidanceScale,
+                resolution: appState.resolution,
+                seed: appState.currentSeed,
+                timestamp: new Date()
+            });
+            
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = 'Generate Image';
+            
+            // Update results
+            updateResults();
+            showCustomAlert('Image generated successfully! 🎨', 'success');
+        });
+
+        // Simulate generation process
+        async function simulateGeneration(duration) {
+            return new Promise(resolve => {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        resolve();
+                    }
+                    updateGenerationProgress(progress);
+                }, duration / 10);
+            });
+        }
+
+        // Show generation progress
+        function showGenerationProgress() {
+            document.getElementById('noResults').classList.add('hidden');
+            document.getElementById('resultImage').classList.add('hidden');
+            
+            const container = document.getElementById('resultContainer');
+            let progressDiv = document.getElementById('generationProgress');
+            
+            if (!progressDiv) {
+                progressDiv = document.createElement('div');
+                progressDiv.id = 'generationProgress';
+                container.appendChild(progressDiv);
+            }
+            
+            progressDiv.className = 'text-center py-12';
+            progressDiv.innerHTML = `
+                <div class="mb-6">
+                    <div class="mx-auto w-24 h-24 bg-gradient-to-r ${modelConfigs[appState.selectedModel].color} rounded-full flex items-center justify-center mb-4">
+                        <div class="animate-pulse text-white text-2xl">🎨</div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Generating with ${modelConfigs[appState.selectedModel].name}</h3>
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">"${appState.prompt.substring(0, 60)}..."</p>
+                </div>
+                <div class="w-full max-w-md mx-auto">
+                    <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+                        <span>Progress</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update generation progress
+        function updateGenerationProgress(progress) {
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            
+            if (progressBar && progressPercent) {
+                progressBar.style.width = `${progress}%`;
+                progressPercent.textContent = `${Math.round(progress)}%`;
+            }
+        }
+
+        // Update results display
+        function updateResults() {
+            // Hide progress and no results
+            const progressDiv = document.getElementById('generationProgress');
+            if (progressDiv) progressDiv.classList.add('hidden');
+            document.getElementById('noResults').classList.add('hidden');
+            document.getElementById('resultImage').classList.remove('hidden');
+            
+            // Get model config
+            const config = modelConfigs[appState.selectedModel];
+            
+            // Update generated image with model-specific styling
+            const generatedImage = document.querySelector('.generated-image');
+            generatedImage.className = `generated-image w-full h-96 rounded-lg mb-4 flex items-center justify-center text-white text-xl font-bold bg-gradient-to-r ${config.color}`;
+            
+            // Create dynamic content based on prompt keywords
+            const promptWords = appState.prompt.toLowerCase();
+            let imageEmoji = '🖼️';
+            
+            if (promptWords.includes('landscape') || promptWords.includes('mountain') || promptWords.includes('sunset')) {
+                imageEmoji = '🏔️';
+            } else if (promptWords.includes('portrait') || promptWords.includes('person') || promptWords.includes('face')) {
+                imageEmoji = '👤';
+            } else if (promptWords.includes('animal') || promptWords.includes('cat') || promptWords.includes('dog')) {
+                imageEmoji = '🐾';
+            } else if (promptWords.includes('space') || promptWords.includes('cosmic') || promptWords.includes('galaxy')) {
+                imageEmoji = '🌌';
+            } else if (promptWords.includes('flower') || promptWords.includes('garden') || promptWords.includes('nature')) {
+                imageEmoji = '🌸';
+            }
+            
+            generatedImage.innerHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-2">${imageEmoji}</div>
+                    <div class="text-lg">Generated Artwork</div>
+                    <div class="text-sm opacity-75">Seed: ${appState.currentSeed}</div>
+                </div>
+            `;
+            
+            // Update display elements
+            document.getElementById('imageCaption').textContent = appState.prompt.substring(0, 50) + '...';
+            document.getElementById('usedModel').textContent = config.name;
+            document.getElementById('usedResolution').textContent = appState.resolution;
+            document.getElementById('usedGuidance').textContent = appState.guidanceScale;
+            document.getElementById('usedModifiers').textContent = appState.modifiers || 'None';
+        }
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const icon = question.querySelector('span');
+                
+                if (answer.classList.contains('hidden')) {
+                    answer.classList.remove('hidden');
+                    icon.textContent = '−';
+                } else {
+                    answer.classList.add('hidden');
+                    icon.textContent = '+';
+                }
+            });
+        });
+
+        // Contact form
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showCustomAlert('Thank you for your message! We\'ll get back to you soon. 📧');
+            e.target.reset();
+        });
+
+        // Enhanced notification system
+        function showCustomAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            
+            const typeStyles = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            alertDiv.className = `fixed top-4 right-4 ${typeStyles[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300`;
+            alertDiv.innerHTML = `
+                <div class="flex items-center">
+                    <span class="mr-2">${getAlertIcon(type)}</span>
+                    <span>${message}</span>
+                    <button class="ml-4 text-white hover:text-gray-200" onclick="this.parentElement.parentElement.remove()">×</button>
+                </div>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        if (alertDiv.parentNode) {
+                            document.body.removeChild(alertDiv);
+                        }
+                    }, 300);
+                }
+            }, 4000);
+        }
+
+        function getAlertIcon(type) {
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            return icons[type] || '✅';
+        }
+
+        // Result action buttons
+        function initializeResultButtons() {
+            // Download button
+            document.getElementById('downloadBtn')?.addEventListener('click', () => {
+                showCustomAlert('Download started! 📥', 'success');
+                // Simulate download
+                const link = document.createElement('a');
+                link.href = 'data:text/plain;charset=utf-8,Generated%20Art%20-%20' + appState.prompt;
+                link.download = `nightcafe-${appState.currentSeed}.txt`;
+                link.click();
+            });
+            
+            // Share button
+            document.getElementById('shareBtn')?.addEventListener('click', () => {
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'My AI Generated Art',
+                        text: `Check out this AI art I created: "${appState.prompt}"`,
+                        url: window.location.href
+                    });
+                } else {
+                    navigator.clipboard.writeText(`Check out this AI art I created: "${appState.prompt}" - Generated with ${modelConfigs[appState.selectedModel].name}`);
+                    showCustomAlert('Share text copied to clipboard! 🔗', 'success');
+                }
+            });
+            
+            // Variations button
+            document.getElementById('variationsBtn')?.addEventListener('click', async () => {
+                if (appState.isGenerating) {
+                    showCustomAlert('Please wait for current generation to finish!', 'warning');
+                    return;
+                }
+                
+                showCustomAlert('Generating 4 variations...', 'info');
+                
+                // Simulate variations generation
+                appState.isGenerating = true;
+                const btn = document.getElementById('variationsBtn');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Generating...';
+                
+                await simulateGeneration(5000);
+                
+                appState.isGenerating = false;
+                btn.disabled = false;
+                btn.innerHTML = '🎲 Variations';
+                
+                // Create new seed for variation
+                appState.currentSeed = Math.floor(Math.random() * 1000000);
+                updateResults();
+                showCustomAlert('Variations generated! 🎲', 'success');
+            });
+            
+            // Regenerate button
+            document.getElementById('regenerateBtn')?.addEventListener('click', async () => {
+                if (appState.isGenerating) {
+                    showCustomAlert('Please wait for current generation to finish!', 'warning');
+                    return;
+                }
+                
+                const btn = document.getElementById('regenerateBtn');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Regenerating...';
+                
+                showGenerationProgress();
+                const config = modelConfigs[appState.selectedModel];
+                await simulateGeneration(config.generationTime);
+                
+                // Generate new seed
+                appState.currentSeed = Math.floor(Math.random() * 1000000);
+                
+                // Add to history
+                appState.generationHistory.push({
+                    prompt: appState.prompt,
+                    model: appState.selectedModel,
+                    modifiers: appState.modifiers,
+                    guidance: appState.guidanceScale,
+                    resolution: appState.resolution,
+                    seed: appState.currentSeed,
+                    timestamp: new Date()
+                });
+                
+                btn.disabled = false;
+                btn.innerHTML = '🔄 Regenerate';
+                
+                updateResults();
+                showCustomAlert('Image regenerated with new seed! 🔄', 'success');
+            });
+        }
+
+        // Update history display
+        function updateHistoryDisplay() {
+            const container = document.getElementById('historyContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (appState.generationHistory.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-sm">No generation history yet</p>';
+                return;
+            }
+            
+            // Show last 5 generations
+            const recentHistory = appState.generationHistory.slice(-5).reverse();
+            
+            recentHistory.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'p-3 bg-gray-50 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors';
+                historyItem.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <p class="text-sm font-medium truncate">${item.prompt.substring(0, 40)}...</p>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                ${modelConfigs[item.model].name} • ${item.resolution} • Seed: ${item.seed}
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-400 ml-2">
+                            ${item.timestamp.toLocaleTimeString()}
+                        </div>
+                    </div>
+                `;
+                
+                historyItem.addEventListener('click', () => {
+                    loadHistoryItem(item);
+                });
+                
+                container.appendChild(historyItem);
+            });
+        }
+
+        // Load history item
+        function loadHistoryItem(item) {
+            // Update app state
+            appState.prompt = item.prompt;
+            appState.selectedModel = item.model;
+            appState.modifiers = item.modifiers;
+            appState.guidanceScale = item.guidance;
+            appState.resolution = item.resolution;
+            appState.currentSeed = item.seed;
+            
+            // Update form inputs
+            document.getElementById('prompt').value = item.prompt;
+            document.getElementById('guidance').value = item.guidance;
+            document.getElementById('guidanceValue').textContent = item.guidance;
+            document.getElementById('resolution').value = item.resolution;
+            
+            // Update modifiers
+            appState.activeModifiersList = item.modifiers ? item.modifiers.split(', ').filter(m => m.trim()) : [];
+            updateActiveModifiersDisplay();
+            
+            // Update model selection
+            document.querySelectorAll('.model-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.dataset.model === item.model) {
+                    card.classList.add('selected');
+                }
+            });
+            
+            // Update results display
+            updateResults();
+            
+            showCustomAlert('History item loaded! 📜', 'info');
+        }
+
+        // Enhanced update results to include history
+        const originalUpdateResults = updateResults;
+        updateResults = function() {
+            originalUpdateResults();
+            updateHistoryDisplay();
+            
+            // Initialize buttons after results are shown
+            setTimeout(initializeResultButtons, 100);
+        };
+
+        // Authentication system
+        function updateAuthStatus() {
+            const signedOut = document.getElementById('signedOut');
+            const signedIn = document.getElementById('signedIn');
+            const userEmailSpan = document.getElementById('userEmail');
+            const tokenCountSpan = document.getElementById('tokenCount');
+            
+            if (appState.isSignedIn) {
+                signedOut.classList.add('hidden');
+                signedIn.classList.remove('hidden');
+                userEmailSpan.textContent = appState.userEmail;
+                tokenCountSpan.textContent = appState.userTokens.toLocaleString();
+            } else {
+                signedOut.classList.remove('hidden');
+                signedIn.classList.add('hidden');
+            }
+        }
+
+        // Sign in functionality
+        document.getElementById('signInBtn').addEventListener('click', () => {
+            // Simulate authentication process
+            showCustomAlert('Connecting to NightCafe API...', 'info');
+            
+            setTimeout(() => {
+                appState.isSignedIn = true;
+                updateAuthStatus();
+                showCustomAlert('Successfully connected to NightCafe API! 🔗', 'success');
+            }, 2000);
+        });
+
+        // Sign out functionality
+        document.getElementById('signOutBtn').addEventListener('click', () => {
+            appState.isSignedIn = false;
+            updateAuthStatus();
+            showCustomAlert('Disconnected from NightCafe API', 'info');
+        });
+
+        // Token cost calculation
+        function calculateTokenCost() {
+            const costs = {
+                'stable-diffusion': { '512x512': 3, '768x768': 5, '1024x1024': 8 },
+                'dalle2': { '512x512': 5, '768x768': 8, '1024x1024': 12 },
+                'vqgan': { '512x512': 4, '768x768': 6, '1024x1024': 10 },
+                'style-transfer': { '512x512': 2, '768x768': 4, '1024x1024': 6 }
+            };
+            
+            return costs[appState.selectedModel][appState.resolution];
+        }
+
+        // Enhanced generate functionality with token cost
+        const originalGenerateBtn = document.getElementById('generateBtn');
+        originalGenerateBtn.addEventListener('click', async () => {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                showCustomAlert('Please enter a prompt first!', 'error');
+                return;
+            }
+            
+            if (!appState.isSignedIn) {
+                showCustomAlert('Please sign in to your NightCafe account first!', 'warning');
+                return;
+            }
+            
+            const tokenCost = calculateTokenCost();
+            if (appState.userTokens < tokenCost) {
+                showCustomAlert(`Insufficient tokens! This generation costs ${tokenCost} tokens.`, 'error');
+                return;
+            }
+            
+            if (appState.isGenerating) {
+                showCustomAlert('Generation already in progress!', 'warning');
+                return;
+            }
+            
+            // Deduct tokens
+            appState.userTokens -= tokenCost;
+            updateAuthStatus();
+            showCustomAlert(`Using ${tokenCost} tokens for this generation`, 'info');
+            
+            appState.prompt = prompt;
+            appState.isGenerating = true;
+            
+            // Update button state
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = `
+                <div class="flex items-center justify-center">
+                    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    Generating with NightCafe API...
+                </div>
+            `;
+            
+            // Switch to results tab and show loading
+            switchTab('results');
+            showGenerationProgress();
+            
+            // Simulate generation time based on model
+            const config = modelConfigs[appState.selectedModel];
+            await simulateGeneration(config.generationTime);
+            
+            // Complete generation
+            appState.isGenerating = false;
+            appState.hasGenerated = true;
+            appState.currentSeed = Math.floor(Math.random() * 1000000);
+            
+            // Save to history
+            appState.generationHistory.push({
+                prompt: appState.prompt,
+                model: appState.selectedModel,
+                modifiers: appState.modifiers,
+                guidance: appState.guidanceScale,
+                resolution: appState.resolution,
+                seed: appState.currentSeed,
+                timestamp: new Date(),
+                tokenCost: tokenCost
+            });
+            
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = 'Generate Image';
+            
+            // Update results
+            updateResults();
+            showCustomAlert(`🎨 Image generated successfully! ${tokenCost} tokens used.`, 'success');
+        });
+
+        // Update the models tab with cost information
+        function updateModelCosts() {
+            const modelCards = document.querySelectorAll('.model-card');
+            modelCards.forEach(card => {
+                const model = card.dataset.model;
+                const costs = {
+                    'stable-diffusion': '3-8 tokens',
+                    'dalle2': '5-12 tokens',
+                    'vqgan': '4-10 tokens',
+                    'style-transfer': '2-6 tokens'
+                };
+                
+                // Add cost info if not exists
+                if (!card.querySelector('.cost-info')) {
+                    const costDiv = document.createElement('div');
+                    costDiv.className = 'cost-info text-xs text-gray-500 mt-2';
+                    costDiv.textContent = `Cost: ${costs[model]}`;
+                    card.appendChild(costDiv);
+                }
+            });
+        }
+
+        // Initialize prompt input listener
+        document.getElementById('prompt').addEventListener('input', (e) => {
+            appState.prompt = e.target.value;
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize any buttons that exist
+            initializeResultButtons();
+            // Update authentication status
+            updateAuthStatus();
+            // Add cost information to models
+            updateModelCosts();
+        });
+    </script>
+</body>
+</html>

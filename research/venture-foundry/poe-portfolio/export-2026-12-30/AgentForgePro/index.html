@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentForge - NexusYC Modular Component</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#F59E0B',
+                        nexus: '#1F2937',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                        dark: {
+                            bg: '#181818',
+                            card: '#252525',
+                            text: '#E5E7EB'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                        'bounce-subtle': 'bounceSubtle 0.6s ease-in-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        bounceSubtle: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-2px)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgba(93, 92, 222, 0.5)' },
+                            '100%': { boxShadow: '0 0 20px rgba(93, 92, 222, 0.8)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/marked@4.0.2/marked.min.js"></script>
+    <script src="https://unpkg.com/sortablejs@1.14.0/Sortable.min.js"></script>
+</head>
+<body class="antialiased bg-white dark:bg-dark-bg text-gray-800 dark:text-dark-text min-h-screen transition-colors duration-200">
+    <!-- Check for dark mode -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header with NexusYC Integration -->
+    <header class="border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-primary to-nexus">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-col sm:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 sm:mb-0">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center mr-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">AgentForge</h1>
+                        <p class="text-sm text-white/80">NexusYC • Powered by JoyceGPT</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-white/10 rounded-lg px-3 py-2">
+                        <div class="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+                        <span class="text-white text-sm">JoyceGPT Online</span>
+                    </div>
+                    <nav>
+                        <ul class="flex space-x-4">
+                            <li>
+                                <button class="text-white/80 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium" id="dashboard-tab">Dashboard</button>
+                            </li>
+                            <li>
+                                <button class="text-white border-b-2 border-white px-3 py-2 rounded-md text-sm font-medium" id="build-tab">Agent Builder</button>
+                            </li>
+                            <li>
+                                <button class="text-white/80 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium" id="workflows-tab">Workflows</button>
+                            </li>
+                            <li>
+                                <button class="text-white/80 hover:text-white transition-colors px-3 py-2 rounded-md text-sm font-medium" id="deploy-tab">Deploy</button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Active Agents</h3>
+                        <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-primary mb-2" id="active-agents-count">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Running workflows</div>
+                </div>
+                
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Tasks Completed</h3>
+                        <div class="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-success mb-2" id="tasks-completed">0</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Last 24 hours</div>
+                </div>
+                
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold">Integration Health</h3>
+                        <div class="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-warning mb-2">98%</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">System uptime</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white dark:bg-dark-card rounded-xl shadow-md p-6 border border-gray-100 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+                <div id="activity-feed" class="space-y-3">
+                    <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <div class="w-8 h-8 bg-success rounded-full flex items-center justify-center mr-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium">Welcome to AgentForge</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Ready to build your first agent</p>
+                        </div>
+                        <span class="text-xs text-gray-400">Now</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Builder Section -->
+        <div id="builder-section">
+            <div class="mb-10">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold mb-2">JoyceGPT Agent Infrastructure</h2>
+                        <p class="text-gray-600 dark:text-gray-400">Build, connect, and deploy AI agents powered by advanced language models</p>
+                    </div>
+                    <button id="create-agent-btn" class="mt-4 md:mt-0 bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-lg flex items-center transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Create New Agent
+                    </button>
+                </div>
+
+                <!-- My Agents -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4">My Agents</h3>
+                    <div id="user-agents" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- User-created agents will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Agent Templates -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Agent Templates</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Code Generation Agent Card -->
+                        <div class="agent-template bg-white dark:bg-dark-card rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-shadow duration-200" data-template="code">
+                            <div class="p-5">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold">Code Generation Agent</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Automate code creation, refactoring, and debugging tasks for your MVP development.</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs px-2 py-1 rounded-full">GitHub</span>
+                                    <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs px-2 py-1 rounded-full">VSCode</span>
+                                    <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs px-2 py-1 rounded-full">CI/CD</span>
+                                </div>
+                                <button class="w-full bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium py-2 px-4 rounded-lg flex items-center justify-center transition-colors duration-200 use-template-btn">
+                                    <span>Use Template</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Market Research Agent Card -->
+                        <div class="agent-template bg-white dark:bg-dark-card rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-shadow duration-200" data-template="research">
+                            <div class="p-5">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mr-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold">Market Research Agent</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Gather, analyze, and summarize market data to inform your GTM strategy.</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs px-2 py-1 rounded-full">Web Scraping</span>
+                                    <span class="bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs px-2 py-1 rounded-full">Analysis</span>
+                                    <span class="bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 text-xs px-2 py-1 rounded-full">Reports</span>
+                                </div>
+                                <button class="w-full bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium py-2 px-4 rounded-lg flex items-center justify-center transition-colors duration-200 use-template-btn">
+                                    <span>Use Template</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Customer Support Agent Card -->
+                        <div class="agent-template bg-white dark:bg-dark-card rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-shadow duration-200" data-template="support">
+                            <div class="p-5">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mr-3">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+                                        </svg>
+                                    </div>
+                                    <h3 class="text-lg font-semibold">Customer Support Agent</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Automate responses to common queries and escalate complex issues to your team.</p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">Email</span>
+                                    <span class="bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">Chat</span>
+                                    <span class="bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs px-2 py-1 rounded-full">Help Desk</span>
+                                </div>
+                                <button class="w-full bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium py-2 px-4 rounded-lg flex items-center justify-center transition-colors duration-200 use-template-btn">
+                                    <span>Use Template</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflows Section -->
+        <div id="workflows-section" class="hidden">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold mb-2">Multi-Agent Workflows</h2>
+                <p class="text-gray-600 dark:text-gray-400">Design and execute complex workflows using multiple AI agents</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Workflow Canvas -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-dark-card rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold">Workflow Designer</h3>
+                            <div class="flex space-x-2">
+                                <button id="save-workflow-btn" class="text-sm px-3 py-1 bg-primary text-white rounded hover:bg-primary/90 transition-colors duration-200">Save Workflow</button>
+                                <button id="run-workflow-btn" class="text-sm px-3 py-1 bg-success text-white rounded hover:bg-success/90 transition-colors duration-200">Run Workflow</button>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 p-6 min-h-[400px]" id="workflow-canvas">
+                            <div class="text-center text-gray-500 dark:text-gray-400 py-20">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <p>Drag agents here to build your workflow</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Agents -->
+                <div>
+                    <div class="bg-white dark:bg-dark-card rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+                        <h3 class="font-semibold mb-4">Available Agents</h3>
+                        <div class="space-y-3" id="available-agents">
+                            <!-- Available agents will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Execution Results -->
+            <div class="mt-6">
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+                    <h3 class="font-semibold mb-4">Execution Results</h3>
+                    <div id="workflow-results" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 min-h-[200px] max-h-[400px] overflow-y-auto">
+                        <div class="text-gray-500 dark:text-gray-400 italic">Results will appear here when you run a workflow...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deploy Section -->
+        <div id="deploy-section" class="hidden">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold mb-2">Deployment Center</h2>
+                <p class="text-gray-600 dark:text-gray-400">Deploy your agents to production environments</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+                    <h3 class="font-semibold mb-4">Deployment Options</h3>
+                    <div class="space-y-4">
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            <h4 class="font-medium mb-2">NexusYC Cloud</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Deploy to NexusYC's managed infrastructure</p>
+                            <button class="bg-primary text-white px-4 py-2 rounded text-sm hover:bg-primary/90 transition-colors">Deploy to Cloud</button>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            <h4 class="font-medium mb-2">API Endpoints</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Generate REST API endpoints for your agents</p>
+                            <button class="bg-secondary text-white px-4 py-2 rounded text-sm hover:bg-secondary/90 transition-colors">Generate APIs</button>
+                        </div>
+                        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                            <h4 class="font-medium mb-2">Webhook Integration</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Connect with external services via webhooks</p>
+                            <button class="bg-success text-white px-4 py-2 rounded text-sm hover:bg-success/90 transition-colors">Setup Webhooks</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-dark-card rounded-xl shadow-md border border-gray-100 dark:border-gray-700 p-6">
+                    <h3 class="font-semibold mb-4">Active Deployments</h3>
+                    <div id="active-deployments" class="space-y-3">
+                        <div class="text-gray-500 dark:text-gray-400 italic text-center py-8">No active deployments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Agent Creation Modal -->
+    <div id="agent-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-dark-card rounded-xl shadow-xl w-full max-w-lg mx-4 overflow-hidden transform transition-all duration-300 scale-95 opacity-0 animate-scale-in">
+            <div class="bg-gradient-to-r from-primary/10 to-secondary/10 p-1">
+                <div class="bg-white dark:bg-dark-card rounded-lg">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Create New Agent</h3>
+                            <button id="close-modal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <form id="agent-form" class="space-y-4">
+                            <div class="animate-slide-up">
+                                <label class="block text-gray-700 dark:text-gray-300 mb-2 font-medium" for="agent-name">Agent Name</label>
+                                <input type="text" id="agent-name" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-base transition-all duration-200" placeholder="Enter agent name">
+                            </div>
+                            <div class="animate-slide-up" style="animation-delay: 0.1s">
+                                <label class="block text-gray-700 dark:text-gray-300 mb-2 font-medium" for="agent-type">Agent Type</label>
+                                <select id="agent-type" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-base transition-all duration-200">
+                                    <option value="" disabled selected>Select agent type</option>
+                                    <option value="text">Text Processing</option>
+                                    <option value="code">Code Generation</option>
+                                    <option value="image">Image Generation</option>
+                                    <option value="data">Data Analysis</option>
+                                    <option value="research">Market Research</option>
+                                    <option value="support">Customer Support</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                            </div>
+                            <div class="animate-slide-up" style="animation-delay: 0.2s">
+                                <label class="block text-gray-700 dark:text-gray-300 mb-2 font-medium" for="agent-description">Description</label>
+                                <textarea id="agent-description" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-base transition-all duration-200 resize-none" rows="3" placeholder="Describe what this agent does"></textarea>
+                            </div>
+                            <div class="animate-slide-up" style="animation-delay: 0.3s">
+                                <label class="block text-gray-700 dark:text-gray-300 mb-3 font-medium">AI Model</label>
+                                <div class="space-y-2">
+                                    <label class="group flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-primary/5 hover:border-primary/30 transition-all duration-200">
+                                        <input type="radio" name="ai-model" value="claude-sonnet-4" class="form-radio text-primary mr-3" checked>
+                                        <div class="flex-1">
+                                            <span class="font-medium">Claude-Sonnet-4 (JoyceGPT)</span>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">Recommended for complex reasoning</p>
+                                        </div>
+                                    </label>
+                                    <label class="group flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-primary/5 hover:border-primary/30 transition-all duration-200">
+                                        <input type="radio" name="ai-model" value="gpt-4o" class="form-radio text-primary mr-3">
+                                        <div class="flex-1">
+                                            <span class="font-medium">GPT-4o</span>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">Advanced multimodal capabilities</p>
+                                        </div>
+                                    </label>
+                                    <label class="group flex items-center p-3 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer hover:bg-primary/5 hover:border-primary/30 transition-all duration-200">
+                                        <input type="radio" name="ai-model" value="gpt-4o-mini" class="form-radio text-primary mr-3">
+                                        <div class="flex-1">
+                                            <span class="font-medium">GPT-4o-mini</span>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">Fast and cost-effective</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="animate-slide-up" style="animation-delay: 0.4s">
+                                <label class="block text-gray-700 dark:text-gray-300 mb-2 font-medium" for="system-prompt">System Prompt</label>
+                                <textarea id="system-prompt" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-base transition-all duration-200 resize-none" rows="4" placeholder="Define the agent's behavior and instructions..."></textarea>
+                            </div>
+                            <div class="mt-8 animate-slide-up" style="animation-delay: 0.5s">
+                                <button type="submit" class="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 active:scale-95 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center space-x-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                    <span>Create Agent</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Test Modal -->
+    <div id="agent-test-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-dark-card rounded-xl shadow-xl w-full max-w-lg mx-4 overflow-hidden transform transition-all duration-300 scale-95 opacity-0 animate-scale-in">
+            <div class="bg-gradient-to-r from-success/10 to-primary/10 p-1">
+                <div class="bg-white dark:bg-dark-card rounded-lg">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold bg-gradient-to-r from-success to-primary bg-clip-text text-transparent">Test Agent</h3>
+                            <button id="close-test-modal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-3 font-medium" for="test-input">Test Input</label>
+                            <textarea id="test-input" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-base transition-all duration-200 resize-none" rows="3" placeholder="Enter test input for your agent..."></textarea>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-3 font-medium">Agent Response</label>
+                            <div id="agent-response" class="w-full px-4 py-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 min-h-[150px] max-h-[300px] overflow-y-auto">
+                                <div class="text-gray-400 dark:text-gray-500 italic">Response will appear here...</div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end space-x-3">
+                            <button id="test-agent-btn" class="bg-gradient-to-r from-success to-primary hover:from-success/90 hover:to-primary/90 active:scale-95 text-white font-medium py-2.5 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl flex items-center space-x-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                <span>Test Agent</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Notification -->
+    <div id="success-notification" class="fixed top-4 right-4 bg-success text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="success-message">Operation completed successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        const AppState = {
+            agents: [],
+            workflows: [],
+            activeTab: 'build',
+            taskCount: 0
+        };
+
+        // Agent Templates
+        const AgentTemplates = {
+            code: {
+                name: "Code Assistant",
+                type: "code",
+                description: "Generate, review, and debug code",
+                systemPrompt: "You are a professional software developer assistant. Help with code generation, debugging, and best practices. Provide clean, well-commented code and explain your solutions.",
+                model: "claude-sonnet-4"
+            },
+            research: {
+                name: "Research Analyst",
+                type: "research", 
+                description: "Conduct market research and analysis",
+                systemPrompt: "You are a market research analyst. Analyze data, identify trends, and provide actionable insights for business strategy. Present findings in a clear, structured format.",
+                model: "claude-sonnet-4"
+            },
+            support: {
+                name: "Support Agent",
+                type: "support",
+                description: "Handle customer inquiries and support",
+                systemPrompt: "You are a friendly and helpful customer support agent. Provide clear, accurate assistance while maintaining a professional and empathetic tone. Escalate complex issues when necessary.",
+                model: "claude-sonnet-4"
+            }
+        };
+
+        // Utility Functions
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('success-notification');
+            const messageEl = document.getElementById('success-message');
+            
+            messageEl.textContent = message;
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg transform transition-transform duration-300 z-50 ${type === 'success' ? 'bg-success' : 'bg-error'} text-white`;
+            
+            // Show notification
+            notification.style.transform = 'translateX(0)';
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+            }, 3000);
+        }
+
+        // Agent Management
+        function createAgent(agentData) {
+            const agent = {
+                id: generateId(),
+                name: agentData.name,
+                type: agentData.type,
+                description: agentData.description,
+                model: agentData.model,
+                systemPrompt: agentData.systemPrompt,
+                status: 'active',
+                created: new Date().toISOString()
+            };
+            
+            AppState.agents.push(agent);
+            updateUI();
+            return agent;
+        }
+
+        function renderUserAgent(agent) {
+            const typeColors = {
+                text: 'bg-blue-100 dark:bg-blue-900/30 text-blue-500',
+                code: 'bg-green-100 dark:bg-green-900/30 text-green-500',
+                image: 'bg-purple-100 dark:bg-purple-900/30 text-purple-500',
+                data: 'bg-amber-100 dark:bg-amber-900/30 text-amber-500',
+                research: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-500',
+                support: 'bg-pink-100 dark:bg-pink-900/30 text-pink-500',
+                custom: 'bg-gray-100 dark:bg-gray-900/30 text-gray-500'
+            };
+
+            const typeIcons = {
+                text: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z',
+                code: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+                image: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+                data: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+                research: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                support: 'M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z',
+                custom: 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4'
+            };
+
+            return `
+                <div class="group bg-white dark:bg-dark-card rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-xl hover:border-primary/30 dark:hover:border-primary/30 transition-all duration-300 transform hover:-translate-y-1 animate-fade-in" data-agent-id="${agent.id}">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 ${typeColors[agent.type]} rounded-xl flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${typeIcons[agent.type]}" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-semibold group-hover:text-primary transition-colors duration-200">${agent.name}</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">${agent.model}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 px-3 py-1 bg-success/10 rounded-full">
+                                <div class="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+                                <span class="text-xs text-success font-medium">Active</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 leading-relaxed">${agent.description}</p>
+                        <div class="flex space-x-3">
+                            <button class="flex-1 bg-primary hover:bg-primary/90 active:scale-95 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition-all duration-200 test-agent-btn hover:shadow-lg flex items-center justify-center space-x-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h1m4 0h1m-6-8h1m4 0h1m-6 4h1m4 0h1" />
+                                </svg>
+                                <span>Test</span>
+                            </button>
+                            <button class="flex-1 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 active:scale-95 text-gray-700 dark:text-gray-300 font-medium py-2.5 px-4 rounded-lg text-sm transition-all duration-200 configure-agent-btn hover:shadow-md flex items-center justify-center space-x-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>Configure</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                </div>
+            `;
+        }
+
+        function renderAvailableAgent(agent) {
+            const typeColors = {
+                text: 'bg-blue-100 dark:bg-blue-900/30 text-blue-500',
+                code: 'bg-green-100 dark:bg-green-900/30 text-green-500',
+                image: 'bg-purple-100 dark:bg-purple-900/30 text-purple-500',
+                data: 'bg-amber-100 dark:bg-amber-900/30 text-amber-500',
+                research: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-500',
+                support: 'bg-pink-100 dark:bg-pink-900/30 text-pink-500',
+                custom: 'bg-gray-100 dark:bg-gray-900/30 text-gray-500'
+            };
+
+            const typeIcons = {
+                text: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z',
+                code: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+                image: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+                data: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+                research: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                support: 'M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z',
+                custom: 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4'
+            };
+
+            return `
+                <div class="draggable-agent bg-gray-50 dark:bg-gray-800 p-3 rounded-lg border border-gray-200 dark:border-gray-700 flex items-center cursor-move hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-agent-id="${agent.id}">
+                    <div class="w-8 h-8 ${typeColors[agent.type]} rounded-lg flex items-center justify-center mr-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${typeIcons[agent.type]}" />
+                        </svg>
+                    </div>
+                    <span class="font-medium">${agent.name}</span>
+                </div>
+            `;
+        }
+
+        // UI Update Functions
+        function updateUI() {
+            updateDashboard();
+            updateAgentsList();
+            updateAvailableAgents();
+        }
+
+        function updateDashboard() {
+            document.getElementById('active-agents-count').textContent = AppState.agents.length;
+            document.getElementById('tasks-completed').textContent = AppState.taskCount;
+        }
+
+        function updateAgentsList() {
+            const userAgentsContainer = document.getElementById('user-agents');
+            if (AppState.agents.length === 0) {
+                userAgentsContainer.innerHTML = `
+                    <div class="col-span-full text-center py-8">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <p class="text-gray-500 dark:text-gray-400">No agents created yet</p>
+                        <p class="text-sm text-gray-400 dark:text-gray-500">Create your first agent or use a template</p>
+                    </div>
+                `;
+            } else {
+                userAgentsContainer.innerHTML = AppState.agents.map(renderUserAgent).join('');
+            }
+        }
+
+        function updateAvailableAgents() {
+            const availableAgentsContainer = document.getElementById('available-agents');
+            if (AppState.agents.length === 0) {
+                availableAgentsContainer.innerHTML = `
+                    <div class="text-center py-6 text-gray-500 dark:text-gray-400">
+                        <p class="text-sm">No agents available</p>
+                        <p class="text-xs">Create agents to use in workflows</p>
+                    </div>
+                `;
+            } else {
+                availableAgentsContainer.innerHTML = AppState.agents.map(renderAvailableAgent).join('');
+                initWorkflowDragAndDrop();
+            }
+        }
+
+        // Tab Management
+        function switchTab(tabName) {
+            // Hide all sections
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('builder-section').classList.add('hidden');
+            document.getElementById('workflows-section').classList.add('hidden');
+            document.getElementById('deploy-section').classList.add('hidden');
+
+            // Show selected section
+            if (tabName === 'dashboard') {
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            } else if (tabName === 'build') {
+                document.getElementById('builder-section').classList.remove('hidden');
+            } else if (tabName === 'workflows') {
+                document.getElementById('workflows-section').classList.remove('hidden');
+            } else if (tabName === 'deploy') {
+                document.getElementById('deploy-section').classList.remove('hidden');
+            }
+
+            // Update tab states
+            const tabs = ['dashboard-tab', 'build-tab', 'workflows-tab', 'deploy-tab'];
+            tabs.forEach(tabId => {
+                const tab = document.getElementById(tabId);
+                tab.classList.remove('text-white', 'border-b-2', 'border-white');
+                tab.classList.add('text-white/80', 'hover:text-white');
+            });
+
+            const activeTab = document.getElementById(tabName + '-tab');
+            activeTab.classList.remove('text-white/80', 'hover:text-white');
+            activeTab.classList.add('text-white', 'border-b-2', 'border-white');
+
+            AppState.activeTab = tabName;
+        }
+
+        // Workflow Management
+        function initWorkflowDragAndDrop() {
+            const availableAgents = document.getElementById('available-agents');
+            const workflowCanvas = document.getElementById('workflow-canvas');
+            
+            if (!availableAgents || !workflowCanvas) return;
+
+            // Make the available agents sortable (draggable)
+            new Sortable(availableAgents, {
+                group: {
+                    name: 'agents',
+                    pull: 'clone',
+                    put: false
+                },
+                animation: 150,
+                sort: false
+            });
+            
+            // Make the workflow canvas droppable
+            new Sortable(workflowCanvas, {
+                group: {
+                    name: 'agents',
+                    pull: false,
+                    put: true
+                },
+                animation: 150,
+                onAdd: function(evt) {
+                    // When an item is dropped, remove the empty placeholder if it exists
+                    const emptyPlaceholder = workflowCanvas.querySelector('p');
+                    if (emptyPlaceholder) {
+                        emptyPlaceholder.parentElement.remove();
+                    }
+                    
+                    // Add connection points and make it look like a workflow node
+                    const item = evt.item;
+                    item.classList.add('workflow-node');
+                    item.classList.add('relative', 'mb-6', 'w-full', 'max-w-xs', 'mx-auto');
+                    
+                    // Append connection points
+                    const connector = document.createElement('div');
+                    connector.className = 'absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-primary rounded-full';
+                    connector.innerHTML = `
+                        <div class="absolute top-full left-1/2 transform -translate-x-1/2 w-0.5 h-4 bg-primary"></div>
+                    `;
+                    item.appendChild(connector);
+                }
+            });
+        }
+
+        // Agent Testing
+        async function testAgent(agent, input) {
+            const responseDiv = document.getElementById('agent-response');
+            const testBtn = document.getElementById('test-agent-btn');
+            
+            // Enhanced loading state with progress indication
+            responseDiv.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-center py-4">
+                        <div class="relative">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                            <div class="absolute inset-0 animate-ping rounded-full h-8 w-8 border border-primary/30"></div>
+                        </div>
+                        <span class="ml-3 text-gray-600 dark:text-gray-300">Processing with ${agent.model}...</span>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
+                        <div class="bg-primary h-2 rounded-full animate-pulse transition-all duration-300" style="width: 30%"></div>
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-400 text-center">
+                        JoyceGPT is analyzing your request...
+                    </div>
+                </div>
+            `;
+            
+            // Disable test button during processing
+            testBtn.disabled = true;
+            testBtn.innerHTML = `
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                <span>Testing...</span>
+            `;
+
+            try {
+                const botName = agent.model === 'claude-sonnet-4' ? 'Claude-Sonnet-4' : 
+                               agent.model === 'gpt-4o' ? 'GPT-4o' : 'GPT-4o-mini';
+                
+                const prompt = `${agent.systemPrompt}\n\nUser request: ${input}`;
+                
+                await window.Poe.sendUserMessage(
+                    `@${botName} ${prompt}`,
+                    {
+                        handler: "agent-test-handler",
+                        stream: true,
+                        openChat: false,
+                        handlerContext: { agentId: agent.id }
+                    }
+                );
+            } catch (err) {
+                responseDiv.innerHTML = `
+                    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                        <div class="flex items-center text-red-700 dark:text-red-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z" />
+                            </svg>
+                            <span>Error: ${err.message || 'Failed to test agent'}</span>
+                        </div>
+                    </div>
+                `;
+                // Re-enable button
+                testBtn.disabled = false;
+                testBtn.innerHTML = `Test Agent`;
+            }
+        }
+
+        // Workflow Execution
+        async function runWorkflow() {
+            const workflowCanvas = document.getElementById('workflow-canvas');
+            const workflowResults = document.getElementById('workflow-results');
+            const workflowNodes = workflowCanvas.querySelectorAll('.workflow-node');
+
+            if (workflowNodes.length === 0) {
+                workflowResults.innerHTML = '<div class="text-warning">No agents in workflow. Add agents to the canvas first.</div>';
+                return;
+            }
+
+            workflowResults.innerHTML = '<div class="flex items-center"><div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mr-3"></div><span>Executing workflow...</span></div>';
+
+            // Simulate workflow execution
+            let results = '<div class="space-y-4">';
+            
+            for (let i = 0; i < workflowNodes.length; i++) {
+                const node = workflowNodes[i];
+                const agentId = node.getAttribute('data-agent-id');
+                const agent = AppState.agents.find(a => a.id === agentId);
+                
+                if (agent) {
+                    results += `
+                        <div class="border-l-4 border-primary pl-4 py-2">
+                            <h4 class="font-medium text-primary">Step ${i + 1}: ${agent.name}</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Executing ${agent.type} agent...</p>
+                            <div class="mt-2 text-sm bg-gray-100 dark:bg-gray-700 p-2 rounded">
+                                Agent completed successfully. Ready for next step.
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            results += '</div>';
+            
+            // Update results after a delay to simulate processing
+            setTimeout(() => {
+                workflowResults.innerHTML = results;
+                AppState.taskCount++;
+                updateDashboard();
+                showNotification('Workflow executed successfully!');
+            }, 2000);
+        }
+
+        // Event Handlers
+        function initEventHandlers() {
+            // Tab switching
+            document.getElementById('dashboard-tab').addEventListener('click', () => switchTab('dashboard'));
+            document.getElementById('build-tab').addEventListener('click', () => switchTab('build'));
+            document.getElementById('workflows-tab').addEventListener('click', () => switchTab('workflows'));
+            document.getElementById('deploy-tab').addEventListener('click', () => switchTab('deploy'));
+
+            // Agent creation modal
+            const createAgentBtn = document.getElementById('create-agent-btn');
+            const agentModal = document.getElementById('agent-modal');
+            const closeModal = document.getElementById('close-modal');
+            const agentForm = document.getElementById('agent-form');
+
+            createAgentBtn.addEventListener('click', () => {
+                agentModal.classList.remove('hidden');
+            });
+
+            closeModal.addEventListener('click', () => {
+                agentModal.classList.add('hidden');
+                agentForm.reset();
+            });
+
+            agentForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(agentForm);
+                const agentData = {
+                    name: formData.get('agent-name') || document.getElementById('agent-name').value,
+                    type: formData.get('agent-type') || document.getElementById('agent-type').value,
+                    description: formData.get('agent-description') || document.getElementById('agent-description').value,
+                    model: formData.get('ai-model') || document.querySelector('input[name="ai-model"]:checked')?.value,
+                    systemPrompt: formData.get('system-prompt') || document.getElementById('system-prompt').value
+                };
+
+                if (!agentData.name || !agentData.type || !agentData.model) {
+                    showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                const agent = createAgent(agentData);
+                agentModal.classList.add('hidden');
+                agentForm.reset();
+                showNotification(`Agent "${agent.name}" created successfully!`);
+            });
+
+            // Template usage
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.use-template-btn')) {
+                    const templateCard = e.target.closest('.agent-template');
+                    const templateType = templateCard.getAttribute('data-template');
+                    const template = AgentTemplates[templateType];
+                    
+                    if (template) {
+                        const agent = createAgent(template);
+                        showNotification(`Agent "${agent.name}" created from template!`);
+                    }
+                }
+
+                // Agent testing
+                if (e.target.closest('.test-agent-btn')) {
+                    const agentCard = e.target.closest('[data-agent-id]');
+                    const agentId = agentCard.getAttribute('data-agent-id');
+                    const agent = AppState.agents.find(a => a.id === agentId);
+                    
+                    if (agent) {
+                        document.getElementById('agent-test-modal').classList.remove('hidden');
+                        document.getElementById('agent-test-modal').setAttribute('data-testing-agent', agentId);
+                    }
+                }
+            });
+
+            // Agent test modal
+            const agentTestModal = document.getElementById('agent-test-modal');
+            const closeTestModal = document.getElementById('close-test-modal');
+            const testAgentBtn = document.getElementById('test-agent-btn');
+
+            closeTestModal.addEventListener('click', () => {
+                agentTestModal.classList.add('hidden');
+                document.getElementById('test-input').value = '';
+                document.getElementById('agent-response').innerHTML = '<div class="text-gray-400 dark:text-gray-500 italic">Response will appear here...</div>';
+            });
+
+            testAgentBtn.addEventListener('click', () => {
+                const agentId = agentTestModal.getAttribute('data-testing-agent');
+                const agent = AppState.agents.find(a => a.id === agentId);
+                const input = document.getElementById('test-input').value.trim();
+
+                if (!input) {
+                    showNotification('Please enter test input', 'error');
+                    return;
+                }
+
+                if (agent) {
+                    testAgent(agent, input);
+                }
+            });
+
+            // Workflow controls
+            document.getElementById('run-workflow-btn').addEventListener('click', runWorkflow);
+            
+            document.getElementById('save-workflow-btn').addEventListener('click', () => {
+                showNotification('Workflow saved successfully!');
+            });
+        }
+
+        // Poe API Handlers
+        function initPoeHandlers() {
+            // Register handler for agent testing
+            window.Poe.registerHandler("agent-test-handler", (result, context) => {
+                const responseDiv = document.getElementById('agent-response');
+                const testBtn = document.getElementById('test-agent-btn');
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    responseDiv.innerHTML = `
+                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 animate-fade-in">
+                            <div class="flex items-center text-red-700 dark:text-red-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z" />
+                                </svg>
+                                <span>Error: ${msg.statusText || 'An error occurred'}</span>
+                            </div>
+                        </div>
+                    `;
+                    // Re-enable button
+                    testBtn.disabled = false;
+                    testBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Test Agent</span>
+                    `;
+                } else if (msg.status === "incomplete") {
+                    responseDiv.innerHTML = `
+                        <div class="space-y-2 animate-fade-in">
+                            <div class="flex items-center text-sm text-primary mb-2">
+                                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2"></div>
+                                <span>Streaming response...</span>
+                            </div>
+                            <div class="prose prose-sm dark:prose-invert max-w-none">${marked.parse(msg.content)}</div>
+                        </div>
+                    `;
+                } else if (msg.status === "complete") {
+                    responseDiv.innerHTML = `
+                        <div class="space-y-2 animate-fade-in">
+                            <div class="flex items-center text-sm text-success mb-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Response complete</span>
+                            </div>
+                            <div class="prose prose-sm dark:prose-invert max-w-none">${marked.parse(msg.content)}</div>
+                        </div>
+                    `;
+                    AppState.taskCount++;
+                    updateDashboard();
+                    addActivity(`Agent test completed successfully`, 'success');
+                    
+                    // Re-enable button
+                    testBtn.disabled = false;
+                    testBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Test Agent</span>
+                    `;
+                }
+            });
+        }
+
+        // Activity Feed
+        function addActivity(message, type = 'info') {
+            const activityFeed = document.getElementById('activity-feed');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const icons = {
+                success: 'M5 13l4 4L19 7',
+                info: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                warning: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 15.5c-.77.833.192 2.5 1.732 2.5z'
+            };
+
+            const colors = {
+                success: 'bg-success',
+                info: 'bg-primary',
+                warning: 'bg-warning'
+            };
+
+            const activityItem = document.createElement('div');
+            activityItem.className = 'flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg';
+            activityItem.innerHTML = `
+                <div class="w-8 h-8 ${colors[type]} rounded-full flex items-center justify-center mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${icons[type]}" />
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium">${message}</p>
+                </div>
+                <span class="text-xs text-gray-400">${timestamp}</span>
+            `;
+
+            activityFeed.insertBefore(activityItem, activityFeed.firstChild);
+
+            // Keep only the last 10 activities
+            const activities = activityFeed.children;
+            if (activities.length > 10) {
+                activityFeed.removeChild(activities[activities.length - 1]);
+            }
+        }
+
+        // Initialize Application
+        function initApp() {
+            initEventHandlers();
+            initPoeHandlers();
+            updateUI();
+            
+            // Add welcome activity
+            addActivity('AgentForge initialized successfully', 'success');
+            
+            // Show initial tab
+            switchTab('build');
+        }
+
+        // Start the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

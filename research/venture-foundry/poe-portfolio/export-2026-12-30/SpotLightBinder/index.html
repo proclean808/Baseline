@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SpotLight • Binder Hybrid -- Production</title>
+<meta name="description" content="Production-ready single-file SPA for SpotLight • Binder Hybrid: automation policy, queues, calendar, analytics, and public profile." />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    --bg: #0b0f16;
+    --card: #121825;
+    --muted: #7d8aa6;
+    --text: #e6edf7;
+    --accent: #8be9fd;
+    --accent2: #80ffea;
+    --good: #25d366;
+    --warn: #f0c674;
+    --bad: #ff6b6b;
+    --border: #1d2536;
+    --border2: #2a3344;
+    --focus: #00d4ff;
+    --brand1: #00d4ff;
+    --brand2: #0077ff;
+  }
+
+  * { box-sizing: border-box; }
+  
+  html, body { 
+    height: 100%; 
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    background: linear-gradient(180deg, #0b0f16 0%, #0d1220 100%);
+    color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+  }
+  
+  a { 
+    color: var(--accent);
+    text-decoration: none;
+  }
+  
+  a:hover { text-decoration: underline; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1f2937;
+    background: rgba(10, 14, 22, 0.7);
+    backdrop-filter: blur(6px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  header .brand {
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    font-size: 18px;
+  }
+
+  header .brand small {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  nav {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: #161d2e;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: #1a2135;
+    border-color: var(--border);
+  }
+
+  .btn.primary {
+    background: linear-gradient(90deg, var(--brand1), var(--brand2));
+    border: 0;
+    color: #08111f;
+    font-weight: 700;
+  }
+
+  .btn.primary:hover {
+    background: linear-gradient(90deg, #00b8e6, #0066e6);
+  }
+
+  .btn.ghost {
+    background: transparent;
+    border-color: var(--border2);
+  }
+
+  .btn.ghost:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .btn.ghost[aria-current="page"] {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: var(--brand1);
+    color: var(--brand1);
+  }
+
+  .btn.danger {
+    border-color: transparent;
+    background: rgba(255, 107, 107, 0.15);
+    color: var(--bad);
+  }
+
+  .btn.danger:hover {
+    background: rgba(255, 107, 107, 0.25);
+  }
+
+  .btn.success {
+    border-color: transparent;
+    background: rgba(37, 211, 102, 0.15);
+    color: var(--good);
+  }
+
+  .btn.success:hover {
+    background: rgba(37, 211, 102, 0.25);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .g-2 { grid-template-columns: repeat(2, 1fr); }
+
+  @media (max-width: 1024px) {
+    .g-3 { grid-template-columns: 1fr 1fr; }
+    nav { gap: 6px; }
+    .btn { padding: 8px 12px; font-size: 12px; }
+  }
+
+  @media (max-width: 720px) {
+    .g-3, .g-2 { grid-template-columns: 1fr; }
+    nav { flex-wrap: wrap; }
+    header { flex-direction: column; gap: 12px; }
+    header .brand { margin-bottom: 8px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.24);
+  }
+
+  .card.highlight {
+    border-color: var(--brand1);
+    box-shadow: 0 4px 24px rgba(0, 212, 255, 0.1);
+  }
+
+  .title {
+    font-weight: 800;
+    margin: 0 0 12px 0;
+    font-size: 18px;
+  }
+
+  .subtitle {
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    font-size: 16px;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: #0f1419;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--focus);
+    box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.1);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .form-row .form-group {
+    flex: 1;
+  }
+
+  .stats {
+    display: flex;
+    gap: 20px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .stat-number {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .list-item:last-child {
+    border-bottom: none;
+  }
+
+  .list-content {
+    flex: 1;
+  }
+
+  .list-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .list-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .list-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge.active {
+    background: rgba(37, 211, 102, 0.2);
+    color: var(--good);
+  }
+
+  .badge.paused {
+    background: rgba(240, 198, 116, 0.2);
+    color: var(--warn);
+  }
+
+  .badge.error {
+    background: rgba(255, 107, 107, 0.2);
+    color: var(--bad);
+  }
+
+  .badge.scheduled {
+    background: rgba(139, 233, 253, 0.2);
+    color: var(--accent);
+  }
+
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+  }
+
+  .modal.show {
+    display: flex;
+  }
+
+  .modal-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .modal-title {
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transform: translateX(400px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    max-width: 350px;
+  }
+
+  .toast.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .toast.success {
+    border-left: 4px solid var(--good);
+  }
+
+  .toast.error {
+    border-left: 4px solid var(--bad);
+  }
+
+  .toast.warning {
+    border-left: 4px solid var(--warn);
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state h3 {
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .calendar-day {
+    background: var(--card);
+    padding: 8px 4px;
+    min-height: 80px;
+    font-size: 12px;
+  }
+
+  .calendar-day.other-month {
+    background: var(--bg);
+    color: var(--muted);
+  }
+
+  .calendar-day.today {
+    background: rgba(0, 212, 255, 0.1);
+    border: 2px solid var(--brand1);
+  }
+
+  .calendar-event {
+    background: var(--brand1);
+    color: #08111f;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin: 2px 0;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand1), var(--brand2));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  .chart-container {
+    height: 200px;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    gap: 4px;
+  }
+
+  .chart-bar {
+    background: var(--brand1);
+    border-radius: 4px 4px 0 0;
+    margin: 0 2px;
+    flex: 1;
+    max-width: 20px;
+    min-height: 4px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .chart-bar:hover {
+    background: var(--brand2);
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--border2);
+    transition: 0.4s;
+    border-radius: 24px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: var(--brand1);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(24px);
+  }
+
+  .metric-card {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--brand1);
+    display: block;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .metric-change {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .metric-change.positive {
+    color: var(--good);
+  }
+
+  .metric-change.negative {
+    color: var(--bad);
+  }
+
+  footer {
+    margin-top: 40px;
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border2);
+    border-top: 2px solid var(--brand1);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 8px;
+    background: rgba(139, 233, 253, 0.2);
+    color: var(--accent);
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SpotLight <small>• Binder Hybrid</small></div>
+  <nav aria-label="Primary">
+    <button class="btn ghost" data-nav="dashboard" aria-current="page">Command Deck</button>
+    <button class="btn ghost" data-nav="automation">Feed Automation</button>
+    <button class="btn ghost" data-nav="queue">Queue & Calendar</button>
+    <button class="btn ghost" data-nav="analytics">Analytics</button>
+    <button class="btn ghost" data-nav="settings">Settings</button>
+    <button class="btn primary" data-nav="public">Public Profile</button>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Dashboard Section -->
+  <section id="dashboard" class="section active">
+    <div class="grid g-3">
+      <div class="card highlight">
+        <div class="title">System Overview</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-number" id="active-sources">0</div>
+            <div class="stat-label">Active Sources</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" id="queued-posts">0</div>
+            <div class="stat-label">Queued Posts</div>
+          </div>
+          <div class="stat">
+            <div class="stat-number" id="published-today">0</div>
+            <div class="stat-label">Published Today</div>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="daily-progress" style="width: 0%"></div>
+        </div>
+        <div class="muted">Daily publishing progress</div>
+      </div>
+      
+      <div class="card">
+        <div class="title">Recent Activity</div>
+        <ul class="list" id="recent-activity">
+          <li class="empty-state">
+            <h3>No recent activity</h3>
+            <p>Your automation activity will appear here</p>
+          </li>
+        </ul>
+      </div>
+      
+      <div class="card">
+        <div class="title">Quick Actions</div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn primary" onclick="showModal('source-modal')">Add Content Source</button>
+          <button class="btn ghost" onclick="showModal('post-modal')">Schedule Post</button>
+          <button class="btn ghost" onclick="exportData()">Export Data</button>
+          <input type="file" id="import-file" accept=".json" style="display: none;">
+          <button class="btn ghost" onclick="document.getElementById('import-file').click()">Import Data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Automation Section -->
+  <section id="automation" class="section">
+    <div class="card">
+      <div class="title">Content Sources</div>
+      <button class="btn primary" onclick="showModal('source-modal')" style="float: right;">Add Source</button>
+      <div style="clear: both; margin-top: 20px;">
+        <ul class="list" id="sources-list">
+          <li class="empty-state">
+            <h3>No content sources configured</h3>
+            <p>Add RSS feeds, APIs, or manual sources to get started</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="card" style="margin-top: 20px;">
+      <div class="title">Automation Rules</div>
+      <button class="btn primary" onclick="showModal('rule-modal')" style="float: right;">Add Rule</button>
+      <div style="clear: both; margin-top: 20px;">
+        <ul class="list" id="rules-list">
+          <li class="empty-state">
+            <h3>No automation rules set</h3>
+            <p>Create rules to automatically process and schedule content</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Queue Section -->
+  <section id="queue" class="section">
+    <div class="grid g-2">
+      <div class="card">
+        <div class="title">Publishing Queue</div>
+        <button class="btn primary" onclick="showModal('post-modal')" style="float: right;">Add Post</button>
+        <div style="clear: both; margin-top: 20px;">
+          <ul class="list" id="queue-list">
+            <li class="empty-state">
+              <h3>No posts queued</h3>
+              <p>Schedule posts to publish automatically</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="title">Content Calendar</div>
+        <div id="calendar-container">
+          <div style="text-align: center; margin-bottom: 16px;">
+            <button class="btn ghost" onclick="changeMonth(-1)">←</button>
+            <span id="current-month" style="margin: 0 20px; font-weight: 600;"></span>
+            <button class="btn ghost" onclick="changeMonth(1)">→</button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <!-- Calendar will be generated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analytics Section -->
+  <section id="analytics" class="section">
+    <div class="grid g-3">
+      <div class="card">
+        <div class="title">Performance Metrics</div>
+        <div class="grid g-2" style="margin-top: 16px;">
+          <div class="metric-card">
+            <span class="metric-value" id="total-posts">0</span>
+            <div class="metric-label">Total Posts</div>
+            <div class="metric-change positive" id="posts-change">+0% this week</div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="avg-engagement">0%</span>
+            <div class="metric-label">Avg Engagement</div>
+            <div class="metric-change positive" id="engagement-change">+0% vs last week</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="title">Publishing Frequency</div>
+        <div class="chart-container" id="frequency-chart">
+          <div class="chart-bar" style="height: 20%"></div>
+          <div class="chart-bar" style="height: 45%"></div>
+          <div class="chart-bar" style="height: 30%"></div>
+          <div class="chart-bar" style="height: 60%"></div>
+          <div class="chart-bar" style="height: 80%"></div>
+          <div class="chart-bar" style="height: 40%"></div>
+          <div class="chart-bar" style="height: 70%"></div>
+        </div>
+        <div class="muted" style="text-align: center;">Posts per day (last 7 days)</div>
+      </div>
+      
+      <div class="card">
+        <div class="title">Source Performance</div>
+        <ul class="list" id="source-performance">
+          <li class="empty-state">
+            <h3>No data available</h3>
+            <p>Analytics will appear once you have active sources</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="card" style="margin-top: 20px;">
+      <div class="title">Activity Timeline</div>
+      <div class="chart-container" style="height: 300px;">
+        <div style="color: var(--muted); text-align: center;">
+          📊 Activity visualization coming soon
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Section -->
+  <section id="settings" class="section">
+    <div class="grid g-2">
+      <div class="card">
+        <div class="title">General Settings</div>
+        <div class="form-group">
+          <label for="app-name">Application Name</label>
+          <input type="text" id="app-name" value="SpotLight Binder Hybrid">
+        </div>
+        <div class="form-group">
+          <label for="timezone">Timezone</label>
+          <select id="timezone">
+            <option value="UTC">UTC</option>
+            <option value="America/New_York">Eastern Time</option>
+            <option value="America/Chicago">Central Time</option>
+            <option value="America/Denver">Mountain Time</option>
+            <option value="America/Los_Angeles">Pacific Time</option>
+            <option value="Europe/London">London</option>
+            <option value="Europe/Paris">Paris</option>
+            <option value="Asia/Tokyo">Tokyo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="max-queue-size">Maximum Queue Size</label>
+          <input type="number" id="max-queue-size" min="1" max="1000" value="100">
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="title">Automation Settings</div>
+        <div class="form-group">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            Enable Auto-Publishing
+            <label class="switch">
+              <input type="checkbox" id="auto-publish" checked>
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            Send Notifications
+            <label class="switch">
+              <input type="checkbox" id="notifications" checked>
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; justify-content: space-between; align-items: center;">
+            Auto-Backup Data
+            <label class="switch">
+              <input type="checkbox" id="auto-backup">
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="backup-frequency">Backup Frequency</label>
+          <select id="backup-frequency">
+            <option value="daily">Daily</option>
+            <option value="weekly" selected>Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card" style="margin-top: 20px;">
+      <div class="title">Data Management</div>
+      <div class="grid g-3">
+        <div>
+          <h4>Export Options</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn ghost" onclick="exportData('sources')">Export Sources</button>
+            <button class="btn ghost" onclick="exportData('posts')">Export Posts</button>
+            <button class="btn ghost" onclick="exportData('all')">Export All Data</button>
+          </div>
+        </div>
+        <div>
+          <h4>Import Options</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <input type="file" id="import-sources" accept=".json" style="display: none;">
+            <button class="btn ghost" onclick="document.getElementById('import-sources').click()">Import Sources</button>
+            <input type="file" id="import-posts" accept=".json" style="display: none;">
+            <button class="btn ghost" onclick="document.getElementById('import-posts').click()">Import Posts</button>
+          </div>
+        </div>
+        <div>
+          <h4>Reset Options</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <button class="btn danger" onclick="resetData('sources')">Clear Sources</button>
+            <button class="btn danger" onclick="resetData('posts')">Clear Posts</button>
+            <button class="btn danger" onclick="resetData('all')">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Public Profile Section -->
+  <section id="public" class="section">
+    <div class="grid g-2">
+      <div class="card">
+        <div class="title">Profile Settings</div>
+        <form id="profile-form">
+          <div class="form-group">
+            <label for="profile-name">Display Name</label>
+            <input type="text" id="profile-name" placeholder="Your Name or Brand">
+          </div>
+          <div class="form-group">
+            <label for="profile-bio">Bio</label>
+            <textarea id="profile-bio" placeholder="Tell people about yourself..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="profile-website">Website</label>
+              <input type="url" id="profile-website" placeholder="https://yoursite.com">
+            </div>
+            <div class="form-group">
+              <label for="profile-location">Location</label>
+              <input type="text" id="profile-location" placeholder="City, Country">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="profile-tags">Tags (comma separated)</label>
+            <input type="text" id="profile-tags" placeholder="tech, design, writing">
+          </div>
+          <button type="submit" class="btn primary">Save Profile</button>
+        </form>
+      </div>
+      
+      <div class="card">
+        <div class="title">Profile Preview</div>
+        <div id="profile-preview">
+          <h3 id="preview-name">Your Name</h3>
+          <p id="preview-bio" class="muted">Your bio will appear here...</p>
+          <div style="margin: 16px 0;">
+            <div class="muted">
+              📍 <span id="preview-location">Location</span> • 
+              🔗 <a href="#" id="preview-website">Website</a>
+            </div>
+          </div>
+          <div id="preview-tags"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card" style="margin-top: 20px;">
+      <div class="title">Public Feed</div>
+      <div class="muted" style="margin-bottom: 16px;">Your published content will appear here for visitors</div>
+      <ul class="list" id="public-feed">
+        <li class="empty-state">
+          <h3>No published content</h3>
+          <p>Published posts will appear in your public feed</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- Modals -->
+<div id="source-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Add Content Source</h3>
+      <button class="close-btn" onclick="hideModal('source-modal')">&times;</button>
+    </div>
+    <form id="source-form">
+      <div class="form-group">
+        <label for="source-name">Source Name</label>
+        <input type="text" id="source-name" required placeholder="My Blog RSS">
+      </div>
+      <div class="form-group">
+        <label for="source-type">Source Type</label>
+        <select id="source-type" required>
+          <option value="">Select type...</option>
+          <option value="rss">RSS Feed</option>
+          <option value="api">API Endpoint</option>
+          <option value="manual">Manual Entry</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="source-url">URL</label>
+        <input type="url" id="source-url" placeholder="https://example.com/feed.xml">
+      </div>
+      <div class="form-group">
+        <label for="source-frequency">Check Frequency (minutes)</label>
+        <input type="number" id="source-frequency" min="5" max="1440" value="60">
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn ghost" onclick="hideModal('source-modal')">Cancel</button>
+        <button type="submit" class="btn primary">Add Source</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="post-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Schedule Post</h3>
+      <button class="close-btn" onclick="hideModal('post-modal')">&times;</button>
+    </div>
+    <form id="post-form">
+      <div class="form-group">
+        <label for="post-title">Title</label>
+        <input type="text" id="post-title" required placeholder="Post title">
+      </div>
+      <div class="form-group">
+        <label for="post-content">Content</label>
+        <textarea id="post-content" required placeholder="Post content..." rows="4"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="post-date">Publish Date</label>
+          <input type="date" id="post-date" required>
+        </div>
+        <div class="form-group">
+          <label for="post-time">Publish Time</label>
+          <input type="time" id="post-time" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="post-tags">Tags (comma separated)</label>
+        <input type="text" id="post-tags" placeholder="tag1, tag2, tag3">
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn ghost" onclick="hideModal('post-modal')">Cancel</button>
+        <button type="submit" class="btn primary">Schedule Post</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="rule-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Add Automation Rule</h3>
+      <button class="close-btn" onclick="hideModal('rule-modal')">&times;</button>
+    </div>
+    <form id="rule-form">
+      <div class="form-group">
+        <label for="rule-name">Rule Name</label>
+        <input type="text" id="rule-name" required placeholder="Auto-publish blog posts">
+      </div>
+      <div class="form-group">
+        <label for="rule-source">Source</label>
+        <select id="rule-source" required>
+          <option value="">Select source...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="rule-condition">Condition</label>
+        <select id="rule-condition" required>
+          <option value="">Select condition...</option>
+          <option value="new-item">New item detected</option>
+          <option value="keyword">Contains keywords</option>
+          <option value="schedule">Time-based schedule</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="rule-action">Action</label>
+        <select id="rule-action" required>
+          <option value="">Select action...</option>
+          <option value="queue">Add to queue</option>
+          <option value="publish">Publish immediately</option>
+          <option value="draft">Save as draft</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="btn ghost" onclick="hideModal('rule-modal')">Cancel</button>
+        <button type="submit" class="btn primary">Add Rule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  Production SPA -- data persisted locally. Swap ApiAdapter for live backend when ready.
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Dark mode support
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (event.matches) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+});
+
+// Global app state
+window.AppState = {
+  currentSection: 'dashboard',
+  sources: [],
+  posts: [],
+  rules: [],
+  profile: {
+    name: '',
+    bio: '',
+    website: '',
+    location: '',
+    tags: []
+  },
+  activities: [],
+  currentMonth: new Date(),
+  settings: {
+    appName: 'SpotLight Binder Hybrid',
+    timezone: 'UTC',
+    maxQueueSize: 100,
+    autoPublish: true,
+    notifications: true,
+    autoBackup: false,
+    backupFrequency: 'weekly'
+  }
+};
+
+// Utility functions
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = `toast ${type}`;
+  toast.classList.add('show');
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+function showModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add('show');
+    
+    // Set default date/time for post modal
+    if (modalId === 'post-modal') {
+      const now = new Date();
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      document.getElementById('post-date').value = tomorrow.toISOString().split('T')[0];
+      document.getElementById('post-time').value = '09:00';
+    }
+  }
+}
+
+function hideModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('show');
+    
+    // Reset form
+    const form = modal.querySelector('form');
+    if (form) form.reset();
+  }
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// Local storage functions
+function saveData(key, data) {
+  try {
+    localStorage.setItem(`spotlight_${key}`, JSON.stringify(data));
+    return true;
+  } catch (error) {
+    console.error('Save failed:', error);
+    return false;
+  }
+}
+
+function loadData(key, defaultValue = null) {
+  try {
+    const item = localStorage.getItem(`spotlight_${key}`);
+    return item ? JSON.parse(item) : defaultValue;
+  } catch (error) {
+    console.error('Load failed:', error);
+    return defaultValue;
+  }
+}
+
+function saveState() {
+  saveData('sources', window.AppState.sources);
+  saveData('posts', window.AppState.posts);
+  saveData('rules', window.AppState.rules);
+  saveData('profile', window.AppState.profile);
+  saveData('activities', window.AppState.activities);
+  saveData('settings', window.AppState.settings);
+}
+
+function loadState() {
+  window.AppState.sources = loadData('sources', []);
+  window.AppState.posts = loadData('posts', []);
+  window.AppState.rules = loadData('rules', []);
+  window.AppState.profile = loadData('profile', window.AppState.profile);
+  window.AppState.activities = loadData('activities', []);
+  window.AppState.settings = loadData('settings', window.AppState.settings);
+}
+
+function addActivity(type, message) {
+  const activity = {
+    id: generateId(),
+    type,
+    message,
+    timestamp: new Date().toISOString()
+  };
+  
+  window.AppState.activities.unshift(activity);
+  
+  // Keep only last 50 activities
+  if (window.AppState.activities.length > 50) {
+    window.AppState.activities = window.AppState.activities.slice(0, 50);
+  }
+  
+  saveState();
+  updateDashboard();
+}
+
+// Navigation
+function initNavigation() {
+  const navButtons = document.querySelectorAll('[data-nav]');
+  
+  navButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const section = button.dataset.nav;
+      showSection(section);
+      
+      // Update nav state
+      navButtons.forEach(btn => btn.removeAttribute('aria-current'));
+      button.setAttribute('aria-current', 'page');
+      
+      window.AppState.currentSection = section;
+    });
+  });
+}
+
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+  
+  // Show target section
+  const targetSection = document.getElementById(sectionId);
+  if (targetSection) {
+    targetSection.classList.add('active');
+  }
+  
+  // Update section-specific data
+  if (sectionId === 'analytics') {
+    updateAnalytics();
+  } else if (sectionId === 'queue') {
+    updateCalendar();
+  } else if (sectionId === 'settings') {
+    loadSettings();
+  }
+}
+
+// Source management
+function addSource(sourceData) {
+  const source = {
+    id: generateId(),
+    name: sourceData.name,
+    type: sourceData.type,
+    url: sourceData.url,
+    frequency: parseInt(sourceData.frequency),
+    status: 'active',
+    lastCheck: null,
+    itemsFound: 0,
+    created: new Date().toISOString()
+  };
+  
+  window.AppState.sources.push(source);
+  saveState();
+  updateSourcesList();
+  updateRuleSourceOptions();
+  addActivity('source', `Added content source: ${source.name}`);
+  showToast('Content source added successfully');
+}
+
+function removeSource(sourceId) {
+  const index = window.AppState.sources.findIndex(s => s.id === sourceId);
+  if (index > -1) {
+    const source = window.AppState.sources[index];
+    window.AppState.sources.splice(index, 1);
+    saveState();
+    updateSourcesList();
+    updateRuleSourceOptions();
+    addActivity('source', `Removed content source: ${source.name}`);
+    showToast('Content source removed');
+  }
+}
+
+function toggleSourceStatus(sourceId) {
+  const source = window.AppState.sources.find(s => s.id === sourceId);
+  if (source) {
+    source.status = source.status === 'active' ? 'paused' : 'active';
+    saveState();
+    updateSourcesList();
+    addActivity('source', `${source.status === 'active' ? 'Resumed' : 'Paused'} source: ${source.name}`);
+    showToast(`Source ${source.status}`);
+  }
+}
+
+function updateSourcesList() {
+  const container = document.getElementById('sources-list');
+  
+  if (window.AppState.sources.length === 0) {
+    container.innerHTML = `
+      <li class="empty-state">
+        <h3>No content sources configured</h3>
+        <p>Add RSS feeds, APIs, or manual sources to get started</p>
+      </li>
+    `;
+    return;
+  }
+  
+  container.innerHTML = window.AppState.sources.map(source => `
+    <li class="list-item">
+      <div class="list-content">
+        <div class="list-title">${source.name}</div>
+        <div class="list-meta">
+          ${source.type.toUpperCase()} • 
+          Check every ${source.frequency}min • 
+          <span class="badge ${source.status}">${source.status}</span>
+        </div>
+      </div>
+      <div class="list-actions">
+        <button class="btn ghost" onclick="toggleSourceStatus('${source.id}')">
+          ${source.status === 'active' ? 'Pause' : 'Resume'}
+        </button>
+        <button class="btn danger" onclick="removeSource('${source.id}')">Remove</button>
+      </div>
+    </li>
+  `).join('');
+}
+
+function updateRuleSourceOptions() {
+  const select = document.getElementById('rule-source');
+  if (select) {
+    select.innerHTML = '<option value="">Select source...</option>' +
+      window.AppState.sources.map(source => `<option value="${source.id}">${source.name}</option>`).join('');
+  }
+}
+
+// Post management
+function addPost(postData) {
+  const post = {
+    id: generateId(),
+    title: postData.title,
+    content: postData.content,
+    publishDate: new Date(`${postData.date}T${postData.time}`).toISOString(),
+    tags: postData.tags ? postData.tags.split(',').map(t => t.trim()).filter(t => t) : [],
+    status: 'scheduled',
+    created: new Date().toISOString(),
+    published: null
+  };
+  
+  window.AppState.posts.push(post);
+  saveState();
+  updateQueueList();
+  updateCalendar();
+  addActivity('post', `Scheduled post: ${post.title}`);
+  showToast('Post scheduled successfully');
+}
+
+function removePost(postId) {
+  const index = window.AppState.posts.findIndex(p => p.id === postId);
+  if (index > -1) {
+    const post = window.AppState.posts[index];
+    window.AppState.posts.splice(index, 1);
+    saveState();
+    updateQueueList();
+    updateCalendar();
+    updatePublicFeed();
+    addActivity('post', `Removed post: ${post.title}`);
+    showToast('Post removed');
+  }
+}
+
+function publishPost(postId) {
+  const post = window.AppState.posts.find(p => p.id === postId);
+  if (post) {
+    post.status = 'published';
+    post.published = new Date().toISOString();
+    saveState();
+    updateQueueList();
+    updatePublicFeed();
+    updateAnalytics();
+    updateDashboard();
+    addActivity('post', `Published post: ${post.title}`);
+    showToast('Post published successfully');
+  }
+}
+
+function updateQueueList() {
+  const container = document.getElementById('queue-list');
+  const scheduledPosts = window.AppState.posts.filter(p => p.status === 'scheduled');
+  
+  if (scheduledPosts.length === 0) {
+    container.innerHTML = `
+      <li class="empty-state">
+        <h3>No posts queued</h3>
+        <p>Schedule posts to publish automatically</p>
+      </li>
+    `;
+    return;
+  }
+  
+  container.innerHTML = scheduledPosts
+    .sort((a, b) => new Date(a.publishDate) - new Date(b.publishDate))
+    .map(post => {
+      const publishDate = new Date(post.publishDate);
+      return `
+        <li class="list-item">
+          <div class="list-content">
+            <div class="list-title">${post.title}</div>
+            <div class="list-meta">
+              📅 ${publishDate.toLocaleDateString()} ${publishDate.toLocaleTimeString()} • 
+              ${post.tags.length > 0 ? post.tags.map(tag => `<span class="tag">${tag}</span>`).join('') : 'No tags'}
+            </div>
+          </div>
+          <div class="list-actions">
+            <button class="btn success" onclick="publishPost('${post.id}')">Publish Now</button>
+            <button class="btn danger" onclick="removePost('${post.id}')">Remove</button>
+          </div>
+        </li>
+      `;
+    }).join('');
+}
+
+// Rule management
+function addRule(ruleData) {
+  const rule = {
+    id: generateId(),
+    name: ruleData.name,
+    sourceId: ruleData.source,
+    condition: ruleData.condition,
+    action: ruleData.action,
+    status: 'active',
+    created: new Date().toISOString(),
+    triggered: 0
+  };
+  
+  window.AppState.rules.push(rule);
+  saveState();
+  updateRulesList();
+  addActivity('rule', `Added automation rule: ${rule.name}`);
+  showToast('Automation rule added');
+}
+
+function removeRule(ruleId) {
+  const index = window.AppState.rules.findIndex(r => r.id === ruleId);
+  if (index > -1) {
+    const rule = window.AppState.rules[index];
+    window.AppState.rules.splice(index, 1);
+    saveState();
+    updateRulesList();
+    addActivity('rule', `Removed automation rule: ${rule.name}`);
+    showToast('Automation rule removed');
+  }
+}
+
+function toggleRuleStatus(ruleId) {
+  const rule = window.AppState.rules.find(r => r.id === ruleId);
+  if (rule) {
+    rule.status = rule.status === 'active' ? 'paused' : 'active';
+    saveState();
+    updateRulesList();
+    addActivity('rule', `${rule.status === 'active' ? 'Resumed' : 'Paused'} rule: ${rule.name}`);
+    showToast(`Rule ${rule.status}`);
+  }
+}
+
+function updateRulesList() {
+  const container = document.getElementById('rules-list');
+  
+  if (window.AppState.rules.length === 0) {
+    container.innerHTML = `
+      <li class="empty-state">
+        <h3>No automation rules set</h3>
+        <p>Create rules to automatically process and schedule content</p>
+      </li>
+    `;
+    return;
+  }
+  
+  container.innerHTML = window.AppState.rules.map(rule => {
+    const source = window.AppState.sources.find(s => s.id === rule.sourceId);
+    return `
+      <li class="list-item">
+        <div class="list-content">
+          <div class="list-title">${rule.name}</div>
+          <div class="list-meta">
+            Source: ${source ? source.name : 'Unknown'} • 
+            ${rule.condition} → ${rule.action} • 
+            Triggered ${rule.triggered} times •
+            <span class="badge ${rule.status}">${rule.status}</span>
+          </div>
+        </div>
+        <div class="list-actions">
+          <button class="btn ghost" onclick="toggleRuleStatus('${rule.id}')">
+            ${rule.status === 'active' ? 'Pause' : 'Resume'}
+          </button>
+          <button class="btn danger" onclick="removeRule('${rule.id}')">Remove</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+// Calendar functionality
+function updateCalendar() {
+  const container = document.getElementById('calendar-grid');
+  const monthLabel = document.getElementById('current-month');
+  
+  if (!container || !monthLabel) return;
+  
+  const year = window.AppState.currentMonth.getFullYear();
+  const month = window.AppState.currentMonth.getMonth();
+  
+  monthLabel.textContent = window.AppState.currentMonth.toLocaleDateString('en-US', { 
+    month: 'long', 
+    year: 'numeric' 
+  });
+  
+  const firstDay = new Date(year, month, 1);
+  const startDate = new Date(firstDay);
+  startDate.setDate(startDate.getDate() - firstDay.getDay());
+  
+  const days = [];
+  const current = new Date(startDate);
+  
+  for (let i = 0; i < 42; i++) {
+    const dayPosts = window.AppState.posts.filter(post => {
+      const postDate = new Date(post.publishDate);
+      return postDate.toDateString() === current.toDateString() && post.status === 'scheduled';
+    });
+    
+    const isToday = current.toDateString() === new Date().toDateString();
+    const isCurrentMonth = current.getMonth() === month;
+    
+    days.push(`
+      <div class="calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}">
+        <div>${current.getDate()}</div>
+        ${dayPosts.map(post => `
+          <div class="calendar-event">${post.title.substring(0, 15)}${post.title.length > 15 ? '...' : ''}</div>
+        `).join('')}
+      </div>
+    `);
+    
+    current.setDate(current.getDate() + 1);
+  }
+  
+  container.innerHTML = days.join('');
+}
+
+function changeMonth(direction) {
+  window.AppState.currentMonth.setMonth(window.AppState.currentMonth.getMonth() + direction);
+  updateCalendar();
+}
+
+// Dashboard updates
+function updateDashboard() {
+  const activeSources = window.AppState.sources.filter(s => s.status === 'active').length;
+  const queuedPosts = window.AppState.posts.filter(p => p.status === 'scheduled').length;
+  const publishedToday = window.AppState.posts.filter(p => {
+    if (p.status !== 'published' || !p.published) return false;
+    const publishDate = new Date(p.published);
+    const today = new Date();
+    return publishDate.toDateString() === today.toDateString();
+  }).length;
+  
+  document.getElementById('active-sources').textContent = activeSources;
+  document.getElementById('queued-posts').textContent = queuedPosts;
+  document.getElementById('published-today').textContent = publishedToday;
+  
+  // Update progress bar (assume daily goal of 5 posts)
+  const dailyGoal = 5;
+  const progress = Math.min((publishedToday / dailyGoal) * 100, 100);
+  document.getElementById('daily-progress').style.width = `${progress}%`;
+  
+  // Update recent activity
+  const activityContainer = document.getElementById('recent-activity');
+  if (window.AppState.activities.length === 0) {
+    activityContainer.innerHTML = `
+      <li class="empty-state">
+        <h3>No recent activity</h3>
+        <p>Your automation activity will appear here</p>
+      </li>
+    `;
+  } else {
+    activityContainer.innerHTML = window.AppState.activities.slice(0, 5).map(activity => {
+      const date = new Date(activity.timestamp);
+      return `
+        <li class="list-item">
+          <div class="list-content">
+            <div class="list-title">${activity.message}</div>
+            <div class="list-meta">${date.toLocaleString()}</div>
+          </div>
+        </li>
+      `;
+    }).join('');
+  }
+}
+
+// Analytics
+function updateAnalytics() {
+  const totalPosts = window.AppState.posts.filter(p => p.status === 'published').length;
+  
+  document.getElementById('total-posts').textContent = totalPosts;
+  document.getElementById('avg-engagement').textContent = '0%'; // Placeholder
+  document.getElementById('posts-change').textContent = '+0% this week'; // Placeholder
+  document.getElementById('engagement-change').textContent = '+0% vs last week'; // Placeholder
+  
+  // Update source performance
+  const performanceContainer = document.getElementById('source-performance');
+  if (window.AppState.sources.length === 0) {
+    performanceContainer.innerHTML = `
+      <li class="empty-state">
+        <h3>No data available</h3>
+        <p>Analytics will appear once you have active sources</p>
+      </li>
+    `;
+  } else {
+    performanceContainer.innerHTML = window.AppState.sources.map(source => `
+      <li class="list-item">
+        <div class="list-content">
+          <div class="list-title">${source.name}</div>
+          <div class="list-meta">
+            ${source.itemsFound || 0} items found • 
+            Last checked: ${source.lastCheck ? new Date(source.lastCheck).toLocaleString() : 'Never'}
+          </div>
+        </div>
+        <div class="list-actions">
+          <span class="badge ${source.status}">${source.status}</span>
+        </div>
+      </li>
+    `).join('');
+  }
+}
+
+// Profile management
+function updateProfile() {
+  window.AppState.profile = {
+    name: document.getElementById('profile-name').value,
+    bio: document.getElementById('profile-bio').value,
+    website: document.getElementById('profile-website').value,
+    location: document.getElementById('profile-location').value,
+    tags: document.getElementById('profile-tags').value
+      .split(',').map(t => t.trim()).filter(t => t)
+  };
+  
+  saveState();
+  updateProfilePreview();
+  showToast('Profile updated successfully');
+}
+
+function updateProfilePreview() {
+  document.getElementById('preview-name').textContent = window.AppState.profile.name || 'Your Name';
+  document.getElementById('preview-bio').textContent = window.AppState.profile.bio || 'Your bio will appear here...';
+  document.getElementById('preview-location').textContent = window.AppState.profile.location || 'Location';
+  
+  const websiteLink = document.getElementById('preview-website');
+  websiteLink.textContent = window.AppState.profile.website || 'Website';
+  websiteLink.href = window.AppState.profile.website || '#';
+  
+  const tagsContainer = document.getElementById('preview-tags');
+  tagsContainer.innerHTML = window.AppState.profile.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+}
+
+function updatePublicFeed() {
+  const container = document.getElementById('public-feed');
+  const publishedPosts = window.AppState.posts.filter(p => p.status === 'published');
+  
+  if (publishedPosts.length === 0) {
+    container.innerHTML = `
+      <li class="empty-state">
+        <h3>No published content</h3>
+        <p>Published posts will appear in your public feed</p>
+      </li>
+    `;
+    return;
+  }
+  
+  container.innerHTML = publishedPosts
+    .sort((a, b) => new Date(b.published) - new Date(a.published))
+    .slice(0, 10) // Show last 10 posts
+    .map(post => {
+      const publishDate = new Date(post.published);
+      return `
+        <li class="list-item">
+          <div class="list-content">
+            <div class="list-title">${post.title}</div>
+            <div class="list-meta">
+              📅 ${publishDate.toLocaleDateString()} • 
+              ${post.tags.length > 0 ? post.tags.map(tag => `<span class="tag">${tag}</span>`).join('') : 'No tags'}
+            </div>
+            <p style="margin: 8px 0; color: var(--muted); font-size: 13px;">
+              ${post.content.length > 150 ? post.content.substring(0, 150) + '...' : post.content}
+            </p>
+          </div>
+        </li>
+      `;
+    }).join('');
+}
+
+// Settings management
+function loadSettings() {
+  const settings = window.AppState.settings;
+  document.getElementById('app-name').value = settings.appName;
+  document.getElementById('timezone').value = settings.timezone;
+  document.getElementById('max-queue-size').value = settings.maxQueueSize;
+  document.getElementById('auto-publish').checked = settings.autoPublish;
+  document.getElementById('notifications').checked = settings.notifications;
+  document.getElementById('auto-backup').checked = settings.autoBackup;
+  document.getElementById('backup-frequency').value = settings.backupFrequency;
+}
+
+function saveSettings() {
+  window.AppState.settings = {
+    appName: document.getElementById('app-name').value,
+    timezone: document.getElementById('timezone').value,
+    maxQueueSize: parseInt(document.getElementById('max-queue-size').value),
+    autoPublish: document.getElementById('auto-publish').checked,
+    notifications: document.getElementById('notifications').checked,
+    autoBackup: document.getElementById('auto-backup').checked,
+    backupFrequency: document.getElementById('backup-frequency').value
+  };
+  
+  saveState();
+  showToast('Settings saved successfully');
+}
+
+// Data import/export
+function exportData(type = 'all') {
+  let data = {};
+  let filename = 'spotlight-data';
+  
+  switch(type) {
+    case 'sources':
+      data = { sources: window.AppState.sources };
+      filename = 'spotlight-sources';
+      break;
+    case 'posts':
+      data = { posts: window.AppState.posts };
+      filename = 'spotlight-posts';
+      break;
+    case 'all':
+    default:
+      data = {
+        sources: window.AppState.sources,
+        posts: window.AppState.posts,
+        rules: window.AppState.rules,
+        profile: window.AppState.profile,
+        settings: window.AppState.settings
+      };
+      filename = 'spotlight-data';
+  }
+  
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filename}-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  showToast('Data exported successfully');
+}
+
+function resetData(type) {
+  // Create custom confirmation modal
+  const modal = document.createElement('div');
+  modal.className = 'modal show';
+  modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Confirm Reset</h3>
+      </div>
+      <p>Are you sure you want to clear ${type === 'all' ? 'all data' : type}? This action cannot be undone.</p>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+        <button class="btn ghost" onclick="this.closest('.modal').remove()">Cancel</button>
+        <button class="btn danger" onclick="executeReset('${type}'); this.closest('.modal').remove()">Reset</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function executeReset(type) {
+  switch(type) {
+    case 'sources':
+      window.AppState.sources = [];
+      updateSourcesList();
+      updateRuleSourceOptions();
+      break;
+    case 'posts':
+      window.AppState.posts = [];
+      updateQueueList();
+      updatePublicFeed();
+      updateCalendar();
+      break;
+    case 'all':
+      localStorage.clear();
+      window.AppState.sources = [];
+      window.AppState.posts = [];
+      window.AppState.rules = [];
+      window.AppState.activities = [];
+      window.AppState.profile = { name: '', bio: '', website: '', location: '', tags: [] };
+      updateAllViews();
+      break;
+  }
+  
+  saveState();
+  showToast(`${type === 'all' ? 'All data' : type} cleared successfully`);
+}
+
+function updateAllViews() {
+  updateDashboard();
+  updateSourcesList();
+  updateQueueList();
+  updateRulesList();
+  updateRuleSourceOptions();
+  updateProfilePreview();
+  updatePublicFeed();
+  updateCalendar();
+  updateAnalytics();
+}
+
+// Form handlers
+function initForms() {
+  // Source form
+  const sourceForm = document.getElementById('source-form');
+  if (sourceForm) {
+    sourceForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      addSource({
+        name: document.getElementById('source-name').value,
+        type: document.getElementById('source-type').value,
+        url: document.getElementById('source-url').value,
+        frequency: document.getElementById('source-frequency').value
+      });
+      hideModal('source-modal');
+    });
+  }
+
+  // Post form
+  const postForm = document.getElementById('post-form');
+  if (postForm) {
+    postForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      addPost({
+        title: document.getElementById('post-title').value,
+        content: document.getElementById('post-content').value,
+        date: document.getElementById('post-date').value,
+        time: document.getElementById('post-time').value,
+        tags: document.getElementById('post-tags').value
+      });
+      hideModal('post-modal');
+    });
+  }
+
+  // Rule form
+  const ruleForm = document.getElementById('rule-form');
+  if (ruleForm) {
+    ruleForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      addRule({
+        name: document.getElementById('rule-name').value,
+        source: document.getElementById('rule-source').value,
+        condition: document.getElementById('rule-condition').value,
+        action: document.getElementById('rule-action').value
+      });
+      hideModal('rule-modal');
+    });
+  }
+
+  // Profile form
+  const profileForm = document.getElementById('profile-form');
+  if (profileForm) {
+    profileForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      updateProfile();
+    });
+    
+    // Live preview updates
+    ['profile-name', 'profile-bio', 'profile-website', 'profile-location', 'profile-tags'].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.addEventListener('input', function() {
+          const tempProfile = {
+            name: document.getElementById('profile-name').value,
+            bio: document.getElementById('profile-bio').value,
+            website: document.getElementById('profile-website').value,
+            location: document.getElementById('profile-location').value,
+            tags: document.getElementById('profile-tags').value.split(',').map(t => t.trim()).filter(t => t)
+          };
+          
+          document.getElementById('preview-name').textContent = tempProfile.name || 'Your Name';
+          document.getElementById('preview-bio').textContent = tempProfile.bio || 'Your bio will appear here...';
+          document.getElementById('preview-location').textContent = tempProfile.location || 'Location';
+          
+          const websiteLink = document.getElementById('preview-website');
+          websiteLink.textContent = tempProfile.website || 'Website';
+          websiteLink.href = tempProfile.website || '#';
+          
+          const tagsContainer = document.getElementById('preview-tags');
+          tagsContainer.innerHTML = tempProfile.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+        });
+      }
+    });
+  }
+
+  // Settings form handlers
+  const settingsInputs = ['app-name', 'timezone', 'max-queue-size', 'auto-publish', 'notifications', 'auto-backup', 'backup-frequency'];
+  settingsInputs.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener('change', saveSettings);
+    }
+  });
+}
+
+// Import handlers
+function setupImportHandlers() {
+  const importFile = document.getElementById('import-file');
+  if (importFile) {
+    importFile.addEventListener('change', function() {
+      importData(this, 'all');
+    });
+  }
+  
+  const importSources = document.getElementById('import-sources');
+  if (importSources) {
+    importSources.addEventListener('change', function() {
+      importData(this, 'sources');
+    });
+  }
+  
+  const importPosts = document.getElementById('import-posts');
+  if (importPosts) {
+    importPosts.addEventListener('change', function() {
+      importData(this, 'posts');
+    });
+  }
+}
+
+function importData(input, type = 'all') {
+  const file = input.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      
+      switch(type) {
+        case 'sources':
+          if (data.sources) {
+            window.AppState.sources = data.sources;
+            updateSourcesList();
+            updateRuleSourceOptions();
+          }
+          break;
+        case 'posts':
+          if (data.posts) {
+            window.AppState.posts = data.posts;
+            updateQueueList();
+            updatePublicFeed();
+            updateCalendar();
+          }
+          break;
+        case 'all':
+        default:
+          if (data.sources) window.AppState.sources = data.sources;
+          if (data.posts) window.AppState.posts = data.posts;
+          if (data.rules) window.AppState.rules = data.rules;
+          if (data.profile) window.AppState.profile = data.profile;
+          if (data.settings) window.AppState.settings = data.settings;
+          
+          updateAllViews();
+      }
+      
+      saveState();
+      showToast('Data imported successfully');
+    } catch (error) {
+      console.error('Import error:', error);
+      showToast('Failed to import data', 'error');
+    }
+  };
+  
+  reader.readAsText(file);
+  input.value = ''; // Reset input
+}
+
+// Modal close handlers
+function setupModalHandlers() {
+  // Close modals when clicking outside
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('modal')) {
+      e.target.classList.remove('show');
+    }
+  });
+  
+  // ESC key to close modals
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const openModal = document.querySelector('.modal.show');
+      if (openModal) {
+        openModal.classList.remove('show');
+      }
+    }
+  });
+}
+
+// Initialize app
+function initApp() {
+  console.log('Initializing SpotLight Binder Hybrid...');
+  
+  try {
+    loadState();
+    initNavigation();
+    initForms();
+    setupImportHandlers();
+    setupModalHandlers();
+    updateAllViews();
+    loadSettings();
+    
+    // Set initial calendar
+    updateCalendar();
+    
+    console.log('SpotLight Binder Hybrid initialized successfully');
+  } catch (error) {
+    console.error('Initialization error:', error);
+    showToast('App initialization failed', 'error');
+  }
+}
+
+// Start the app when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>

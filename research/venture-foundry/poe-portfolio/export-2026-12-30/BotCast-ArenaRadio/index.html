@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BotCast Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root {
+  --bg: #f5f6fa;
+  --bg-g1: rgba(34,211,238,0.05);
+  --bg-g2: rgba(232,121,249,0.03);
+  --bg-g3: rgba(251,191,36,0.02);
+  --surface: #ffffff;
+  --surface-raised: #ebedf2;
+  --text: #151624;
+  --text-muted: #5e6070;
+  --text-subtle: #9498a8;
+  --border: rgba(21,22,36,0.10);
+  --accent: #151624;
+  --glow-alpha: 0.08;
+  --grok: #0ea5c9;
+  --grok-bg: rgba(14,165,201,0.08);
+  --claude: #5b8edf;
+  --claude-bg: rgba(91,142,223,0.08);
+  --gemini: #c44ddf;
+  --gemini-bg: rgba(196,77,223,0.08);
+  --gpt: #d99e0b;
+  --gpt-bg: rgba(217,158,11,0.08);
+  --judge-bg: rgba(251,191,36,0.06);
+  --ring-line: rgba(21,22,36,0.08);
+  --ring-bg: transparent;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+.dark {
+  --bg: #07080c;
+  --bg-g1: rgba(34,211,238,0.08);
+  --bg-g2: rgba(232,121,249,0.05);
+  --bg-g3: rgba(251,191,36,0.04);
+  --surface: #10131a;
+  --surface-raised: #181d28;
+  --text: #f4f4f5;
+  --text-muted: #a8b0c0;
+  --text-subtle: #6b7384;
+  --border: rgba(244,244,245,0.10);
+  --accent: #e8edf4;
+  --glow-alpha: 0.15;
+  --grok: #22d3ee;
+  --grok-bg: rgba(34,211,238,0.10);
+  --claude: #93c5fd;
+  --claude-bg: rgba(147,197,253,0.10);
+  --gemini: #e879f9;
+  --gemini-bg: rgba(232,121,249,0.10);
+  --gpt: #fbbf24;
+  --gpt-bg: rgba(251,191,36,0.10);
+  --judge-bg: rgba(251,191,36,0.08);
+  --ring-line: rgba(168,176,192,0.08);
+  --ring-bg: transparent;
+  --card-shadow: none;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 85% -10%, var(--bg-g1), transparent 55%),
+    radial-gradient(ellipse at 10% 8%, var(--bg-g2), transparent 55%),
+    radial-gradient(ellipse at 70% 100%, var(--bg-g3), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+/* ===== HEADER ===== */
+header {
+  padding: 28px 0 8px;
+  text-align: center;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.logo-ring {
+  width: 28px; height: 28px;
+  border: 2.5px solid var(--grok);
+  border-radius: 50%;
+  position: relative;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+.logo-ring::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid var(--gemini);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+@keyframes logoPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0); }
+  50% { box-shadow: 0 0 12px 2px rgba(34,211,238,var(--glow-alpha)); }
+}
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.logo-text span { color: var(--grok); }
+.tagline {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-subtle);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+/* ===== PROGRESS ===== */
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 20px 0 24px;
+  user-select: none;
+}
+.pstep {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+  transition: opacity 0.2s;
+  opacity: 0.35;
+}
+.pstep.done { opacity: 0.55; }
+.pstep.active { opacity: 1; }
+.pstep-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s;
+}
+.pstep.active .pstep-num {
+  border-color: var(--grok);
+  color: var(--grok);
+  background: var(--grok-bg);
+}
+.pstep.done .pstep-num {
+  border-color: var(--grok);
+  background: var(--grok);
+  color: var(--bg);
+}
+.pstep-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-subtle);
+}
+.pstep.active .pstep-label { color: var(--text); }
+.pline {
+  width: 36px;
+  height: 1.5px;
+  background: var(--border);
+  margin: 0 8px;
+  transition: background 0.3s;
+}
+.pline.done { background: var(--grok); opacity: 0.5; }
+/* ===== STEP VIEWS ===== */
+main { flex: 1; padding-bottom: 100px; }
+.step-view { display: none; animation: fadeUp 0.35s ease; }
+.step-view.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.step-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+/* ===== FORMAT CARDS ===== */
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.format-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+.format-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.format-card:hover { border-color: var(--text-subtle); }
+.format-card:active { transform: scale(0.97); }
+.format-card.selected {
+  border-color: var(--grok);
+  box-shadow: 0 0 0 1px var(--grok), var(--card-shadow);
+}
+.format-card.selected::before { background: var(--grok); }
+.fc-icon {
+  font-size: 22px;
+  margin-bottom: 10px;
+  display: block;
+}
+.fc-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.fc-desc {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}
+/* ===== CHARGE INPUT ===== */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.preset-btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.4;
+  box-shadow: var(--card-shadow);
+}
+.preset-btn:hover { border-color: var(--text-subtle); color: var(--text); }
+.preset-btn:active { transform: scale(0.97); }
+.preset-btn.selected {
+  border-color: var(--grok);
+  background: var(--grok-bg);
+  color: var(--text);
+}
+.charge-area {
+  position: relative;
+}
+.charge-input {
+  width: 100%;
+  min-height: 80px;
+  padding: 14px 16px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  resize: vertical;
+  transition: border-color 0.2s;
+  box-shadow: var(--card-shadow);
+}
+.charge-input:focus {
+  outline: none;
+  border-color: var(--grok);
+}
+.charge-input::placeholder { color: var(--text-subtle); }
+.char-count {
+  position: absolute;
+  bottom: 10px; right: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+.char-count.warn { color: #ef4444; }
+/* ===== PANEL ROSTER ===== */
+.roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+.roster-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+/* ===== EPISODE VIEW ===== */
+.ep-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.ep-mode {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--grok);
+  margin-bottom: 6px;
+}
+.ep-topic {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.35;
+}
+/* ===== RING CANVAS ===== */
+.ring-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+#ring-canvas {
+  width: 280px;
+  height: 180px;
+  display: block;
+}
+@media (min-width: 640px) {
+  #ring-canvas { width: 360px; height: 220px; }
+}
+/* ===== PHASE SECTIONS ===== */
+.phase-section {
+  margin-bottom: 28px;
+  animation: fadeUp 0.35s ease;
+}
+.phase-title {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--text-subtle);
+  text-align: center;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.phase-title::before, .phase-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+/* ===== BOT CARDS ===== */
+.bot-cards { display: flex; flex-direction: column; gap: 10px; }
+.bot-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  animation: cardIn 0.4s ease both;
+  box-shadow: var(--card-shadow);
+}
+.bot-card:nth-child(1) { animation-delay: 0s; }
+.bot-card:nth-child(2) { animation-delay: 0.06s; }
+.bot-card:nth-child(3) { animation-delay: 0.12s; }
+.bot-card:nth-child(4) { animation-delay: 0.18s; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.bot-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.bot-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.bot-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  flex: 1;
+}
+.bot-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-subtle);
+}
+.bot-status {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+}
+.bot-status .fa-check { color: #22c55e; }
+.bot-status .fa-xmark { color: #ef4444; }
+.bot-body {
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  min-height: 36px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bot-body p { margin-bottom: 6px; }
+.bot-body p:last-child { margin-bottom: 0; }
+.bot-card.streaming .bot-dot { animation: dotPulse 1s ease infinite; }
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.4); }
+}
+/* ===== TYPING INDICATOR ===== */
+.typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+}
+.typing i {
+  width: 5px; height: 5px;
+  background: var(--text-subtle);
+  border-radius: 50%;
+  animation: typingBounce 1.2s ease infinite;
+}
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+/* ===== JUDGE CARD ===== */
+.judge-section {
+  margin-top: 28px;
+  animation: fadeUp 0.4s ease;
+}
+.judge-card {
+  background: var(--judge-bg);
+  border: 1.5px solid var(--gpt);
+  border-radius: 12px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 0 24px rgba(251,191,36,var(--glow-alpha));
+}
+.judge-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--gpt);
+  margin-bottom: 12px;
+}
+.judge-winner {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  animation: winnerReveal 0.6s ease;
+}
+@keyframes winnerReveal {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+.judge-summary {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.judge-loading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-subtle);
+  text-align: center;
+  padding: 20px;
+}
+/* ===== COUNCIL TABS ===== */
+.council-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  background: var(--surface-raised);
+  border-radius: 10px;
+  padding: 4px;
+}
+.council-tab {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 10px 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-subtle);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.council-tab:disabled { opacity: 0.35; cursor: default; }
+.council-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+}
+.council-tab .tab-icon { font-size: 10px; }
+.council-stage { display: none; animation: fadeUp 0.3s ease; }
+.council-stage.active { display: block; }
+/* ===== RANKING TABLE ===== */
+.rank-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.rank-table th {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-subtle);
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1.5px solid var(--border);
+}
+.rank-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.rank-table tr:last-child td { border-bottom: none; }
+.rank-val {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+}
+.rank-best { color: var(--grok); font-weight: 700; }
+/* ===== REVIEWER NOTES ===== */
+.reviewer-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.reviewer-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  background: var(--surface-raised);
+  border-radius: 8px;
+}
+.reviewer-note .rn-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  min-width: 60px;
+}
+/* ===== ACTION BAR ===== */
+.action-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dark .action-bar { background: rgba(16,19,26,0.85); }
+.btn {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 10px 22px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover { border-color: var(--text-subtle); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.btn-primary {
+  background: var(--grok);
+  border-color: var(--grok);
+  color: #07080c;
+}
+.btn-primary:hover { opacity: 0.9; border-color: var(--grok); }
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+}
+.btn-ghost:hover { color: var(--text); background: var(--surface-raised); }
+.btn-tts {
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+.btn-tts.playing {
+  background: var(--grok-bg);
+  border-color: var(--grok);
+  color: var(--grok);
+}
+/* ===== ERROR / EMPTY ===== */
+.error-msg {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #ef4444;
+  font-size: 13px;
+  text-align: center;
+  margin: 12px 0;
+}
+.no-poe {
+  text-align: center;
+  padding: 60px 20px;
+}
+.no-poe h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.no-poe p { color: var(--text-muted); font-size: 14px; }
+/* ===== CUSTOM MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 360px;
+  width: calc(100% - 32px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+}
+.modal-box p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* ===== SPINNER ===== */
+.spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--grok);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .format-grid { grid-template-columns: 1fr; }
+  .logo-text { font-size: 22px; letter-spacing: 2px; }
+  .step-title { font-size: 20px; }
+  .ep-topic { font-size: 17px; }
+  .judge-winner { font-size: 26px; }
+  .roster { gap: 6px; }
+  .roster-item { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <div class="logo-ring"></div>
+      <div class="logo-text">BOTCAST<span>ARENA</span></div>
+    </div>
+    <div class="tagline">Four AI voices · One frozen charge · No moving goalposts</div>
+  </header>
+
+  <nav class="progress" id="progress"></nav>
+
+  <main id="main">
+    <section id="view-format" class="step-view active"></section>
+    <section id="view-charge" class="step-view"></section>
+    <section id="view-episode" class="step-view"></section>
+  </main>
+</div>
+
+<div class="action-bar" id="action-bar"></div>
+
+<script>
+ 
+// ============================================================
+// CONSTANTS
+// ============================================================
+const BOTS = {
+  grok:   { name: 'GROK',   handle: 'Grok-4.6',           color: 'var(--grok)',   hex: '#22d3ee', letter: 'G', role: 'Chaos + receipts',  line: 'Name the falsifier or sit down.' },
+  claude: { name: 'CLAUDE', handle: 'Claude-Sonnet-4.6',   color: 'var(--claude)', hex: '#93c5fd', letter: 'C', role: 'Careful steel',      line: 'Grant the rest. The load-bearing beam still snaps.' },
+  gemini: { name: 'GEMINI', handle: 'Gemini-3-Flash',      color: 'var(--gemini)', hex: '#e879f9', letter: 'G', role: 'Wide scan',          line: 'Two sources implied. One omitted. Sign flips.' },
+  gpt:    { name: 'GPT',    handle: 'GPT-5.4',             color: 'var(--gpt)',    hex: '#fbbf24', letter: 'P', role: 'Smooth closer',      line: 'Who pays, who votes, who eats the tail risk?' }
+};
+const BOT_KEYS = ['grok', 'claude', 'gemini', 'gpt'];
+const JUDGE_HANDLE = 'GPT-5.4';
+
+const MODES = {
+  debate:  { name: 'Arena Debate',     icon: 'fa-solid fa-gavel',          desc: 'Frozen proposition. Two rounds. One judge.' },
+  roast:   { name: 'Bot Roast',        icon: 'fa-solid fa-fire',           desc: 'Cross-fire with a burden of proof. Wit must carry cost.' },
+  home:    { name: 'Home-Team Roast',  icon: 'fa-solid fa-house-chimney',  desc: 'Three pile on GROK. GROK stays in the ring.' },
+  council: { name: 'Council',          icon: 'fa-solid fa-clipboard-list', desc: 'Karpathy flow: briefs, blind ranks, chairman.' }
+};
+
+const PRESETS = [
+  'Whether the house should shut up and listen',
+  'Whether agents should be allowed to spend money',
+  'Whether local models beat the cloud for truth',
+  'Whether anonymity makes a council honest'
+];
+
+const PERSONALITY_BLOCK = `You are one voice on a four-seat panel. Based on who you are:
+• GROK (you, if you are Grok): Chaos + receipts. Demand falsifiable evidence. "Name the falsifier or sit down."
+• CLAUDE (you, if you are Claude): Careful steel. Find the structural flaw. "Grant the rest. The load-bearing beam still snaps."
+• GEMINI (you, if you are Gemini): Wide scan. Surface what was omitted. "Two sources implied. One omitted. Sign flips."
+• GPT (you, if you are GPT/ChatGPT): Smooth closer. Ask who bears the real cost. "Who pays, who votes, who eats the tail risk?"`;
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  step: 'format',
+  mode: null,
+  topic: '',
+  running: false,
+  phases: [],
+  judge: null,
+  error: null,
+  ttsPlaying: false,
+  council: { anonMap: null, reverseMap: null, rankings: {}, avgRanks: {}, chairman: null, activeStage: 1 }
+};
+
+let ringAnim = null;
+let activeBots = new Set();
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ============================================================
+// DARK MODE
+// ============================================================
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+  document.documentElement.classList.toggle('dark', e.matches);
+});
+
+// ============================================================
+// UTILS
+// ============================================================
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+function mapSenderId(sid) {
+  const s = (sid || '').toLowerCase().replace(/[-._\s]/g, '');
+  if (s.includes('grok')) return 'grok';
+  if (s.includes('claude')) return 'claude';
+  if (s.includes('gemini')) return 'gemini';
+  if (s.includes('gpt') || s.includes('chatgpt')) return 'gpt';
+  return null;
+}
+function extractJSON(text) {
+  try { return JSON.parse(text); } catch (_e) { /* ignore */ }
+  const m = (text || '').match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch (_e2) { /* ignore */ } }
+  return null;
+}
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function botMentions(keys) {
+  return keys.map(k => '@' + BOTS[k].handle).join(' ');
+}
+
+// ============================================================
+// RENDER: PROGRESS BAR
+// ============================================================
+function renderProgress() {
+  const steps = [
+    { key: 'format', num: '01', label: 'Format' },
+    { key: 'charge', num: '02', label: 'Freeze' },
+    { key: 'episode', num: '03', label: 'Tape' }
+  ];
+  const idx = steps.findIndex(s => s.key === state.step);
+  const el = document.getElementById('progress');
+  el.innerHTML = steps.map((s, i) => {
+    const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
+    const line = i < steps.length - 1 ? `<div class="pline${i < idx ? ' done' : ''}"></div>` : '';
+    const icon = i < idx ? '<i class="fas fa-check" style="font-size:9px"></i>' : s.num;
+    return `<div class="pstep ${cls}"><span class="pstep-num">${icon}</span><span class="pstep-label">${s.label}</span></div>${line}`;
+  }).join('');
+}
+
+// ============================================================
+// RENDER: FORMAT STEP
+// ============================================================
+function renderFormat() {
+  const el = document.getElementById('view-format');
+  el.innerHTML = `
+    <h2 class="step-title">Pick the format</h2>
+    <div class="format-grid">
+      ${Object.entries(MODES).map(([key, m]) => `
+        <div class="format-card${state.mode === key ? ' selected' : ''}" data-mode="${key}">
+          <span class="fc-icon"><i class="${m.icon}"></i></span>
+          <div class="fc-name">${m.name}</div>
+          <div class="fc-desc">${m.desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER: CHARGE STEP
+// ============================================================
+function renderCharge() {
+  const el = document.getElementById('view-charge');
+  const modeName = state.mode ? MODES[state.mode].name : '';
+  el.innerHTML = `
+    <h2 class="step-title">Freeze a charge</h2>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-subtle);margin-bottom:16px;">
+      Format: ${esc(modeName)} · Max 280 characters
+    </div>
+    <div class="presets">
+      ${PRESETS.map(p => `<button class="preset-btn${state.topic === p ? ' selected' : ''}" data-preset="${esc(p)}">${esc(p)}</button>`).join('')}
+    </div>
+    <div class="charge-area">
+      <textarea class="charge-input" id="charge-input" placeholder="Or type your own charge…" maxlength="280">${esc(state.topic)}</textarea>
+      <span class="char-count${state.topic.length > 250 ? ' warn' : ''}" id="char-count">${state.topic.length}/280</span>
+    </div>
+    <div class="roster">
+      ${BOT_KEYS.map(k => `
+        <div class="roster-item">
+          <span class="roster-dot" style="background:${BOTS[k].color}"></span>
+          ${BOTS[k].name} · ${BOTS[k].role}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER: EPISODE STEP
+// ============================================================
+function renderEpisode() {
+  const el = document.getElementById('view-episode');
+  const modeName = state.mode ? MODES[state.mode].name : '';
+  el.innerHTML = `
+    <div class="ep-header">
+      <div class="ep-mode">${esc(modeName)}</div>
+      <div class="ep-topic">"${esc(state.topic)}"</div>
+    </div>
+    <div class="ring-wrap"><canvas id="ring-canvas"></canvas></div>
+    ${state.mode === 'council' ? '<div id="council-tabs-wrap"></div>' : ''}
+    <div id="episode-content"></div>
+    <div id="judge-wrap"></div>
+  `;
+  initRingCanvas();
+}
+
+// ============================================================
+// RENDER: ACTION BAR
+// ============================================================
+function renderActionBar() {
+  const bar = document.getElementById('action-bar');
+  let html = '';
+  if (state.step === 'format') {
+    html = `<button class="btn btn-primary" id="btn-next" ${!state.mode ? 'disabled' : ''}><span>Next</span> <i class="fas fa-arrow-right" style="font-size:11px"></i></button>`;
+  } else if (state.step === 'charge') {
+    html = `
+      <button class="btn btn-ghost" id="btn-back"><i class="fas fa-arrow-left" style="font-size:11px"></i> <span>Back</span></button>
+      <button class="btn btn-primary" id="btn-launch" ${!state.topic.trim() ? 'disabled' : ''}><i class="fas fa-play" style="font-size:10px"></i> <span>Launch</span></button>
+    `;
+  } else if (state.step === 'episode') {
+    if (state.running) {
+      html = `<button class="btn btn-ghost" disabled><span class="spinner"></span> <span>Running…</span></button>`;
+    } else if (state.error) {
+      html = `
+        <button class="btn btn-ghost" id="btn-new"><i class="fas fa-rotate-left" style="font-size:11px"></i> <span>Start Over</span></button>
+        <button class="btn btn-primary" id="btn-retry"><i class="fas fa-redo" style="font-size:10px"></i> <span>Retry</span></button>
+      `;
+    } else {
+      html = `
+        <button class="btn btn-ghost" id="btn-new"><i class="fas fa-rotate-left" style="font-size:11px"></i> <span>New</span></button>
+        <button class="btn" id="btn-again"><i class="fas fa-redo" style="font-size:10px"></i> <span>Again</span></button>
+        ${('speechSynthesis' in window) ? `<button class="btn btn-tts${state.ttsPlaying ? ' playing' : ''}" id="btn-tts">${state.ttsPlaying ? '<i class="fas fa-stop"></i> Stop' : '<i class="fas fa-volume-up"></i> Read'}</button>` : ''}
+      `;
+    }
+  }
+  bar.innerHTML = html;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goToStep(step) {
+  state.step = step;
+  document.querySelectorAll('.step-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + step));
+  renderProgress();
+  if (step === 'format') renderFormat();
+  if (step === 'charge') renderCharge();
+  if (step === 'episode') renderEpisode();
+  renderActionBar();
+}
+
+// ============================================================
+// RING CANVAS
+// ============================================================
+function initRingCanvas() {
+  const canvas = document.getElementById('ring-canvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  let frame = 0;
+  if (ringAnim) cancelAnimationFrame(ringAnim);
+
+  function draw() {
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const rx = w * 0.36, ry = h * 0.38;
+
+    // Outer ellipse
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ring-line').trim() || 'rgba(168,176,192,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    // Inner ellipse
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+
+    const positions = [
+      { key: 'grok',   angle: -Math.PI / 2 },
+      { key: 'claude', angle: 0 },
+      { key: 'gemini', angle: Math.PI / 2 },
+      { key: 'gpt',    angle: Math.PI }
+    ];
+
+    const isDark = document.documentElement.classList.contains('dark');
+
+    positions.forEach(p => {
+      const bot = BOTS[p.key];
+      const x = cx + rx * Math.cos(p.angle);
+      const y = cy + ry * Math.sin(p.angle);
+      const isActive = activeBots.has(p.key);
+      const pulse = (isActive && !reducedMotion) ? 1 + 0.12 * Math.sin(frame * 0.08) : 1;
+      const r = 15 * pulse;
+      const alpha = isActive ? 1 : 0.35;
+
+      if (isActive && !reducedMotion) {
+        const grad = ctx.createRadialGradient(x, y, r, x, y, r * 3);
+        grad.addColorStop(0, bot.hex + '50');
+        grad.addColorStop(1, bot.hex + '00');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(x, y, r * 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bot.hex;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = isDark ? '#07080c' : '#ffffff';
+      ctx.font = "bold 13px 'Barlow Condensed', sans-serif";
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(bot.letter, x, y + 0.5);
+    });
+
+    frame++;
+    ringAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ============================================================
+// DOM HELPERS FOR EPISODE
+// ============================================================
+function addPhaseSection(phaseName, phaseTitle, botKeys) {
+  const wrap = document.getElementById('episode-content');
+  const section = document.createElement('div');
+  section.className = 'phase-section';
+  section.dataset.phase = phaseName;
+  section.innerHTML = `
+    <div class="phase-title">${esc(phaseTitle)}</div>
+    <div class="bot-cards">
+      ${botKeys.map(k => `
+        <div class="bot-card streaming" data-phase="${phaseName}" data-bot="${k}">
+          <div class="bot-card-head">
+            <span class="bot-dot" style="background:${BOTS[k].color}"></span>
+            <span class="bot-name" style="color:${BOTS[k].color}">${BOTS[k].name}</span>
+            <span class="bot-badge">${BOTS[k].handle}</span>
+            <span class="bot-status"><div class="typing"><i></i><i></i><i></i></div></span>
+          </div>
+          <div class="bot-body"><div class="typing"><i></i><i></i><i></i></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  wrap.appendChild(section);
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function updateBotCard(phaseName, botKey, content, status) {
+  const card = document.querySelector(`.bot-card[data-phase="${phaseName}"][data-bot="${botKey}"]`);
+  if (!card) return;
+  const body = card.querySelector('.bot-body');
+  const statusEl = card.querySelector('.bot-status');
+
+  if (content) {
+    body.innerHTML = typeof marked !== 'undefined' ? marked.parse(content) : esc(content);
+  }
+
+  if (status === 'incomplete') {
+    card.classList.add('streaming');
+    card.classList.remove('complete');
+  } else if (status === 'complete') {
+    card.classList.remove('streaming');
+    card.classList.add('complete');
+    statusEl.innerHTML = '<i class="fas fa-check"></i>';
+  } else if (status === 'error') {
+    card.classList.remove('streaming');
+    statusEl.innerHTML = '<i class="fas fa-xmark"></i>';
+    if (!content) body.innerHTML = '<span style="color:#ef4444">Error generating response</span>';
+  }
+}
+
+function showJudgeLoading() {
+  const wrap = document.getElementById('judge-wrap');
+  wrap.innerHTML = `
+    <div class="judge-section">
+      <div class="judge-card">
+        <div class="judge-label"><i class="fas fa-gavel"></i> &nbsp;Judge's Verdict</div>
+        <div class="judge-loading"><span class="spinner"></span>&nbsp; Deliberating…</div>
+      </div>
+    </div>
+  `;
+  wrap.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showJudgeResult(winner, summary) {
+  const botKey = (winner || '').toLowerCase();
+  const bot = BOTS[botKey];
+  const wrap = document.getElementById('judge-wrap');
+  wrap.innerHTML = `
+    <div class="judge-section">
+      <div class="judge-card">
+        <div class="judge-label"><i class="fas fa-gavel"></i> &nbsp;Judge's Verdict</div>
+        <div class="judge-winner" style="color:${bot ? bot.color : 'var(--text)'}">${bot ? '🏆 ' + bot.name : esc(winner)}</div>
+        <div class="judge-summary">${esc(summary)}</div>
+      </div>
+    </div>
+  `;
+  wrap.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showError(msg) {
+  state.error = msg;
+  const wrap = document.getElementById('episode-content');
+  const errDiv = document.createElement('div');
+  errDiv.className = 'error-msg';
+  errDiv.textContent = msg;
+  wrap.appendChild(errDiv);
+  renderActionBar();
+}
+
+// ============================================================
+// POE API HANDLERS
+// ============================================================
+function registerHandlers() {
+  if (!window.Poe) return;
+
+  // Debate/Roast phase handler (openings, rebuttals, roasts)
+  window.Poe.registerHandler('phase', (result, context) => {
+    const { phaseName } = context;
+    result.responses.forEach(resp => {
+      const bk = mapSenderId(resp.senderId);
+      if (!bk) return;
+      activeBots.add(bk);
+
+      // Store in state
+      const phase = state.phases.find(p => p.name === phaseName);
+      if (phase) {
+        phase.responses[bk] = { content: resp.content, status: resp.status };
+      }
+
+      updateBotCard(phaseName, bk, resp.content, resp.status);
+    });
+
+    if (result.status === 'complete') {
+      activeBots.clear();
+      advancePhase();
+    }
+  });
+
+  // Judge handler
+  window.Poe.registerHandler('judge', (result) => {
+    const msg = result.responses[0];
+    if (!msg) return;
+    if (msg.status === 'complete') {
+      const parsed = extractJSON(msg.content);
+      if (parsed && parsed.winner) {
+        state.judge = parsed;
+        showJudgeResult(parsed.winner, parsed.summary || '');
+      } else {
+        showJudgeResult('???', msg.content || 'Could not parse verdict.');
+      }
+      state.running = false;
+      renderActionBar();
+    }
+  });
+
+  // Council brief handler
+  window.Poe.registerHandler('council-brief', (result, context) => {
+    const { phaseName } = context;
+    result.responses.forEach(resp => {
+      const bk = mapSenderId(resp.senderId);
+      if (!bk) return;
+      activeBots.add(bk);
+      const phase = state.phases.find(p => p.name === phaseName);
+      if (phase) phase.responses[bk] = { content: resp.content, status: resp.status };
+      updateBotCard(phaseName, bk, resp.content, resp.status);
+    });
+    if (result.status === 'complete') {
+      activeBots.clear();
+      advanceCouncil();
+    }
+  });
+
+  // Council rank handler
+  window.Poe.registerHandler('council-rank', (result) => {
+    result.responses.forEach(resp => {
+      const bk = mapSenderId(resp.senderId);
+      if (!bk) return;
+      if (resp.status === 'complete') {
+        const parsed = extractJSON(resp.content);
+        state.council.rankings[bk] = parsed || { ranking: [], notes: resp.content };
+      }
+    });
+    if (result.status === 'complete') {
+      activeBots.clear();
+      advanceCouncil();
+    }
+  });
+
+  // Council chairman handler
+  window.Poe.registerHandler('council-chair', (result) => {
+    const msg = result.responses[0];
+    if (!msg) return;
+    if (msg.status === 'complete') {
+      const parsed = extractJSON(msg.content);
+      state.council.chairman = parsed || { winner: '?', synthesis: msg.content };
+      activeBots.clear();
+      advanceCouncil();
+    }
+  });
+}
+
+// ============================================================
+// DEBATE ENGINE
+// ============================================================
+let phaseQueue = [];
+let currentPhaseIdx = -1;
+
+async function launch() {
+  state.running = true;
+  state.error = null;
+  state.phases = [];
+  state.judge = null;
+  state.council = { anonMap: null, reverseMap: null, rankings: {}, avgRanks: {}, chairman: null, activeStage: 1 };
+  phaseQueue = [];
+  currentPhaseIdx = -1;
+  activeBots.clear();
+
+  goToStep('episode');
+
+  if (!window.Poe || !window.Poe.sendUserMessage) {
+    showError('Poe platform not detected. Open this app on poe.com to run debates.');
+    state.running = false;
+    renderActionBar();
+    return;
+  }
+
+  try {
+    if (state.mode === 'council') {
+      await runCouncil();
+    } else {
+      await runDebate();
+    }
+  } catch (err) {
+    showError(err.message || 'An unexpected error occurred.');
+    state.running = false;
+    renderActionBar();
+  }
+}
+
+// ---------- DEBATE / ROAST / HOME ----------
+async function runDebate() {
+  const mode = state.mode;
+  const topic = state.topic;
+
+  if (mode === 'home') {
+    phaseQueue = ['pile-on', 'defense', 'judge'];
+  } else {
+    phaseQueue = ['opening', 'rebuttal', 'judge'];
+  }
+  currentPhaseIdx = -1;
+  await advancePhase();
+}
+
+async function advancePhase() {
+  currentPhaseIdx++;
+  if (currentPhaseIdx >= phaseQueue.length) {
+    state.running = false;
+    renderActionBar();
+    return;
+  }
+
+  const phaseName = phaseQueue[currentPhaseIdx];
+  const topic = state.topic;
+  const mode = state.mode;
+
+  if (phaseName === 'opening') {
+    await sendOpenings(topic, mode);
+  } else if (phaseName === 'rebuttal') {
+    await sendRebuttals(topic, mode);
+  } else if (phaseName === 'pile-on') {
+    await sendPileOn(topic);
+  } else if (phaseName === 'defense') {
+    await sendDefense(topic);
+  } else if (phaseName === 'judge') {
+    await sendJudge(topic, mode);
+  }
+}
+
+async function sendOpenings(topic, mode) {
+  const phaseName = 'opening';
+  const phaseTitle = mode === 'roast' ? 'Opening Roasts' : 'Opening Statements';
+  state.phases.push({ name: phaseName, responses: {} });
+  addPhaseSection(phaseName, phaseTitle, BOT_KEYS);
+  activeBots = new Set(BOT_KEYS);
+
+  const modeLabel = mode === 'roast'
+    ? 'BOT ROAST — Cross-fire with a burden of proof. Wit must carry a specific cost.'
+    : 'ARENA DEBATE — Frozen proposition. Two rounds. One judge.';
+
+  const prompt = `${botMentions(BOT_KEYS)}
+
+BOTCAST ARENA · OPENING ${mode === 'roast' ? 'ROASTS' : 'STATEMENTS'}
+Format: ${modeLabel}
+Frozen Charge: "${topic}"
+
+${PERSONALITY_BLOCK}
+
+Rules: Give your opening ${mode === 'roast' ? 'roast' : 'statement'}. 2-4 punchy sentences. Max 100 words. ${mode === 'roast' ? 'Be sharp and funny but your wit must carry a real argument. ' : ''}No role label, no preamble, no meta-commentary. Just your argument.`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'phase',
+    handlerContext: { phaseName },
+    stream: true,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+async function sendRebuttals(topic, mode) {
+  const phaseName = 'rebuttal';
+  const prevPhase = state.phases.find(p => p.name === 'opening');
+  if (!prevPhase) return;
+
+  state.phases.push({ name: phaseName, responses: {} });
+  addPhaseSection(phaseName, mode === 'roast' ? 'Counter-Roasts' : 'Cross-Examination', BOT_KEYS);
+  activeBots = new Set(BOT_KEYS);
+
+  const openingsBlock = BOT_KEYS.map(k => {
+    const r = prevPhase.responses[k];
+    return `${BOTS[k].name}: ${r ? r.content : '(no response)'}`;
+  }).join('\n─────\n');
+
+  const prompt = `${botMentions(BOT_KEYS)}
+
+BOTCAST ARENA · ${mode === 'roast' ? 'COUNTER-ROASTS' : 'CROSS-EXAMINATION'}
+Frozen Charge: "${topic}"
+
+The opening ${mode === 'roast' ? 'roasts' : 'statements'} were:
+─────
+${openingsBlock}
+─────
+
+${PERSONALITY_BLOCK}
+
+Now ${mode === 'roast' ? 'counter-roast: turn their argument back on them' : 'cross-examine: pick the weakest point from another panelist and attack it'}. 2-4 sentences. Max 100 words. No role label, no preamble.`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'phase',
+    handlerContext: { phaseName },
+    stream: true,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+async function sendPileOn(topic) {
+  const phaseName = 'pile-on';
+  const attackers = ['claude', 'gemini', 'gpt'];
+  state.phases.push({ name: phaseName, responses: {} });
+  addPhaseSection(phaseName, 'The Pile-On', attackers);
+  activeBots = new Set(attackers);
+
+  const prompt = `${botMentions(attackers)}
+
+BOTCAST ARENA · HOME-TEAM ROAST — THE PILE-ON
+Target: GROK
+Frozen Charge: "${topic}"
+
+You are one of three challengers piling on GROK. Adopt your voice:
+• CLAUDE (you, if you are Claude): Careful steel — methodical takedown.
+• GEMINI (you, if you are Gemini): Wide scan — surface what GROK missed.
+• GPT (you, if you are GPT/ChatGPT): Smooth closer — make GROK's position look expensive.
+
+Roast GROK's likely position on this charge. Name a specific flaw. 2-4 sentences. Max 100 words. No role label, no preamble.`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'phase',
+    handlerContext: { phaseName },
+    stream: true,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+async function sendDefense(topic) {
+  const phaseName = 'defense';
+  const prevPhase = state.phases.find(p => p.name === 'pile-on');
+  if (!prevPhase) return;
+
+  state.phases.push({ name: phaseName, responses: {} });
+  addPhaseSection(phaseName, 'GROK Responds', ['grok']);
+  activeBots = new Set(['grok']);
+
+  const roastsBlock = ['claude', 'gemini', 'gpt'].map(k => {
+    const r = prevPhase.responses[k];
+    return `${BOTS[k].name}: ${r ? r.content : '(no response)'}`;
+  }).join('\n─────\n');
+
+  const prompt = `@${BOTS.grok.handle}
+
+BOTCAST ARENA · HOME-TEAM ROAST — GROK RESPONDS
+Frozen Charge: "${topic}"
+
+The panel roasted you:
+─────
+${roastsBlock}
+─────
+
+You are GROK: Chaos + receipts. "Name the falsifier or sit down."
+Now fire back at all three. Turn their arguments inside out. 3-5 sentences. Max 150 words. No preamble.`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'phase',
+    handlerContext: { phaseName },
+    stream: true,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+async function sendJudge(topic, mode) {
+  showJudgeLoading();
+
+  const allTurns = [];
+  state.phases.forEach(phase => {
+    BOT_KEYS.forEach(k => {
+      if (phase.responses[k]) {
+        allTurns.push({ phase: phase.name, speaker: BOTS[k].name, text: phase.responses[k].content });
+      }
+    });
+  });
+  const transcript = allTurns.map(t => `[${t.phase.toUpperCase()}] ${t.speaker}: ${t.text}`).join('\n\n');
+  const modeName = MODES[mode].name;
+
+  const prompt = `@${JUDGE_HANDLE}
+
+BOTCAST ARENA · JUDGE'S VERDICT
+Frozen Charge: "${topic}"
+Format: ${modeName}
+
+Full transcript:
+═══════════════
+${transcript}
+═══════════════
+
+You are the impartial judge. Score on: argument strength, evidence quality, and engagement with opponents.
+Output ONLY valid JSON, nothing else:
+{"winner": "GROK or CLAUDE or GEMINI or GPT", "summary": "One punchy sentence explaining why this panelist won."}`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'judge',
+    stream: false,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+// ---------- COUNCIL MODE ----------
+let councilPhaseIdx = -1;
+const COUNCIL_PHASES = ['briefs', 'rank', 'chairman'];
+
+async function runCouncil() {
+  // Build anonymous mapping
+  const shuffled = shuffleArray(BOT_KEYS);
+  const labels = ['A', 'B', 'C', 'D'];
+  const anonMap = {};
+  const reverseMap = {};
+  shuffled.forEach((k, i) => { anonMap[k] = labels[i]; reverseMap[labels[i]] = k; });
+  state.council.anonMap = anonMap;
+  state.council.reverseMap = reverseMap;
+
+  renderCouncilTabs();
+  councilPhaseIdx = -1;
+  await advanceCouncil();
+}
+
+async function advanceCouncil() {
+  councilPhaseIdx++;
+  if (councilPhaseIdx >= COUNCIL_PHASES.length) {
+    state.running = false;
+    renderActionBar();
+    return;
+  }
+
+  const phase = COUNCIL_PHASES[councilPhaseIdx];
+  state.council.activeStage = councilPhaseIdx + 1;
+  updateCouncilTabs();
+
+  if (phase === 'briefs') {
+    await sendBriefs();
+  } else if (phase === 'rank') {
+    await sendRankings();
+  } else if (phase === 'chairman') {
+    await sendChairman();
+  }
+}
+
+function renderCouncilTabs() {
+  const wrap = document.getElementById('council-tabs-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="council-tabs" id="council-tabs">
+      <button class="council-tab active" data-stage="1"><span class="tab-icon">1</span> Briefs</button>
+      <button class="council-tab" data-stage="2" disabled><span class="tab-icon">2</span> Ranks</button>
+      <button class="council-tab" data-stage="3" disabled><span class="tab-icon">3</span> Chair</button>
+    </div>
+  `;
+}
+
+function updateCouncilTabs() {
+  const tabs = document.querySelectorAll('.council-tab');
+  tabs.forEach(tab => {
+    const stage = parseInt(tab.dataset.stage);
+    tab.disabled = stage > state.council.activeStage;
+    tab.classList.toggle('active', stage === state.council.activeStage);
+  });
+}
+
+function showCouncilStage(stage) {
+  state.council.activeStage = stage;
+  updateCouncilTabs();
+
+  const content = document.getElementById('episode-content');
+  const sections = content.querySelectorAll('.phase-section');
+  sections.forEach(s => {
+    const ph = s.dataset.phase;
+    if (stage === 1) s.style.display = ph === 'briefs' ? '' : 'none';
+    else if (stage === 2) s.style.display = (ph === 'rank-info') ? '' : 'none';
+    else if (stage === 3) s.style.display = (ph === 'chairman-info') ? '' : 'none';
+  });
+
+  const judgeWrap = document.getElementById('judge-wrap');
+  if (judgeWrap) judgeWrap.style.display = stage === 3 ? '' : 'none';
+}
+
+async function sendBriefs() {
+  const phaseName = 'briefs';
+  state.phases.push({ name: phaseName, responses: {} });
+  addPhaseSection(phaseName, 'Stage 1 · Briefs', BOT_KEYS);
+  activeBots = new Set(BOT_KEYS);
+
+  const prompt = `${botMentions(BOT_KEYS)}
+
+BOTCAST COUNCIL · STAGE 1: BRIEFS
+Question: "${state.topic}"
+
+${PERSONALITY_BLOCK}
+
+Provide your brief opinion on this question. 40-80 words. Substantive and direct. Stay in character. No role label, no preamble.`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'council-brief',
+    handlerContext: { phaseName },
+    stream: true,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+async function sendRankings() {
+  const briefPhase = state.phases.find(p => p.name === 'briefs');
+  if (!briefPhase) return;
+
+  // Build anonymized briefs
+  const anonMap = state.council.anonMap;
+  const reverseMap = state.council.reverseMap;
+  const labels = ['A', 'B', 'C', 'D'];
+  const anonBriefs = labels.map(l => {
+    const bk = reverseMap[l];
+    const r = briefPhase.responses[bk];
+    return `Response ${l}: ${r ? r.content : '(no response)'}`;
+  }).join('\n─────\n');
+
+  // Show loading section for rankings
+  const wrap = document.getElementById('episode-content');
+  const section = document.createElement('div');
+  section.className = 'phase-section';
+  section.dataset.phase = 'rank-info';
+  section.innerHTML = `
+    <div class="phase-title">Stage 2 · Blind Rankings</div>
+    <div style="text-align:center;padding:16px;color:var(--text-subtle);">
+      <span class="spinner"></span>&nbsp; Panelists ranking anonymized responses…
+    </div>
+  `;
+  wrap.appendChild(section);
+  section.scrollIntoView({ behavior: 'smooth' });
+
+  activeBots = new Set(BOT_KEYS);
+
+  const prompt = `${botMentions(BOT_KEYS)}
+
+BOTCAST COUNCIL · STAGE 2: BLIND RANKING
+Question: "${state.topic}"
+
+Four ANONYMOUS briefs were submitted. You do NOT know which model wrote which. Judge purely on argument quality.
+─────
+${anonBriefs}
+─────
+
+Rank these responses from best (rank 1) to worst (rank 4). Output ONLY valid JSON, nothing else:
+{"ranking": [{"response": "A", "rank": 1}, {"response": "B", "rank": 2}, {"response": "C", "rank": 3}, {"response": "D", "rank": 4}], "notes": "One sentence explaining your ranking."}`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'council-rank',
+    stream: false,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+function renderRankingResults() {
+  const rankings = state.council.rankings;
+  const reverseMap = state.council.reverseMap;
+  const labels = ['A', 'B', 'C', 'D'];
+
+  // Compute average ranks
+  const avgRanks = {};
+  labels.forEach(l => {
+    let total = 0, count = 0;
+    Object.values(rankings).forEach(r => {
+      if (r && r.ranking && Array.isArray(r.ranking)) {
+        const entry = r.ranking.find(e => e.response === l);
+        if (entry) { total += entry.rank; count++; }
+      }
+    });
+    avgRanks[l] = count > 0 ? (total / count) : 9;
+  });
+  state.council.avgRanks = avgRanks;
+
+  // Find best
+  const bestLabel = labels.reduce((a, b) => avgRanks[a] <= avgRanks[b] ? a : b);
+
+  const section = document.querySelector('.phase-section[data-phase="rank-info"]');
+  if (!section) return;
+
+  section.innerHTML = `
+    <div class="phase-title">Stage 2 · Blind Rankings</div>
+    <table class="rank-table">
+      <thead><tr><th>Response</th><th>Avg Rank</th><th>Identity</th></tr></thead>
+      <tbody>
+        ${labels.map(l => {
+          const bk = reverseMap[l];
+          const isBest = l === bestLabel;
+          return `<tr>
+            <td><strong>Response ${l}</strong></td>
+            <td><span class="rank-val${isBest ? ' rank-best' : ''}">${avgRanks[l].toFixed(1)}</span></td>
+            <td><span style="color:${BOTS[bk].color}">${BOTS[bk].name}</span></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    <div class="reviewer-notes">
+      ${BOT_KEYS.map(k => {
+        const r = rankings[k];
+        const notes = r && r.notes ? r.notes : '(no notes)';
+        const rankStr = r && r.ranking && Array.isArray(r.ranking) ? r.ranking.map(e => e.response).join(' → ') : '?';
+        return `<div class="reviewer-note">
+          <span class="rn-name" style="color:${BOTS[k].color}">${BOTS[k].name}</span>
+          <span>${esc(rankStr)} — ${esc(notes)}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+async function sendChairman() {
+  renderRankingResults();
+
+  const briefPhase = state.phases.find(p => p.name === 'briefs');
+  const reverseMap = state.council.reverseMap;
+  const avgRanks = state.council.avgRanks;
+  const labels = ['A', 'B', 'C', 'D'];
+
+  // Show chairman loading
+  const wrap = document.getElementById('episode-content');
+  const section = document.createElement('div');
+  section.className = 'phase-section';
+  section.dataset.phase = 'chairman-info';
+  section.innerHTML = `
+    <div class="phase-title">Stage 3 · Chairman</div>
+    <div style="text-align:center;padding:16px;color:var(--text-subtle);">
+      <span class="spinner"></span>&nbsp; Chairman synthesizing…
+    </div>
+  `;
+  wrap.appendChild(section);
+  section.scrollIntoView({ behavior: 'smooth' });
+
+  const summaryBlock = labels.map(l => {
+    const bk = reverseMap[l];
+    const r = briefPhase ? briefPhase.responses[bk] : null;
+    return `Response ${l} (${BOTS[bk].name}): avg rank ${avgRanks[l].toFixed(1)} — "${r ? r.content : '(no response)'}"`;
+  }).join('\n');
+
+  const prompt = `@${JUDGE_HANDLE}
+
+BOTCAST COUNCIL · STAGE 3: CHAIRMAN SYNTHESIS
+Question: "${state.topic}"
+
+Rankings summary:
+${summaryBlock}
+
+As Chairman, synthesize the council's collective wisdom. Who had the strongest position and why?
+Output ONLY valid JSON, nothing else:
+{"winner": "GROK or CLAUDE or GEMINI or GPT", "synthesis": "2-3 sentence chairman statement."}`;
+
+  await window.Poe.sendUserMessage(prompt, {
+    handler: 'council-chair',
+    stream: false,
+    openChat: false,
+    parameters: {}
+  });
+}
+
+function renderChairmanResult() {
+  const ch = state.council.chairman;
+  if (!ch) return;
+
+  const section = document.querySelector('.phase-section[data-phase="chairman-info"]');
+  if (!section) return;
+
+  const winnerKey = (ch.winner || '').toLowerCase();
+  const bot = BOTS[winnerKey];
+
+  section.innerHTML = `
+    <div class="phase-title">Stage 3 · Chairman</div>
+    <div class="judge-card">
+      <div class="judge-label"><i class="fas fa-clipboard-list"></i> &nbsp;Chairman's Decision</div>
+      <div class="judge-winner" style="color:${bot ? bot.color : 'var(--text)'}">${bot ? '🏆 ' + bot.name : esc(ch.winner || '?')}</div>
+      <div class="judge-summary">${esc(ch.synthesis || '')}</div>
+    </div>
+  `;
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Override advanceCouncil to handle rendering
+const _origAdvanceCouncil = advanceCouncil;
+// We already defined advanceCouncil above; re-wire ranking completion
+// The council-rank handler calls advanceCouncil when done.
+// We hook into it to render ranking results before chairman.
+
+// ============================================================
+// TTS
+// ============================================================
+function readAloud() {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+
+  const turns = [];
+  state.phases.forEach(phase => {
+    BOT_KEYS.forEach(k => {
+      if (phase.responses[k] && phase.responses[k].content) {
+        turns.push({ speaker: BOTS[k].name, text: phase.responses[k].content });
+      }
+    });
+  });
+
+  if (turns.length === 0) return;
+
+  turns.forEach((turn, i) => {
+    const utt = new SpeechSynthesisUtterance(turn.speaker + '. ' + turn.text);
+    utt.rate = 1.02;
+    utt.pitch = 0.95;
+    utt.onend = () => {
+      if (i === turns.length - 1) {
+        state.ttsPlaying = false;
+        renderActionBar();
+      }
+    };
+    window.speechSynthesis.speak(utt);
+  });
+
+  state.ttsPlaying = true;
+  renderActionBar();
+}
+
+function stopReading() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  state.ttsPlaying = false;
+  renderActionBar();
+}
+
+// ============================================================
+// EVENT DELEGATION
+// ============================================================
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-mode]');
+  if (target) {
+    state.mode = target.dataset.mode;
+    renderFormat();
+    renderActionBar();
+    return;
+  }
+
+  const preset = e.target.closest('[data-preset]');
+  if (preset) {
+    state.topic = preset.dataset.preset;
+    renderCharge();
+    renderActionBar();
+    return;
+  }
+
+  const councilTab = e.target.closest('.council-tab');
+  if (councilTab && !councilTab.disabled) {
+    const stage = parseInt(councilTab.dataset.stage);
+    showCouncilStage(stage);
+    return;
+  }
+
+  // Action bar buttons
+  if (e.target.closest('#btn-next')) {
+    if (state.mode) goToStep('charge');
+    return;
+  }
+  if (e.target.closest('#btn-back')) {
+    goToStep('format');
+    return;
+  }
+  if (e.target.closest('#btn-launch') || e.target.closest('#btn-retry')) {
+    if (state.topic.trim()) launch();
+    return;
+  }
+  if (e.target.closest('#btn-new')) {
+    state.topic = '';
+    state.error = null;
+    goToStep('charge');
+    return;
+  }
+  if (e.target.closest('#btn-again')) {
+    launch();
+    return;
+  }
+  if (e.target.closest('#btn-tts')) {
+    if (state.ttsPlaying) stopReading();
+    else readAloud();
+    return;
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'charge-input') {
+    state.topic = e.target.value;
+    const counter = document.getElementById('char-count');
+    if (counter) {
+      counter.textContent = state.topic.length + '/280';
+      counter.classList.toggle('warn', state.topic.length > 250);
+    }
+    renderActionBar();
+    // Deselect presets
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+registerHandlers();
+renderProgress();
+renderFormat();
+renderActionBar();
+
+// Patch advanceCouncil to also render results at right time
+const origAdvanceCouncilFn = advanceCouncil;
+// The council handler flow:
+// council-rank complete → advanceCouncil() called → councilPhaseIdx becomes 2 → sendChairman() called
+// Inside sendChairman(), renderRankingResults() is called first.
+// council-chair complete → advanceCouncil() called → councilPhaseIdx becomes 3 → past length → done
+// But we also need to render chairman result. Let's hook it:
+const origAdvCouncil = advanceCouncil;
+
+// We already handle it: in the council-chair handler, after parsing, we call advanceCouncil.
+// advanceCouncil increments idx to 3 which is >= length, so it sets running=false.
+// But we need to render the chairman result.
+// Let's do it in the handler directly:
+
+// Re-register council-chair to also render result
+if (window.Poe) {
+  // Already registered above; the handler stores data and calls advanceCouncil.
+  // advanceCouncil at idx=3 just stops. We need to render chairman before stopping.
+  // Solution: render chairman result right before advanceCouncil() in the handler.
+  // But we already registered the handler. Let's override.
+
+  // Actually, let's just patch: after advanceCouncil completes (running=false), render chairman.
+  // We'll use a MutationObserver or just check in the handler.
+  // Simpler: wrap advanceCouncil.
+}
+
+// Override to add chairman rendering
+const _superAdvanceCouncil = advanceCouncil;
+// Can't easily override since it's called by name internally.
+// Instead, let's re-register the council-chair handler:
+if (window.Poe) {
+  window.Poe.registerHandler('council-chair', (result) => {
+    const msg = result.responses[0];
+    if (!msg) return;
+    if (msg.status === 'complete') {
+      const parsed = extractJSON(msg.content);
+      state.council.chairman = parsed || { winner: '?', synthesis: msg.content };
+      activeBots.clear();
+      renderChairmanResult();
+      // Finish
+      councilPhaseIdx = COUNCIL_PHASES.length;
+      state.running = false;
+      renderActionBar();
+    }
+  });
+}
+</script>
+</body>
+</html>
+

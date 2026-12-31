@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StartupScanner - YC Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        dark: {
+                            bg: '#181818',
+                            surface: '#2a2a2a',
+                            text: '#e5e5e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-dark-bg transition-colors duration-300">
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-dark-surface shadow-lg border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">SS</span>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">StartupScanner</h1>
+                        <span class="bg-primary text-white px-2 py-1 rounded text-xs" id="acceleratorBadge">YC Intel</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div id="status" class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-gray-400 rounded-full" id="statusDot"></div>
+                            <span class="text-sm text-gray-600 dark:text-gray-400" id="statusText">Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Accelerator Tabs -->
+            <div class="mb-8">
+                <div class="border-b border-gray-200 dark:border-gray-700">
+                    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button id="ycTab" class="accelerator-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm active">
+                            <span class="flex items-center space-x-2">
+                                <span class="w-6 h-6 bg-orange-500 rounded text-white text-xs flex items-center justify-center font-bold">Y</span>
+                                <span>Y Combinator</span>
+                            </span>
+                        </button>
+                        <button id="techstarsTab" class="accelerator-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                            <span class="flex items-center space-x-2">
+                                <span class="w-6 h-6 bg-blue-600 rounded text-white text-xs flex items-center justify-center font-bold">T</span>
+                                <span>Techstars</span>
+                            </span>
+                        </button>
+                        <button id="productHuntTab" class="accelerator-tab border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm">
+                            <span class="flex items-center space-x-2">
+                                <span class="w-6 h-6 bg-orange-600 rounded text-white text-xs flex items-center justify-center font-bold">PH</span>
+                                <span>Product Hunt</span>
+                            </span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" id="batchLabel">Batch Filter</label>
+                    <select id="batchFilter" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-surface dark:text-white">
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Industry Tag</label>
+                    <select id="industryFilter" class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-surface dark:text-white">
+                        <option value="">All Industries</option>
+                        <option value="AI">AI</option>
+                        <option value="Fintech">Fintech</option>
+                        <option value="SaaS">SaaS</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="E-commerce">E-commerce</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Search Query</label>
+                    <input type="text" id="searchInput" placeholder="Search companies..." class="w-full text-base px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary dark:bg-dark-surface dark:text-white dark:placeholder-gray-400">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mb-6 flex flex-wrap gap-3">
+                <button id="scanBtn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-md font-medium transition-colors">
+                    🔍 Scan YC Directory
+                </button>
+                <button id="analyzeBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md font-medium transition-colors">
+                    🧠 Analyze Trends
+                </button>
+                <button id="exportBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md font-medium transition-colors">
+                    📤 Export Data
+                </button>
+            </div>
+
+            <!-- Results Grid -->
+            <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Sample Cards -->
+                <div class="bg-white dark:bg-dark-surface rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Sample Startup</h3>
+                        <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">W24</span>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">AI-powered platform for startup intelligence and market analysis.</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs">AI</span>
+                        <span class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs">SaaS</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">San Francisco</span>
+                        <button class="text-primary hover:text-primary/80 text-sm font-medium">View Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <p class="mt-4 text-gray-600 dark:text-gray-400">Scanning YC directory...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-12">
+                <div class="text-gray-400 text-6xl mb-4">🔍</div>
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No Results Found</h3>
+                <p class="text-gray-600 dark:text-gray-400">Try adjusting your filters or search query.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // UI Elements
+        const scanBtn = document.getElementById('scanBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const loadingState = document.getElementById('loadingState');
+        const emptyState = document.getElementById('emptyState');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        // State management
+        let currentData = [];
+        let isLoading = false;
+        let currentAccelerator = 'yc'; // 'yc', 'techstars', or 'producthunt'
+
+        // Accelerator configurations
+        const acceleratorConfig = {
+            yc: {
+                name: 'Y Combinator',
+                badge: 'YC Intel',
+                batches: [
+                    { value: '', label: 'All Batches' },
+                    { value: 'W24', label: 'W24' },
+                    { value: 'S24', label: 'S24' },
+                    { value: 'W23', label: 'W23' },
+                    { value: 'S23', label: 'S23' },
+                    { value: 'W22', label: 'W22' },
+                    { value: 'S22', label: 'S22' }
+                ],
+                scanButtonText: '🔍 Scan YC Directory',
+                loadingText: 'Scanning YC directory...',
+                connectingText: 'Connecting to YC directory...',
+                batchLabel: 'Batch Filter'
+            },
+            techstars: {
+                name: 'Techstars',
+                badge: 'TS Intel',
+                batches: [
+                    { value: '', label: 'All Cohorts' },
+                    { value: '2024', label: '2024' },
+                    { value: '2023', label: '2023' },
+                    { value: '2022', label: '2022' },
+                    { value: '2021', label: '2021' },
+                    { value: 'Austin', label: 'Austin' },
+                    { value: 'Boulder', label: 'Boulder' },
+                    { value: 'Boston', label: 'Boston' },
+                    { value: 'Seattle', label: 'Seattle' }
+                ],
+                scanButtonText: '🔍 Scan Techstars Portfolio',
+                loadingText: 'Scanning Techstars portfolio...',
+                connectingText: 'Connecting to Techstars...',
+                batchLabel: 'Cohort Filter'
+            },
+            producthunt: {
+                name: 'Product Hunt',
+                badge: 'PH Intel',
+                batches: [
+                    { value: '', label: 'All Time' },
+                    { value: 'today', label: 'Today' },
+                    { value: 'this-week', label: 'This Week' },
+                    { value: 'this-month', label: 'This Month' },
+                    { value: 'this-year', label: 'This Year' },
+                    { value: '2024', label: '2024' },
+                    { value: '2023', label: '2023' },
+                    { value: '2022', label: '2022' },
+                    { value: 'featured', label: 'Featured' },
+                    { value: 'golden-kitty', label: 'Golden Kitty Awards' }
+                ],
+                scanButtonText: '🔍 Scan Product Hunt',
+                loadingText: 'Scanning Product Hunt...',
+                connectingText: 'Connecting to Product Hunt...',
+                batchLabel: 'Time Period'
+            }
+        };
+
+        // Register handler for accelerator data analysis
+        if (window.Poe) {
+            window.Poe.registerHandler("accelerator-analysis-handler", (result, context) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    showStatus("Error: " + msg.statusText, "error");
+                    hideLoading();
+                } else if (msg.status === "incomplete") {
+                    showStatus(`Processing ${acceleratorConfig[currentAccelerator].name} data...`, "loading");
+                } else if (msg.status === "complete") {
+                    showStatus("Analysis complete", "success");
+                    hideLoading();
+                    
+                    try {
+                        // Parse response and update UI
+                        parseAcceleratorData(msg.content);
+                    } catch (e) {
+                        console.log("Parsing response:", msg.content);
+                        showStatus("Data processed", "success");
+                    }
+                }
+            });
+        }
+
+        // Scan Directory
+        scanBtn.addEventListener('click', async () => {
+            if (isLoading || !window.Poe) return;
+            
+            showLoading();
+            showStatus(acceleratorConfig[currentAccelerator].connectingText, "loading");
+            
+            const batch = document.getElementById('batchFilter').value;
+            const industry = document.getElementById('industryFilter').value;
+            const search = document.getElementById('searchInput').value;
+            
+            let prompt;
+            if (currentAccelerator === 'yc') {
+                prompt = "@Claude-Sonnet-4 Analyze Y Combinator startups";
+                if (batch) prompt += ` from batch ${batch}`;
+                if (industry) prompt += ` in ${industry} industry`;
+                if (search) prompt += ` matching "${search}"`;
+            } else if (currentAccelerator === 'techstars') {
+                prompt = "@Claude-Sonnet-4 Analyze Techstars portfolio companies";
+                if (batch) {
+                    if (['2024', '2023', '2022', '2021'].includes(batch)) {
+                        prompt += ` from year ${batch}`;
+                    } else {
+                        prompt += ` from ${batch} program`;
+                    }
+                }
+                if (industry) prompt += ` in ${industry} industry`;
+                if (search) prompt += ` matching "${search}"`;
+            } else if (currentAccelerator === 'producthunt') {
+                prompt = "@Claude-Sonnet-4 Analyze trending Product Hunt products";
+                if (batch) {
+                    if (batch === 'today') prompt += " from today";
+                    else if (batch === 'this-week') prompt += " from this week";
+                    else if (batch === 'this-month') prompt += " from this month";
+                    else if (batch === 'this-year') prompt += " from this year";
+                    else if (batch === 'featured') prompt += " that are featured";
+                    else if (batch === 'golden-kitty') prompt += " from Golden Kitty Awards";
+                    else if (['2024', '2023', '2022'].includes(batch)) prompt += ` from ${batch}`;
+                }
+                if (industry) prompt += ` in ${industry} category`;
+                if (search) prompt += ` matching "${search}"`;
+            }
+            
+            prompt += ". Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no ```). Format: [{\"name\": \"Company Name\", \"batch\": \"W24\", \"description\": \"Brief description\", \"tags\": [\"tag1\", \"tag2\"], \"location\": \"City\", \"website\": \"url\"}]";
+
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "accelerator-analysis-handler",
+                    stream: true,
+                    openChat: false,
+                    handlerContext: { action: "scan", filters: { batch, industry, search } }
+                });
+            } catch (err) {
+                showStatus("Error: " + err.message, "error");
+                hideLoading();
+            }
+        });
+
+        // Analyze Trends
+        analyzeBtn.addEventListener('click', async () => {
+            if (isLoading || !window.Poe) return;
+            
+            showLoading();
+            showStatus("Analyzing startup trends...", "loading");
+            
+            let prompt;
+            if (currentAccelerator === 'yc') {
+                prompt = "@Claude-Sonnet-4 Analyze current Y Combinator startup trends, focusing on emerging industries, geographic distribution, and technology patterns. Provide insights on the most promising sectors and investment patterns.";
+            } else if (currentAccelerator === 'techstars') {
+                prompt = "@Claude-Sonnet-4 Analyze current Techstars portfolio trends, focusing on emerging industries, global program performance, and technology patterns. Provide insights on the most promising sectors, successful program locations, and mentorship impacts.";
+            } else if (currentAccelerator === 'producthunt') {
+                prompt = "@Claude-Sonnet-4 Analyze current Product Hunt trends, focusing on popular product categories, emerging technologies, maker success patterns, and community engagement metrics. Provide insights on the most promising product types and launch strategies.";
+            }
+            
+            try {
+                await window.Poe.sendUserMessage(prompt, {
+                    handler: "accelerator-analysis-handler",
+                    stream: true,
+                    openChat: false,
+                    handlerContext: { action: "analyze" }
+                });
+            } catch (err) {
+                showStatus("Error: " + err.message, "error");
+                hideLoading();
+            }
+        });
+
+        // Export Data
+        exportBtn.addEventListener('click', () => {
+            if (currentData.length === 0) {
+                showStatus("No data to export", "error");
+                return;
+            }
+            
+            const csv = convertToCSV(currentData);
+            downloadCSV(csv, 'yc-startups.csv');
+            showStatus("Data exported successfully", "success");
+        });
+
+        // Utility functions
+        function showLoading() {
+            isLoading = true;
+            loadingState.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            scanBtn.disabled = true;
+            analyzeBtn.disabled = true;
+        }
+
+        function hideLoading() {
+            isLoading = false;
+            loadingState.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            scanBtn.disabled = false;
+            analyzeBtn.disabled = false;
+        }
+
+        function showStatus(message, type) {
+            statusText.textContent = message;
+            statusDot.className = `w-2 h-2 rounded-full ${
+                type === 'error' ? 'bg-red-500' :
+                type === 'loading' ? 'bg-yellow-500 animate-pulse' :
+                type === 'success' ? 'bg-green-500' : 'bg-gray-400'
+            }`;
+        }
+
+        function parseAcceleratorData(content) {
+            try {
+                const data = JSON.parse(content);
+                currentData = Array.isArray(data) ? data : [data];
+                renderResults(currentData);
+            } catch (e) {
+                // If JSON parsing fails, show the content as text
+                renderTextResults(content);
+            }
+        }
+
+        // Tab functionality
+        function switchAccelerator(accelerator) {
+            currentAccelerator = accelerator;
+            
+            // Update tab appearance
+            document.querySelectorAll('.accelerator-tab').forEach(tab => {
+                tab.classList.remove('border-primary', 'text-primary');
+                tab.classList.add('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+            });
+            
+            const activeTab = accelerator === 'yc' ? document.getElementById('ycTab') : 
+                              accelerator === 'techstars' ? document.getElementById('techstarsTab') : 
+                              document.getElementById('productHuntTab');
+            activeTab.classList.remove('border-transparent', 'text-gray-500', 'dark:text-gray-400');
+            activeTab.classList.add('border-primary', 'text-primary');
+            
+            // Update UI elements
+            updateAcceleratorUI();
+            
+            // Clear current data
+            currentData = [];
+            resultsContainer.innerHTML = getDefaultCard();
+            showStatus(`Ready to scan ${acceleratorConfig[accelerator].name}`, "success");
+        }
+
+        function updateAcceleratorUI() {
+            const config = acceleratorConfig[currentAccelerator];
+            
+            // Update badge
+            document.getElementById('acceleratorBadge').textContent = config.badge;
+            
+            // Update batch filter
+            const batchFilter = document.getElementById('batchFilter');
+            const batchLabel = document.getElementById('batchLabel');
+            
+            batchLabel.textContent = config.batchLabel;
+            batchFilter.innerHTML = config.batches.map(batch => 
+                `<option value="${batch.value}">${batch.label}</option>`
+            ).join('');
+            
+            // Update scan button
+            scanBtn.textContent = config.scanButtonText;
+            
+            // Update loading text
+            const loadingText = document.querySelector('#loadingState p');
+            if (loadingText) {
+                loadingText.textContent = config.loadingText;
+            }
+        }
+
+        function getDefaultCard() {
+            const sampleData = {
+                yc: {
+                    name: 'Sample YC Startup',
+                    batch: 'W24',
+                    description: 'AI-powered platform for startup intelligence and market analysis.',
+                    tags: ['AI', 'SaaS'],
+                    location: 'San Francisco'
+                },
+                techstars: {
+                    name: 'Sample Techstars Company',
+                    batch: '2024',
+                    description: 'Innovative technology solution accelerated through the Techstars program.',
+                    tags: ['Tech', 'Innovation'],
+                    location: 'Boulder'
+                },
+                producthunt: {
+                    name: 'Sample PH Product',
+                    batch: 'Featured',
+                    description: 'Trending product featured on Product Hunt with strong community engagement.',
+                    tags: ['Productivity', 'Design'],
+                    location: 'Global'
+                }
+            };
+            
+            const company = sampleData[currentAccelerator];
+            return `
+                <div class="bg-white dark:bg-dark-surface rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${company.name}</h3>
+                        <span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">${company.batch}</span>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">${company.description}</p>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        ${company.tags.map(tag => `<span class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs">${tag}</span>`).join('')}
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">${company.location}</span>
+                        <button class="text-primary hover:text-primary/80 text-sm font-medium">View Details</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResults(data) {
+            if (data.length === 0) {
+                resultsContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            resultsContainer.innerHTML = data.map(company => `
+                <div class="bg-white dark:bg-dark-surface rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex items-start justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">${company.name || 'Unknown Company'}</h3>
+                        ${company.batch ? `<span class="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">${company.batch}</span>` : ''}
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">${company.description || 'No description available'}</p>
+                    ${company.tags ? `
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${company.tags.map(tag => `<span class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs">${tag}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">${company.location || 'Unknown'}</span>
+                        ${company.website ? `<a href="${company.website}" target="_blank" class="text-primary hover:text-primary/80 text-sm font-medium">Visit Site</a>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTextResults(content) {
+            resultsContainer.innerHTML = `
+                <div class="col-span-full bg-white dark:bg-dark-surface rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Analysis Results</h3>
+                    <div class="prose dark:prose-invert max-w-none">
+                        <pre class="whitespace-pre-wrap text-sm">${content}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        function convertToCSV(data) {
+            const headers = ['name', 'batch', 'description', 'location', 'website', 'tags'];
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(header => {
+                    const value = row[header] || '';
+                    return Array.isArray(value) ? `"${value.join('; ')}"` : `"${value}"`;
+                }).join(','))
+            ].join('\n');
+            
+            return csvContent;
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Tab event listeners
+        document.getElementById('ycTab').addEventListener('click', () => switchAccelerator('yc'));
+        document.getElementById('techstarsTab').addEventListener('click', () => switchAccelerator('techstars'));
+        document.getElementById('productHuntTab').addEventListener('click', () => switchAccelerator('producthunt'));
+
+        // Initialize
+        updateAcceleratorUI();
+        resultsContainer.innerHTML = getDefaultCard();
+        showStatus(`Ready to scan ${acceleratorConfig[currentAccelerator].name}`, "success");
+    </script>
+</body>
+</html>

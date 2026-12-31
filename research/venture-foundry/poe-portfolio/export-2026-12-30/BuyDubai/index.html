@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Siniya Island Villas — Fractional Ownership Demo</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#101725;
+      --panel-2:#0c1321;
+      --text:#eaf3ff;
+      --muted:#9bb0c7;
+      --brand:#2ad6ff;
+      --brand-2:#6cfcca;
+      --accent:#ffd166;
+      --danger:#ff6b6b;
+      --success:#2ae39f;
+      --warn:#ffb703;
+      --border:#1b2940;
+      --shadow:0 12px 34px rgba(0,0,0,.38);
+      --radius:14px;
+      color-scheme: dark;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font:16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(1400px 800px at 85% -10%, rgba(42,214,255,.10), transparent 60%),
+        radial-gradient(900px 720px at -10% 30%, rgba(108,252,202,.08), transparent 55%),
+        var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:60;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 16px;
+      background:linear-gradient(180deg, rgba(12,18,32,.92), rgba(12,18,32,.70));
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:36px; height:36px; border-radius:10px; position:relative; overflow:hidden;
+      border:1px solid #1b3142; box-shadow: inset 0 0 12px rgba(42,214,255,.25), 0 4px 14px rgba(0,0,0,.35);
+      background: linear-gradient(135deg, #0e2a3a, #0b1f2d);
+    }
+    .logo svg{position:absolute; inset:0}
+    .brand-title{font-weight:800; letter-spacing:.3px}
+    .brand-sub{font-size:.8rem; color:var(--muted)}
+    .header-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+    .btn{
+      appearance:none; border:none; cursor:pointer; color:var(--text);
+      background:linear-gradient(180deg, #121b2c, #0f1726);
+      border:1px solid var(--border);
+      padding:10px 14px; border-radius:12px; font-weight:600;
+      transition:transform .15s ease, box-shadow .15s ease, background .2s ease;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow: var(--shadow)}
+    .btn.brand{background:linear-gradient(180deg, #163243, #0d2230); border-color:#1b3b4c}
+    .btn.ghost{background:transparent}
+    .btn.success{background:linear-gradient(180deg, #0f2b23, #0a1f1a); border-color:#174b3a; color:#b6ffe3}
+    .btn.warn{background:linear-gradient(180deg, #2b200f, #1f170a); border-color:#4b3717; color:#ffe7b6}
+    nav.tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:10px 12px; border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(10,14,22,.6), rgba(10,14,22,0));
+      position:sticky; top:64px; z-index:50;
+    }
+    .tab{
+      background:linear-gradient(180deg, #0f1726, #0b111c);
+      border:1px solid var(--border); color:var(--muted);
+      padding:8px 12px; border-radius:999px; cursor:pointer; font-weight:700;
+      display:flex; align-items:center; gap:8px; user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      color:#eafffb; border-color:#1e4252;
+      background:linear-gradient(180deg, rgba(42,214,255,.14), rgba(108,252,202,.08));
+      box-shadow: inset 0 0 0 1px rgba(42,214,255,.25);
+    }
+    main{padding:18px; max-width:1200px; margin:0 auto}
+    section.tabpanel{display:none; animation:fade .25s ease}
+    section.tabpanel.active{display:block}
+    @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+    .hero{display:grid; grid-template-columns: 1.2fr .8fr; gap:16px; align-items:stretch}
+    .card{
+      background:linear-gradient(180deg, #0b121e, #0a0f19);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:16px; box-shadow: var(--shadow);
+    }
+    .card h3{margin:.2rem 0 .6rem}
+    .muted{color:var(--muted)}
+    .grid{display:grid; gap:12px}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .kpi{padding:14px; border-radius:12px; background:linear-gradient(180deg, #0d1522, #0a111c); border:1px solid var(--border)}
+    .kpi .v{font-size:1.25rem; font-weight:800}
+    .kpi .l{font-size:.82rem; color:var(--muted)}
+    .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .row > *{flex:1}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:#0c1422; color:#cfe9ff; font-weight:600}
+    .badge{font-size:.75rem; padding:3px 8px; border-radius:999px; border:1px solid var(--border); background:#0c1422; color:#bdeffd}
+    .tag{font-size:.75rem; padding:4px 8px; border-radius:6px; background:#0e1726; border:1px solid #1b2b44; color:#caecff}
+    .list{display:grid; gap:10px}
+    .list .item{display:flex; gap:10px; justify-content:space-between; padding:12px; background:#0a111c; border:1px solid var(--border); border-radius:12px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    .divider{height:1px; background:linear-gradient(90deg, transparent, #1a2637, transparent); margin:10px 0 14px}
+    .input, select, textarea{
+      width:100%; padding:10px 12px; border-radius:10px; color:var(--text);
+      background:#0b1220; border:1px solid #1b2a3e; outline:none;
+    }
+    textarea{resize:vertical}
+    label{font-size:.9rem; color:#b8c7d6; display:block; margin:8px 0 6px}
+    .note{font-size:.86rem; color:var(--muted)}
+    .progress{height:10px; border-radius:999px; background:#0a1422; border:1px solid #132236; overflow:hidden;}
+    .progress > span{display:block; height:100%; background:linear-gradient(90deg, #2ad6ff, #6cfcca); width:0%}
+    .footer{padding:18px; color:#a9b9c7; border-top:1px solid var(--border); background:#0b111b; margin-top:28px; font-size:.9rem}
+    .carousel{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#08101c}
+    .carousel .slides{display:flex; transition:transform .4s ease}
+    .carousel .slide{min-width:100%; height:260px; display:flex; align-items:center; justify-content:center; position:relative}
+    .carousel .ctrl{position:absolute; top:50%; transform:translateY(-50%); background:rgba(10,15,24,.6); border:1px solid #1b2c44; padding:8px; border-radius:999px; cursor:pointer}
+    .carousel .ctrl:hover{background:rgba(10,15,24,.8)}
+    .carousel .prev{left:10px} .carousel .next{right:10px}
+    .carousel .dots{position:absolute; bottom:10px; left:0; right:0; display:flex; gap:6px; justify-content:center}
+    .carousel .dot{width:8px; height:8px; border-radius:999px; background:#294058; border:1px solid #1b2c44}
+    .carousel .dot.active{background:linear-gradient(90deg, #2ad6ff, #6cfcca)}
+    .modal{position: fixed; inset:0; background:rgba(5,8,14,.62); backdrop-filter: blur(6px); display:none; align-items:center; justify-content:center; z-index:1000}
+    .modal .dialog{background:linear-gradient(180deg, #0b131f, #0a0f19); border:1px solid var(--border); border-radius:16px; width:min(560px, 92vw); padding:16px; box-shadow: var(--shadow); max-height:88vh; overflow:auto}
+    .modal .dialog h3{margin-top:0}
+    .modal.show{display:flex}
+    .toast{position: fixed; bottom: 16px; right: 16px; z-index:1100; background:#0e1524; border:1px solid #1f2c44; color:#daefff; padding:12px 14px; border-radius:12px; box-shadow: var(--shadow); display:none}
+    .chat-fab{position: fixed; right:16px; bottom:16px; z-index:900; display:flex; gap:8px}
+    .chat-btn{width:54px; height:54px; border-radius:50%; background:linear-gradient(180deg, #163243, #0d2230); border:1px solid #1b3b4c; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow: var(--shadow)}
+    .chat-panel{position: fixed; right:16px; bottom:84px; width:min(380px, 92vw); max-height:70vh; display:none; flex-direction:column; background:#0b121f; border:1px solid var(--border); border-radius:16px; box-shadow: var(--shadow); z-index:950; overflow:hidden}
+    .chat-panel.show{display:flex}
+    .chat-head{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; background:linear-gradient(180deg, #0f1726, #0b111c); border-bottom:1px solid var(--border)}
+    .chat-title{font-weight:800}
+    .chat-body{padding:12px; overflow:auto; display:flex; flex-direction:column; gap:10px}
+    .msg{display:flex; gap:8px; align-items:flex-start}
+    .msg .bubble{padding:10px 12px; border-radius:12px; border:1px solid #1b2a3e; max-width:85%}
+    .msg.bot .bubble{background:#0d1728}
+    .msg.you{justify-content:flex-end}
+    .msg.you .bubble{background:#122034}
+    .quick-row{display:flex; gap:6px; flex-wrap:wrap; margin-top:4px}
+    .chip{font-size:.8rem; padding:6px 10px; border-radius:999px; border:1px solid #274059; background:#0c1628; color:#cfe9ff; cursor:pointer}
+    .chat-input{padding:10px; border-top:1px solid var(--border); background:#0b121f}
+    .chat-input-row{display:flex; gap:8px}
+    .chat-input textarea{height:48px}
+    .voice-controls{display:flex; gap:6px; margin-top:8px}
+    .voice-btn{width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px}
+    .voice-btn.listening{background:linear-gradient(180deg, #0f2b23, #0a1f1a); border-color:#174b3a; animation:pulse 1.5s infinite}
+    .voice-btn.speaking{background:linear-gradient(180deg, #2b200f, #1f170a); border-color:#4b3717; animation:glow 1s infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.1)}}
+    @keyframes glow{0%,100%{box-shadow:0 0 5px rgba(42,214,255,.3)} 50%{box-shadow:0 0 15px rgba(42,214,255,.6)}}
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr}
+      .grid.cols-3{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width: 640px){
+      .grid.cols-2,.grid.cols-3{grid-template-columns:1fr}
+      .row > *{flex:1 1 100%}
+      .btn{width:100%}
+      nav.tabs{top:64px; overflow:auto; white-space:nowrap}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="Brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2ad6ff"/>
+              <stop offset="1" stop-color="#6cfcca"/>
+            </linearGradient>
+          </defs>
+          <circle cx="18" cy="18" r="14" fill="none" stroke="url(#lg)" stroke-width="3"/>
+          <path d="M6,22 C10,16 18,10 30,14" stroke="#2ad6ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M6,26 C12,20 20,14 30,18" stroke="#6cfcca" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Siniya Island Villas (UAQ)</div>
+        <div class="brand-sub">Fractional Ownership • Web3 RWA Demo</div>
+      </div>
+    </div>
+    <div class="header-actions" role="group" aria-label="Header actions">
+      <button class="btn ghost" id="shareBtn" title="Copy shareable link">🔗 Share</button>
+      <button class="btn ghost" id="themeBtn" title="Toggle theme">🌓 Theme</button>
+      <button class="btn brand mono" id="connectBtn" title="Connect wallet">Connect</button>
+      <button class="btn" id="kycBtn" title="KYC/AML Verification">KYC</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="tab-overview" id="tabbtn-overview">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-tokenization" id="tabbtn-tokenization">Tokenization</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-invest" id="tabbtn-invest">Invest</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-marketplace" id="tabbtn-marketplace">Marketplace</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-governance" id="tabbtn-governance">Governance</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="tab-analytics" id="tabbtn-analytics">Analytics</button>
+  </nav>
+
+  <main>
+    <!-- Overview -->
+    <section class="tabpanel active" id="tab-overview" role="tabpanel" aria-labelledby="tabbtn-overview">
+      <div class="hero">
+        <div class="card">
+          <div class="pill">UAE • Umm Al Quwain • Near Dubai</div>
+          <h1 style="margin:.6rem 0 0">Sobha Siniya Island — Own Luxury, Fraction by Fraction</h1>
+          <p class="muted" style="max-width:72ch">
+            Source: siniyah-island-uae.com. Phase 1 spans ~16.1M sq ft with ~196 luxury beachfront villas (4–6 BR). 5‑bedroom villas are 7,245–7,413 sq ft starting at AED 17.7M. Flexible 60/40 payment plan (10% booking; staged 10% installments; 40% on handover). Handover targeted 2028. Golden Visa eligibility for purchases ≥ AED 2M (subject to UAE rules).
+          </p>
+          <div class="grid cols-3" style="margin-top:12px">
+            <div class="kpi">
+              <div class="l">Illustrative Valuation (5BR)</div>
+              <div class="v mono" id="kpiValuation">AED 17,700,000</div>
+              <div class="note">From site: 5BR starting price</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Handover</div>
+              <div class="v">2028</div>
+              <div class="note">Payment plan: 60%/40% (site)</div>
+            </div>
+            <div class="kpi">
+              <div class="l">Token Supply (per villa)</div>
+              <div class="v mono" id="kpiSupply">1,000,000</div>
+              <div class="note">1 token ≈ 1 / 1,000,000 equity share</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn brand" data-goto="tab-invest">Get Started</button>
+            <button class="btn ghost" data-goto="tab-tokenization">How it Works</button>
+            <span class="badge">Educational demo — simulated contracts</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Property Snapshot</h3>
+          <div class="grid cols-2">
+            <div class="kpi"><div class="l">Villas</div><div class="v">~196 units</div></div>
+            <div class="kpi"><div class="l">5BR Size</div><div class="v">7,245–7,413 sq ft</div></div>
+            <div class="kpi"><div class="l">4BR Start</div><div class="v">AED 10.5M</div></div>
+            <div class="kpi"><div class="l">6BR Start</div><div class="v">AED 24.4M</div></div>
+          </div>
+          <div class="divider"></div>
+          <canvas id="overviewDonut" height="180" style="width:100%"></canvas>
+          <div class="note">Illustrative token allocation per villa</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Gallery (Add Your Images)</h3>
+          <div class="carousel" id="gallery">
+            <div class="slides" id="slides">
+              <div class="slide">
+                <svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%">
+                  <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ad6ff"/><stop offset="1" stop-color="#6cfcca"/></linearGradient></defs>
+                  <rect width="1200" height="400" fill="#08121f"/>
+                  <g opacity=".6"><circle cx="150" cy="100" r="60" fill="url(#g1)"/><circle cx="260" cy="130" r="40" fill="#2ad6ff"/><circle cx="340" cy="90" r="50" fill="#6cfcca"/></g>
+                  <path d="M0,260 C200,220 420,260 600,240 C780,220 1000,260 1200,230 L1200,400 L0,400 Z" fill="#0a1a2c"/>
+                  <text x="600" y="90" text-anchor="middle" font-size="22" fill="#cfe9ff">Siniya Island • Umm Al Quwain</text>
+                </svg>
+              </div>
+              <div class="slide">
+                <svg viewBox="0 0 1200 400" style="width:100%; height:100%">
+                  <rect width="1200" height="400" fill="#08121f"/>
+                  <path d="M0,280 Q300,220 600,290 T1200,270 L1200,400 L0,400 Z" fill="#0b1a2c"/>
+                  <rect x="720" y="150" width="260" height="120" rx="14" fill="#0d1a2b" stroke="#1d3450"/>
+                  <text x="850" y="205" text-anchor="middle" font-size="22" fill="#eafffb" font-weight="700">Waterfront Living</text>
+                </svg>
+              </div>
+              <div class="slide">
+                <svg viewBox="0 0 1200 400" style="width:100%; height:100%">
+                  <rect width="1200" height="400" fill="#08121f"/>
+                  <g fill="#0f253c" stroke="#1e3b52">
+                    <rect x="100" y="160" width="220" height="120" rx="12"/>
+                    <rect x="360" y="140" width="220" height="140" rx="12"/>
+                    <rect x="620" y="170" width="220" height="110" rx="12"/>
+                    <rect x="880" y="150" width="220" height="130" rx="12"/>
+                  </g>
+                  <text x="600" y="90" text-anchor="middle" font-size="22" fill="#cfe9ff">Community Layout (Illustrative)</text>
+                </svg>
+              </div>
+            </div>
+            <button class="ctrl prev" id="prevSlide" aria-label="Previous">◀</button>
+            <button class="ctrl next" id="nextSlide" aria-label="Next">▶</button>
+            <div class="dots" id="dots"></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <input id="imgUrl" class="input" placeholder="Paste your image URL to add a slide" />
+            <button class="btn brand" id="addImgBtn">Add Image</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn ghost" id="addSobhaImgsBtn">Add Sobha Images</button>
+            <button class="btn ghost" id="clearGalleryBtn">Clear Gallery</button>
+          </div>
+          <div class="note">No external images are bundled. Paste your URLs to display here. Use "Add Sobha Images" to load official property photos.</div>
+        </div>
+
+        <div class="card">
+          <h3>Quick Links & Data</h3>
+          <div class="list">
+            <div class="item"><span>Download Offering Memo</span><button class="btn" id="downloadMemoBtn">Download (txt)</button></div>
+            <div class="item"><span>Export Trades CSV</span><button class="btn" id="exportCsvBtn">Export CSV</button></div>
+            <div class="item"><span>Export/Import Demo State</span>
+              <span class="row" style="flex:0 0 auto; gap:6px">
+                <button class="btn ghost" id="exportStateBtn">Export</button>
+                <button class="btn ghost" id="importStateBtn">Import</button>
+                <input type="file" id="importFile" accept="application/json" style="display:none"/>
+              </span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="note">Data points from siniyah-island-uae.com (prices/sizes/payment plan/handover). This is not the official Sobha site; verify details with sales.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tokenization -->
+    <section class="tabpanel" id="tab-tokenization" role="tabpanel" aria-labelledby="tabbtn-tokenization">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Token Model</h3>
+          <ul>
+            <li><span class="tag">ERC‑20</span> SINIYA5BR — fractional equity (1,000,000 tokens per villa)</li>
+            <li><span class="tag">ERC‑721</span> Deed NFT — participation certificate</li>
+            <li><span class="tag">SBT</span> KYC Pass — access control (non‑transferable)</li>
+          </ul>
+          <div class="divider"></div>
+          <div class="grid cols-2">
+            <div class="kpi"><div class="l">Illustrative Price</div><div class="v mono" id="tokenPriceKpi">AED 17.70 / token</div><div class="note">17.7M ÷ 1,000,000</div></div>
+            <div class="kpi"><div class="l">Investor Allocation</div><div class="v">85%</div><div class="note">Sponsor 10% • DAO 5%</div></div>
+          </div>
+          <div class="divider"></div>
+          <h4>Income Waterfall</h4>
+          <ol>
+            <li>Gross rent → OPEX → Maintenance reserve</li>
+            <li>Net distributable income → Pro‑rata to token holders</li>
+            <li>Exit proceeds (sale/refi) → Pro‑rata after fees</li>
+          </ol>
+          <div class="divider"></div>
+          <div class="row">
+            <button class="btn brand" id="simulateMint">Mint Certificate (demo)</button>
+            <button class="btn ghost" id="copyConfig">Copy Config</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Compliance & Networks</h3>
+          <ul class="list">
+            <li class="item"><span>KYC/AML gating with SBT</span><span class="badge">Required</span></li>
+            <li class="item"><span>Transfer restrictions (RWA)</span><span class="badge">Compliant (demo)</span></li>
+            <li class="item"><span>DAO‑controlled reserve</span><span class="badge">Active (demo)</span></li>
+          </ul>
+          <div class="divider"></div>
+          <div class="grid cols-2">
+            <div>
+              <label>Preferred Network</label>
+              <select id="chainSelect" class="input">
+                <option value="0x89">Polygon Mainnet (demo)</option>
+                <option value="0x1">Ethereum Mainnet (demo)</option>
+                <option value="0x13881">Polygon Mumbai (test)</option>
+              </select>
+            </div>
+            <div>
+              <label>Fraction Token</label>
+              <input class="input mono" id="tokenAddr" value="0xToken...SINIYA5BR" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="downloadSAFT">Download SAFT (txt)</button>
+            <button class="btn ghost" id="copyInvite">Copy KYC Invite Link</button>
+          </div>
+          <div class="note">Invite link includes your referral (if any).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Invest -->
+    <section class="tabpanel" id="tab-invest" role="tabpanel" aria-labelledby="tabbtn-invest">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Fraction Calculator</h3>
+          <div class="row">
+            <div>
+              <label>Villa Valuation (AED)</label>
+              <input type="number" id="valInput" class="input" value="17700000" />
+            </div>
+            <div>
+              <label>Total Token Supply</label>
+              <input type="number" id="supplyInput" class="input" value="1000000" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Investment Amount</label>
+              <div class="row">
+                <select id="ccySelect" class="input" style="flex:0 0 120px">
+                  <option value="AED">AED</option>
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                </select>
+                <input type="number" id="amtInput" class="input" value="10000" />
+              </div>
+            </div>
+            <div>
+              <label>Expected Net Yield</label>
+              <div class="row">
+                <input type="number" id="yieldInput" class="input" value="6.5" />
+                <span class="pill" style="flex:0 0 auto">%</span>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="grid cols-3">
+            <div class="kpi"><div class="l">Implied Token Price</div><div class="v mono" id="kpiPrice">AED 17.70</div></div>
+            <div class="kpi"><div class="l">Your Tokens</div><div class="v mono" id="kpiYourTokens">—</div></div>
+            <div class="kpi"><div class="l">Ownership</div><div class="v" id="kpiShare">—</div></div>
+          </div>
+          <div class="grid cols-3" style="margin-top:8px">
+            <div class="kpi"><div class="l">Est. Annual Income</div><div class="v mono" id="kpiIncome">—</div><div class="note">Before taxes/fees</div></div>
+            <div class="kpi"><div class="l">Monthly Income</div><div class="v mono" id="kpiIncomeM">—</div></div>
+            <div class="kpi"><div class="l">USD Equivalent</div><div class="v mono" id="kpiUsdEq">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="progress" title="Offering progress">
+            <span id="progressBar" style="width:0%"></span>
+          </div>
+          <div class="note">Funding progress (demo)</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn brand" id="buyBtn">Buy Tokens (demo)</button>
+            <button class="btn ghost" data-goto="tab-marketplace">Go to Marketplace</button>
+            <span class="badge" id="kycGate">KYC required</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Wallet & Access</h3>
+          <ul class="list">
+            <li class="item"><span>Wallet</span><span class="mono" id="walletAddr">Not connected</span></li>
+            <li class="item"><span>KYC Status</span><span id="kycStatus" class="badge">Not verified</span></li>
+            <li class="item"><span>Deed Certificate</span><span id="certStatus" class="badge">Not minted</span></li>
+            <li class="item"><span>Cash Balance (AED)</span><span class="mono" id="cashBal">AED 0.00</span></li>
+          </ul>
+          <div class="divider"></div>
+          <label>Add Referral Code (optional)</label>
+          <div class="row">
+            <input class="input" id="refInput" placeholder="e.g., FRIEND10" />
+            <button class="btn ghost" id="saveRefBtn" style="flex:0 0 auto">Save</button>
+          </div>
+          <div class="note">Referral may add bonus tokens in demo checkout.</div>
+          <div class="divider"></div>
+          <h4>Your Holdings (demo)</h4>
+          <div class="list" id="holdingsList"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn success" id="simulateDist">Run Distribution (demo)</button>
+            <button class="btn ghost" id="withdrawCash">Withdraw Cash (demo)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marketplace -->
+    <section class="tabpanel" id="tab-marketplace" role="tabpanel" aria-labelledby="tabbtn-marketplace">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Order Book — SINIYA5BR</h3>
+          <div class="grid cols-2">
+            <div>
+              <label>Place Buy Order</label>
+              <div class="row">
+                <input type="number" id="buyQty" class="input" placeholder="Qty tokens" />
+                <input type="number" id="buyPx" class="input" placeholder="Price (AED)" />
+              </div>
+              <button class="btn brand" id="placeBuy">Place Buy</button>
+            </div>
+            <div>
+              <label>Place Sell Order</label>
+              <div class="row">
+                <input type="number" id="sellQty" class="input" placeholder="Qty tokens" />
+                <input type="number" id="sellPx" class="input" placeholder="Price (AED)" />
+              </div>
+              <button class="btn warn" id="placeSell">Place Sell</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="row" style="gap:6px; margin-bottom:6px">
+            <button class="btn ghost" id="clearMyOrders">Cancel My Orders</button>
+            <button class="btn ghost" id="seedLiquidity">Seed Liquidity (demo)</button>
+          </div>
+          <div class="grid cols-2">
+            <div>
+              <h4 style="margin:.4rem 0">Bids</h4>
+              <div class="list" id="bidsList"></div>
+            </div>
+            <div>
+              <h4 style="margin:.4rem 0">Asks</h4>
+              <div class="list" id="asksList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Trades</h3>
+          <div class="list" id="tradesList"></div>
+          <div class="divider"></div>
+          <canvas id="priceChart" height="200" style="width:100%"></canvas>
+          <div class="note">Prices/volume are simulated.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Governance -->
+    <section class="tabpanel" id="tab-governance" role="tabpanel" aria-labelledby="tabbtn-governance">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Proposals</h3>
+          <label>New Proposal</label>
+          <input class="input" id="propTitle" placeholder="e.g., Approve 2025 Maintenance Budget" />
+          <textarea class="input" id="propDesc" rows="4" placeholder="Describe rationale, budget, vendors..."></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="btn brand" id="createProp">Create Proposal</button>
+            <span class="badge">Voting power = tokens held</span>
+          </div>
+          <div class="divider"></div>
+          <div class="list" id="propList"></div>
+        </div>
+
+        <div class="card">
+          <h3>Treasury (demo)</h3>
+          <div class="grid cols-3">
+            <div class="kpi"><div class="l">Maintenance Reserve</div><div class="v mono" id="treasuryRes">AED 380,000</div></div>
+            <div class="kpi"><div class="l">Last Distribution</div><div class="v mono" id="lastDistKpi">AED 0.00</div></div>
+            <div class="kpi"><div class="l">Quorum</div><div class="v">10% of supply</div></div>
+          </div>
+          <div class="divider"></div>
+          <canvas id="treasuryChart" height="180" style="width:100%"></canvas>
+          <div class="note">Reserve usage projection (illustrative)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics -->
+    <section class="tabpanel" id="tab-analytics" role="tabpanel" aria-labelledby="tabbtn-analytics">
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Return Simulator</h3>
+          <div class="row">
+            <div>
+              <label>Holding (tokens)</label>
+              <input type="number" id="simTokens" class="input" value="10000" />
+            </div>
+            <div>
+              <label>Avg Occupancy</label>
+              <div class="row"><input type="number" id="simOcc" class="input" value="78" /><span class="pill" style="flex:0 0 auto">%</span></div>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Nightly Rate (AED)</label>
+              <input type="number" id="simRate" class="input" value="3500" />
+            </div>
+            <div>
+              <label>OPEX (% of Rev)</label>
+              <div class="row"><input type="number" id="simOpex" class="input" value="28" /><span class="pill" style="flex:0 0 auto">%</span></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <canvas id="roiChart" height="220" style="width:100%"></canvas>
+          <div class="grid cols-3" style="margin-top:10px">
+            <div class="kpi"><div class="l">Year 1 Net Income (your share)</div><div class="v mono" id="simY1">—</div></div>
+            <div class="kpi"><div class="l">Projected 5Y CAGR</div><div class="v" id="simCAGR">—</div></div>
+            <div class="kpi"><div class="l">Stress Test (−20% rate)</div><div class="v mono" id="simStress">—</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Occupancy & Seasonality</h3>
+          <canvas id="occChart" height="220" style="width:100%"></canvas>
+          <div class="note">Illustrative seasonality for Siniya Island luxury rentals</div>
+          <div class="divider"></div>
+          <h4>Risks</h4>
+          <ul>
+            <li>Market: occupancy/rate volatility and tourism demand</li>
+            <li>Regulatory: transfer restrictions, licensing, zoning</li>
+            <li>Operational: maintenance, management, insurance</li>
+            <li>Liquidity: secondary markets may be thin</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    Disclaimer: Source data from siniyah-island-uae.com (marketing partner site). Prices/availability/payment plans may change; verify with sales. This app is an educational demo of tokenized fractional ownership (not an offer). UAE tax/visa rules evolve—seek professional advice and consult official sources. KYC/AML and jurisdictional eligibility apply for any real investment.
+    <div style="margin-top:10px" class="row">
+      <button class="btn ghost" id="resetBtn" style="flex:0 0 auto">Reset Demo</button>
+      <span class="note">Single-file, responsive, no external assets.</span>
+    </div>
+  </div>
+
+  <!-- KYC Modal -->
+  <div class="modal" id="kycModal" role="dialog" aria-modal="true" aria-labelledby="kycTitle">
+    <div class="dialog">
+      <h3 id="kycTitle">KYC / AML Verification (Demo)</h3>
+      <div class="grid cols-2">
+        <div><label>Full legal name</label><input id="kycName" class="input" /></div>
+        <div><label>Country of residence (ISO code)</label><input id="kycCountry" class="input" placeholder="e.g., AE, US, UK" /></div>
+      </div>
+      <div class="grid cols-2">
+        <div><label>Date of birth</label><input id="kycDob" type="date" class="input" /></div>
+        <div><label>Accredited/eligible investor?</label>
+          <select id="kycAcc" class="input"><option value="yes">Yes</option><option value="no" selected>No</option></select>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <label>Upload ID (demo)</label>
+      <input id="kycFile" type="file" class="input" />
+      <div class="note" id="kycFileNote">No file is uploaded to any server. A local hash is computed for demo.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn brand" id="kycSubmit" style="flex:0 0 auto">Submit</button>
+        <button class="btn ghost" id="kycCancel" style="flex:0 0 auto">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Chatbot -->
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Assistant">
+    <div class="chat-head">
+      <div>
+        <div class="chat-title">Assistant — UAE Real Estate, Golden Visa, Tokenization</div>
+        <div class="note">Based on provided Siniya Island content + general UAE info</div>
+      </div>
+      <div style="display:flex; gap:6px">
+        <button class="btn ghost" id="chatClear" title="Clear chat">Clear</button>
+        <button class="btn ghost" id="chatExport" title="Export chat">Export</button>
+        <button class="btn" id="chatClose" title="Close">Close</button>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody" tabindex="0" aria-live="polite"></div>
+    <div class="chat-input">
+      <div class="quick-row" id="quickRow">
+        <button class="chip">What’s the payment plan?</button>
+        <button class="chip">Golden Visa requirements?</button>
+        <button class="chip">How does fractional tokenization work?</button>
+        <button class="chip">What are taxes/fees in Dubai/UAQ?</button>
+        <button class="chip">How do I start investing?</button>
+      </div>
+      <div class="chat-input-row" style="margin-top:8px">
+        <textarea id="chatText" class="input" placeholder="Ask about Siniya Island pricing, sizes, payment plan, Golden Visa, or tokenized off‑plan investing..."></textarea>
+        <button class="btn brand" id="chatSend" style="flex:0 0 auto">Send</button>
+      </div>
+      <div class="voice-controls">
+        <button class="btn voice-btn" id="voiceBtn" title="Voice input">🎤</button>
+        <button class="btn voice-btn" id="speakBtn" title="Read last message">🔊</button>
+        <button class="btn voice-btn ghost" id="stopBtn" title="Stop speech" style="display:none">⏹️</button>
+        <span class="note" style="flex:1; margin-left:8px">Voice: Tap mic to speak, speaker to hear responses</span>
+      </div>
+      <div class="note">Educational only. Not legal/tax/financial advice. Verify with official UAE sources.</div>
+    </div>
+  </div>
+  <div class="chat-fab">
+    <button class="chat-btn" id="chatOpen" title="Open assistant">💬</button>
+  </div>
+
+  <script>
+    // ===== State & Utils =====
+    const state = {
+      theme: "dark",
+      account: null,
+      kyc: { verified: false, sbtId: null },
+      chainId: "0x89",
+      token: { symbol: "SINIYA5BR", supply: 1_000_000, priceAED: 17.7, investorAllocation: 0.85 },
+      valuationAED: 17_700_000,
+      soldTokens: 380_000,
+      holdings: { SINIYA5BR: 0 },
+      cashAED: 0,
+      deedMinted: false,
+      referral: null,
+      orderbook: { bids: [], asks: [] },
+      trades: [],
+      treasury: { reserveAED: 380_000, lastDist: 0 },
+      proposals: [],
+      fx: { AEDUSD: 0.272294, AEDEUR: 0.247 },
+      chat: [],
+      gallery: { idx: 0 }
+    };
+    const fmt0 = new Intl.NumberFormat("en-US");
+    const money = (v, c="AED") => `${c} ${Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+    const short = (a)=> a ? a.slice(0,6)+"…"+a.slice(-4) : "—";
+    const el = (id)=> document.getElementById(id);
+    function toast(msg, t=2300){ const x=el("toast"); x.textContent=msg; x.style.display="block"; clearTimeout(x._t); x._t=setTimeout(()=>x.style.display="none",t); }
+    function save(){
+      localStorage.setItem("siniya-demo", JSON.stringify({
+        acc: state.account, kyc: state.kyc, holdings: state.holdings, cash: state.cashAED,
+        deed: state.deedMinted, orderbook: state.orderbook, trades: state.trades, proposals: state.proposals,
+        chainId: state.chainId, soldTokens: state.soldTokens, theme: state.theme, referral: state.referral
+      }));
+    }
+    function load(){
+      const raw = localStorage.getItem("siniya-demo"); if(!raw) return;
+      try{ const d=JSON.parse(raw);
+        Object.assign(state,{
+          account: d.acc??state.account, kyc: d.kyc??state.kyc, holdings: d.holdings??state.holdings,
+          cashAED: d.cash??state.cashAED, deedMinted: d.deed??state.deedMinted,
+          orderbook: d.orderbook??state.orderbook, trades: d.trades??state.trades, proposals: d.proposals??state.proposals,
+          chainId: d.chainId??state.chainId, soldTokens: d.soldTokens??state.soldTokens, theme: d.theme??state.theme,
+          referral: d.referral??state.referral
+        });
+      }catch(e){}
+    }
+
+    // ===== Tabs, Theme, Share =====
+    function switchTab(id, push=true){
+      document.querySelectorAll("section.tabpanel").forEach(s=> s.classList.toggle("active", s.id===id));
+      document.querySelectorAll("nav.tabs .tab").forEach(b=> b.setAttribute("aria-selected", b.getAttribute("aria-controls")===id?"true":"false"));
+      if(push) history.replaceState(null,"","#"+id);
+      if(id==="tab-overview") drawDonut();
+      if(id==="tab-marketplace"){ renderOrderbook(); renderTrades(); drawPrice(); }
+      if(id==="tab-governance") drawTreasury();
+      if(id==="tab-analytics"){ drawROI(); drawOcc(); }
+      if(id==="tab-invest") updateFundingProgress();
+    }
+    function initTabs(){
+      document.querySelectorAll("[data-goto]").forEach(b=> b.addEventListener("click", ()=> switchTab(b.dataset.goto)));
+      document.querySelectorAll("nav.tabs .tab").forEach(b=> b.addEventListener("click", ()=> switchTab(b.getAttribute("aria-controls"))));
+      const hash=location.hash.replace("#",""); switchTab(hash&&el(hash)?hash:"tab-overview", false);
+      const tabs=Array.from(document.querySelectorAll("nav.tabs .tab"));
+      document.querySelector("nav.tabs").addEventListener("keydown",(e)=>{
+        const i=tabs.findIndex(b=>b.getAttribute("aria-selected")==="true");
+        if(e.key==="ArrowRight"){ tabs[(i+1)%tabs.length].click(); e.preventDefault(); }
+        if(e.key==="ArrowLeft"){ tabs[(i-1+tabs.length)%tabs.length].click(); e.preventDefault(); }
+      });
+    }
+    function applyTheme(theme){
+      const root=document.documentElement;
+      if(theme==="light"){
+        root.style.setProperty('--bg','#f3f6fb'); root.style.setProperty('--panel','#ffffff'); root.style.setProperty('--panel-2','#f7fafc');
+        root.style.setProperty('--text','#0b111b'); root.style.setProperty('--muted','#3e5168'); root.style.setProperty('--border','#d7e1ee');
+        document.body.style.colorScheme='light';
+      } else {
+        root.style.removeProperty('--bg'); root.style.removeProperty('--panel'); root.style.removeProperty('--panel-2');
+        root.style.removeProperty('--text'); root.style.removeProperty('--muted'); root.style.removeProperty('--border');
+        document.body.style.colorScheme='dark';
+      }
+      drawAll();
+    }
+    el("themeBtn").addEventListener("click", ()=>{ state.theme=state.theme==="dark"?"light":"dark"; applyTheme(state.theme); save(); });
+    el("shareBtn").addEventListener("click", ()=>{
+      const tab=document.querySelector('nav.tabs .tab[aria-selected="true"]').getAttribute("aria-controls");
+      const ref=state.referral?`&ref=${encodeURIComponent(state.referral)}`:"";
+      const url=`${location.origin}${location.pathname}?tab=${encodeURIComponent(tab)}${ref}#${tab}`;
+      navigator.clipboard.writeText(url); toast("Shareable link copied");
+    });
+
+    // ===== Wallet, KYC =====
+    async function connectWallet(){
+      if(window.ethereum){
+        try{
+          const accs=await window.ethereum.request({method:'eth_requestAccounts'}); state.account=accs[0];
+          state.chainId=await window.ethereum.request({method:'eth_chainId'});
+          updateWalletUI(); save(); toast("Wallet connected"); return;
+        }catch(e){ toast("Connection cancelled"); return; }
+      }
+      if(!state.account){
+        state.account="0x"+Array.from(crypto.getRandomValues(new Uint8Array(20))).map(b=>b.toString(16).padStart(2,"0")).join("");
+        updateWalletUI(); save(); toast("Simulated wallet created");
+      }
+    }
+    el("connectBtn").addEventListener("click", connectWallet);
+    function updateWalletUI(){
+      el("walletAddr").textContent=state.account?short(state.account):"Not connected";
+      el("kycStatus").textContent=state.kyc.verified?"Verified":"Not verified";
+      el("certStatus").textContent=state.deedMinted?"Minted":"Not minted";
+      el("kycGate").textContent=state.kyc.verified?"Verified":"KYC required";
+      el("cashBal").textContent=money(state.cashAED,"AED");
+      el("kpiValuation").textContent=money(state.valuationAED,"AED");
+      el("tokenPriceKpi").textContent=money(state.valuationAED/state.token.supply,"AED")+" / token";
+      el("kpiSupply").textContent=fmt0.format(state.token.supply);
+      el("connectBtn").textContent=state.account?short(state.account):"Connect";
+      const sel=el("chainSelect"); if(sel) sel.value=state.chainId;
+      renderHoldings(); updateFundingProgress();
+    }
+    const kycModal=el("kycModal");
+    const openKyc=()=> kycModal.classList.add("show");
+    const closeKyc=()=> kycModal.classList.remove("show");
+    el("kycBtn").addEventListener("click", openKyc);
+    el("kycCancel").addEventListener("click", closeKyc);
+    el("kycSubmit").addEventListener("click", async ()=>{
+      const name=el("kycName").value.trim(), country=el("kycCountry").value.trim(), dob=el("kycDob").value, acc=el("kycAcc").value==="yes";
+      if(!name||!country||!dob){ toast("Please complete all fields"); return; }
+      let fileHash="none"; const f=el("kycFile").files[0];
+      if(f){ const buf=await f.arrayBuffer(); let h=0; const u=new Uint8Array(buf); for(const b of u){ h=(h*31 + b)>>>0; } fileHash="H-"+h.toString(16); el("kycFileNote").textContent="Local file hash (demo): "+fileHash; }
+      state.kyc={ verified:true, sbtId:"KYC-"+Math.random().toString(36).slice(2,8).toUpperCase(), name, country, dob, accredited:acc, fileHash };
+      save(); updateWalletUI(); closeKyc(); toast("KYC verified (demo SBT issued)");
+    });
+
+    // ===== Docs & Config =====
+    function downloadTxt(name,content){ const blob=new Blob([content],{type:"text/plain"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+    el("downloadMemoBtn").addEventListener("click", ()=>{
+      const t=[
+        "Siniya Island 5BR Luxury Villa — Offering Memo (Demo)",
+        "Source: siniyah-island-uae.com (marketing partner site).",
+        "5BR: 7,245–7,413 sq ft; Starting AED 17.7M; Handover 2028; Payment plan 60/40 (10% booking, staged 10%, 40% handover).",
+        "Tokenization: ERC-20 (SINIYA5BR), 1,000,000 tokens per villa; ERC-721 Deed; SBT KYC.",
+        "Distribution: Net rental income pro-rata; Exit proceeds pro-rata.",
+        "Golden Visa: Purchases ≥ AED 2M may be eligible (verify rules).",
+        "Not an offer; educational demo."
+      ].join("\n");
+      downloadTxt("Siniya_Offering_Memo_Demo.txt", t);
+    });
+    el("downloadSAFT").addEventListener("click", ()=>{
+      const t=[
+        "Simple Agreement for Future Tokens (SAFT) — Demo",
+        "Token: SINIYA5BR (ERC-20), Supply: 1,000,000 per villa",
+        "Network: "+state.chainId,
+        "Transfer restrictions and KYC/AML apply.",
+        "Demo only. Not a legal document."
+      ].join("\n");
+      downloadTxt("Siniya_SAFT_Demo.txt", t);
+    });
+    el("copyConfig").addEventListener("click", ()=>{
+      const cfg={ chainId: state.chainId, token: el("tokenAddr").value, symbol: state.token.symbol };
+      navigator.clipboard.writeText(JSON.stringify(cfg,null,2)); toast("Config copied");
+    });
+    el("copyInvite").addEventListener("click", ()=>{
+      const base=location.origin+location.pathname; const ref=state.referral?`?ref=${encodeURIComponent(state.referral)}`:"";
+      navigator.clipboard.writeText(`${base}${ref}#tab-invest`); toast("KYC invite link copied");
+    });
+    el("chainSelect").addEventListener("change",(e)=>{ state.chainId=e.target.value; save(); toast("Network set (demo): "+state.chainId); });
+
+    // ===== Certificate Mint (demo) =====
+    el("simulateMint").addEventListener("click", ()=>{
+      if(!state.account){ toast("Connect wallet first"); return; }
+      state.deedMinted=true; save(); updateWalletUI();
+      const svg=`
+      <svg xmlns="http://www.w3.org/2000/svg" width="900" height="600">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ad6ff"/><stop offset="1" stop-color="#6cfcca"/></linearGradient></defs>
+        <rect width="100%" height="100%" fill="#0b1120"/>
+        <rect x="20" y="20" width="860" height="560" rx="18" fill="#0e1a2c" stroke="#1e3b52"/>
+        <text x="450" y="120" text-anchor="middle" font-size="26" fill="#eafffb" font-family="Arial" font-weight="700">Participation Certificate (Demo)</text>
+        <text x="450" y="165" text-anchor="middle" font-size="18" fill="#bfefff" font-family="Arial">Siniya Island 5BR Luxury Villa</text>
+        <text x="100" y="220" font-size="16" fill="#cfe9ff" font-family="Arial">Holder</text>
+        <text x="100" y="245" font-size="22" fill="url(#g)" font-family="Arial" font-weight="700">${state.account}</text>
+        <text x="100" y="300" font-size="16" fill="#cfe9ff" font-family="Arial">Token</text>
+        <text x="100" y="325" font-size="22" fill="#eafffb" font-family="Arial" font-weight="700">${state.token.symbol}</text>
+        <text x="100" y="380" font-size="16" fill="#cfe9ff" font-family="Arial">Date</text>
+        <text x="100" y="405" font-size="20" fill="#eafffb" font-family="Arial">${new Date().toUTCString()}</text>
+        <rect x="650" y="430" width="180" height="120" rx="12" fill="#0b1426" stroke="#1b2f46"/>
+        <text x="740" y="460" text-anchor="middle" font-size="14" fill="#bdeffd" font-family="Arial">SBT KYC</text>
+        <text x="740" y="490" text-anchor="middle" font-size="16" fill="#6cfcca" font-family="Arial" font-weight="700">${state.kyc.sbtId ?? "PENDING"}</text>
+        <text x="450" y="560" text-anchor="middle" font-size="12" fill="#9fb2c7" font-family="Arial">Educational demo. No legal effect.</text>
+      </svg>`;
+      const blob=new Blob([svg],{type:"image/svg+xml"}); const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download="Siniya_Deed_Certificate_Demo.svg"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      toast("Certificate minted (demo)");
+    });
+
+    // ===== Calculator, Buy, Funding Progress =====
+    const inputs={ val:el("valInput"), supply:el("supplyInput"), amt:el("amtInput"), yield:el("yieldInput"), ccy:el("ccySelect") };
+    const kpi={ price:el("kpiPrice"), yourTokens:el("kpiYourTokens"), share:el("kpiShare"), income:el("kpiIncome"), incomeM:el("kpiIncomeM"), usdEq:el("kpiUsdEq") };
+    function recalc(){
+      const valAED=Number(inputs.val.value||0), supply=Number(inputs.supply.value||1), priceAED=valAED/supply; state.token.priceAED=priceAED; state.token.supply=supply;
+      kpi.price.textContent=money(priceAED,"AED");
+      const ccy=inputs.ccy.value; let amt=Number(inputs.amt.value||0); let amtAED=amt; if(ccy==="USD") amtAED=amt/state.fx.AEDUSD; if(ccy==="EUR") amtAED=amt/state.fx.AEDEUR;
+      const tokens=Math.floor(amtAED/priceAED); const share=tokens/supply*100;
+      kpi.yourTokens.textContent=fmt0.format(tokens); kpi.share.textContent=(isFinite(share)?share.toFixed(4):"0.0000")+" %";
+      const y=Number(inputs.yield.value||0)/100; const annual=valAED*y*(tokens/supply); const monthly=annual/12;
+      kpi.income.textContent=money(annual,"AED"); kpi.incomeM.textContent=money(monthly,"AED"); kpi.usdEq.textContent=money(amtAED*state.fx.AEDUSD,"USD");
+      el("tokenPriceKpi").textContent=money(priceAED,"AED")+" / token";
+    }
+    ["input","change"].forEach(evt=> Object.values(inputs).forEach(i=> i.addEventListener(evt,recalc)));
+    function updateFundingProgress(){
+      const pct=Math.min(100, Math.max(0, (state.soldTokens/state.token.supply)*100));
+      el("progressBar").style.width=pct.toFixed(1)+"%";
+    }
+    el("buyBtn").addEventListener("click", ()=>{
+      if(!state.kyc.verified){ toast("KYC required before investing"); return; }
+      const valAED=Number(inputs.val.value||0), supply=Number(inputs.supply.value||1), priceAED=valAED/supply;
+      const ccy=inputs.ccy.value; let amt=Number(inputs.amt.value||0); let amtAED=amt; if(ccy==="USD") amtAED=amt/state.fx.AEDUSD; if(ccy==="EUR") amtAED=amt/state.fx.AEDEUR;
+      let tokens=Math.floor(amtAED/priceAED); if(tokens<=0){ toast("Enter a larger amount"); return; }
+      const ref=el("refInput").value.trim(); if(ref){ state.referral=ref; const bonus=Math.floor(tokens*0.01); tokens+=bonus; toast(`Referral applied: +${bonus} tokens`); } else { toast("Order executed (demo)"); }
+      state.holdings.SINIYA5BR=(state.holdings.SINIYA5BR||0)+tokens; state.soldTokens=Math.min(state.token.supply, state.soldTokens+tokens);
+      state.trades.unshift({ ts:Date.now(), px:Number(priceAED.toFixed(2)), qty:tokens, side:"buy", owner:state.account||"anon" });
+      save(); updateWalletUI(); renderTrades(); drawPrice();
+    });
+    el("saveRefBtn").addEventListener("click", ()=>{ const r=el("refInput").value.trim(); state.referral=r||null; save(); toast("Referral saved"); });
+    function renderHoldings(){
+      const list=el("holdingsList"); list.innerHTML=""; const qty=state.holdings.SINIYA5BR||0; const it=document.createElement("div"); it.className="item";
+      const valAED=qty*state.token.priceAED; it.innerHTML=`<span><strong>${state.token.symbol}</strong><br/><span class="muted">Balance: ${fmt0.format(qty)} tokens</span></span><span class="mono">${money(valAED,"AED")}</span>`;
+      list.appendChild(it);
+    }
+    el("simulateDist").addEventListener("click", ()=>{
+      const total=state.holdings.SINIYA5BR||0; if(total<=0){ toast("Hold tokens to receive distributions"); return; }
+      const pool=Math.max(1000, Math.round(state.valuationAED*0.0001)); // demo
+      const yourShare=(total/state.token.supply); const credit=pool*yourShare; state.cashAED+=credit; state.treasury.lastDist=credit;
+      save(); updateWalletUI(); el("lastDistKpi").textContent=money(credit,"AED"); toast("Distribution credited (demo)");
+    });
+    el("withdrawCash").addEventListener("click", ()=>{ if(state.cashAED<=0){ toast("No cash to withdraw"); return; } state.cashAED=0; save(); updateWalletUI(); toast("Cash withdrawn (demo)"); });
+
+    // ===== Marketplace =====
+    function placeOrder(side, qty, px){
+      if(!state.kyc.verified){ toast("KYC required for trading"); return; }
+      qty=Math.floor(Number(qty||0)); px=Number(px||0); if(qty<=0||px<=0){ toast("Enter qty and price"); return; }
+      const id=Math.random().toString(36).slice(2,10); const owner=state.account||"anon"; const book=side==="buy"?state.orderbook.bids:state.orderbook.asks;
+      book.push({ id, qty, px, owner, ts:Date.now() });
+      state.orderbook.bids.sort((a,b)=>b.px-a.px); state.orderbook.asks.sort((a,b)=>a.px-b.px);
+      matchOrders(); save(); renderOrderbook();
+    }
+    function matchOrders(){
+      const bids=state.orderbook.bids, asks=state.orderbook.asks;
+      bids.sort((a,b)=>b.px-a.px); asks.sort((a,b)=>a.px-b.px);
+      while(bids.length && asks.length && bids[0].px>=asks[0].px){
+        const bid=bids[0], ask=asks[0]; const qty=Math.min(bid.qty, ask.qty); const px=(bid.ts<=ask.ts)?bid.px:ask.px;
+        state.trades.unshift({ ts:Date.now(), px, qty, side:"cross", owner:"orderbook" });
+        if(ask.owner===state.account){ state.holdings.SINIYA5BR=Math.max(0,(state.holdings.SINIYA5BR||0)-qty); }
+        if(bid.owner===state.account){ state.holdings.SINIYA5BR=(state.holdings.SINIYA5BR||0)+qty; }
+        bid.qty-=qty; ask.qty-=qty; if(bid.qty<=0) bids.shift(); if(ask.qty<=0) asks.shift();
+      }
+      save(); updateWalletUI(); renderTrades(); drawPrice();
+    }
+    el("placeBuy").addEventListener("click", ()=> placeOrder("buy", el("buyQty").value, el("buyPx").value));
+    el("placeSell").addEventListener("click", ()=>{
+      const qty=Math.floor(Number(el("sellQty").value||0));
+      if((state.holdings.SINIYA5BR||0)<qty){ toast("Insufficient tokens"); return; }
+      placeOrder("sell", qty, el("sellPx").value);
+    });
+    el("clearMyOrders").addEventListener("click", ()=>{
+      const acc=state.account||"anon"; state.orderbook.bids=state.orderbook.bids.filter(o=>o.owner!==acc); state.orderbook.asks=state.orderbook.asks.filter(o=>o.owner!==acc);
+      save(); renderOrderbook(); toast("Your open orders cancelled");
+    });
+    el("seedLiquidity").addEventListener("click", ()=>{
+      for(let i=0;i<4;i++){ state.orderbook.bids.push({ id:"b"+i, qty:500+Math.floor(Math.random()*1500), px: Number((state.token.priceAED - Math.random()*1.0).toFixed(2)), owner:"mm", ts:Date.now()-i*1000 }); }
+      for(let i=0;i<4;i++){ state.orderbook.asks.push({ id:"a"+i, qty:500+Math.floor(Math.random()*1500), px: Number((state.token.priceAED + Math.random()*1.0).toFixed(2)), owner:"mm", ts:Date.now()-i*1200 }); }
+      state.orderbook.bids.sort((a,b)=>b.px-a.px); state.orderbook.asks.sort((a,b)=>a.px-b.px); save(); renderOrderbook(); toast("Seeded order book");
+    });
+    function renderOrderbook(){
+      const bids=el("bidsList"), asks=el("asksList"); bids.innerHTML=""; asks.innerHTML="";
+      state.orderbook.bids.slice(0,10).forEach(o=>{ const d=document.createElement("div"); d.className="item"; d.innerHTML=`<span><strong>${money(o.px,"AED")}</strong> · <span class="muted">${fmt0.format(o.qty)} tokens</span></span><span class="mono">${short(o.owner)}</span>`; bids.appendChild(d); });
+      state.orderbook.asks.slice(0,10).forEach(o=>{ const d=document.createElement("div"); d.className="item"; d.innerHTML=`<span><strong>${money(o.px,"AED")}</strong> · <span class="muted">${fmt0.format(o.qty)} tokens</span></span><span class="mono">${short(o.owner)}</span>`; asks.appendChild(d); });
+    }
+    function renderTrades(){
+      const list=el("tradesList"); list.innerHTML=""; state.trades.slice(0,14).forEach(t=>{ const d=document.createElement("div"); d.className="item"; d.innerHTML=`<span>${new Date(t.ts).toLocaleTimeString()} · <span class="muted">${t.side.toUpperCase()}</span></span><span><strong>${money(t.px,"AED")}</strong> · <span class="muted">${fmt0.format(t.qty)}</span></span>`; list.appendChild(d); });
+    }
+    el("exportCsvBtn").addEventListener("click", ()=>{
+      const rows=[["ts","price_aed","qty","side"], ...state.trades.map(t=>[new Date(t.ts).toISOString(), t.px, t.qty, t.side])];
+      const csv=rows.map(r=>r.join(",")).join("\n"); const blob=new Blob([csv],{type:"text/csv"}); const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download="siniya_trades.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // ===== Governance =====
+    function renderProposals(){
+      const list=el("propList"); list.innerHTML="";
+      if(!state.proposals.length){ const n=document.createElement("div"); n.className="note"; n.textContent="No proposals yet."; list.appendChild(n); return; }
+      state.proposals.forEach((p, idx)=>{
+        const div=document.createElement("div"); div.className="item";
+        const yesPct=p.votesYes/Math.max(1,p.votesYes+p.votesNo)*100; const qReached=(p.votesYes+p.votesNo) >= (0.10*state.token.supply);
+        div.innerHTML=`
+          <div style="flex:1">
+            <strong>${p.title}</strong>
+            <div class="muted" style="margin-top:4px">${p.desc||""}</div>
+            <div class="progress" style="margin-top:8px"><span style="width:${yesPct.toFixed(1)}%"></span></div>
+            <div class="note">Yes: ${fmt0.format(p.votesYes)} · No: ${fmt0.format(p.votesNo)} · Quorum: ${qReached?"Met":"Not met"}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end">
+            <button class="btn success" data-vote="yes" data-idx="${idx}">Vote Yes</button>
+            <button class="btn warn" data-vote="no" data-idx="${idx}">Vote No</button>
+          </div>`;
+        list.appendChild(div);
+      });
+      list.querySelectorAll("button[data-vote]").forEach(b=> b.addEventListener("click", ()=>{
+        const idx=Number(b.dataset.idx), side=b.dataset.vote; const power=state.holdings.SINIYA5BR||0; if(power<=0){ toast("You hold no tokens to vote"); return; }
+        if(side==="yes") state.proposals[idx].votesYes+=power; else state.proposals[idx].votesNo+=power;
+        save(); renderProposals(); toast(`Voted ${side.toUpperCase()} with ${fmt0.format(power)} power`);
+      }));
+    }
+    el("createProp").addEventListener("click", ()=>{
+      const title=el("propTitle").value.trim(); const desc=el("propDesc").value.trim(); if(!title){ toast("Title required"); return; }
+      state.proposals.unshift({ title, desc, ts:Date.now(), votesYes:0, votesNo:0 });
+      el("propTitle").value=""; el("propDesc").value=""; save(); renderProposals(); toast("Proposal created");
+    });
+
+    // ===== Charts (Canvas) =====
+    function drawDonut(){
+      const c=el("overviewDonut"), ctx=c.getContext("2d"); const w=c.width=c.clientWidth, h=c.height=180; ctx.clearRect(0,0,w,h);
+      const cx=w/2, cy=h/2, r=Math.min(w,h)/2-10, t=26;
+      const parts=[{label:"Investors 85%", val:.85, color:"#2ad6ff"},{label:"Sponsor 10%", val:.10, color:"#6cfcca"},{label:"DAO 5%", val:.05, color:"#ffd166"}];
+      let a=-Math.PI/2; parts.forEach(p=>{ const ang=p.val*Math.PI*2; ctx.beginPath(); ctx.arc(cx,cy,r,a,a+ang); ctx.strokeStyle=p.color; ctx.lineWidth=t; ctx.lineCap="round"; ctx.stroke(); a+=ang; });
+      ctx.fillStyle="#cfe9ff"; ctx.font="600 14px Arial"; ctx.textAlign="center"; ctx.fillText("Token Allocation", cx, cy-6);
+      ctx.fillStyle="#eafffb"; ctx.font="800 18px Arial"; ctx.fillText("SINIYA5BR", cx, cy+16);
+    }
+    function drawPrice(){
+      const ctx=el("priceChart").getContext("2d"); const canvas=ctx.canvas; const w=canvas.width=canvas.clientWidth, h=canvas.height=200; ctx.clearRect(0,0,w,h);
+      const data=state.trades.slice(0,40).reverse(); if(!data.length) return; const pxs=data.map(d=>d.px); const min=Math.min(...pxs)*.98, max=Math.max(...pxs)*1.02; const step=w/Math.max(1,data.length-1);
+      ctx.strokeStyle="#2ad6ff"; ctx.lineWidth=2; ctx.beginPath();
+      data.forEach((d,i)=>{ const x=i*step, y=h - ((d.px-min)/(max-min))*h; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+      ctx.fillStyle="#9fb2c7"; ctx.font="12px Arial"; ctx.fillText("Last: "+money(data[data.length-1].px,"AED"), 8, 16);
+    }
+    function drawTreasury(){
+      const ctx=el("treasuryChart").getContext("2d"); const c=ctx.canvas; const w=c.width=c.clientWidth, h=c.height=180; ctx.clearRect(0,0,w,h);
+      const months=12; const start=state.treasury.reserveAED; const arr=Array.from({length:months},(_,i)=> start - i*18000 + Math.sin(i/2)*6000);
+      const max=Math.max(...arr)*1.1, min=Math.min(...arr)*0.9; const barW=w/(months*1.5);
+      arr.forEach((v,i)=>{ const x=20+i*(barW*1.5); const y=h - ((v-min)/(max-min))*h; const hi=h-y; ctx.fillStyle="#2ad6ff"; ctx.globalAlpha=.8; ctx.fillRect(x,y,barW,hi); });
+      ctx.globalAlpha=1; ctx.fillStyle="#9fb2c7"; ctx.font="12px Arial"; ctx.fillText("Maintenance Reserve Projection (AED)", 8, 16);
+    }
+    function drawROI(){
+      const ctx=el("roiChart").getContext("2d"); const c=ctx.canvas; const w=c.width=c.clientWidth, h=c.height=220; ctx.clearRect(0,0,w,h);
+      const tokens=Number(el("simTokens").value||0), occ=Number(el("simOcc").value||0)/100, rate=Number(el("simRate").value||0), opex=Number(el("simOpex").value||0)/100;
+      const rev=365*rate*occ, net=rev*(1-opex), share=tokens/state.token.supply, yourNet=net*share;
+      const years=5, series=Array.from({length:years},(_,i)=> yourNet*Math.pow(1.02,i)); const min=Math.min(...series)*.9, max=Math.max(...series)*1.1; const step=w/(years-1);
+      ctx.strokeStyle="#6cfcca"; ctx.lineWidth=3; ctx.beginPath();
+      series.forEach((v,i)=>{ const x=i*step, y=h - ((v-min)/(max-min))*h; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+      el("simY1").textContent=money(series[0],"AED"); const cagr=Math.pow(series[years-1]/series[0],1/(years-1))-1; el("simCAGR").textContent=(cagr*100).toFixed(2)+" %";
+      const stress=365*(rate*0.8)*occ*(1-opex)*share; el("simStress").textContent=money(stress,"AED");
+    }
+    ["simTokens","simOcc","simRate","simOpex"].forEach(id=> el(id).addEventListener("input", drawROI));
+    function drawOcc(){
+      const ctx=el("occChart").getContext("2d"); const c=ctx.canvas; const w=c.width=c.clientWidth, h=c.height=220; ctx.clearRect(0,0,w,h);
+      const months=["J","F","M","A","M","J","J","A","S","O","N","D"]; const occ=[72,73,76,78,80,74,70,71,75,82,86,88]; const max=100; const barW=w/(occ.length*1.5);
+      occ.forEach((v,i)=>{ const x=20+i*(barW*1.5); const hi=(v/max)*(h-30); const y=h-hi-10; const g=ctx.createLinearGradient(0,y,0,y+hi); g.addColorStop(0,"#2ad6ff"); g.addColorStop(1,"#6cfcca"); ctx.fillStyle=g; ctx.fillRect(x,y,barW,hi); ctx.fillStyle="#9fb2c7"; ctx.font="11px Arial"; ctx.fillText(months[i], x+barW/2-3, h-2); });
+      ctx.fillStyle="#9fb2c7"; ctx.font="12px Arial"; ctx.fillText("Monthly Occupancy %", 8, 14);
+    }
+    const drawAll=()=>{ drawDonut(); drawPrice(); drawTreasury(); drawROI(); drawOcc(); }
+    window.addEventListener("resize", drawAll);
+
+    // ===== Gallery =====
+    function initGallery(){
+      const slides=el("slides"); const dots=el("dots");
+      function rebuildDots(){
+        dots.innerHTML=""; const n=slides.children.length;
+        for(let i=0;i<n;i++){ const d=document.createElement("div"); d.className="dot"+(i===state.gallery.idx?" active":""); d.addEventListener("click",()=>go(i)); dots.appendChild(d); }
+      }
+      function go(i){ const n=slides.children.length; state.gallery.idx=(i+n)%n; slides.style.transform=`translateX(-${state.gallery.idx*100}%)`; rebuildDots(); }
+      el("prevSlide").addEventListener("click", ()=> go(state.gallery.idx-1));
+      el("nextSlide").addEventListener("click", ()=> go(state.gallery.idx+1));
+      rebuildDots(); go(0);
+      el("addImgBtn").addEventListener("click", ()=>{
+        const url=el("imgUrl").value.trim(); if(!url){ toast("Paste an image URL"); return; }
+        const div=document.createElement("div"); div.className="slide";
+        div.innerHTML=`<div style="width:100%;height:100%;background:#000 url('${url}') center/cover no-repeat" role="img" aria-label="User image"></div>`;
+        slides.appendChild(div); el("imgUrl").value=""; go(slides.children.length-1); toast("Image added");
+      });
+      
+      // Add Sobha images from their blog/website
+      el("addSobhaImgsBtn").addEventListener("click", ()=>{
+        const sobhaImages = [
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery1.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery2.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery3.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery4.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery5.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery6.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery7.webp",
+          "https://www.sobharealty.com/assets/new_project_images/siniya-island/SI_Gallery8.webp"
+        ];
+        
+        let added = 0;
+        sobhaImages.forEach((url, index) => {
+          setTimeout(() => {
+            const div = document.createElement("div");
+            div.className = "slide";
+            div.innerHTML = `<div style="width:100%;height:100%;background:#000 url('${url}') center/cover no-repeat" role="img" aria-label="Sobha Siniya Island Image ${index + 1}"></div>`;
+            slides.appendChild(div);
+            added++;
+            if (added === sobhaImages.length) {
+              rebuildDots();
+              toast(`Added ${added} official Sobha images`);
+            }
+          }, index * 200); // Stagger the additions
+        });
+      });
+      
+      // Clear gallery
+      el("clearGalleryBtn").addEventListener("click", ()=>{
+        // Keep only the first 3 original slides
+        while(slides.children.length > 3) {
+          slides.removeChild(slides.lastChild);
+        }
+        go(0);
+        toast("Gallery cleared");
+      });
+    }
+
+    // ===== Export/Import State =====
+    el("exportStateBtn").addEventListener("click", ()=>{
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download="siniya_demo_state.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+    el("importStateBtn").addEventListener("click", ()=> el("importFile").click());
+    el("importFile").addEventListener("change", async (e)=>{
+      const f=e.target.files[0]; if(!f) return; const txt=await f.text(); try{ const d=JSON.parse(txt); Object.assign(state, d); save(); updateWalletUI(); renderOrderbook(); renderTrades(); renderProposals(); drawAll(); toast("State imported"); }catch(err){ toast("Invalid state file"); }
+      e.target.value="";
+    });
+
+    // ===== Reset =====
+    function showResetDialog() {
+      const modal = document.createElement('div');
+      modal.className = 'modal show';
+      modal.innerHTML = `
+        <div class="dialog">
+          <h3>Reset Demo State</h3>
+          <p>This will clear all saved data including wallet, holdings, trades, and proposals. Are you sure?</p>
+          <div class="row" style="margin-top:16px; gap:12px">
+            <button class="btn ghost" onclick="this.closest('.modal').remove()">Cancel</button>
+            <button class="btn warn" onclick="localStorage.removeItem('siniya-demo'); location.reload()">Reset Everything</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    el("resetBtn").addEventListener("click", showResetDialog);
+
+    // ===== Assistant (rules-based, local) =====
+    const chatBody=el("chatBody");
+    function addMsg(role, text){
+      const wrap=document.createElement("div"); wrap.className="msg "+(role==="bot"?"bot":"you");
+      wrap.innerHTML=`<div class="bubble">${text}</div>`; chatBody.appendChild(wrap); chatBody.scrollTop=chatBody.scrollHeight;
+      state.chat.push({role, text, ts:Date.now()});
+    }
+    function reply(user){
+      const u=user.toLowerCase();
+      // Payment plan (from site)
+      if(u.includes("payment")||u.includes("plan")||u.includes("installment")||u.includes("installments")){
+        return "Per the provided site, a 60/40 plan is shown for Siniya Island villas: 10% on booking (EOI), then staged 10% installments (3, 12, 15, 24, 30 months from booking), and 40% on handover. One paragraph also mentions 70/20; please confirm the final schedule with sales. Handover is targeted for 2028.";
+      }
+      // Prices & sizes (from site)
+      if(u.includes("price")||u.includes("how much")||u.includes("cost")){
+        return "From the site: 4BR villas start at AED 10.5M; 5BR start at AED 17.7M (7,245–7,413 sq ft); 6BR start at AED 24.4M. Selene Beach Residences (1–3BR) start around AED 1.1M. Availability and prices may change—confirm with the sales team.";
+      }
+      if(u.includes("size")||u.includes("sq ft")||u.includes("area")){
+        return "Villas (per site): 4BR ~4,815–5,219 sq ft; 5BR ~7,245–7,413 sq ft; 6BR ~9,787–9,788 sq ft. Plots range roughly 5,839–14,756 sq ft depending on typology.";
+      }
+      // Golden Visa
+      if(u.includes("golden visa")||u.includes("visa")){
+        return "The site states owners can apply for the 10‑year UAE Golden Visa since pricing exceeds AED 2M. Eligibility depends on UAE regulations (e.g., minimum investment, property status, mortgage conditions). Please verify requirements with official UAE channels or a licensed immigration advisor.";
+      }
+      // Taxes/fees (general UAE)
+      if(u.includes("tax")||u.includes("vat")||u.includes("fees")){
+        return "General UAE context: There is no personal income or capital gains tax on residential real estate for individuals in Dubai/UAQ. Expect transaction and municipal fees (e.g., DLD/registration/transfer fees in Dubai, admin/utility/housing fees as applicable). VAT typically does not apply to the sale/lease of residential property after first supply, but applies to many services. Corporate tax can apply to businesses. Always confirm with a qualified UAE tax advisor.";
+      }
+      // Tokenization
+      if(u.includes("token")||u.includes("fraction")||u.includes("rwa")||u.includes("blockchain")){
+        return "In this demo, each villa’s equity is represented by ERC‑20 tokens (1,000,000 per villa). KYC is required (SBT pass). Holders can trade on a compliant secondary market and vote on proposals. Income/exit proceeds are modeled to distribute pro‑rata to token holders. This is an educational UI; real offerings require legal/regulatory structuring.";
+      }
+      // Location/Connectivity
+      if(u.includes("where")||u.includes("location")||u.includes("uaq")||u.includes("umm al quwain")||u.includes("dubai")){
+        return "Siniya Island is in Umm Al Quwain (UAQ), near Dubai and Sharjah, with convenient access to Ras Al Khaimah and Dubai per the site. It’s an island community with beachfront villas and new apartment releases (Selene Beach Residences).";
+      }
+      // How to start
+      if(u.includes("start")||u.includes("invest")||u.includes("how do i")||u.includes("begin")){
+        return "From the site: choose a unit, sign the booking form, and pay the 10% booking amount (EOI). For fractional tokenization in this demo: complete KYC, connect wallet, use the calculator to size your order, then simulate a buy. For live deals, review official documents and consult legal/tax advisors.";
+      }
+      // Default
+      return "I can help with Siniya Island prices, sizes, payment plan, Golden Visa, and the tokenization demo. What would you like to know?";
+    }
+    function sendChat(){
+      const t=el("chatText").value.trim(); if(!t) return;
+      addMsg("you", t);
+      const r=reply(t);
+      addMsg("bot", r);
+      el("chatText").value="";
+    }
+    el("chatSend").addEventListener("click", sendChat);
+    el("chatText").addEventListener("keydown",(e)=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendChat(); }});
+    el("chatOpen").addEventListener("click", ()=> el("chatPanel").classList.add("show"));
+    el("chatClose").addEventListener("click", ()=> el("chatPanel").classList.remove("show"));
+    el("chatClear").addEventListener("click", ()=>{ state.chat=[]; chatBody.innerHTML=""; toast("Chat cleared"); });
+    el("chatExport").addEventListener("click", ()=>{
+      const blob=new Blob([JSON.stringify(state.chat,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob);
+      const a=document.createElement("a"); a.href=url; a.download="siniya_chat.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+    Array.from(document.querySelectorAll(".chip")).forEach(c=> c.addEventListener("click", ()=>{ el("chatText").value=c.textContent; sendChat(); }));
+
+    // ===== Voice Features =====
+    let recognition = null;
+    let synthesis = window.speechSynthesis;
+    let currentUtterance = null;
+    let isListening = false;
+    let isSpeaking = false;
+
+    // Initialize speech recognition
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+      } else if ('SpeechRecognition' in window) {
+        recognition = new SpeechRecognition();
+      } else {
+        return false;
+      }
+
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        el("voiceBtn").classList.add("listening");
+        toast("Listening... Speak now");
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        el("chatText").value = transcript;
+        toast("Voice input received");
+        setTimeout(() => sendChat(), 500);
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        isListening = false;
+        el("voiceBtn").classList.remove("listening");
+        if (event.error === 'not-allowed') {
+          toast("Microphone permission denied");
+        } else {
+          toast("Voice recognition error: " + event.error);
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        el("voiceBtn").classList.remove("listening");
+      };
+
+      return true;
+    }
+
+    // Start voice recognition
+    function startVoiceRecognition() {
+      if (!recognition) {
+        if (!initSpeechRecognition()) {
+          toast("Speech recognition not supported in this browser");
+          return;
+        }
+      }
+
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+
+      try {
+        recognition.start();
+      } catch (error) {
+        console.error('Error starting recognition:', error);
+        toast("Error starting voice recognition");
+      }
+    }
+
+    // Text-to-speech function
+    function speakText(text) {
+      if (isSpeaking) {
+        synthesis.cancel();
+        isSpeaking = false;
+        el("speakBtn").classList.remove("speaking");
+        el("stopBtn").style.display = "none";
+        return;
+      }
+
+      if (!text) {
+        // Get last bot message if no text provided
+        const lastBotMsg = state.chat.slice().reverse().find(msg => msg.role === 'bot');
+        if (!lastBotMsg) {
+          toast("No message to read");
+          return;
+        }
+        text = lastBotMsg.text;
+      }
+
+      currentUtterance = new SpeechSynthesisUtterance(text);
+      currentUtterance.rate = 0.9;
+      currentUtterance.pitch = 1.0;
+      currentUtterance.volume = 0.8;
+
+      // Try to use a more natural voice
+      const voices = synthesis.getVoices();
+      const preferredVoice = voices.find(voice => 
+        voice.name.includes('Natural') || 
+        voice.name.includes('Premium') ||
+        voice.name.includes('Enhanced') ||
+        (voice.lang.startsWith('en') && voice.localService)
+      );
+      if (preferredVoice) {
+        currentUtterance.voice = preferredVoice;
+      }
+
+      currentUtterance.onstart = () => {
+        isSpeaking = true;
+        el("speakBtn").classList.add("speaking");
+        el("stopBtn").style.display = "flex";
+        toast("Reading message...");
+      };
+
+      currentUtterance.onend = () => {
+        isSpeaking = false;
+        el("speakBtn").classList.remove("speaking");
+        el("stopBtn").style.display = "none";
+      };
+
+      currentUtterance.onerror = (event) => {
+        console.error('Speech synthesis error:', event.error);
+        isSpeaking = false;
+        el("speakBtn").classList.remove("speaking");
+        el("stopBtn").style.display = "none";
+        toast("Speech error: " + event.error);
+      };
+
+      synthesis.speak(currentUtterance);
+    }
+
+    // Stop speech
+    function stopSpeech() {
+      if (synthesis.speaking || isSpeaking) {
+        synthesis.cancel();
+        isSpeaking = false;
+        el("speakBtn").classList.remove("speaking");
+        el("stopBtn").style.display = "none";
+        toast("Speech stopped");
+      }
+    }
+
+    // Enhanced sendChat with auto-speak option
+    function sendChatEnhanced() {
+      sendChat(); // Call original function
+      
+      // Auto-speak bot response after a short delay
+      setTimeout(() => {
+        const lastBotMsg = state.chat.slice().reverse().find(msg => msg.role === 'bot');
+        if (lastBotMsg && lastBotMsg.ts > Date.now() - 2000) {
+          // Optional: Auto-speak responses (uncomment to enable)
+          // speakText(lastBotMsg.text);
+        }
+      }, 1000);
+    }
+
+    // Voice event listeners
+    el("voiceBtn").addEventListener("click", startVoiceRecognition);
+    el("speakBtn").addEventListener("click", () => speakText());
+    el("stopBtn").addEventListener("click", stopSpeech);
+
+    // Override original send function
+    el("chatSend").removeEventListener("click", sendChat);
+    el("chatSend").addEventListener("click", sendChatEnhanced);
+
+    // Load voices when available
+    if (synthesis.onvoiceschanged !== undefined) {
+      synthesis.onvoiceschanged = () => {
+        // Voices loaded, nothing specific to do here
+      };
+    }
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      if (recognition && isListening) {
+        recognition.stop();
+      }
+      if (synthesis.speaking) {
+        synthesis.cancel();
+      }
+    });
+
+    // ===== Seed & Init =====
+    function seedTrades(){
+      if(state.trades.length) return; const base=state.token.priceAED;
+      for(let i=0;i<24;i++){ const px=Number((base + (Math.random()-0.5)*0.9).toFixed(2)); const qty=Math.floor(500+Math.random()*1500);
+        state.trades.push({ ts: Date.now() - (24-i)*3600*1000, px, qty, side:"hist", owner:"seed" });
+      }
+    }
+    function init(){
+      load();
+      applyTheme(state.theme);
+      initTabs();
+      initGallery();
+      seedTrades();
+      updateWalletUI();
+      renderOrderbook();
+      renderTrades();
+      renderProposals();
+      recalc();
+      drawAll();
+    }
+    init();
+  </script>
+</body>
+</html>
+

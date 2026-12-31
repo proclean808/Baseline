@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlatFormula.One -- SparkUp + ShipShape Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { primary: '#FF6B00' }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200">
+  <div class="min-h-screen">
+    <!-- Hero Banner -->
+    <div class="bg-gradient-to-r from-primary to-orange-500 dark:from-orange-600 dark:to-orange-700 text-white py-6 shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center">
+        <div class="flex items-center gap-3 mb-4 sm:mb-0">
+          <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center shadow-md">
+            <i data-lucide="zap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">SparkUp + ShipShape</h1>
+            <p class="text-sm text-white/90">Light the Fuse. Ship with Confidence.</p>
+          </div>
+        </div>
+        <span class="text-xs bg-white/20 px-3 py-1 rounded-full uppercase tracking-wider">Founder Command Console</span>
+      </div>
+    </div>
+
+    <!-- Navigation / Dark Toggle -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
+        <h2 class="text-lg font-semibold tracking-tight">Intelligence + Action Hub</h2>
+        <button id="darkToggle" class="hidden sm:inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+          <i data-lucide="moon" class="w-4 h-4"></i><span class="hidden md:inline">Toggle Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <!-- SparkUp CTA -->
+      <section class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6 flex flex-col sm:flex-row justify-between items-center gap-6">
+        <div>
+          <h3 class="text-xl font-bold mb-2 flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-primary"></i>
+            SparkUp Project
+          </h3>
+          <p class="text-gray-600 dark:text-gray-300 max-w-lg">Instantly generate your foundational blueprint, scaffolding, and CI/CD pipeline. No tokens, no SaaS lock-in -- PC-first and offline-ready.</p>
+        </div>
+        <button id="sparkUpBtn" class="bg-primary text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-orange-600 transition">⚡ Light the Fuse</button>
+      </section>
+
+      <!-- Competitor Pulse (with live market signals) -->
+      <section class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+        <h3 class="text-lg font-semibold mb-4 flex items-center">
+          <i data-lucide="activity" class="w-5 h-5 mr-2 text-primary"></i>
+          Competitor Pulse & Strategic Advantage
+        </h3>
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex items-center gap-2">
+            <div id="pulseStatus" class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span class="text-sm text-gray-500 dark:text-gray-400">Live Intelligence</span>
+            <span id="lastUpdated" class="text-xs text-gray-400 dark:text-gray-500"></span>
+          </div>
+          <button id="refreshPulse" class="text-sm px-3 py-1 rounded-md border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            Refresh
+          </button>
+        </div>
+        <div id="competitorFeed" class="space-y-4 min-h-[200px]">
+          <div class="flex items-center justify-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <span class="ml-3 text-gray-500 dark:text-gray-400">Gathering market intelligence...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ShipShape QA CTA -->
+      <section class="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 p-6">
+        <h3 class="text-xl font-bold mb-2 flex items-center gap-2">
+          <i data-lucide="package-check" class="w-5 h-5 text-primary"></i>
+          ShipShape QA
+        </h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-4">Run full validation: lint, tests, security checks, and generate investor-grade deployment preview.</p>
+        <button id="shipShapeBtn" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold shadow hover:bg-green-700 transition">📦 Ship It</button>
+      </section>
+
+      <!-- Status Messages -->
+      <div id="statusMessages" class="space-y-2"></div>
+    </main>
+  </div>
+
+  <script>
+    // Dark mode handling
+    const DARK_KEY = 'platformula.dark';
+    const persistedDark = localStorage.getItem(DARK_KEY);
+    if (persistedDark === '1' || (!persistedDark && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    
+    document.getElementById('darkToggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(DARK_KEY, isDark ? '1' : '0');
+    });
+
+    // Market intelligence system
+    let competitorData = [];
+    let isLoading = false;
+
+    // Register handlers for GPT-5 + Gemini 2.5 pair chain
+    window.Poe?.registerHandler("gpt5-initial", (result, context) => {
+      const response = result.responses[0];
+      
+      if (response.status === "error") {
+        showError("GPT-5 analysis failed: " + response.statusText);
+        stopLoading();
+        return;
+      }
+
+      if (response.status === "complete") {
+        // Pass GPT-5 results to Gemini 2.5 for strategic enhancement
+        initiateGeminiRefinement(response.content);
+      }
+    });
+
+    window.Poe?.registerHandler("gemini-refine", (result, context) => {
+      const response = result.responses[0];
+      
+      if (response.status === "error") {
+        showError("Gemini 2.5 refinement failed: " + response.statusText);
+        stopLoading();
+        return;
+      }
+
+      if (response.status === "complete") {
+        try {
+          const data = JSON.parse(response.content);
+          competitorData = data.competitors || [];
+          updateCompetitorFeed();
+          stopLoading();
+          updateLastRefresh();
+          showStatusMessage('🔗 GPT-5 + Gemini 2.5 pair chain analysis complete!', 'success');
+        } catch (e) {
+          console.log("Parser error:", e);
+          showError("Failed to parse enhanced intelligence data");
+          stopLoading();
+        }
+      }
+    });
+
+    function showError(message) {
+      const feed = document.getElementById('competitorFeed');
+      feed.innerHTML = `
+        <div class="flex items-center justify-center py-8 text-red-500 dark:text-red-400">
+          <i data-lucide="alert-circle" class="w-5 h-5 mr-2"></i>
+          ${message}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function startLoading() {
+      isLoading = true;
+      const status = document.getElementById('pulseStatus');
+      const refresh = document.getElementById('refreshPulse');
+      const refreshIcon = refresh.querySelector('i');
+      
+      status.className = 'w-2 h-2 bg-orange-500 rounded-full animate-pulse';
+      refreshIcon.className = 'w-3 h-3 animate-spin';
+      refresh.disabled = true;
+    }
+
+    function stopLoading() {
+      isLoading = false;
+      const status = document.getElementById('pulseStatus');
+      const refresh = document.getElementById('refreshPulse');
+      const refreshIcon = refresh.querySelector('i');
+      
+      status.className = 'w-2 h-2 bg-green-500 rounded-full animate-pulse';
+      refreshIcon.className = 'w-3 h-3';
+      refresh.disabled = false;
+    }
+
+    function updateLastRefresh() {
+      const lastUpdated = document.getElementById('lastUpdated');
+      lastUpdated.textContent = `• Updated ${new Date().toLocaleTimeString()}`;
+    }
+
+    async function fetchCompetitorIntel() {
+      if (isLoading) return;
+      
+      startLoading();
+      showStatusMessage('🔄 Initiating GPT-5 + Gemini 2.5 pair chain analysis...', 'info');
+      
+      const competitors = ["Cursor", "Windsurf", "GitHub Copilot", "Replit", "CodeSandbox", "Vercel", "Netlify"];
+      const gpt5Prompt = `As GPT-5, perform initial market analysis for these AI development tools: ${competitors.join(", ")}. 
+
+Analyze each competitor's current positioning, key limitations, and market vulnerabilities. Focus on technical capabilities, pricing models, and user dependencies.
+
+SparkUp advantages: Offline-capable, unlimited agent minutes, token-free execution, PC-first architecture, no SaaS lock-in
+ShipShape advantages: Auto-QA, baked-in CI/CD, ready-to-ship artifacts every commit, investor-grade deployment previews
+
+Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no \`\`\`):
+
+{
+  "analysis_stage": "gpt5_initial",
+  "competitors": [
+    {
+      "name": "CompetitorName",
+      "limitations": "Detailed technical and business limitations",
+      "market_position": "Current market positioning assessment",
+      "vulnerabilities": "Key competitive vulnerabilities"
+    }
+  ]
+}`;
+
+      try {
+        await window.Poe.sendUserMessage(`@GPT-5 ${gpt5Prompt}`, {
+          handler: "gpt5-initial",
+          stream: false,
+          openChat: false
+        });
+      } catch (error) {
+        showError("Failed to initiate GPT-5 analysis: " + error.message);
+        stopLoading();
+      }
+    }
+
+    async function initiateGeminiRefinement(gpt5Analysis) {
+      showStatusMessage('🔗 GPT-5 analysis complete. Initiating Gemini 2.5 strategic refinement...', 'info');
+      
+      const geminiPrompt = `As Gemini 2.5, enhance and refine this GPT-5 competitor analysis with strategic insights and actionable advantages:
+
+GPT-5 Analysis:
+${gpt5Analysis}
+
+Your task: Transform this analysis into strategic positioning advantages for SparkUp + ShipShape. Add:
+1. Strategic market opportunities
+2. Specific competitive advantages 
+3. Go-to-market positioning insights
+4. Technical differentiation points
+
+SparkUp advantages: Offline-capable, unlimited agent minutes, token-free execution, PC-first architecture, no SaaS lock-in
+ShipShape advantages: Auto-QA, baked-in CI/CD, ready-to-ship artifacts every commit, investor-grade deployment previews
+
+Provide ONLY raw JSON in your response with no explanations, additional text, or code block formatting (no \`\`\`):
+
+{
+  "analysis_stage": "gemini_refined",
+  "competitors": [
+    {
+      "name": "CompetitorName",
+      "limitations": "Brief key limitations summary",
+      "sparkup_advantage": "Specific strategic advantage SparkUp has",
+      "shipshape_advantage": "Specific strategic advantage ShipShape has",
+      "market_opportunity": "Strategic market opportunity to exploit"
+    }
+  ]
+}`;
+
+      try {
+        await window.Poe.sendUserMessage(`@Gemini-2.5 ${geminiPrompt}`, {
+          handler: "gemini-refine",
+          stream: false,
+          openChat: false
+        });
+      } catch (error) {
+        showError("Failed to initiate Gemini 2.5 refinement: " + error.message);
+        stopLoading();
+      }
+    }
+
+    function updateCompetitorFeed() {
+      const feed = document.getElementById('competitorFeed');
+      
+      if (competitorData.length === 0) {
+        feed.innerHTML = `
+          <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+            <i data-lucide="info" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>No competitor data available. Click refresh to gather intelligence.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      feed.innerHTML = competitorData.map(competitor => `
+        <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-700 border-l-4 border-orange-500">
+          <h4 class="font-medium text-gray-900 dark:text-gray-100 mb-2">${competitor.name}</h4>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">${competitor.limitations}</p>
+          <div class="space-y-2">
+            <p class="text-green-600 dark:text-green-400 text-sm flex items-start gap-1">
+              <span class="text-xs mt-0.5">⚡</span>
+              <span><strong>SparkUp advantage:</strong> ${competitor.sparkup_advantage}</span>
+            </p>
+            <p class="text-blue-600 dark:text-blue-400 text-sm flex items-start gap-1">
+              <span class="text-xs mt-0.5">📦</span>
+              <span><strong>ShipShape advantage:</strong> ${competitor.shipshape_advantage}</span>
+            </p>
+            ${competitor.market_opportunity ? `
+              <p class="text-purple-600 dark:text-purple-400 text-sm flex items-start gap-1">
+                <span class="text-xs mt-0.5">🎯</span>
+                <span><strong>Market opportunity:</strong> ${competitor.market_opportunity}</span>
+              </p>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showStatusMessage(message, type = 'info') {
+      const container = document.getElementById('statusMessages');
+      const div = document.createElement('div');
+      div.className = `p-3 rounded-lg border-l-4 ${
+        type === 'success' ? 'bg-green-50 dark:bg-green-900/20 border-green-400 text-green-700 dark:text-green-300' :
+        type === 'error' ? 'bg-red-50 dark:bg-red-900/20 border-red-400 text-red-700 dark:text-red-300' :
+        'bg-blue-50 dark:bg-blue-900/20 border-blue-400 text-blue-700 dark:text-blue-300'
+      }`;
+      div.textContent = message;
+      container.appendChild(div);
+      
+      setTimeout(() => div.remove(), 5000);
+    }
+
+    // Event listeners
+    document.getElementById('refreshPulse').addEventListener('click', fetchCompetitorIntel);
+
+    document.getElementById('sparkUpBtn').addEventListener('click', () => {
+      showStatusMessage('🚀 SparkUp sequence initiated! Generating project scaffolding...', 'success');
+    });
+
+    document.getElementById('shipShapeBtn').addEventListener('click', () => {
+      showStatusMessage('📋 ShipShape QA running full validation pipeline...', 'success');
+    });
+
+    // Initialize
+    lucide.createIcons();
+    
+    // Auto-fetch competitor intel on load
+    setTimeout(fetchCompetitorIntel, 1000);
+  </script>
+</body>
+</html>

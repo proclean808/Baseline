@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TankFlight School - AI Startup BootCamp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        military: {
+                            50: '#f7f7f6',
+                            100: '#e8e7e4',
+                            200: '#d1cfca',
+                            300: '#b5b0a7',
+                            400: '#968f82',
+                            500: '#7a7067',
+                            600: '#635c53',
+                            700: '#524d46',
+                            800: '#454039',
+                            900: '#3a3530',
+                        },
+                        tank: {
+                            50: '#f0f9ff',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .military-bg {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+        }
+        .tank-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+        }
+        .mission-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .mission-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sapphire-emerald-pulse {
+            background: linear-gradient(45deg, #0066cc, #1e3a8a, #059669, #047857, #0066cc);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(6, 102, 204, 0.5), 0 0 60px rgba(5, 150, 105, 0.3);
+            animation: sapphireEmeraldPulse 3s ease-in-out infinite, textBleed 4s ease-in-out infinite;
+        }
+        @keyframes sapphireEmeraldPulse {
+            0%, 100% { 
+                background-position: 0% 50%;
+                filter: brightness(1) contrast(1);
+            }
+            25% { 
+                background-position: 100% 50%;
+                filter: brightness(1.3) contrast(1.2);
+            }
+            50% { 
+                background-position: 50% 100%;
+                filter: brightness(1.1) contrast(1.1);
+            }
+            75% { 
+                background-position: 0% 0%;
+                filter: brightness(1.4) contrast(1.3);
+            }
+        }
+        @keyframes textBleed {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(6, 102, 204, 0.4), 0 0 40px rgba(5, 150, 105, 0.2);
+            }
+            50% { 
+                text-shadow: 0 0 40px rgba(6, 102, 204, 0.8), 0 0 80px rgba(5, 150, 105, 0.6), 0 0 120px rgba(30, 58, 138, 0.4);
+            }
+        }
+        .rank-badge {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #1a202c;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="military-bg border-b border-gray-600 sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl">🪖</div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-tank-500">TankFlight School</h1>
+                        <p class="text-sm text-gray-300">AI Startup BootCamp</p>
+                    </div>
+                </div>
+                <div class="rank-badge px-3 py-1 rounded-full text-sm">
+                    CADET STATUS: <span id="cadetRank">RECRUIT</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="military-bg py-12">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-6xl font-bold mb-6 sapphire-emerald-pulse" id="heroText">
+                TankFlight AI Startup Accelerator BootCamp
+            </h2>
+            <p class="text-xl md:text-2xl text-tank-400 mb-8 opacity-0" id="subText">
+                LEARN HOW TO FLY THE TANK.
+            </p>
+            <div class="flex justify-center space-x-4 opacity-0" id="heroButtons">
+                <button onclick="startBootcamp()" class="tank-gradient px-8 py-3 rounded-lg font-bold text-lg hover:shadow-lg transition-all transform hover:scale-105">
+                    START BOOTCAMP
+                </button>
+                <button onclick="showMission()" class="border-2 border-tank-500 px-8 py-3 rounded-lg font-bold text-lg hover:bg-tank-500 transition-all">
+                    VIEW MISSION
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flying Tank Video Section -->
+    <section class="py-12 bg-gray-800" id="videoSection" style="display: none;">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold mb-4">🎯 MISSION BRIEFING</h3>
+                <p class="text-lg text-gray-300 max-w-4xl mx-auto">
+                    "YC won't accept you for being average. They want to see if you can fly the tank. 
+                    Watch this clip. That's you, if you survive this BootCamp."
+                </p>
+            </div>
+            <div class="max-w-4xl mx-auto">
+                <div class="relative pb-9/16 h-0 overflow-hidden rounded-lg shadow-2xl">
+                    <iframe 
+                        class="absolute top-0 left-0 w-full h-full"
+                        style="height: 400px;"
+                        src="https://www.youtube.com/embed/rTBkVOYzVZA?rel=0"
+                        title="The A-Team Flying Tank Scene"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="text-center mt-8">
+                    <div class="flex justify-center space-x-4">
+                        <button onclick="showAppDemo()" class="border-2 border-tank-500 px-8 py-3 rounded-lg font-bold text-lg hover:bg-tank-500 transition-all">
+                            SEE THE REFINERY IN ACTION
+                        </button>
+                        <button onclick="proceedToMissions()" class="tank-gradient px-8 py-3 rounded-lg font-bold text-lg hover:shadow-lg transition-all">
+                            PROCEED TO MISSIONS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Demo Video Section -->
+    <section class="py-12 bg-gray-900" id="demoSection" style="display: none;">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold mb-4">⚙️ THE REFINERY CORE</h3>
+                <p class="text-lg text-gray-300 max-w-4xl mx-auto">
+                    "This is your reactor. Your precision weapon system. Your edge that turns chaos into value. 
+                    Study it. Master it. This is how you fly the tank."
+                </p>
+            </div>
+            
+            <!-- Video Toggle Controls -->
+            <div class="text-center mb-6">
+                <div class="inline-flex bg-gray-800 rounded-lg p-1 border border-gray-600">
+                    <button onclick="switchToTankVideo()" class="px-4 py-2 rounded-md text-sm font-medium transition-all" id="tankVideoBtn">
+                        🚁 A-Team Inspiration
+                    </button>
+                    <button onclick="switchToAppDemo()" class="px-4 py-2 rounded-md text-sm font-medium transition-all tank-gradient" id="demoVideoBtn">
+                        ⚙️ Refinery Demo
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="relative pb-9/16 h-0 overflow-hidden rounded-lg shadow-2xl border-2 border-tank-500">
+                    <div class="absolute inset-0 bg-gray-800 flex items-center justify-center" id="demoPlaceholder">
+                        <div class="text-center">
+                            <div class="text-6xl mb-4">🎬</div>
+                            <h4 class="text-xl font-bold mb-2">Your App Demo Goes Here</h4>
+                            <p class="text-gray-400 mb-4">Replace this placeholder with your demo video embed</p>
+                            <button onclick="showVideoInputModal()" class="tank-gradient px-6 py-2 rounded-lg font-bold hover:shadow-lg transition-all">
+                                ADD DEMO VIDEO
+                            </button>
+                        </div>
+                    </div>
+                    <iframe 
+                        id="demoVideo"
+                        class="absolute top-0 left-0 w-full h-full"
+                        style="height: 400px; display: none;"
+                        title="App Demo Video"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="text-center mt-8">
+                    <div class="flex justify-center space-x-4">
+                        <button onclick="backToTankVideo()" class="border-2 border-gray-600 px-6 py-3 rounded-lg font-bold hover:bg-gray-700 transition-all">
+                            ← BACK TO BRIEFING
+                        </button>
+                        <button onclick="proceedToMissions()" class="tank-gradient px-8 py-3 rounded-lg font-bold text-lg hover:shadow-lg transition-all">
+                            DEPLOY TO MISSIONS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission Curriculum -->
+    <section class="py-12" id="missionsSection" style="display: none;">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-4xl font-bold mb-4">🚁 BOOTCAMP MISSIONS</h3>
+                <p class="text-lg text-gray-300 max-w-3xl mx-auto">
+                    Five critical missions to prepare you for Y Combinator acceptance. 
+                    Your squad is your cofounders. Your reactor is The Refinery. Execute under fire.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <!-- Mission 1 -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105" onclick="selectMission(1)">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-tank-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">1</div>
+                        <div>
+                            <h4 class="text-lg font-bold">Ground School</h4>
+                            <p class="text-sm text-gray-400">Mission Briefing</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Strapping into the tank before the drop. Define your enemy, mission statement, and squad.</p>
+                    <div class="text-xs text-tank-400">
+                        ✓ Problem Definition<br>
+                        ✓ 10-Word Pitch<br>
+                        ✓ Squad Assembly
+                    </div>
+                </div>
+
+                <!-- Mission 2 -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105" onclick="selectMission(2)">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-tank-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">2</div>
+                        <div>
+                            <h4 class="text-lg font-bold">Arm the Tank</h4>
+                            <p class="text-sm text-gray-400">The Refinery Core</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Loading the cannon, powering the reactor. Map your pipeline and identify your defensible moat.</p>
+                    <div class="text-xs text-tank-400">
+                        ✓ System Diagram<br>
+                        ✓ Refinery Layer<br>
+                        ✓ Proprietary Edge
+                    </div>
+                </div>
+
+                <!-- Mission 3 -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105" onclick="selectMission(3)">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-tank-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">3</div>
+                        <div>
+                            <h4 class="text-lg font-bold">In-Flight Chaos</h4>
+                            <p class="text-sm text-gray-400">Trust Under Fire</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Tank falling through sky, all posts manned. Define roles under stress and failure mitigation.</p>
+                    <div class="text-xs text-tank-400">
+                        ✓ Stress Roles<br>
+                        ✓ Failure Points<br>
+                        ✓ Fire Drills
+                    </div>
+                </div>
+
+                <!-- Mission 4 -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105" onclick="selectMission(4)">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-tank-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">4</div>
+                        <div>
+                            <h4 class="text-lg font-bold">Pull Up!</h4>
+                            <p class="text-sm text-gray-400">Market Target Lock</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Rotating barrel, firing thrusters, aiming mid-fall. Lock onto your first vertical target.</p>
+                    <div class="text-xs text-tank-400">
+                        ✓ Vertical Target<br>
+                        ✓ Customer Persona<br>
+                        ✓ Demo Creation
+                    </div>
+                </div>
+
+                <!-- Mission 5 -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105" onclick="selectMission(5)">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-tank-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">5</div>
+                        <div>
+                            <h4 class="text-lg font-bold">Splashdown</h4>
+                            <p class="text-sm text-gray-400">YC Readiness</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Tank slams into pond, crew climbs out together. Final YC application preparation.</p>
+                    <div class="text-xs text-tank-400">
+                        ✓ YC Video<br>
+                        ✓ Application Draft<br>
+                        ✓ Squad Sync
+                    </div>
+                </div>
+
+                <!-- AI Drill Instructor -->
+                <div class="mission-card rounded-lg p-6 hover:shadow-xl transition-all transform hover:scale-105 md:col-span-2 lg:col-span-1" onclick="callDrillInstructor()">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center text-xl font-bold mr-4">🪖</div>
+                        <div>
+                            <h4 class="text-lg font-bold">AI Drill Instructor</h4>
+                            <p class="text-sm text-gray-400">Get Tactical Guidance</p>
+                        </div>
+                    </div>
+                    <p class="text-sm mb-4">Call in the AI Drill Instructor for mission-specific guidance and strategic coaching.</p>
+                    <div class="text-xs text-yellow-400">
+                        ✓ Tactical Advice<br>
+                        ✓ Mission Planning<br>
+                        ✓ Squad Leadership
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission Detail Modal -->
+    <div id="missionModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4" style="display: none;">
+        <div class="bg-gray-800 rounded-lg max-w-2xl w-full max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold" id="missionTitle">Mission Details</h3>
+                    <button onclick="closeMissionModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+                </div>
+                <div id="missionContent">
+                    <!-- Mission content will be loaded here -->
+                </div>
+                <div class="mt-6 flex space-x-4">
+                    <button onclick="startMissionBriefing()" class="tank-gradient px-6 py-2 rounded-lg font-bold hover:shadow-lg transition-all">
+                        START MISSION BRIEFING
+                    </button>
+                    <button onclick="closeMissionModal()" class="border border-gray-600 px-6 py-2 rounded-lg hover:bg-gray-700 transition-all">
+                        CLOSE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Response Display -->
+    <div id="aiResponseSection" class="py-8 bg-gray-800" style="display: none;">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-gray-900 border border-tank-500 rounded-lg p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-lg font-bold mr-3">🪖</div>
+                        <div>
+                            <h4 class="font-bold">Drill Instructor</h4>
+                            <p class="text-sm text-gray-400">TankFlight School Command</p>
+                        </div>
+                    </div>
+                    <div id="aiResponse" class="text-gray-300 whitespace-pre-wrap">
+                        <!-- AI response will appear here -->
+                    </div>
+                    <div id="loadingIndicator" class="text-tank-400 animate-pulse" style="display: none;">
+                        Drill Instructor is analyzing your mission status...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Input Modal -->
+    <div id="videoInputModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4" style="display: none;">
+        <div class="bg-gray-800 rounded-lg max-w-md w-full">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">🎬 Add Your Demo Video</h3>
+                    <button onclick="closeVideoInputModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Video URL</label>
+                        <input 
+                            type="text" 
+                            id="videoUrlInput" 
+                            placeholder="https://www.youtube.com/watch?v=..." 
+                            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base focus:border-tank-500 focus:outline-none"
+                        >
+                        <p class="text-xs text-gray-400 mt-1">Supports YouTube, Vimeo, and other video platforms</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Video Title (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="videoTitleInput" 
+                            placeholder="Your App Demo" 
+                            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-base focus:border-tank-500 focus:outline-none"
+                        >
+                    </div>
+                </div>
+                <div class="mt-6 flex space-x-4">
+                    <button onclick="addDemoVideo()" class="tank-gradient px-6 py-2 rounded-lg font-bold hover:shadow-lg transition-all flex-1">
+                        DEPLOY VIDEO
+                    </button>
+                    <button onclick="closeVideoInputModal()" class="border border-gray-600 px-6 py-2 rounded-lg hover:bg-gray-700 transition-all">
+                        CANCEL
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="military-bg border-t border-gray-600 py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400 mb-4">
+                "Cadets -- you've flown the tank. Your Refinery is live, your squad is tested, your target is locked."
+            </p>
+            <p class="text-tank-400 font-bold text-lg">
+                NOW EXECUTE YOUR YC DROP. 🚁
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        let currentMission = 0;
+        let completedMissions = 0;
+
+        // Animation delays
+        setTimeout(() => {
+            document.getElementById('subText').classList.remove('opacity-0');
+            document.getElementById('subText').classList.add('animate-pulse');
+        }, 1000);
+
+        setTimeout(() => {
+            document.getElementById('heroButtons').classList.remove('opacity-0');
+            document.getElementById('heroButtons').classList.add('animate-fade-in');
+        }, 1500);
+
+        // Mission data
+        const missions = {
+            1: {
+                title: "Ground School - Mission Briefing",
+                metaphor: "Strapping into the tank before the drop",
+                description: "Define your enemy (the core problem your startup solves), draft a one-liner mission statement, and identify your squad.",
+                tasks: [
+                    "Define your enemy (the core problem your startup solves)",
+                    "Draft a one-liner mission statement (startup pitch in 10 words)",
+                    "Identify your squad (founders, roles, trust posts)"
+                ],
+                milestones: [
+                    "Clear articulation of problem + solution fit",
+                    "Written Battle Card (mission, vision, squad roster)"
+                ]
+            },
+            2: {
+                title: "Arm the Tank - The Refinery Core",
+                metaphor: "Loading the cannon, powering the reactor",
+                description: "Map your pipeline, identify your Refinery Layer, and write your plan-comes-together statement.",
+                tasks: [
+                    "Map your pipeline (product system diagram)",
+                    "Identify your Refinery Layer (your proprietary edge / defensible moat)",
+                    "Write a plan-comes-together statement (how your core tech turns chaos into value)"
+                ],
+                milestones: [
+                    "Refinery Diagram drafted (blocks & arrows)",
+                    "Truth Layer defined (why you can fly the tank)"
+                ]
+            },
+            3: {
+                title: "In-Flight Chaos - Trust Under Fire",
+                metaphor: "Tank falling through the sky, all posts manned",
+                description: "Break down founder roles under stress, identify critical failure points, and run simulation drills.",
+                tasks: [
+                    "Break down founder roles under stress (who rotates, who fires, who stabilizes)",
+                    "Identify critical failure points + mitigation strategies",
+                    "Run a simulate-under-fire drill with 3 what-if scenarios"
+                ],
+                milestones: [
+                    "Trust Map created",
+                    "Three tested under-fire responses documented"
+                ]
+            },
+            4: {
+                title: "Pull Up! - Market Target Lock",
+                metaphor: "Rotating the barrel, firing thrusters, aiming mid-fall",
+                description: "Define your first vertical target, draft customer personas, and create a mock shot on target.",
+                tasks: [
+                    "Define your first vertical target (LegalTech, FinTech, BioTech)",
+                    "Draft a customer persona + pain point map",
+                    "Create a mock shot on target (pitch slide or demo)"
+                ],
+                milestones: [
+                    "GTM pilot plan documented",
+                    "Tangible artifact produced (demo, slide, mockup)"
+                ]
+            },
+            5: {
+                title: "Splashdown - YC Readiness Check",
+                metaphor: "Tank slams into the pond, crew climbs out together",
+                description: "Record your YC intro video, fill in application basics, and conduct final squad sync.",
+                tasks: [
+                    "Record a 60-second YC-style intro video",
+                    "Fill in YC application basics (team, problem, solution, traction)",
+                    "Final squad sync: trust check + role affirmation"
+                ],
+                milestones: [
+                    "YC application draft complete",
+                    "1-minute video clip produced",
+                    "Team alignment confirmed"
+                ]
+            }
+        };
+
+        function startBootcamp() {
+            document.getElementById('videoSection').style.display = 'block';
+            document.getElementById('videoSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showMission() {
+            document.getElementById('missionsSection').style.display = 'block';
+            document.getElementById('missionsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function proceedToMissions() {
+            document.getElementById('missionsSection').style.display = 'block';
+            document.getElementById('missionsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectMission(missionNum) {
+            currentMission = missionNum;
+            const mission = missions[missionNum];
+            
+            document.getElementById('missionTitle').textContent = mission.title;
+            
+            const content = `
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-tank-400 mb-2">🎯 Mission Metaphor</h4>
+                    <p class="text-gray-300 italic">"${mission.metaphor}"</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-tank-400 mb-2">📋 Mission Description</h4>
+                    <p class="text-gray-300">${mission.description}</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-tank-400 mb-2">⚡ Tasks</h4>
+                    <ul class="space-y-2">
+                        ${mission.tasks.map(task => `<li class="text-gray-300">• ${task}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-tank-400 mb-2">🏆 Mission Milestones</h4>
+                    <ul class="space-y-2">
+                        ${mission.milestones.map(milestone => `<li class="text-gray-300">✓ ${milestone}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('missionContent').innerHTML = content;
+            document.getElementById('missionModal').style.display = 'flex';
+        }
+
+        function closeMissionModal() {
+            document.getElementById('missionModal').style.display = 'none';
+        }
+
+        function startMissionBriefing() {
+            closeMissionModal();
+            callDrillInstructor(`Give me a detailed mission briefing for ${missions[currentMission].title}. I need tactical guidance on executing this mission successfully. Use the A-Team military tone and end with "Cadet, execute!"`);
+        }
+
+        async function callDrillInstructor(customPrompt = null) {
+            const loadingEl = document.getElementById('loadingIndicator');
+            const responseEl = document.getElementById('aiResponse');
+            const sectionEl = document.getElementById('aiResponseSection');
+            
+            // Show section and loading
+            sectionEl.style.display = 'block';
+            loadingEl.style.display = 'block';
+            responseEl.textContent = '';
+            
+            // Scroll to response section
+            sectionEl.scrollIntoView({ behavior: 'smooth' });
+
+            const prompt = customPrompt || `
+I'm a startup founder going through TankFlight School bootcamp. I need guidance from the Drill Instructor.
+
+Context: TankFlight School is an AI startup accelerator that uses the A-Team "flying tank" metaphor. The goal is Y Combinator acceptance. We have 5 missions:
+1. Ground School (problem definition, pitch, team)
+2. Arm the Tank (system diagram, defensible moat)  
+3. In-Flight Chaos (roles under stress, failure mitigation)
+4. Pull Up! (market targeting, customer personas)
+5. Splashdown (YC readiness, application prep)
+
+Please respond as the Drill Instructor - military tone, tactical advice, motivating. Reference the A-Team ethos: do-or-die focus, all-team trust, execute under fire, deliver impossible results. 
+
+End with "Cadet, execute!"
+
+Current status: Just started the bootcamp and need initial guidance on approaching these missions.
+            `;
+
+            // Register handler for streaming response
+            if (window.Poe && window.Poe.registerHandler) {
+                window.Poe.registerHandler("drill-instructor-handler", (result, context) => {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === "error") {
+                        loadingEl.style.display = 'none';
+                        responseEl.textContent = "Error: " + (msg.statusText || "Failed to connect to Drill Instructor");
+                        responseEl.classList.add("text-red-400");
+                    } else if (msg.status === "incomplete") {
+                        loadingEl.style.display = 'none';
+                        responseEl.textContent = msg.content;
+                        responseEl.classList.remove("text-red-400");
+                    } else if (msg.status === "complete") {
+                        loadingEl.style.display = 'none';
+                        responseEl.textContent = msg.content;
+                        responseEl.classList.remove("text-red-400");
+                        
+                        // Update cadet rank based on interaction
+                        updateCadetRank();
+                    }
+                });
+
+                try {
+                    await window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${prompt}`, {
+                        handler: "drill-instructor-handler",
+                        stream: true,
+                        openChat: false
+                    });
+                } catch (err) {
+                    loadingEl.style.display = 'none';
+                    responseEl.textContent = "Error connecting to Drill Instructor: " + err.message;
+                    responseEl.classList.add("text-red-400");
+                }
+            } else {
+                // Fallback if Poe API not available
+                loadingEl.style.display = 'none';
+                responseEl.innerHTML = `
+<strong>🪖 DRILL INSTRUCTOR BRIEFING:</strong>
+
+Listen up, Cadet! You've entered TankFlight School - the most elite startup accelerator training program in existence. 
+
+Your mission: Transform from a ground-based entrepreneur into a Y Combinator-ready founder who can FLY THE TANK.
+
+<strong>SITUATIONAL AWARENESS:</strong>
+• YC doesn't want average founders - they want tank pilots
+• Your startup isn't just a business - it's a precision weapon system
+• Your co-founders aren't just partners - they're your flight crew
+• Your product isn't just software - it's your Refinery reactor core
+
+<strong>TACTICAL DIRECTIVE:</strong>
+1. Master each mission module with military precision
+2. Build unbreakable trust with your squad under fire
+3. Develop your Refinery Layer - that's your tactical advantage
+4. Execute every drill like lives depend on it
+5. Prepare for YC drop with zero margin for error
+
+Remember the A-Team code: Improvise. Adapt. Overcome. When chaos hits (and it WILL hit), your team stays together, your reactor stays online, and you keep flying that tank.
+
+No excuses. No shortcuts. No surrender.
+
+Your YC acceptance depends on your ability to prove you can handle impossible missions under impossible conditions.
+
+<strong>Cadet, execute!</strong>
+                `;
+                updateCadetRank();
+            }
+        }
+
+        function updateCadetRank() {
+            const ranks = ["RECRUIT", "PRIVATE", "CORPORAL", "SERGEANT", "LIEUTENANT"];
+            const currentRankIndex = Math.min(completedMissions, ranks.length - 1);
+            document.getElementById('cadetRank').textContent = ranks[currentRankIndex];
+            completedMissions++;
+        }
+
+        // Video switching and demo functionality
+        function showAppDemo() {
+            document.getElementById('demoSection').style.display = 'block';
+            document.getElementById('demoSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function backToTankVideo() {
+            document.getElementById('videoSection').style.display = 'block';
+            document.getElementById('demoSection').style.display = 'none';
+            document.getElementById('videoSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function switchToTankVideo() {
+            document.getElementById('videoSection').style.display = 'block';
+            document.getElementById('demoSection').style.display = 'none';
+            document.getElementById('videoSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function switchToAppDemo() {
+            document.getElementById('demoSection').style.display = 'block';
+            document.getElementById('videoSection').style.display = 'none';
+            document.getElementById('demoSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showVideoInputModal() {
+            document.getElementById('videoInputModal').style.display = 'flex';
+        }
+
+        function closeVideoInputModal() {
+            document.getElementById('videoInputModal').style.display = 'none';
+        }
+
+        function convertToEmbedUrl(url) {
+            // Convert YouTube watch URLs to embed URLs
+            if (url.includes('youtube.com/watch?v=')) {
+                const videoId = url.split('v=')[1].split('&')[0];
+                return `https://www.youtube.com/embed/${videoId}?rel=0`;
+            }
+            // Convert YouTube youtu.be URLs to embed URLs
+            if (url.includes('youtu.be/')) {
+                const videoId = url.split('youtu.be/')[1].split('?')[0];
+                return `https://www.youtube.com/embed/${videoId}?rel=0`;
+            }
+            // Convert Vimeo URLs
+            if (url.includes('vimeo.com/')) {
+                const videoId = url.split('vimeo.com/')[1].split('?')[0];
+                return `https://player.vimeo.com/video/${videoId}`;
+            }
+            // Return original URL if no conversion needed
+            return url;
+        }
+
+        function addDemoVideo() {
+            const urlInput = document.getElementById('videoUrlInput');
+            const titleInput = document.getElementById('videoTitleInput');
+            
+            const url = urlInput.value.trim();
+            const title = titleInput.value.trim() || 'App Demo Video';
+            
+            if (!url) {
+                showAlert('Please enter a video URL');
+                return;
+            }
+
+            // Convert URL to embed format
+            const embedUrl = convertToEmbedUrl(url);
+            
+            // Update the demo video iframe (for demo section)
+            const demoVideo = document.getElementById('demoVideo');
+            const demoPlaceholder = document.getElementById('demoPlaceholder');
+            
+            if (demoVideo && demoPlaceholder) {
+                demoVideo.src = embedUrl;
+                demoVideo.title = title;
+                demoVideo.style.display = 'block';
+                demoPlaceholder.style.display = 'none';
+            }
+
+            // Update main demo video (for mission control tab)
+            const mainDemoVideo = document.getElementById('mainDemoVideo');
+            const mainDemoPlaceholder = document.getElementById('demoVideoPlaceholder');
+            
+            if (mainDemoVideo && mainDemoPlaceholder) {
+                mainDemoVideo.src = embedUrl;
+                mainDemoVideo.title = title;
+                mainDemoVideo.style.display = 'block';
+                mainDemoPlaceholder.style.display = 'none';
+            }
+            
+            // Close modal
+            closeVideoInputModal();
+            
+            // Clear inputs
+            urlInput.value = '';
+            titleInput.value = '';
+            
+            // Show success message
+            showAlert('Demo video deployed successfully! 🚁', 'success');
+        }
+
+        // Video toggle functions for Mission Control tab
+        function showTankVideo() {
+            const tankContainer = document.getElementById('tankVideoContainer');
+            const demoContainer = document.getElementById('demoVideoContainer');
+            const tankBtn = document.getElementById('tankToggleBtn');
+            const demoBtn = document.getElementById('demoToggleBtn');
+            const description = document.getElementById('videoDescription');
+            
+            if (tankContainer && demoContainer) {
+                tankContainer.style.display = 'block';
+                demoContainer.style.display = 'none';
+                
+                tankBtn?.classList.add('tank-gradient');
+                tankBtn?.classList.remove('hover:bg-gray-700');
+                demoBtn?.classList.remove('tank-gradient');
+                demoBtn?.classList.add('hover:bg-gray-700');
+                
+                if (description) {
+                    description.innerHTML = `
+                        "You can't fly a tank, fool!" - Every startup advisor ever. <br>
+                        <strong>Watch us prove them wrong.</strong>
+                    `;
+                }
+            }
+        }
+
+        function showDemoVideo() {
+            const tankContainer = document.getElementById('tankVideoContainer');
+            const demoContainer = document.getElementById('demoVideoContainer');
+            const tankBtn = document.getElementById('tankToggleBtn');
+            const demoBtn = document.getElementById('demoToggleBtn');
+            const description = document.getElementById('videoDescription');
+            
+            if (tankContainer && demoContainer) {
+                tankContainer.style.display = 'none';
+                demoContainer.style.display = 'block';
+                
+                demoBtn?.classList.add('tank-gradient');
+                demoBtn?.classList.remove('hover:bg-gray-700');
+                tankBtn?.classList.remove('tank-gradient');
+                tankBtn?.classList.add('hover:bg-gray-700');
+                
+                if (description) {
+                    description.innerHTML = `
+                        "This is your reactor. Your precision weapon system. Your edge that turns chaos into value." <br>
+                        <strong>Study it. Master it. This is how you fly the tank.</strong>
+                    `;
+                }
+            }
+        }
+
+        function showAlert(message, type = 'info') {
+            // Create custom alert since alert() is not supported
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 translate-x-full`;
+            
+            if (type === 'success') {
+                alertDiv.className += ' bg-green-600 text-white';
+            } else if (type === 'error') {
+                alertDiv.className += ' bg-red-600 text-white';
+            } else {
+                alertDiv.className += ' bg-tank-500 text-white';
+            }
+            
+            alertDiv.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                        &times;
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Animate in
+            setTimeout(() => {
+                alertDiv.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        if (alertDiv.parentElement) {
+                            alertDiv.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // Add some interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click sound effect simulation
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

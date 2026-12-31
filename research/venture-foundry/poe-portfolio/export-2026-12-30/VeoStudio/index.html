@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeoStudio — AI Video Generation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg-primary: #F5F2FA;
+  --bg-secondary: #EBE5F5;
+  --bg-card: #FFFFFF;
+  --bg-input: #F0ECF7;
+  --text-primary: #1A1028;
+  --text-secondary: #5C4F73;
+  --text-muted: #8C7FA3;
+  --accent: #7C3AED;
+  --accent-hover: #6D28D9;
+  --accent-glow: rgba(124, 58, 237, 0.14);
+  --accent-soft: #EDE5FC;
+  --emerald: #10B981;
+  --emerald-hover: #059669;
+  --emerald-glow: rgba(16, 185, 129, 0.12);
+  --emerald-soft: #D1FAE5;
+  --border: rgba(26, 16, 40, 0.08);
+  --border-focus: rgba(124, 58, 237, 0.45);
+  --shadow-sm: 0 1px 3px rgba(26, 16, 40, 0.06);
+  --shadow-md: 0 4px 16px rgba(26, 16, 40, 0.08);
+  --shadow-lg: 0 12px 40px rgba(26, 16, 40, 0.1);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --video-bg: #0C0816;
+  --notification-error: #BE3A3A;
+  --notification-warning: #B8860B;
+  --notification-info: #7C3AED;
+}
+
+html.dark {
+  --bg-primary: #0E0B18;
+  --bg-secondary: #161225;
+  --bg-card: #1C1730;
+  --bg-input: #251F3A;
+  --text-primary: #EDE5FC;
+  --text-secondary: #A89BC4;
+  --text-muted: #6B5E8A;
+  --accent: #A78BFA;
+  --accent-hover: #C4B5FD;
+  --accent-glow: rgba(167, 139, 250, 0.12);
+  --accent-soft: #251F3A;
+  --emerald: #34D399;
+  --emerald-hover: #6EE7B7;
+  --emerald-glow: rgba(52, 211, 153, 0.1);
+  --emerald-soft: #132B21;
+  --border: rgba(237, 229, 252, 0.07);
+  --border-focus: rgba(167, 139, 250, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --video-bg: #080612;
+  --notification-error: #F87171;
+  --notification-warning: #FBBF24;
+  --notification-info: #A78BFA;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%, var(--accent-glow), transparent),
+    radial-gradient(ellipse 60% 45% at 85% 100%, var(--emerald-glow), transparent),
+    radial-gradient(ellipse 40% 30% at 70% 20%, var(--accent-glow), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; }
+
+/* Header */
+.header {
+  padding: 32px 24px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--emerald));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 14px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.logo h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.logo h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.header-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  border-radius: 100px;
+  letter-spacing: 0.05em;
+}
+
+/* Main Layout */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+}
+
+/* Control Panel */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  height: fit-content;
+}
+
+.panel-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title i {
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.field { margin-bottom: 22px; }
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+textarea,
+select {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%236B5E52' fill='none' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Duration pills */
+.duration-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  flex: 1;
+  padding: 10px 0;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.pill:hover {
+  border-color: var(--text-muted);
+}
+
+.pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Aspect toggle */
+.aspect-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.aspect-btn {
+  flex: 1;
+  padding: 10px 0;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.aspect-btn:hover { border-color: var(--text-muted); }
+
+.aspect-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.aspect-icon {
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.aspect-icon.wide { width: 20px; height: 12px; }
+.aspect-icon.tall { width: 10px; height: 18px; }
+
+/* Audio toggle */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-label {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.toggle-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.toggle-switch {
+  width: 44px;
+  height: 24px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle-switch.active {
+  background: var(--emerald);
+  border-color: var(--emerald);
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle-switch.active::after {
+  transform: translateX(20px);
+}
+
+/* Model selector */
+.model-select {
+  display: flex;
+  gap: 8px;
+}
+
+.model-btn {
+  flex: 1;
+  padding: 10px 8px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  line-height: 1.3;
+}
+
+.model-btn:hover { border-color: var(--text-muted); }
+
+.model-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.model-btn small {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.model-btn.active small { color: var(--accent); opacity: 0.7; }
+
+/* Generate button */
+.gen-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--emerald) 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.gen-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--accent-hover) 0%, var(--emerald-hover) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--accent-glow), 0 4px 16px var(--emerald-glow);
+}
+
+.gen-btn:active:not(:disabled) { transform: translateY(0); }
+
+.gen-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Preview area */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.video-frame {
+  background: var(--video-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+
+.video-frame.landscape { aspect-ratio: 16/9; }
+.video-frame.portrait { aspect-ratio: 9/16; max-height: 70vh; }
+
+.video-placeholder-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  gap: 12px;
+}
+
+.placeholder-film {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #444;
+}
+
+.video-placeholder-inner p {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.video-placeholder-inner .hint {
+  font-size: 0.75rem;
+  color: #3a3a3a;
+}
+
+/* Loading overlay */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--video-bg);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  gap: 20px;
+}
+
+.loading-overlay.active { display: flex; }
+
+.orbit-loader {
+  width: 56px;
+  height: 56px;
+  position: relative;
+}
+
+.orbit-loader .ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.orbit-loader .ring:nth-child(1) {
+  border-top-color: var(--accent);
+  animation: spin 1.2s linear infinite;
+}
+
+.orbit-loader .ring:nth-child(2) {
+  inset: 6px;
+  border-right-color: var(--emerald);
+  animation: spin 1.6s linear infinite reverse;
+  opacity: 0.7;
+}
+
+.orbit-loader .ring:nth-child(3) {
+  inset: 12px;
+  border-bottom-color: var(--accent);
+  animation: spin 2s linear infinite;
+  opacity: 0.4;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  color: #888;
+  font-size: 0.85rem;
+  text-align: center;
+  max-width: 260px;
+  line-height: 1.5;
+}
+
+.loading-subtext {
+  color: #555;
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.generated-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Video meta bar */
+.meta-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.meta-chip i { color: var(--emerald); font-size: 0.7rem; }
+
+/* Download button */
+.download-link {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: auto;
+}
+
+.download-link:hover {
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
+/* Gallery */
+.gallery-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.gallery-header {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gallery-header i { color: var(--emerald); font-size: 0.9rem; }
+
+.gallery-empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.gallery-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.gallery-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--emerald-glow);
+  border-color: var(--emerald);
+}
+
+.gallery-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  background: var(--video-bg);
+}
+
+.gallery-caption {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Notifications */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  z-index: 10000;
+  animation: toastIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 340px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.toast.error { background: var(--notification-error); }
+.toast.warning { background: var(--notification-warning); }
+.toast.info { background: var(--notification-info); }
+
+.toast.out { animation: toastOut 0.3s ease forwards; }
+
+@keyframes toastIn {
+  from { transform: translateX(100%) scale(0.9); opacity: 0; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+@keyframes toastOut {
+  to { transform: translateX(100%) scale(0.9); opacity: 0; }
+}
+
+/* Responsive */
+@media (max-width: 840px) {
+  .main {
+    grid-template-columns: 1fr;
+    padding: 20px 16px 32px;
+  }
+
+  .header { padding: 24px 16px 0; }
+  .gallery-section { padding: 0 16px 40px; }
+
+  .panel { padding: 22px; }
+
+  .video-frame.portrait { max-height: 55vh; }
+}
+
+@media (max-width: 500px) {
+  .model-select { flex-direction: column; }
+  .model-btn small { display: inline; }
+  .duration-pills { flex-wrap: wrap; }
+  .meta-bar { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-clapperboard"></i></div>
+      <h1>Veo<em>Studio</em></h1>
+    </div>
+    <span class="header-badge">Google Veo 3.1</span>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="main">
+
+    <!-- Control Panel -->
+    <div class="panel">
+      <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> Controls</h2>
+
+      <div class="field">
+        <label class="field-label">Prompt</label>
+        <textarea id="prompt" placeholder="Describe the video you want to create&#10;&#10;e.g. A hummingbird hovering near tropical flowers, soft golden hour light, shallow depth of field, cinematic slow-motion">A futuristic city at night with flying cars and neon lights, cinematic camera movement, atmospheric fog</textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Negative Prompt <span style="font-size:0.7rem;text-transform:none;font-weight:400;color:var(--text-muted)">(optional)</span></label>
+        <textarea id="negativePrompt" style="min-height:56px" placeholder="e.g. blur, low resolution, poor quality, text overlay"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Model</label>
+        <div class="model-select">
+          <button class="model-btn active" data-model="Veo-v3.1">
+            Veo 3.1
+            <small>Best quality</small>
+          </button>
+          <button class="model-btn" data-model="Veo-3.1-Fast">
+            Veo 3.1 Fast
+            <small>Faster &amp; cheaper</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Duration</label>
+        <div class="duration-pills">
+          <button class="pill" data-dur="4s">4s</button>
+          <button class="pill" data-dur="6s">6s</button>
+          <button class="pill active" data-dur="8s">8s</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Aspect Ratio</label>
+        <div class="aspect-toggle">
+          <button class="aspect-btn active" data-aspect="16:9">
+            <span class="aspect-icon wide"></span> 16:9
+          </button>
+          <button class="aspect-btn" data-aspect="9:16">
+            <span class="aspect-icon tall"></span> 9:16
+          </button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-label">Include Audio</span>
+          <span class="toggle-desc">Veo generates synced sound effects</span>
+        </div>
+        <div class="toggle-switch active" id="audioToggle"></div>
+      </div>
+
+      <button class="gen-btn" id="generateBtn">
+        <i class="fa-solid fa-video"></i> Generate Video
+      </button>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview">
+      <div class="video-frame landscape" id="videoFrame">
+        <div class="video-placeholder-inner" id="placeholder">
+          <div class="placeholder-film"><i class="fa-solid fa-film"></i></div>
+          <p>Your video will appear here</p>
+          <span class="hint">Describe a scene and hit Generate</span>
+        </div>
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="orbit-loader">
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+          </div>
+          <div class="loading-text" id="loadingText">Sending to Veo 3.1&hellip;</div>
+          <div class="loading-subtext" id="loadingSub">This typically takes 1-3 minutes</div>
+        </div>
+      </div>
+
+      <div class="meta-bar" id="metaBar">
+        <div class="meta-chip"><i class="fa-solid fa-clock"></i> <span id="metaDur">8s</span></div>
+        <div class="meta-chip"><i class="fa-solid fa-expand"></i> <span id="metaAspect">16:9</span></div>
+        <div class="meta-chip"><i class="fa-solid fa-microchip"></i> <span id="metaModel">Veo 3.1</span></div>
+        <div class="meta-chip"><i class="fa-solid fa-volume-high"></i> <span id="metaAudio">Audio on</span></div>
+        <a class="download-link" id="downloadLink" download="veo-video.mp4">
+          <i class="fa-solid fa-download"></i> Download
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Gallery -->
+  <section class="gallery-section">
+    <h2 class="gallery-header"><i class="fa-solid fa-images"></i> Generated Videos</h2>
+    <div id="galleryContainer">
+      <div class="gallery-empty" id="galleryEmpty">
+        No videos yet &mdash; generate your first one above.
+      </div>
+    </div>
+    <div class="gallery-grid" id="galleryGrid" style="display:none"></div>
+  </section>
+
+</div>
+
+<script>
+/* ── Dark / Light Mode Detection ─────────────── */
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(event) {
+  if (event.matches) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+});
+
+/* ── State ───────────────────────────────────── */
+var state = {
+  model: 'Veo-v3.1',
+  duration: '8s',
+  aspect: '16:9',
+  audio: true,
+  generating: false,
+  gallery: []
+};
+
+/* ── Selectors ───────────────────────────────── */
+var promptEl = document.getElementById('prompt');
+var negPromptEl = document.getElementById('negativePrompt');
+var genBtn = document.getElementById('generateBtn');
+var videoFrame = document.getElementById('videoFrame');
+var placeholder = document.getElementById('placeholder');
+var loadingOverlay = document.getElementById('loadingOverlay');
+var loadingText = document.getElementById('loadingText');
+var loadingSub = document.getElementById('loadingSub');
+var audioToggle = document.getElementById('audioToggle');
+var downloadLink = document.getElementById('downloadLink');
+var metaDur = document.getElementById('metaDur');
+var metaAspect = document.getElementById('metaAspect');
+var metaModel = document.getElementById('metaModel');
+var metaAudio = document.getElementById('metaAudio');
+var galleryGrid = document.getElementById('galleryGrid');
+var galleryEmpty = document.getElementById('galleryEmpty');
+var galleryContainer = document.getElementById('galleryContainer');
+
+/* ── Toggle helpers ──────────────────────────── */
+function setupToggleGroup(selector, key, activeClass) {
+  document.querySelectorAll(selector).forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll(selector).forEach(function(b) { b.classList.remove(activeClass || 'active'); });
+      btn.classList.add(activeClass || 'active');
+      state[key] = btn.dataset[key === 'model' ? 'model' : key === 'duration' ? 'dur' : 'aspect'];
+      updateMeta();
+      if (key === 'aspect') updateFrameAspect();
+    });
+  });
+}
+
+setupToggleGroup('.model-btn', 'model');
+setupToggleGroup('.pill', 'duration');
+setupToggleGroup('.aspect-btn', 'aspect');
+
+audioToggle.addEventListener('click', function() {
+  state.audio = !state.audio;
+  audioToggle.classList.toggle('active', state.audio);
+  updateMeta();
+});
+
+function updateMeta() {
+  metaDur.textContent = state.duration;
+  metaAspect.textContent = state.aspect;
+  metaModel.textContent = state.model === 'Veo-v3.1' ? 'Veo 3.1' : 'Veo 3.1 Fast';
+  metaAudio.textContent = state.audio ? 'Audio on' : 'Silent';
+}
+
+function updateFrameAspect() {
+  videoFrame.classList.remove('landscape', 'portrait');
+  videoFrame.classList.add(state.aspect === '16:9' ? 'landscape' : 'portrait');
+}
+
+/* ── Notification ────────────────────────────── */
+function showToast(message, type) {
+  var toast = document.createElement('div');
+  toast.className = 'toast ' + (type || 'info');
+  var icon = type === 'error' ? 'circle-xmark' : type === 'warning' ? 'triangle-exclamation' : 'circle-info';
+  toast.innerHTML = '<i class="fa-solid fa-' + icon + '"></i> ' + message;
+  document.body.appendChild(toast);
+  setTimeout(function() {
+    toast.classList.add('out');
+    setTimeout(function() { toast.remove(); }, 300);
+  }, 4500);
+}
+
+/* ── Gallery ─────────────────────────────────── */
+function addToGallery(videoUrl, promptText) {
+  state.gallery.unshift({ url: videoUrl, prompt: promptText });
+  renderGallery();
+}
+
+function renderGallery() {
+  if (state.gallery.length === 0) {
+    galleryContainer.style.display = 'block';
+    galleryGrid.style.display = 'none';
+    return;
+  }
+  galleryContainer.style.display = 'none';
+  galleryGrid.style.display = 'grid';
+  galleryGrid.innerHTML = '';
+
+  state.gallery.forEach(function(item) {
+    var div = document.createElement('div');
+    div.className = 'gallery-item';
+
+    var video = document.createElement('video');
+    video.src = item.url;
+    video.className = 'gallery-thumb';
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+
+    div.addEventListener('mouseenter', function() { video.play().catch(function() {}); });
+    div.addEventListener('mouseleave', function() { video.pause(); video.currentTime = 0; });
+
+    var cap = document.createElement('div');
+    cap.className = 'gallery-caption';
+    cap.textContent = item.prompt.length > 60 ? item.prompt.substring(0, 60) + '…' : item.prompt;
+
+    div.appendChild(video);
+    div.appendChild(cap);
+
+    div.addEventListener('click', function() {
+      showVideoInPreview(item.url);
+    });
+
+    galleryGrid.appendChild(div);
+  });
+}
+
+function showVideoInPreview(url) {
+  // Clear existing video if any
+  var existingVid = videoFrame.querySelector('.generated-video');
+  if (existingVid) existingVid.remove();
+
+  placeholder.style.display = 'none';
+  loadingOverlay.classList.remove('active');
+
+  var vid = document.createElement('video');
+  vid.src = url;
+  vid.className = 'generated-video';
+  vid.controls = true;
+  vid.autoplay = true;
+  vid.loop = true;
+  vid.playsInline = true;
+  videoFrame.appendChild(vid);
+
+  downloadLink.href = url;
+  downloadLink.style.display = 'flex';
+}
+
+/* ── Poe Handler ─────────────────────────────── */
+window.Poe.registerHandler('veo-handler', function(result) {
+  var msg = result.responses[0];
+
+  if (msg.status === 'error') {
+    loadingOverlay.classList.remove('active');
+    placeholder.style.display = 'flex';
+    showToast(msg.statusText || 'Video generation failed', 'error');
+    resetButton();
+    return;
+  }
+
+  if (msg.status === 'incomplete') {
+    if (msg.content) {
+      loadingText.textContent = msg.content.length > 80 ? msg.content.substring(0, 80) + '…' : msg.content;
+    }
+    return;
+  }
+
+  if (msg.status === 'complete') {
+    loadingOverlay.classList.remove('active');
+
+    if (msg.attachments && msg.attachments.length > 0) {
+      var videoUrl = msg.attachments[0].url;
+      showVideoInPreview(videoUrl);
+      addToGallery(videoUrl, promptEl.value.trim());
+      showToast('Video generated successfully!', 'info');
+    } else {
+      placeholder.style.display = 'flex';
+      showToast('No video was returned. Try a different prompt.', 'warning');
+    }
+
+    resetButton();
+  }
+});
+
+function resetButton() {
+  state.generating = false;
+  genBtn.disabled = false;
+  genBtn.innerHTML = '<i class="fa-solid fa-video"></i> Generate Video';
+}
+
+/* ── Generate ────────────────────────────────── */
+genBtn.addEventListener('click', async function() {
+  var prompt = promptEl.value.trim();
+  if (!prompt) {
+    showToast('Please enter a video prompt.', 'warning');
+    promptEl.focus();
+    return;
+  }
+  if (state.generating) return;
+
+  state.generating = true;
+  genBtn.disabled = true;
+  genBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating…';
+
+  // Remove any existing video
+  var existingVid = videoFrame.querySelector('.generated-video');
+  if (existingVid) existingVid.remove();
+
+  placeholder.style.display = 'none';
+  loadingOverlay.classList.add('active');
+  loadingText.textContent = 'Sending to ' + (state.model === 'Veo-v3.1' ? 'Veo 3.1' : 'Veo 3.1 Fast') + '…';
+  loadingSub.textContent = 'This typically takes 1–3 minutes';
+  downloadLink.style.display = 'none';
+
+  updateMeta();
+
+  // Build the prompt with negative prompt appended naturally
+  var negPrompt = negPromptEl.value.trim();
+  var fullPrompt = prompt;
+
+  // Build parameters object
+  var params = {
+    duration: state.duration,
+    silent: !state.audio
+  };
+
+  if (state.model === 'Veo-v3.1') {
+    params.aspect = state.aspect;
+    if (negPrompt) {
+      params.negative_prompt = negPrompt;
+    }
+  } else {
+    // Veo-3.1-Fast uses different param names
+    params.aspect_ratio = state.aspect;
+    if (negPrompt) {
+      params.no = negPrompt;
+    }
+  }
+
+  try {
+    await window.Poe.sendUserMessage(
+      '@' + state.model + ' ' + fullPrompt,
+      {
+        handler: 'veo-handler',
+        stream: false,
+        openChat: false,
+        parameters: params
+      }
+    );
+  } catch (err) {
+    loadingOverlay.classList.remove('active');
+    placeholder.style.display = 'flex';
+    resetButton();
+
+    if (err.errorType === 'USER_REJECTED_CONFIRMATION') {
+      showToast('Generation cancelled.', 'warning');
+    } else {
+      showToast('Error: ' + (err.message || 'Unknown error'), 'error');
+    }
+  }
+});
+
+/* ── Init ────────────────────────────────────── */
+updateMeta();
+renderGallery();
+</script>
+</body>
+</html>
+
+

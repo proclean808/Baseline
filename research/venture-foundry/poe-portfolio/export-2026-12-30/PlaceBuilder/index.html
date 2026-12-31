@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetaCoLabXR LaunchPad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00D4FF',
+                        'neon-purple': '#B347FF',
+                        'neon-green': '#00FF7F',
+                        'neon-pink': '#FF1493',
+                        'cyber-dark': '#0A0A0F',
+                        'cyber-gray': '#1A1A2E',
+                        'cyber-light': '#16213E'
+                    },
+                    animation: {
+                        'pulse-neon': 'pulse-neon 2s ease-in-out infinite',
+                        'glow': 'glow 3s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        'pulse-neon': {
+                            '0%, 100%': { 
+                                boxShadow: '0 0 5px #00D4FF, 0 0 10px #00D4FF, 0 0 15px #00D4FF',
+                                opacity: '1'
+                            },
+                            '50%': { 
+                                boxShadow: '0 0 2px #00D4FF, 0 0 5px #00D4FF, 0 0 8px #00D4FF',
+                                opacity: '0.8'
+                            }
+                        },
+                        'glow': {
+                            '0%': { boxShadow: '0 0 5px #B347FF' },
+                            '100%': { boxShadow: '0 0 20px #B347FF, 0 0 30px #B347FF' }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(ellipse at center, #16213E 0%, #0A0A0F 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(22, 33, 62, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .neon-border {
+            border: 1px solid #00D4FF;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .world-card {
+            background: linear-gradient(135deg, rgba(179, 71, 255, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 1px solid rgba(179, 71, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .world-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(179, 71, 255, 0.4);
+        }
+        
+        .device-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-online { background-color: #00FF7F; }
+        .status-offline { background-color: #FF4444; }
+        .status-connecting { background-color: #FFA500; animation: pulse 1s infinite; }
+        
+        .chat-message {
+            animation: slideInUp 0.3s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .tab-indicator {
+            height: 3px;
+            background: linear-gradient(90deg, #00D4FF, #B347FF);
+            transition: all 0.3s ease;
+        }
+        
+        input[type="text"], input[type="email"], textarea {
+            font-size: 16px; /* Prevent zoom on mobile */
+        }
+    </style>
+</head>
+<body class="text-white overflow-x-hidden">
+    <!-- Header -->
+    <header class="glass-effect p-4 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-r from-neon-blue to-neon-purple rounded-lg flex items-center justify-center">
+                    <i class="fas fa-vr-cardboard text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-neon-blue">MetaCoLabXR LaunchPad</h1>
+                    <p class="text-xs text-gray-300">Immersive Gateway to Meta Horizon Worlds</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="device-status status-online"></div>
+                <span class="text-sm hidden sm:inline">Connected</span>
+                <button class="w-8 h-8 bg-cyber-gray rounded-lg flex items-center justify-center hover:bg-neon-blue transition-colors">
+                    <i class="fas fa-user text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 mt-4">
+        <div class="flex space-x-1 overflow-x-auto scrollbar-hide">
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all active" data-tab="launch">
+                <i class="fas fa-rocket mr-2"></i>Launch Center
+            </button>
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all" data-tab="devices">
+                <i class="fas fa-link mr-2"></i>Devices
+            </button>
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all" data-tab="ai">
+                <i class="fas fa-brain mr-2"></i>AI Hub
+            </button>
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all" data-tab="creator">
+                <i class="fas fa-palette mr-2"></i>Creator
+            </button>
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all" data-tab="events">
+                <i class="fas fa-calendar mr-2"></i>Events
+            </button>
+            <button class="tab-btn flex-shrink-0 px-4 py-2 text-sm font-medium rounded-t-lg transition-all" data-tab="settings">
+                <i class="fas fa-cog mr-2"></i>Settings
+            </button>
+        </div>
+        <div class="tab-indicator w-20 mt-0 rounded"></div>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="max-w-6xl mx-auto px-4 py-6">
+        <!-- Launch Center Tab -->
+        <div id="launch-tab" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">Featured Horizon Worlds</h2>
+                <p class="text-gray-300">Jump into immersive experiences with one click</p>
+            </div>
+
+            <!-- Featured World -->
+            <div class="world-card rounded-xl p-6 mb-6">
+                <div class="flex flex-col lg:flex-row gap-6">
+                    <div class="lg:w-1/2">
+                        <div class="bg-gradient-to-br from-neon-purple to-neon-blue rounded-lg h-48 flex items-center justify-center mb-4">
+                            <i class="fas fa-play text-4xl text-white opacity-70"></i>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xl font-bold">Cosmic Collaboration Hub</h3>
+                            <span class="px-3 py-1 bg-neon-green text-black text-xs rounded-full font-medium">OPEN</span>
+                        </div>
+                        <p class="text-gray-300 mb-4">A stellar environment for team meetings and creative brainstorming in zero gravity.</p>
+                        <div class="flex items-center text-sm text-gray-400 mb-4">
+                            <i class="fas fa-users mr-2"></i>12/20 users
+                            <i class="fas fa-star ml-4 mr-2 text-yellow-400"></i>4.8
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button class="bg-neon-blue text-black px-6 py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors flex items-center">
+                                <i class="fas fa-vr-cardboard mr-2"></i>Launch VR
+                            </button>
+                            <button class="bg-cyber-gray px-6 py-2 rounded-lg font-medium hover:bg-gray-600 transition-colors flex items-center">
+                                <i class="fas fa-qrcode mr-2"></i>QR Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- World Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="world-card rounded-xl p-4">
+                    <div class="bg-gradient-to-br from-neon-pink to-neon-purple rounded-lg h-32 flex items-center justify-center mb-3">
+                        <i class="fas fa-gamepad text-2xl text-white opacity-70"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">Neon Arcade</h4>
+                    <p class="text-sm text-gray-400 mb-3">Retro gaming paradise</p>
+                    <div class="flex justify-between items-center">
+                        <span class="px-2 py-1 bg-yellow-500 text-black text-xs rounded">FULL</span>
+                        <button class="text-neon-blue hover:text-blue-300">
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="world-card rounded-xl p-4">
+                    <div class="bg-gradient-to-br from-neon-green to-neon-blue rounded-lg h-32 flex items-center justify-center mb-3">
+                        <i class="fas fa-tree text-2xl text-white opacity-70"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">Zen Garden</h4>
+                    <p class="text-sm text-gray-400 mb-3">Peaceful meditation space</p>
+                    <div class="flex justify-between items-center">
+                        <span class="px-2 py-1 bg-neon-green text-black text-xs rounded">OPEN</span>
+                        <button class="text-neon-blue hover:text-blue-300">
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="world-card rounded-xl p-4">
+                    <div class="bg-gradient-to-br from-neon-blue to-neon-purple rounded-lg h-32 flex items-center justify-center mb-3">
+                        <i class="fas fa-rocket text-2xl text-white opacity-70"></i>
+                    </div>
+                    <h4 class="font-bold mb-2">Space Station Alpha</h4>
+                    <p class="text-sm text-gray-400 mb-3">Sci-fi collaboration hub</p>
+                    <div class="flex justify-between items-center">
+                        <span class="px-2 py-1 bg-gray-500 text-white text-xs rounded">PRIVATE</span>
+                        <button class="text-neon-blue hover:text-blue-300">
+                            <i class="fas fa-lock"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MetaCoLabXR Devices Tab -->
+        <div id="devices-tab" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">Device Management</h2>
+                <p class="text-gray-300">Connect and configure your XR devices</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Device List -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Connected Devices</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-cyber-gray rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-vr-cardboard text-neon-blue mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">Meta Quest 3</h4>
+                                    <p class="text-sm text-gray-400">Battery: 87%</p>
+                                </div>
+                            </div>
+                            <div class="device-status status-online"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-cyber-gray rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fas fa-mobile-alt text-neon-green mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">iPhone 15 Pro</h4>
+                                    <p class="text-sm text-gray-400">WebXR Ready</p>
+                                </div>
+                            </div>
+                            <div class="device-status status-online"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-cyber-gray rounded-lg opacity-60">
+                            <div class="flex items-center">
+                                <i class="fas fa-glasses text-gray-400 mr-3"></i>
+                                <div>
+                                    <h4 class="font-medium">AR Glasses</h4>
+                                    <p class="text-sm text-gray-400">Not connected</p>
+                                </div>
+                            </div>
+                            <div class="device-status status-offline"></div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-4 bg-neon-blue text-black py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Add New Device
+                    </button>
+                </div>
+
+                <!-- Device Settings -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Device Settings</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Microphone</label>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-400">Default Audio Device</span>
+                                <button class="w-12 h-6 bg-neon-blue rounded-full relative">
+                                    <div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Camera</label>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-400">Pass-through enabled</span>
+                                <button class="w-12 h-6 bg-neon-blue rounded-full relative">
+                                    <div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Spatial Anchoring</label>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-400">Room mapping active</span>
+                                <button class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                    <div class="w-5 h-5 bg-white rounded-full absolute left-0.5 top-0.5"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Render Quality</label>
+                            <select class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-3 py-2 text-base">
+                                <option>Ultra (90Hz)</option>
+                                <option>High (72Hz)</option>
+                                <option>Medium (60Hz)</option>
+                                <option>Low (30Hz)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Agent Hub Tab -->
+        <div id="ai-tab" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">AI Copilot Selection</h2>
+                <p class="text-gray-300">Choose your XR navigation assistant</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Blaire AI -->
+                <div class="glass-effect rounded-xl p-6 cursor-pointer hover:border-neon-blue transition-colors ai-agent" data-agent="blaire">
+                    <div class="w-16 h-16 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-robot text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-center mb-2">Blaire</h3>
+                    <p class="text-sm text-gray-400 text-center mb-4">Professional & efficient XR guide</p>
+                    <div class="text-xs text-center space-y-1">
+                        <div class="flex justify-between">
+                            <span>Navigation:</span>
+                            <span class="text-neon-blue">Expert</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Personality:</span>
+                            <span class="text-neon-green">Focused</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P'aire AI -->
+                <div class="glass-effect rounded-xl p-6 cursor-pointer hover:border-neon-purple transition-colors ai-agent" data-agent="paire">
+                    <div class="w-16 h-16 bg-gradient-to-r from-neon-purple to-neon-pink rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-magic text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-center mb-2">P'aire</h3>
+                    <p class="text-sm text-gray-400 text-center mb-4">Creative & collaborative companion</p>
+                    <div class="text-xs text-center space-y-1">
+                        <div class="flex justify-between">
+                            <span>Navigation:</span>
+                            <span class="text-neon-purple">Creative</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Personality:</span>
+                            <span class="text-neon-pink">Playful</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System AI -->
+                <div class="glass-effect rounded-xl p-6 cursor-pointer hover:border-neon-green transition-colors ai-agent" data-agent="system">
+                    <div class="w-16 h-16 bg-gradient-to-r from-neon-green to-neon-blue rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-microchip text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-center mb-2">System Assistant</h3>
+                    <p class="text-sm text-gray-400 text-center mb-4">Technical support & optimization</p>
+                    <div class="text-xs text-center space-y-1">
+                        <div class="flex justify-between">
+                            <span>Navigation:</span>
+                            <span class="text-neon-green">Technical</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Personality:</span>
+                            <span class="text-gray-400">Neutral</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Settings -->
+            <div class="glass-effect rounded-xl p-6">
+                <h3 class="text-lg font-bold mb-4 text-neon-purple">AI Interaction Settings</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Voice Activation</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="flex items-center">
+                                <input type="radio" name="voice" value="always" class="mr-2">
+                                <span class="text-sm">Always On</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="voice" value="push" class="mr-2" checked>
+                                <span class="text-sm">Push to Talk</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Gesture Recognition</label>
+                        <button class="w-12 h-6 bg-neon-blue rounded-full relative">
+                            <div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="glass-effect rounded-xl p-6 mt-6">
+                <h3 class="text-lg font-bold mb-4 text-neon-purple">Chat with AI Assistant</h3>
+                <div id="chat-messages" class="h-48 overflow-y-auto mb-4 space-y-2">
+                    <div class="chat-message bg-cyber-gray p-3 rounded-lg">
+                        <strong class="text-neon-blue">Blaire:</strong> Hello! I'm ready to help you navigate the XR worlds. What would you like to explore today?
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <input type="text" id="chat-input" placeholder="Ask your AI assistant..." 
+                           class="flex-1 bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                    <button id="send-chat" class="bg-neon-blue text-black px-4 py-2 rounded-lg hover:bg-blue-300 transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Creator Portals Tab -->
+        <div id="creator-tab" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">Creator Hub</h2>
+                <p class="text-gray-300">Connect with world builders and submit your creations</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Submit World -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Submit Your World</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">World Name</label>
+                            <input type="text" class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none" placeholder="Enter world name...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Description</label>
+                            <textarea class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base h-24 focus:border-neon-blue focus:outline-none" placeholder="Describe your world..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Category</label>
+                            <select class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                                <option>Social Hub</option>
+                                <option>Gaming</option>
+                                <option>Educational</option>
+                                <option>Business</option>
+                                <option>Art Gallery</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-neon-blue text-black py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors">
+                            Submit for Review
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Top Builders -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Top Builders</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-cyber-gray rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-bold">AX</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium">Alex Chen</h4>
+                                    <p class="text-sm text-gray-400">15 worlds created</p>
+                                </div>
+                            </div>
+                            <button class="text-neon-blue hover:text-blue-300">
+                                <i class="fas fa-message"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-cyber-gray rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-gradient-to-r from-neon-pink to-neon-purple rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-bold">SM</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium">Sarah Martinez</h4>
+                                    <p class="text-sm text-gray-400">12 worlds created</p>
+                                </div>
+                            </div>
+                            <button class="text-neon-blue hover:text-blue-300">
+                                <i class="fas fa-message"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-cyber-gray rounded-lg">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-gradient-to-r from-neon-green to-neon-blue rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-sm font-bold">RK</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium">Ryan Kim</h4>
+                                    <p class="text-sm text-gray-400">8 worlds created</p>
+                                </div>
+                            </div>
+                            <button class="text-neon-blue hover:text-blue-300">
+                                <i class="fas fa-message"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collaboration Sessions -->
+            <div class="glass-effect rounded-xl p-6 mt-6">
+                <h3 class="text-lg font-bold mb-4 text-neon-purple">Live Collaboration Sessions</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-cyber-gray rounded-lg p-4">
+                        <h4 class="font-medium mb-2">Building Sci-Fi Station</h4>
+                        <p class="text-sm text-gray-400 mb-3">2/5 collaborators</p>
+                        <button class="w-full bg-neon-green text-black py-2 rounded font-medium hover:bg-green-300 transition-colors">
+                            Join Session
+                        </button>
+                    </div>
+                    <div class="bg-cyber-gray rounded-lg p-4">
+                        <h4 class="font-medium mb-2">Art Gallery Design</h4>
+                        <p class="text-sm text-gray-400 mb-3">1/3 collaborators</p>
+                        <button class="w-full bg-neon-green text-black py-2 rounded font-medium hover:bg-green-300 transition-colors">
+                            Join Session
+                        </button>
+                    </div>
+                    <div class="bg-cyber-gray rounded-lg p-4">
+                        <h4 class="font-medium mb-2">Educational Lab</h4>
+                        <p class="text-sm text-gray-400 mb-3">3/4 collaborators</p>
+                        <button class="w-full bg-neon-green text-black py-2 rounded font-medium hover:bg-green-300 transition-colors">
+                            Join Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events + Access Tab -->
+        <div id="events-tab" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">XR Events & Access</h2>
+                <p class="text-gray-300">Discover upcoming events and manage private world access</p>
+            </div>
+
+            <!-- Upcoming Events -->
+            <div class="glass-effect rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4 text-neon-purple">Upcoming Events</h3>
+                <div class="space-y-4">
+                    <div class="bg-cyber-gray rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between">
+                        <div class="mb-3 md:mb-0">
+                            <h4 class="font-medium text-neon-blue">MetaCoLab Summit 2024</h4>
+                            <p class="text-sm text-gray-400">Dec 15, 2024 - 2:00 PM PST</p>
+                            <p class="text-sm text-gray-300">Annual conference for XR creators and innovators</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-neon-blue text-black px-4 py-2 rounded font-medium hover:bg-blue-300 transition-colors">
+                                RSVP
+                            </button>
+                            <button class="bg-cyber-light px-4 py-2 rounded font-medium hover:bg-gray-600 transition-colors">
+                                <i class="fas fa-calendar-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-cyber-gray rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between">
+                        <div class="mb-3 md:mb-0">
+                            <h4 class="font-medium text-neon-purple">VR Game Night</h4>
+                            <p class="text-sm text-gray-400">Dec 18, 2024 - 8:00 PM PST</p>
+                            <p class="text-sm text-gray-300">Weekly gaming session in Neon Arcade</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-neon-purple text-white px-4 py-2 rounded font-medium hover:bg-purple-600 transition-colors">
+                                Join
+                            </button>
+                            <button class="bg-cyber-light px-4 py-2 rounded font-medium hover:bg-gray-600 transition-colors">
+                                <i class="fas fa-calendar-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-cyber-gray rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between">
+                        <div class="mb-3 md:mb-0">
+                            <h4 class="font-medium text-neon-green">Meditation Session</h4>
+                            <p class="text-sm text-gray-400">Dec 20, 2024 - 6:00 AM PST</p>
+                            <p class="text-sm text-gray-300">Morning mindfulness in Zen Garden</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-neon-green text-black px-4 py-2 rounded font-medium hover:bg-green-300 transition-colors">
+                                Join
+                            </button>
+                            <button class="bg-cyber-light px-4 py-2 rounded font-medium hover:bg-gray-600 transition-colors">
+                                <i class="fas fa-calendar-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Private Access & Invites -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Private World Access</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Enter Invite Code</label>
+                            <div class="flex space-x-2">
+                                <input type="text" placeholder="XXX-XXX-XXX" 
+                                       class="flex-1 bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                                <button class="bg-neon-blue text-black px-4 py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors">
+                                    Join
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-600">
+                            <h4 class="font-medium mb-3">Your Private Worlds</h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between p-3 bg-cyber-gray rounded">
+                                    <span class="text-sm">Team Meeting Room</span>
+                                    <button class="text-neon-blue hover:text-blue-300">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-cyber-gray rounded">
+                                    <span class="text-sm">Creative Workshop</span>
+                                    <button class="text-neon-blue hover:text-blue-300">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Create Event</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Event Title</label>
+                            <input type="text" class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none" placeholder="Enter event title...">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Date</label>
+                                <input type="date" class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Time</label>
+                                <input type="time" class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">World</label>
+                            <select class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                                <option>Cosmic Collaboration Hub</option>
+                                <option>Neon Arcade</option>
+                                <option>Zen Garden</option>
+                                <option>Custom World</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-neon-purple text-white py-2 rounded-lg font-medium hover:bg-purple-600 transition-colors">
+                            Create Event
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings + Support Tab -->
+        <div id="settings-tab" class="tab-content hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-neon-blue mb-2">Settings & Support</h2>
+                <p class="text-gray-300">Customize your profile and get help</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Profile Settings -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">Profile Settings</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-16 h-16 bg-gradient-to-r from-neon-blue to-neon-purple rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-2xl"></i>
+                            </div>
+                            <button class="bg-neon-blue text-black px-4 py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors">
+                                Change Avatar
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Display Name</label>
+                            <input type="text" value="XR Explorer" 
+                                   class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email</label>
+                            <input type="email" value="explorer@metacolabxr.com" 
+                                   class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Preferred XR Mode</label>
+                            <select class="w-full bg-cyber-gray border border-gray-600 rounded-lg px-4 py-2 text-base focus:border-neon-blue focus:outline-none">
+                                <option>VR (Immersive)</option>
+                                <option>AR (Mixed Reality)</option>
+                                <option>Desktop (Flat Screen)</option>
+                                <option>Mobile (Touch)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- XR Optimization -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-4 text-neon-purple">XR Optimization</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Render Resolution</label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" min="50" max="100" value="80" class="flex-1">
+                                <span class="text-sm text-gray-400">80%</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Field of View</label>
+                            <div class="flex items-center space-x-4">
+                                <input type="range" min="70" max="120" value="90" class="flex-1">
+                                <span class="text-sm text-gray-400">90°</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Input Method</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2">
+                                    <span class="text-sm">Hand Tracking</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" checked class="mr-2">
+                                    <span class="text-sm">Eye Tracking</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2">
+                                    <span class="text-sm">Voice Commands</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-neon-green text-black py-2 rounded-lg font-medium hover:bg-green-300 transition-colors">
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Section -->
+            <div class="glass-effect rounded-xl p-6 mt-6">
+                <h3 class="text-lg font-bold mb-4 text-neon-purple">Support & Feedback</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <button class="bg-cyber-gray p-4 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-question-circle text-neon-blue text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">FAQ</p>
+                    </button>
+                    <button class="bg-cyber-gray p-4 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-life-ring text-neon-green text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Help Center</p>
+                    </button>
+                    <button class="bg-cyber-gray p-4 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-bug text-neon-pink text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Report Bug</p>
+                    </button>
+                    <button class="bg-cyber-gray p-4 rounded-lg hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-comment text-neon-purple text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Feedback</p>
+                    </button>
+                </div>
+
+                <div class="bg-cyber-gray rounded-lg p-4">
+                    <h4 class="font-medium mb-3 text-neon-blue">Quick Help</h4>
+                    <div id="help-chat" class="h-32 overflow-y-auto mb-3 text-sm space-y-2">
+                        <div class="text-gray-400">
+                            <strong>Support Bot:</strong> Hi! I'm here to help with any MetaCoLabXR questions. What can I assist you with?
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="text" id="help-input" placeholder="Ask for help..." 
+                               class="flex-1 bg-cyber-light border border-gray-600 rounded px-3 py-2 text-sm focus:border-neon-blue focus:outline-none">
+                        <button id="send-help" class="bg-neon-blue text-black px-3 py-2 rounded hover:bg-blue-300 transition-colors">
+                            <i class="fas fa-paper-plane text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab management
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabIndicator = document.querySelector('.tab-indicator');
+
+        function switchTab(targetTab) {
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove active class from all buttons
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show target tab content
+            const targetContent = document.getElementById(targetTab + '-tab');
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+
+            // Add active class to clicked button
+            const activeBtn = document.querySelector(`[data-tab="${targetTab}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                
+                // Move indicator
+                const btnRect = activeBtn.getBoundingClientRect();
+                const navRect = activeBtn.closest('nav').getBoundingClientRect();
+                tabIndicator.style.left = (btnRect.left - navRect.left) + 'px';
+                tabIndicator.style.width = btnRect.width + 'px';
+            }
+        }
+
+        // Add event listeners to tab buttons
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+
+        // Initialize first tab
+        switchTab('launch');
+
+        // AI Agent selection
+        const aiAgents = document.querySelectorAll('.ai-agent');
+        let selectedAgent = 'blaire';
+
+        aiAgents.forEach(agent => {
+            agent.addEventListener('click', () => {
+                aiAgents.forEach(a => a.classList.remove('border-neon-blue', 'border-neon-purple', 'border-neon-green'));
+                
+                const agentType = agent.getAttribute('data-agent');
+                selectedAgent = agentType;
+                
+                if (agentType === 'blaire') {
+                    agent.classList.add('border-neon-blue');
+                } else if (agentType === 'paire') {
+                    agent.classList.add('border-neon-purple');
+                } else {
+                    agent.classList.add('border-neon-green');
+                }
+            });
+        });
+
+        // Initialize first agent
+        document.querySelector('[data-agent="blaire"]').classList.add('border-neon-blue');
+
+        // Chat functionality
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendChatBtn = document.getElementById('send-chat');
+
+        function addChatMessage(sender, message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message bg-cyber-gray p-3 rounded-lg';
+            
+            if (isUser) {
+                messageDiv.innerHTML = `<strong class="text-neon-green">You:</strong> ${message}`;
+            } else {
+                const agentColors = {
+                    'blaire': 'text-neon-blue',
+                    'paire': 'text-neon-purple',
+                    'system': 'text-neon-green'
+                };
+                const color = agentColors[selectedAgent] || 'text-neon-blue';
+                messageDiv.innerHTML = `<strong class="${color}">${sender}:</strong> ${message}`;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function handleChatSend() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addChatMessage('You', message, true);
+                chatInput.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const agentNames = {
+                        'blaire': 'Blaire',
+                        'paire': 'P\'aire',
+                        'system': 'System Assistant'
+                    };
+                    const agentName = agentNames[selectedAgent];
+                    
+                    const responses = [
+                        "I can help you navigate to that world. Would you like me to launch it now?",
+                        "That's a great question! Let me find the best XR experience for you.",
+                        "I'm here to assist with your immersive journey. What would you like to explore?",
+                        "Perfect! I can guide you through the setup process step by step.",
+                        "That world looks amazing! Should I prepare the launch sequence?"
+                    ];
+                    
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addChatMessage(agentName, randomResponse);
+                }, 1000);
+            }
+        }
+
+        sendChatBtn.addEventListener('click', handleChatSend);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleChatSend();
+            }
+        });
+
+        // Help chat functionality
+        const helpChat = document.getElementById('help-chat');
+        const helpInput = document.getElementById('help-input');
+        const sendHelpBtn = document.getElementById('send-help');
+
+        function addHelpMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'text-white' : 'text-gray-400';
+            
+            if (isUser) {
+                messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            } else {
+                messageDiv.innerHTML = `<strong>Support Bot:</strong> ${message}`;
+            }
+            
+            helpChat.appendChild(messageDiv);
+            helpChat.scrollTop = helpChat.scrollHeight;
+        }
+
+        function handleHelpSend() {
+            const message = helpInput.value.trim();
+            if (message) {
+                addHelpMessage(message, true);
+                helpInput.value = '';
+                
+                // Simulate support response
+                setTimeout(() => {
+                    const responses = [
+                        "I can help you with that! Let me check our knowledge base.",
+                        "That's a common question. Here's what you need to know...",
+                        "I'll guide you through the solution step by step.",
+                        "For technical issues like this, I recommend checking your device settings.",
+                        "Would you like me to create a support ticket for detailed assistance?"
+                    ];
+                    
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addHelpMessage(randomResponse);
+                }, 1500);
+            }
+        }
+
+        sendHelpBtn.addEventListener('click', handleHelpSend);
+        helpInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleHelpSend();
+            }
+        });
+
+        // Add CSS for active tab styling
+        const style = document.createElement('style');
+        style.textContent = `
+            .tab-btn.active {
+                background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(179, 71, 255, 0.2));
+                border-bottom: 2px solid #00D4FF;
+                color: #00D4FF;
+            }
+            
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add some interactive animations
+        document.querySelectorAll('.world-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Simulate real-time status updates
+        setInterval(() => {
+            const statusElements = document.querySelectorAll('.device-status');
+            statusElements.forEach(status => {
+                if (Math.random() > 0.95) { // 5% chance to change status
+                    status.className = status.className.replace(/status-\w+/, 'status-connecting');
+                    setTimeout(() => {
+                        status.className = status.className.replace('status-connecting', 'status-online');
+                    }, 2000);
+                }
+            });
+        }, 5000);
+
+        // Custom modal functions (since alert/confirm are not allowed)
+        function showModal(title, message, type = 'info') {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            const colors = {
+                'info': 'border-neon-blue',
+                'success': 'border-neon-green',
+                'warning': 'border-yellow-500',
+                'error': 'border-red-500'
+            };
+            
+            modal.innerHTML = `
+                <div class="glass-effect ${colors[type]} rounded-xl p-6 max-w-md w-full mx-4">
+                    <h3 class="text-lg font-bold mb-3 text-neon-blue">${title}</h3>
+                    <p class="text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="bg-neon-blue text-black px-4 py-2 rounded-lg font-medium hover:bg-blue-300 transition-colors" onclick="this.closest('.fixed').remove()">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 5000);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            modal.innerHTML = `
+                <div class="glass-effect border-neon-purple rounded-xl p-6 max-w-md w-full mx-4">
+                    <h3 class="text-lg font-bold mb-3 text-neon-purple">${title}</h3>
+                    <p class="text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="bg-cyber-gray text-white px-4 py-2 rounded-lg font-medium hover:bg-gray-600 transition-colors" onclick="this.closest('.fixed').remove()">
+                            Cancel
+                        </button>
+                        <button class="bg-neon-purple text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-600 transition-colors confirm-btn">
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            modal.querySelector('.confirm-btn').onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+        }
+
+        // Launch Center Button Handlers
+        document.querySelectorAll('button').forEach(button => {
+            const buttonText = button.textContent.trim();
+            const icon = button.querySelector('i');
+            
+            // Launch VR Buttons
+            if (buttonText.includes('Launch VR') || buttonText === 'Launch VR') {
+                button.onclick = () => {
+                    showModal('Launching VR World', 'Connecting to Cosmic Collaboration Hub... Please put on your VR headset.', 'info');
+                    // Simulate loading
+                    setTimeout(() => {
+                        showModal('VR Launch Success', 'World loaded successfully! Enjoy your immersive experience.', 'success');
+                    }, 3000);
+                };
+            }
+            
+            // QR Code Buttons
+            else if (buttonText.includes('QR Code')) {
+                button.onclick = () => {
+                    showModal('QR Code Generated', 'QR code has been copied to clipboard. Share it with others to invite them to this world!', 'success');
+                };
+            }
+            
+            // World launch buttons (external link icons)
+            else if (icon && icon.classList.contains('fa-external-link-alt')) {
+                button.onclick = () => {
+                    const worldCard = button.closest('.world-card');
+                    const worldName = worldCard ? worldCard.querySelector('h4').textContent : 'Unknown World';
+                    showModal('Launching World', `Connecting to ${worldName}... Preparing immersive experience.`, 'info');
+                };
+            }
+            
+            // Add New Device Button
+            else if (buttonText.includes('Add New Device')) {
+                button.onclick = () => {
+                    showModal('Device Discovery', 'Scanning for nearby XR devices... Make sure your device is in pairing mode.', 'info');
+                    setTimeout(() => {
+                        showModal('Device Scan Complete', 'No new devices found. Ensure your device is powered on and in pairing mode.', 'warning');
+                    }, 2500);
+                };
+            }
+            
+            // RSVP Buttons
+            else if (buttonText === 'RSVP') {
+                button.onclick = () => {
+                    showConfirmModal('Confirm RSVP', 'Would you like to RSVP for MetaCoLab Summit 2024?', () => {
+                        button.textContent = 'Confirmed';
+                        button.classList.remove('bg-neon-blue', 'hover:bg-blue-300');
+                        button.classList.add('bg-neon-green', 'hover:bg-green-300');
+                        showModal('RSVP Confirmed', 'Your RSVP has been confirmed! Calendar invite will be sent to your email.', 'success');
+                    });
+                };
+            }
+            
+            // Join Event Buttons
+            else if (buttonText === 'Join') {
+                button.onclick = () => {
+                    const eventCard = button.closest('.bg-cyber-gray');
+                    const eventName = eventCard ? eventCard.querySelector('h4').textContent : 'Event';
+                    showModal('Joining Event', `Connecting you to ${eventName}... Loading virtual environment.`, 'info');
+                };
+            }
+            
+            // Message Buttons for Builders
+            else if (icon && icon.classList.contains('fa-message')) {
+                button.onclick = () => {
+                    const builderCard = button.closest('.bg-cyber-gray');
+                    const builderName = builderCard ? builderCard.querySelector('h4').textContent : 'Builder';
+                    showModal('Message Sent', `Opening direct message with ${builderName}. They will be notified of your message.`, 'success');
+                };
+            }
+            
+            // Join Collaboration Session Buttons
+            else if (buttonText === 'Join Session') {
+                button.onclick = () => {
+                    const sessionCard = button.closest('.bg-cyber-gray');
+                    const sessionName = sessionCard ? sessionCard.querySelector('h4').textContent : 'Session';
+                    showConfirmModal('Join Collaboration Session', `Join "${sessionName}"? You'll be connected with other collaborators in real-time.`, () => {
+                        showModal('Joining Session', `Connecting to ${sessionName}... Loading collaborative workspace.`, 'info');
+                        button.textContent = 'Connecting...';
+                        button.disabled = true;
+                        setTimeout(() => {
+                            button.textContent = 'Connected';
+                            button.classList.remove('bg-neon-green', 'hover:bg-green-300');
+                            button.classList.add('bg-neon-blue', 'hover:bg-blue-300');
+                        }, 3000);
+                    });
+                };
+            }
+            
+            // Support Buttons
+            else if (buttonText === 'FAQ') {
+                button.onclick = () => {
+                    showModal('FAQ', 'Opening Frequently Asked Questions... Here you\'ll find answers to common XR setup and usage questions.', 'info');
+                };
+            }
+            
+            else if (buttonText === 'Help Center') {
+                button.onclick = () => {
+                    showModal('Help Center', 'Connecting to MetaCoLabXR Help Center... Browse tutorials, guides, and troubleshooting resources.', 'info');
+                };
+            }
+            
+            else if (buttonText === 'Report Bug') {
+                button.onclick = () => {
+                    showModal('Bug Report', 'Opening bug report form... Please describe the issue you encountered and steps to reproduce it.', 'info');
+                };
+            }
+            
+            else if (buttonText === 'Feedback') {
+                button.onclick = () => {
+                    showModal('Feedback', 'Opening feedback form... We value your input to improve the MetaCoLabXR experience!', 'info');
+                };
+            }
+            
+            // Change Avatar Button
+            else if (buttonText === 'Change Avatar') {
+                button.onclick = () => {
+                    showModal('Avatar Customization', 'Opening avatar editor... Choose from hundreds of customization options for your XR persona.', 'info');
+                };
+            }
+            
+            // Save Settings Button
+            else if (buttonText === 'Save Settings') {
+                button.onclick = () => {
+                    showModal('Settings Saved', 'Your XR optimization settings have been saved successfully!', 'success');
+                };
+            }
+            
+            // Calendar buttons
+            else if (icon && icon.classList.contains('fa-calendar-plus')) {
+                button.onclick = () => {
+                    showModal('Calendar Export', 'Event has been exported to your calendar app. You\'ll receive a reminder before the event starts.', 'success');
+                };
+            }
+            
+            // Lock icon buttons (private worlds)
+            else if (icon && icon.classList.contains('fa-lock')) {
+                button.onclick = () => {
+                    showModal('Private World', 'This is a private world. You need an invitation code to access it.', 'warning');
+                };
+            }
+        });
+
+        // Form submission handlers
+        document.querySelectorAll('form').forEach(form => {
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const formType = submitBtn ? submitBtn.textContent.trim() : 'Form';
+                
+                if (formType.includes('Submit for Review')) {
+                    showModal('World Submitted', 'Your world has been submitted for review! You\'ll receive feedback within 2-3 business days.', 'success');
+                } else if (formType.includes('Create Event')) {
+                    showModal('Event Created', 'Your XR event has been created successfully! Invitations will be sent to participants.', 'success');
+                } else {
+                    showModal('Form Submitted', 'Your form has been submitted successfully!', 'success');
+                }
+                
+                // Reset form after submission
+                setTimeout(() => {
+                    form.reset();
+                }, 1000);
+            };
+        });
+
+        // Private world access functionality
+        const inviteCodeInput = document.querySelector('input[placeholder="XXX-XXX-XXX"]');
+        if (inviteCodeInput) {
+            const joinBtn = inviteCodeInput.nextElementSibling;
+            if (joinBtn) {
+                joinBtn.onclick = () => {
+                    const code = inviteCodeInput.value.trim();
+                    if (code) {
+                        if (code.length === 11 && code.includes('-')) {
+                            showModal('Access Granted', 'Valid invite code! Connecting to private world...', 'success');
+                            inviteCodeInput.value = '';
+                        } else {
+                            showModal('Invalid Code', 'Please enter a valid invite code in format: XXX-XXX-XXX', 'error');
+                        }
+                    } else {
+                        showModal('Missing Code', 'Please enter an invite code to continue.', 'warning');
+                    }
+                };
+            }
+        }
+
+        console.log('MetaCoLabXR LaunchPad initialized successfully with full button functionality!');
+    </script>
+</body>
+</html>
+

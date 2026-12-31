@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusYC - Startup Accelerator & Investor Matcher</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.2/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4A49C7',
+                        'accent': '#00D2FF',
+                        'accent-dark': '#00B8E6',
+                        'storage': '#10B981',
+                        'storage-dark': '#059669',
+                        'memory': '#F59E0B',
+                        'memory-dark': '#D97706'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'sync': 'sync 2s ease-in-out infinite'
+                    }
+                }
+            },
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px rgba(93, 92, 222, 0.15);
+        }
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px rgba(93, 92, 222, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #5D5CDE 0%, #00D2FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .floating-action {
+            animation: bounce 2s infinite;
+        }
+        .chat-message {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #5D5CDE;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .typing-indicator:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator:nth-child(2) { animation-delay: -0.16s; }
+        .typing-indicator:nth-child(3) { animation-delay: 0s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes sync {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+        .storage-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+        }
+        .storage-online {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .storage-syncing {
+            background: rgba(245, 158, 11, 0.1);
+            color: #D97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .silo-tab {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .silo-tab.active {
+            background: linear-gradient(135deg, #5D5CDE 0%, #00D2FF 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-white via-blue-50 to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-purple-900 text-gray-900 dark:text-gray-100 transition-colors duration-300 min-h-screen">
+    <!-- Hero Header -->
+    <header class="relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-primary via-accent to-primary-dark opacity-90"></div>
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center text-white">
+                <h1 class="text-5xl md:text-6xl font-bold mb-4">
+                    <span class="block">NexusYC</span>
+                </h1>
+                <p class="text-xl md:text-2xl opacity-90 mb-2">Powered by JoyceGPT</p>
+                <p class="text-lg opacity-80 mb-8 max-w-2xl mx-auto">
+                    SF/Bay Area Startup Accelerator & Investor Matcher with AI-Powered Consultation
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 text-sm">
+                    <div class="glass-effect px-4 py-2 rounded-full">
+                        <span class="font-semibold">12</span> Accelerators
+                    </div>
+                    <div class="glass-effect px-4 py-2 rounded-full">
+                        <span class="font-semibold">10</span> Investors
+                    </div>
+                    <div class="glass-effect px-4 py-2 rounded-full">
+                        <span class="font-semibold">6</span> Archetypes
+                    </div>
+                    <div class="glass-effect px-4 py-2 rounded-full">
+                        <span class="font-semibold">8</span> Features
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Quick Stats Dashboard -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 text-center card-hover">
+                <div class="text-2xl md:text-3xl font-bold text-primary mb-1" id="totalFunding">$0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">Available Funding</div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 text-center card-hover">
+                <div class="text-2xl md:text-3xl font-bold text-accent mb-1" id="avgProgram">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">Avg Program (weeks)</div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 text-center card-hover">
+                <div class="text-2xl md:text-3xl font-bold text-green-500 mb-1" id="matchedAccelerators">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">Matched Programs</div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 text-center card-hover">
+                <div class="text-2xl md:text-3xl font-bold text-purple-500 mb-1" id="matchedInvestors">0</div>
+                <div class="text-sm text-gray-600 dark:text-gray-400">Matched Investors</div>
+            </div>
+        </div>
+
+        <!-- Cloud Storage Management Panel -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold gradient-text flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-storage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.003 4.003 0 003 15z"></path>
+                    </svg>
+                    Cloud Storage & Memory System
+                </h2>
+                <div class="flex items-center space-x-4">
+                    <div class="storage-status storage-online" id="storageStatus">
+                        <div class="w-2 h-2 bg-storage rounded-full animate-pulse"></div>
+                        <span>Cloud Synced</span>
+                    </div>
+                    <button id="syncBtn" class="bg-storage hover:bg-storage-dark text-white px-3 py-1 rounded text-sm transition-colors">
+                        <svg class="w-4 h-4 animate-sync" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Silos Tabs -->
+            <div class="flex space-x-1 mb-6 bg-gray-100 dark:bg-gray-700 p-1 rounded-lg">
+                <button class="silo-tab active px-4 py-2 rounded text-sm font-medium" data-silo="startup-data">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                    Startup Data
+                </button>
+                <button class="silo-tab px-4 py-2 rounded text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600" data-silo="accelerators">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Accelerators
+                </button>
+                <button class="silo-tab px-4 py-2 rounded text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600" data-silo="investors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                    Investors
+                </button>
+                <button class="silo-tab px-4 py-2 rounded text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600" data-silo="memory">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    AI Memory
+                </button>
+                <button class="silo-tab px-4 py-2 rounded text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-600" data-silo="monorepo">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    Monorepo
+                </button>
+            </div>
+
+            <!-- Silo Content Areas -->
+            <div id="siloContent" class="min-h-[200px]">
+                <!-- Content will be dynamically loaded here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="flex flex-wrap gap-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <button id="exportAllData" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded text-sm transition-colors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Export All
+                </button>
+                <button id="importData" class="bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded text-sm transition-colors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                    </svg>
+                    Import Data
+                </button>
+                <button id="clearStorage" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Clear Storage
+                </button>
+                <button id="memoryConfigure" class="bg-memory hover:bg-memory-dark text-white px-4 py-2 rounded text-sm transition-colors">
+                    <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Configure Memory
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Input & Analysis -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Enhanced Input Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold gradient-text">Startup Analysis</h2>
+                        <button id="clearBtn" class="text-gray-500 hover:text-red-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                Startup Description
+                            </label>
+                            <textarea 
+                                id="startupDescription" 
+                                class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base resize-none transition-all duration-200"
+                                rows="4"
+                                placeholder="Describe your startup idea, technology stack, problem you're solving, target market, or business model..."
+                            ></textarea>
+                            <div class="mt-2 text-xs text-gray-500">
+                                <span id="charCount">0</span>/1000 characters
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Archetype</label>
+                                <select id="archetypeSelect" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                    <option value="">Auto-detect</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Funding Stage</label>
+                                <select id="stageSelect" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                    <option value="">Any Stage</option>
+                                    <option value="Pre-seed">Pre-seed</option>
+                                    <option value="Seed">Seed</option>
+                                    <option value="A">Series A</option>
+                                    <option value="B">Series B</option>
+                                    <option value="Growth">Growth</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Location Preference</label>
+                                <select id="locationSelect" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base">
+                                    <option value="">Any Location</option>
+                                    <option value="San Francisco">San Francisco</option>
+                                    <option value="Bay Area">Bay Area</option>
+                                    <option value="Remote">Remote</option>
+                                    <option value="Global">Global</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button 
+                            id="analyzeBtn" 
+                            class="w-full bg-gradient-to-r from-primary to-accent hover:from-primary-dark hover:to-accent-dark text-white font-medium py-4 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                        >
+                            <span class="flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Analyze & Get Recommendations
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" class="hidden space-y-6">
+                    <!-- Archetype Match -->
+                    <div id="archetypeMatch" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 slide-up">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center text-white text-sm mr-3">1</span>
+                            <span class="gradient-text">Detected Archetype</span>
+                        </h3>
+                        <div id="archetypeContent"></div>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4">
+                        <div class="flex flex-wrap gap-4 items-center">
+                            <div class="flex items-center space-x-2">
+                                <label class="text-sm font-medium">Sort by:</label>
+                                <select id="sortSelect" class="p-2 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary dark:bg-gray-700 text-sm">
+                                    <option value="funding">Funding Amount</option>
+                                    <option value="duration">Program Duration</option>
+                                    <option value="name">Name</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <label class="text-sm font-medium">View:</label>
+                                <div class="flex bg-gray-100 dark:bg-gray-700 rounded p-1">
+                                    <button id="gridView" class="px-3 py-1 text-sm rounded bg-primary text-white">Grid</button>
+                                    <button id="listView" class="px-3 py-1 text-sm rounded hover:bg-gray-200 dark:hover:bg-gray-600">List</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accelerator Recommendations -->
+                    <div id="acceleratorRecommendations" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 slide-up">
+                        <h3 class="text-xl font-bold mb-4 flex items-center justify-between">
+                            <span class="flex items-center">
+                                <span class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center text-white text-sm mr-3">2</span>
+                                <span class="gradient-text">Recommended Accelerators</span>
+                            </span>
+                            <button id="exportAccelerators" class="text-primary hover:text-primary-dark transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </button>
+                        </h3>
+                        <div id="acceleratorContent"></div>
+                    </div>
+
+                    <!-- Feature Recommendations -->
+                    <div id="featureRecommendations" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 slide-up">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center text-white text-sm mr-3">3</span>
+                            <span class="gradient-text">Recommended Features</span>
+                        </h3>
+                        <div id="featureContent"></div>
+                    </div>
+
+                    <!-- Investor Recommendations -->
+                    <div id="investorRecommendations" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 slide-up">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center text-white text-sm mr-3">4</span>
+                            <span class="gradient-text">Investor Targets</span>
+                        </h3>
+                        <div id="investorContent"></div>
+                    </div>
+
+                    <!-- Hybridization Plan -->
+                    <div id="hybridizationPlan" class="bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 rounded-xl p-6 slide-up border border-primary/20">
+                        <h3 class="text-xl font-bold mb-4 flex items-center">
+                            <span class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center text-white text-sm mr-3">5</span>
+                            <span class="gradient-text">Strategic Hybridization Plan</span>
+                        </h3>
+                        <div id="planContent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: JoyceGPT CLI -->
+            <div class="lg:col-span-1">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg h-full flex flex-col">
+                    <!-- Chat Header -->
+                    <div class="bg-gradient-to-r from-primary to-accent p-4 rounded-t-xl">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.418 8-9.899 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.418-8 9.899-8s9.901 3.582 9.901 8z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-semibold">JoyceGPT Consultant</h3>
+                                <p class="text-white/80 text-sm">AI-powered startup advisor</p>
+                            </div>
+                            <div class="ml-auto">
+                                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div id="chatMessages" class="flex-1 p-4 space-y-4 overflow-y-auto max-h-96 min-h-[300px]">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xs font-bold">J</span>
+                            </div>
+                            <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 chat-message">
+                                <p class="text-sm">👋 Hi! I'm JoyceGPT, your startup consultant. I can help you with accelerator strategy, investor targeting, feature prioritization, and more. What would you like to discuss?</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input -->
+                    <div class="border-t border-gray-200 dark:border-gray-700 p-4">
+                        <div class="flex space-x-2">
+                            <input 
+                                type="text" 
+                                id="chatInput" 
+                                placeholder="Ask JoyceGPT anything..."
+                                class="flex-1 p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-sm"
+                            />
+                            <button 
+                                id="sendChat" 
+                                class="bg-gradient-to-r from-primary to-accent text-white p-3 rounded-lg hover:from-primary-dark hover:to-accent-dark transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mt-2 text-xs text-gray-500">
+                            Powered by Claude-Sonnet-4 • Press Enter to send
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-6 right-6">
+        <button id="floatingHelp" class="floating-action bg-gradient-to-r from-primary to-accent text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // Knowledge Base Data
+        const accelerators = [
+            {"name": "Y Combinator", "slug": "yc", "category": "accelerator", "focus": ["AI", "SaaS", "Fintech", "Biotech", "Consumer"], "subsectors": ["Foundation models", "Agentic workflows", "DevTools", "FinOps", "HealthTech"], "program_length_weeks": 12, "capital_offer_usd": 500000, "equity_pct_estimate": 7.0, "location": ["San Francisco", "Remote"], "mode": ["In‑person", "Remote"], "archetypes": ["Enterprise AI", "Infra AI", "Consumer AI", "BioAI"], "examples": ["OpenAI", "Scale AI", "Cruise", "Brex", "Replit"], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Generalist; extremely broad portfolio; heavy AI volume in recent batches."},
+            {"name": "500 Global", "slug": "500-global", "category": "accelerator", "focus": ["Consumer", "Enterprise SaaS", "AI"], "subsectors": ["Growth SaaS", "Marketplaces", "Fintech"], "program_length_weeks": 16, "capital_offer_usd": 150000, "equity_pct_estimate": 6.0, "location": ["San Francisco", "Global"], "mode": ["In‑person"], "archetypes": ["Consumer AI", "Enterprise AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Flagship Accelerator focused on scaling; deep mentor/investor network."},
+            {"name": "Alchemist Accelerator", "slug": "alchemist", "category": "accelerator", "focus": ["B2B", "Enterprise", "AI", "Cybersecurity", "Infra"], "subsectors": ["Workflow automation", "Security AI", "ML Ops"], "program_length_weeks": 24, "capital_offer_usd": 25000, "equity_pct_estimate": null, "location": ["Bay Area"], "mode": ["Hybrid"], "archetypes": ["Enterprise AI", "Infra AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Enterprise-first; strong corporate access; B2B bias."},
+            {"name": "Plug and Play Tech Center (AI Center of Excellence)", "slug": "plug-and-play-ai", "category": "accelerator", "focus": ["AI", "Corporate Innovation", "Retail", "Fintech", "Industrial"], "subsectors": ["Computer Vision", "NLP for CX", "Fraud & Risk", "Predictive maintenance"], "program_length_weeks": 12, "capital_offer_usd": null, "equity_pct_estimate": null, "location": ["Sunnyvale", "Bay Area"], "mode": ["In‑person", "Hybrid"], "archetypes": ["Enterprise AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "POC-heavy with corporates; pilot intros are the main value."},
+            {"name": "Boost VC", "slug": "boost-vc", "category": "accelerator", "focus": ["AI", "AR/VR", "Robotics", "Crypto"], "subsectors": ["Generative agents for games", "Robotics+AI", "XR"], "program_length_weeks": 12, "capital_offer_usd": 500000, "equity_pct_estimate": null, "location": ["San Mateo"], "mode": ["In‑person"], "archetypes": ["Sci‑Fi AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Moonshot orientation; non-traditional theses encouraged."},
+            {"name": "HAX (SOSV)", "slug": "hax", "category": "accelerator", "focus": ["Hardtech", "Robotics", "AI"], "subsectors": ["Industrial robotics", "Human augmentation", "Planetary health"], "program_length_weeks": 24, "capital_offer_usd": 250000, "equity_pct_estimate": null, "location": ["San Francisco", "Shenzhen"], "mode": ["In‑person", "Hybrid"], "archetypes": ["Hardtech AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Hardware-first; prototype to pilot pipeline."},
+            {"name": "IndieBio (SOSV)", "slug": "indiebio", "category": "accelerator", "focus": ["Biotech", "AI"], "subsectors": ["Drug discovery", "Protein design", "Lab automation"], "program_length_weeks": 24, "capital_offer_usd": 250000, "equity_pct_estimate": null, "location": ["San Francisco", "New York"], "mode": ["In‑person", "Hybrid"], "archetypes": ["BioAI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Wet-lab centric; computational biology emphasis."},
+            {"name": "Berkeley SkyDeck", "slug": "berkeley-skydeck", "category": "accelerator", "focus": ["Deep Tech", "AI", "Robotics"], "subsectors": ["RL", "Robotics", "Materials AI"], "program_length_weeks": 24, "capital_offer_usd": null, "equity_pct_estimate": null, "location": ["Berkeley"], "mode": ["Hybrid"], "archetypes": ["Deep Tech AI"], "examples": ["DeepScribe", "Kiwi Campus", "Swayable"], "as_of": "2025-08-23", "terms_approximate": true, "notes": "University + venture bridge; research-heavy."},
+            {"name": "StartX", "slug": "startx", "category": "accelerator", "focus": ["Stanford", "AI", "Healthcare", "Deep Tech"], "subsectors": ["Clinical AI", "Robotics"], "program_length_weeks": null, "capital_offer_usd": null, "equity_pct_estimate": 0.0, "location": ["Palo Alto"], "mode": ["Hybrid"], "archetypes": ["Deep Tech AI", "BioAI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Nonprofit; no equity; strong alumni network."},
+            {"name": "Techstars San Francisco", "slug": "techstars-sf", "category": "accelerator", "focus": ["Generalist", "AI", "Enterprise SaaS"], "subsectors": ["Productivity AI", "Agentic DevTools"], "program_length_weeks": 13, "capital_offer_usd": 120000, "equity_pct_estimate": null, "location": ["San Francisco"], "mode": ["In‑person"], "archetypes": ["Enterprise AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Mentor-driven; global network leverage."},
+            {"name": "NVIDIA Inception", "slug": "nvidia-inception", "category": "program", "focus": ["AI Infra", "Compute"], "subsectors": ["Training", "CV", "RL", "Synthetic data"], "program_length_weeks": null, "capital_offer_usd": null, "equity_pct_estimate": null, "location": ["Global"], "mode": ["Virtual"], "archetypes": ["Infra AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "Credits, marketing, and ecosystem benefits; not an equity accelerator."},
+            {"name": "Founders Space", "slug": "founders-space", "category": "accelerator", "focus": ["Deep Tech", "AI"], "subsectors": ["Enterprise AI", "Global expansion"], "program_length_weeks": 10, "capital_offer_usd": null, "equity_pct_estimate": null, "location": ["San Francisco", "Global"], "mode": ["Hybrid"], "archetypes": ["Enterprise AI"], "examples": [], "as_of": "2025-08-23", "terms_approximate": true, "notes": "International founder pipeline."}
+        ];
+
+        const investors = [
+            {"name": "Sequoia Arc", "slug": "sequoia-arc", "type": "VC program", "focus": ["AI", "Infra", "Consumer"], "check_usd_estimate": [250000, 2000000], "stage": ["Pre-seed", "Seed"], "notes": "Bespoke arc program."},
+            {"name": "Greylock Edge", "slug": "greylock-edge", "type": "VC program", "focus": ["Network effects", "Infra AI"], "check_usd_estimate": [500000, 3000000], "stage": ["Pre-seed", "Seed"], "notes": "Company-building support."},
+            {"name": "PearX", "slug": "pearx", "type": "Accelerator fund", "focus": ["AI SaaS", "Marketplaces"], "check_usd_estimate": [125000, 250000], "stage": ["Pre-seed", "Seed"], "notes": "Pear VC accelerator."},
+            {"name": "NFX", "slug": "nfx", "type": "Accelerator fund", "focus": ["Network effects", "AI platforms"], "check_usd_estimate": [150000, 2000000], "stage": ["Pre-seed", "Seed"], "notes": "Network effects expertise."},
+            {"name": "AngelPad", "slug": "angelpad", "type": "Accelerator", "focus": ["SaaS", "AI"], "check_usd_estimate": [120000, 400000], "stage": ["Pre-seed", "Seed"], "notes": "Hands-on seed mentorship."},
+            {"name": "LAUNCH Accelerator", "slug": "launch-accelerator", "type": "Accelerator", "focus": ["AI", "SaaS", "Marketplaces"], "check_usd_estimate": [25000, 250000], "stage": ["Pre-seed", "Seed"], "notes": "Angel pipeline by Calacanis."},
+            {"name": "Sequoia Capital", "slug": "sequoia", "type": "VC", "focus": ["AI", "Consumer", "Enterprise"], "check_usd_estimate": [1000000, 20000000], "stage": ["Seed", "A", "B+"], "notes": "Iconic multistage."},
+            {"name": "Greylock Partners", "slug": "greylock", "type": "VC", "focus": ["AI", "SaaS", "Infra"], "check_usd_estimate": [1000000, 15000000], "stage": ["Seed", "A", "B"], "notes": "Deep infra bench."},
+            {"name": "a16z", "slug": "a16z", "type": "VC", "focus": ["AI", "Bio", "Games", "Infra"], "check_usd_estimate": [1000000, 50000000], "stage": ["Seed", "A", "Growth"], "notes": "Large check sizes."},
+            {"name": "SOSV", "slug": "sosv", "type": "VC", "focus": ["Hardtech", "BioAI"], "check_usd_estimate": [250000, 2000000], "stage": ["Pre-seed", "Seed"], "notes": "Backer of HAX/IndieBio."}
+        ];
+
+        const archetypes = [
+            {"name": "Enterprise AI", "stack": ["LLM apps", "RAG", "Agentic workflows", "RBAC/SSO", "SOC2"], "north_star": "Paid pilot → expansion within 90 days"},
+            {"name": "Infra AI", "stack": ["Model hosting", "Vector DB", "Eval/Observability", "Data pipelines"], "north_star": "Latency/cost parity with hyperscalers"},
+            {"name": "Consumer AI", "stack": ["Gen media", "Chat UX", "Subscriptions", "UGC safety"], "north_star": "DAU/WAU retention > 45%"},
+            {"name": "BioAI", "stack": ["Generative design", "Omics pipelines", "Wet-lab automation"], "north_star": "Validated hit rate uplift vs. baseline"},
+            {"name": "Hardtech AI", "stack": ["Robotics control", "CV on edge", "Safety certs"], "north_star": "TRL progression with pilot units"},
+            {"name": "Sci‑Fi AI", "stack": ["XR agents", "Sim‑to‑real", "Crypto primitives"], "north_star": "New interaction modality w/ real usage"}
+        ];
+
+        const features = [
+            {"feature": "Agent Orchestrator", "tags": ["Enterprise AI", "Infra AI"], "build_notes": "Multi-agent planner with tool registry; support function-calling, retries."},
+            {"feature": "LLMOps & Evals", "tags": ["Infra AI"], "build_notes": "Telemetry, datasets, slice-based evals, regression gates."},
+            {"feature": "Data Ingestion & RAG", "tags": ["Enterprise AI", "Consumer AI"], "build_notes": "Chunking, hybrid search, PII scrubbing."},
+            {"feature": "Compliance Pack", "tags": ["Enterprise AI", "BioAI"], "build_notes": "SOC2 ISO27001 templates; audit logging; PHI guardrails."},
+            {"feature": "Pilot-to-Production Toolkit", "tags": ["Enterprise AI"], "build_notes": "Usage metering, pricing plans, multi-tenant controls."},
+            {"feature": "Edge Vision Kit", "tags": ["Hardtech AI"], "build_notes": "Jetson/Coral targets; on-device quantization; OTA updates."},
+            {"feature": "Wet-Lab Loop", "tags": ["BioAI"], "build_notes": "Design-predict-test; ELN integration; assay result feedback."},
+            {"feature": "XR Live Events", "tags": ["Sci‑Fi AI", "Consumer AI"], "build_notes": "LinkedIn Live + WebXR streaming; avatar Q&A agents."}
+        ];
+
+        const mappings = {
+            "yc": ["Agent Orchestrator", "LLMOps & Evals", "Data Ingestion & RAG", "Pilot-to-Production Toolkit"],
+            "alchemist": ["Agent Orchestrator", "Compliance Pack", "Pilot-to-Production Toolkit"],
+            "plug-and-play-ai": ["Agent Orchestrator", "Data Ingestion & RAG"],
+            "hax": ["Edge Vision Kit", "LLMOps & Evals"],
+            "indiebio": ["Wet-Lab Loop", "Compliance Pack"],
+            "berkeley-skydeck": ["LLMOps & Evals", "Edge Vision Kit"],
+            "boost-vc": ["XR Live Events", "Edge Vision Kit"],
+            "techstars-sf": ["Agent Orchestrator", "Data Ingestion & RAG"]
+        };
+
+        // Global state
+        let currentResults = {
+            archetype: null,
+            accelerators: [],
+            investors: [],
+            features: []
+        };
+        let viewMode = 'grid';
+        let sortBy = 'funding';
+
+        // Cloud Storage & Memory System
+        class CloudStorageManager {
+            constructor() {
+                this.dbName = 'NexusYC_Storage';
+                this.dbVersion = 1;
+                this.db = null;
+                this.activeSilo = 'startup-data';
+                this.isInitialized = false;
+                this.initDatabase();
+            }
+
+            async initDatabase() {
+                try {
+                    this.db = await this.openDatabase();
+                    this.isInitialized = true;
+                    this.updateStorageStatus('online');
+                    console.log('Cloud Storage initialized successfully');
+                } catch (error) {
+                    console.error('Database initialization failed:', error);
+                    this.updateStorageStatus('offline');
+                }
+            }
+
+            openDatabase() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.dbVersion);
+
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => resolve(request.result);
+
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        
+                        // Startup Data Silo
+                        if (!db.objectStoreNames.contains('startup_data')) {
+                            const startupStore = db.createObjectStore('startup_data', { keyPath: 'id', autoIncrement: true });
+                            startupStore.createIndex('timestamp', 'timestamp');
+                            startupStore.createIndex('archetype', 'archetype');
+                        }
+
+                        // Accelerator Silo
+                        if (!db.objectStoreNames.contains('accelerator_data')) {
+                            const accStore = db.createObjectStore('accelerator_data', { keyPath: 'slug' });
+                            accStore.createIndex('name', 'name');
+                            accStore.createIndex('category', 'category');
+                        }
+
+                        // Investor Silo
+                        if (!db.objectStoreNames.contains('investor_data')) {
+                            const invStore = db.createObjectStore('investor_data', { keyPath: 'slug' });
+                            invStore.createIndex('name', 'name');
+                            invStore.createIndex('type', 'type');
+                        }
+
+                        // AI Memory Silo
+                        if (!db.objectStoreNames.contains('ai_memory')) {
+                            const memStore = db.createObjectStore('ai_memory', { keyPath: 'id', autoIncrement: true });
+                            memStore.createIndex('timestamp', 'timestamp');
+                            memStore.createIndex('type', 'type');
+                            memStore.createIndex('relevance', 'relevance');
+                        }
+
+                        // Monorepo Silo
+                        if (!db.objectStoreNames.contains('monorepo_data')) {
+                            const repoStore = db.createObjectStore('monorepo_data', { keyPath: 'id', autoIncrement: true });
+                            repoStore.createIndex('name', 'name');
+                            repoStore.createIndex('type', 'type');
+                        }
+                    };
+                });
+            }
+
+            updateStorageStatus(status) {
+                const statusElement = document.getElementById('storageStatus');
+                const statusClasses = {
+                    'online': 'storage-status storage-online',
+                    'syncing': 'storage-status storage-syncing',
+                    'offline': 'storage-status storage-offline'
+                };
+                
+                statusElement.className = statusClasses[status] || statusClasses['offline'];
+                
+                const statusTexts = {
+                    'online': '<div class="w-2 h-2 bg-storage rounded-full animate-pulse"></div><span>Cloud Synced</span>',
+                    'syncing': '<div class="w-2 h-2 bg-memory rounded-full animate-pulse"></div><span>Syncing...</span>',
+                    'offline': '<div class="w-2 h-2 bg-red-500 rounded-full"></div><span>Offline</span>'
+                };
+                
+                statusElement.innerHTML = statusTexts[status] || statusTexts['offline'];
+            }
+
+            async saveData(silo, data) {
+                if (!this.isInitialized) return;
+                
+                this.updateStorageStatus('syncing');
+                
+                try {
+                    const transaction = this.db.transaction([silo], 'readwrite');
+                    const store = transaction.objectStore(silo);
+                    
+                    if (silo === 'startup_data') {
+                        data.timestamp = Date.now();
+                        await store.add(data);
+                    } else {
+                        await store.put(data);
+                    }
+                    
+                    this.updateStorageStatus('online');
+                    return true;
+                } catch (error) {
+                    console.error('Save error:', error);
+                    this.updateStorageStatus('offline');
+                    return false;
+                }
+            }
+
+            async getData(silo, key = null) {
+                if (!this.isInitialized) return null;
+                
+                try {
+                    const transaction = this.db.transaction([silo], 'readonly');
+                    const store = transaction.objectStore(silo);
+                    
+                    if (key) {
+                        const result = await store.get(key);
+                        return result;
+                    } else {
+                        const results = await store.getAll();
+                        return results;
+                    }
+                } catch (error) {
+                    console.error('Get error:', error);
+                    return null;
+                }
+            }
+
+            async clearSilo(silo) {
+                if (!this.isInitialized) return;
+                
+                try {
+                    const transaction = this.db.transaction([silo], 'readwrite');
+                    const store = transaction.objectStore(silo);
+                    await store.clear();
+                    return true;
+                } catch (error) {
+                    console.error('Clear error:', error);
+                    return false;
+                }
+            }
+
+            async exportAllData() {
+                const allData = {};
+                const silos = ['startup_data', 'accelerator_data', 'investor_data', 'ai_memory', 'monorepo_data'];
+                
+                for (const silo of silos) {
+                    allData[silo] = await this.getData(silo);
+                }
+                
+                allData.export_timestamp = new Date().toISOString();
+                allData.version = '1.0';
+                
+                return allData;
+            }
+
+            async importData(data) {
+                this.updateStorageStatus('syncing');
+                
+                try {
+                    for (const [silo, items] of Object.entries(data)) {
+                        if (silo.includes('_data') || silo === 'ai_memory') {
+                            await this.clearSilo(silo);
+                            
+                            if (Array.isArray(items)) {
+                                for (const item of items) {
+                                    await this.saveData(silo, item);
+                                }
+                            }
+                        }
+                    }
+                    this.updateStorageStatus('online');
+                    return true;
+                } catch (error) {
+                    console.error('Import error:', error);
+                    this.updateStorageStatus('offline');
+                    return false;
+                }
+            }
+        }
+
+        // Self-Evolving Memory System
+        class AIMemorySystem {
+            constructor(storageManager) {
+                this.storage = storageManager;
+                this.memoryTypes = {
+                    'user_preference': 0.9,
+                    'interaction_pattern': 0.7,
+                    'successful_recommendation': 0.8,
+                    'failed_recommendation': 0.6,
+                    'archetype_evolution': 0.85,
+                    'market_trend': 0.75
+                };
+            }
+
+            async recordMemory(type, data, relevance = null) {
+                const memory = {
+                    type: type,
+                    data: data,
+                    relevance: relevance || this.memoryTypes[type] || 0.5,
+                    timestamp: Date.now(),
+                    access_count: 0,
+                    last_accessed: Date.now()
+                };
+
+                await this.storage.saveData('ai_memory', memory);
+                await this.evolveMemory();
+            }
+
+            async getRelevantMemories(context, limit = 10) {
+                const memories = await this.storage.getData('ai_memory');
+                if (!memories) return [];
+
+                // Score memories based on relevance, recency, and access patterns
+                const scoredMemories = memories.map(memory => {
+                    const recencyScore = this.calculateRecencyScore(memory.timestamp);
+                    const accessScore = Math.min(memory.access_count / 10, 1);
+                    const contextScore = this.calculateContextScore(memory, context);
+                    
+                    memory.score = (memory.relevance * 0.4) + (recencyScore * 0.3) + (accessScore * 0.2) + (contextScore * 0.1);
+                    return memory;
+                });
+
+                return scoredMemories
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, limit);
+            }
+
+            calculateRecencyScore(timestamp) {
+                const daysSince = (Date.now() - timestamp) / (1000 * 60 * 60 * 24);
+                return Math.exp(-daysSince / 30); // Exponential decay over 30 days
+            }
+
+            calculateContextScore(memory, context) {
+                // Simple keyword matching - could be enhanced with NLP
+                const memoryText = JSON.stringify(memory.data).toLowerCase();
+                const contextText = context.toLowerCase();
+                
+                const commonWords = contextText.split(' ').filter(word => 
+                    word.length > 3 && memoryText.includes(word)
+                );
+                
+                return Math.min(commonWords.length / 10, 1);
+            }
+
+            async evolveMemory() {
+                const memories = await this.storage.getData('ai_memory');
+                if (!memories || memories.length < 100) return; // Need sufficient data
+
+                // Identify patterns and update relevance scores
+                const patterns = this.identifyPatterns(memories);
+                
+                for (const pattern of patterns) {
+                    await this.adjustRelevanceScores(pattern);
+                }
+
+                // Prune low-relevance memories to keep database efficient
+                await this.pruneMemories();
+            }
+
+            identifyPatterns(memories) {
+                // Simplified pattern identification
+                const patterns = [];
+                const typeGroups = memories.reduce((acc, memory) => {
+                    if (!acc[memory.type]) acc[memory.type] = [];
+                    acc[memory.type].push(memory);
+                    return acc;
+                }, {});
+
+                for (const [type, typeMemories] of Object.entries(typeGroups)) {
+                    if (typeMemories.length > 5) {
+                        const avgAccess = typeMemories.reduce((sum, m) => sum + m.access_count, 0) / typeMemories.length;
+                        patterns.push({ type, avgAccess, count: typeMemories.length });
+                    }
+                }
+
+                return patterns;
+            }
+
+            async adjustRelevanceScores(pattern) {
+                // Adjust relevance based on pattern analysis
+                if (pattern.avgAccess > 5) {
+                    this.memoryTypes[pattern.type] = Math.min(this.memoryTypes[pattern.type] * 1.1, 1.0);
+                } else if (pattern.avgAccess < 1) {
+                    this.memoryTypes[pattern.type] = Math.max(this.memoryTypes[pattern.type] * 0.9, 0.1);
+                }
+            }
+
+            async pruneMemories() {
+                const memories = await this.storage.getData('ai_memory');
+                if (!memories || memories.length < 200) return;
+
+                // Keep top 150 memories by score
+                const sortedMemories = memories.sort((a, b) => {
+                    const aScore = a.relevance * (1 + Math.log(a.access_count + 1));
+                    const bScore = b.relevance * (1 + Math.log(b.access_count + 1));
+                    return bScore - aScore;
+                });
+
+                await this.storage.clearSilo('ai_memory');
+                
+                for (const memory of sortedMemories.slice(0, 150)) {
+                    await this.storage.saveData('ai_memory', memory);
+                }
+            }
+        }
+
+        // Monorepo Manager
+        class MonorepoManager {
+            constructor(storageManager) {
+                this.storage = storageManager;
+            }
+
+            async createProject(name, type, description, metadata = {}) {
+                const project = {
+                    name,
+                    type,
+                    description,
+                    metadata,
+                    created_at: Date.now(),
+                    updated_at: Date.now(),
+                    status: 'active',
+                    files: [],
+                    dependencies: [],
+                    tags: []
+                };
+
+                return await this.storage.saveData('monorepo_data', project);
+            }
+
+            async getProjects(type = null) {
+                const projects = await this.storage.getData('monorepo_data');
+                if (!projects) return [];
+
+                return type ? projects.filter(p => p.type === type) : projects;
+            }
+
+            async updateProject(id, updates) {
+                const project = await this.storage.getData('monorepo_data', id);
+                if (!project) return false;
+
+                Object.assign(project, updates, { updated_at: Date.now() });
+                return await this.storage.saveData('monorepo_data', project);
+            }
+
+            async addDependency(projectId, dependency) {
+                const project = await this.storage.getData('monorepo_data', projectId);
+                if (!project) return false;
+
+                project.dependencies.push(dependency);
+                return await this.updateProject(projectId, { dependencies: project.dependencies });
+            }
+
+            async getDependencyGraph() {
+                const projects = await this.getProjects();
+                const graph = { nodes: [], edges: [] };
+
+                projects.forEach(project => {
+                    graph.nodes.push({ id: project.id, name: project.name, type: project.type });
+                    
+                    project.dependencies.forEach(dep => {
+                        graph.edges.push({ source: project.id, target: dep });
+                    });
+                });
+
+                return graph;
+            }
+        }
+
+        // Initialize storage systems
+        const cloudStorage = new CloudStorageManager();
+        let aiMemory, monorepoManager;
+
+        // Initialize systems after storage is ready
+        setTimeout(() => {
+            aiMemory = new AIMemorySystem(cloudStorage);
+            monorepoManager = new MonorepoManager(cloudStorage);
+        }, 1000);
+
+        // Dark mode handling
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize application
+        function initializeApp() {
+            initializeArchetypeDropdown();
+            setupEventListeners();
+            updateDashboardStats();
+            showWelcomeMessage();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('analyzeBtn').addEventListener('click', analyzeStartup);
+            document.getElementById('clearBtn').addEventListener('click', clearForm);
+            document.getElementById('sendChat').addEventListener('click', sendChatMessage);
+            document.getElementById('chatInput').addEventListener('keypress', handleChatKeypress);
+            document.getElementById('floatingHelp').addEventListener('click', showHelpModal);
+            document.getElementById('gridView').addEventListener('click', () => switchView('grid'));
+            document.getElementById('listView').addEventListener('click', () => switchView('list'));
+            document.getElementById('sortSelect').addEventListener('change', handleSortChange);
+            document.getElementById('exportAccelerators').addEventListener('click', exportData);
+            
+            // Cloud Storage Event Listeners
+            document.getElementById('syncBtn').addEventListener('click', manualSync);
+            document.getElementById('exportAllData').addEventListener('click', exportAllCloudData);
+            document.getElementById('importData').addEventListener('click', importCloudData);
+            document.getElementById('clearStorage').addEventListener('click', clearAllStorage);
+            document.getElementById('memoryConfigure').addEventListener('click', showMemoryConfig);
+
+            // Silo tab listeners
+            document.querySelectorAll('.silo-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => switchSilo(e.target.dataset.silo));
+            });
+            
+            // Character counter
+            const textarea = document.getElementById('startupDescription');
+            textarea.addEventListener('input', updateCharacterCount);
+            
+            // Auto-resize textarea
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+
+            // Initialize default silo view
+            setTimeout(() => switchSilo('startup-data'), 2000);
+        }
+
+        // Initialize archetype dropdown
+        function initializeArchetypeDropdown() {
+            const select = document.getElementById('archetypeSelect');
+            archetypes.forEach(archetype => {
+                const option = document.createElement('option');
+                option.value = archetype.name;
+                option.textContent = archetype.name;
+                select.appendChild(option);
+            });
+        }
+
+        // Update character count
+        function updateCharacterCount() {
+            const textarea = document.getElementById('startupDescription');
+            const count = textarea.value.length;
+            const counter = document.getElementById('charCount');
+            counter.textContent = count;
+            
+            if (count > 800) {
+                counter.className = 'text-red-500 font-semibold';
+            } else if (count > 600) {
+                counter.className = 'text-yellow-500 font-semibold';
+            } else {
+                counter.className = 'text-gray-500';
+            }
+        }
+
+        // Update dashboard stats
+        function updateDashboardStats() {
+            const totalFunding = accelerators.reduce((sum, acc) => sum + (acc.capital_offer_usd || 0), 0);
+            const avgProgram = Math.round(accelerators.filter(acc => acc.program_length_weeks).reduce((sum, acc) => sum + acc.program_length_weeks, 0) / accelerators.filter(acc => acc.program_length_weeks).length);
+            
+            document.getElementById('totalFunding').textContent = formatCurrency(totalFunding);
+            document.getElementById('avgProgram').textContent = avgProgram;
+            document.getElementById('matchedAccelerators').textContent = currentResults.accelerators.length;
+            document.getElementById('matchedInvestors').textContent = currentResults.investors.length;
+        }
+
+        // Clear form
+        function clearForm() {
+            document.getElementById('startupDescription').value = '';
+            document.getElementById('archetypeSelect').value = '';
+            document.getElementById('stageSelect').value = '';
+            document.getElementById('locationSelect').value = '';
+            document.getElementById('resultsSection').classList.add('hidden');
+            updateCharacterCount();
+            updateDashboardStats();
+        }
+
+        // Switch view mode
+        function switchView(mode) {
+            viewMode = mode;
+            document.getElementById('gridView').className = mode === 'grid' ? 'px-3 py-1 text-sm rounded bg-primary text-white' : 'px-3 py-1 text-sm rounded hover:bg-gray-200 dark:hover:bg-gray-600';
+            document.getElementById('listView').className = mode === 'list' ? 'px-3 py-1 text-sm rounded bg-primary text-white' : 'px-3 py-1 text-sm rounded hover:bg-gray-200 dark:hover:bg-gray-600';
+            
+            if (currentResults.accelerators.length > 0) {
+                renderAccelerators(currentResults.archetype, currentResults.accelerators);
+            }
+        }
+
+        // Handle sort change
+        function handleSortChange() {
+            sortBy = document.getElementById('sortSelect').value;
+            if (currentResults.accelerators.length > 0) {
+                const sorted = sortAccelerators(currentResults.accelerators, sortBy);
+                renderAccelerators(currentResults.archetype, sorted);
+            }
+        }
+
+        // Sort accelerators
+        function sortAccelerators(accelerators, criterion) {
+            return [...accelerators].sort((a, b) => {
+                switch(criterion) {
+                    case 'funding':
+                        const aCapital = a.capital_offer_usd || 0;
+                        const bCapital = b.capital_offer_usd || 0;
+                        return bCapital - aCapital;
+                    case 'duration':
+                        const aDuration = a.program_length_weeks || 0;
+                        const bDuration = b.program_length_weeks || 0;
+                        return bDuration - aDuration;
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    default:
+                        return 0;
+                }
+            });
+        }
+
+        // Export data
+        function exportData() {
+            const data = {
+                archetype: currentResults.archetype,
+                accelerators: currentResults.accelerators,
+                investors: currentResults.investors,
+                features: currentResults.features,
+                generated_at: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nexusyc-recommendations-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Detect archetype from description
+        function detectArchetype(description) {
+            const desc = description.toLowerCase();
+            
+            const keywords = {
+                'Enterprise AI': ['enterprise', 'b2b', 'workflow', 'automation', 'llm', 'rag', 'sso', 'rbac', 'pilot', 'saas', 'corporate'],
+                'Infra AI': ['infrastructure', 'hosting', 'model', 'vector', 'database', 'pipeline', 'eval', 'observability', 'api', 'platform'],
+                'Consumer AI': ['consumer', 'chat', 'media', 'subscription', 'ugc', 'retention', 'user', 'mobile', 'social'],
+                'BioAI': ['bio', 'biotech', 'drug', 'protein', 'lab', 'clinical', 'omics', 'healthcare', 'pharma', 'medical'],
+                'Hardtech AI': ['hardware', 'robotics', 'edge', 'cv', 'computer vision', 'control', 'safety', 'iot', 'sensors'],
+                'Sci‑Fi AI': ['xr', 'vr', 'ar', 'crypto', 'sim', 'simulation', 'agent', 'game', 'metaverse', 'web3']
+            };
+
+            let bestMatch = null;
+            let bestScore = 0;
+
+            for (const [archetype, words] of Object.entries(keywords)) {
+                const score = words.reduce((acc, word) => {
+                    return acc + (desc.includes(word) ? 1 : 0);
+                }, 0);
+                
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = archetype;
+                }
+            }
+
+            return bestMatch || 'Enterprise AI';
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            if (amount >= 1000000) {
+                return `$${(amount / 1000000).toFixed(1)}M`;
+            } else if (amount >= 1000) {
+                return `$${(amount / 1000).toFixed(0)}K`;
+            } else {
+                return `$${amount.toLocaleString()}`;
+            }
+        }
+
+        // Render archetype
+        function renderArchetype(archetypeName) {
+            const archetype = archetypes.find(a => a.name === archetypeName);
+            if (!archetype) return;
+
+            const content = document.getElementById('archetypeContent');
+            content.innerHTML = `
+                <div class="bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 p-6 rounded-lg border border-primary/20">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-2xl font-bold gradient-text">${archetype.name}</h4>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-green-600 dark:text-green-400 font-medium">Matched</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">
+                        <span class="font-semibold text-primary">North Star:</span> ${archetype.north_star}
+                    </p>
+                    <div>
+                        <h5 class="font-semibold mb-3 text-gray-800 dark:text-gray-200">Recommended Technology Stack:</h5>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            ${archetype.stack.map(tech => `
+                                <div class="bg-white dark:bg-gray-700 border border-primary/20 rounded-lg p-2 text-center">
+                                    <span class="text-primary font-medium text-sm">${tech}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render accelerators
+        function renderAccelerators(archetypeName, matchingAccelerators) {
+            const sorted = sortAccelerators(matchingAccelerators, sortBy);
+            const content = document.getElementById('acceleratorContent');
+            
+            if (viewMode === 'grid') {
+                content.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4';
+                content.innerHTML = sorted.map((acc, index) => `
+                    <div class="bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-600 card-hover">
+                        <div class="flex items-start justify-between mb-4">
+                            <h4 class="font-bold text-lg text-gray-800 dark:text-white">${acc.name}</h4>
+                            <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full font-medium">#${index + 1}</span>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            ${acc.capital_offer_usd ? `
+                                <div class="flex items-center space-x-2">
+                                    <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                    <span><strong>Funding:</strong> ${formatCurrency(acc.capital_offer_usd)}${acc.equity_pct_estimate ? ` for ${acc.equity_pct_estimate}%` : ''}</span>
+                                </div>
+                            ` : ''}
+                            ${acc.program_length_weeks ? `
+                                <div class="flex items-center space-x-2">
+                                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span><strong>Duration:</strong> ${acc.program_length_weeks} weeks</span>
+                                </div>
+                            ` : ''}
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span><strong>Location:</strong> ${acc.location.join(', ')}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <span><strong>Mode:</strong> ${acc.mode.join(', ')}</span>
+                            </div>
+                            ${acc.focus ? `
+                                <div class="pt-2">
+                                    <div class="flex flex-wrap gap-1">
+                                        ${acc.focus.slice(0, 3).map(focus => `
+                                            <span class="bg-accent/20 text-accent px-2 py-1 rounded text-xs font-medium">${focus}</span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            ${acc.notes ? `<p class="text-gray-600 dark:text-gray-400 italic text-xs pt-2 border-t border-gray-200 dark:border-gray-600">${acc.notes}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                content.className = 'space-y-3';
+                content.innerHTML = sorted.map((acc, index) => `
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600 card-hover">
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3">
+                                    <span class="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full font-medium">#${index + 1}</span>
+                                    <h4 class="font-semibold text-lg">${acc.name}</h4>
+                                    ${acc.capital_offer_usd ? `<span class="text-green-600 font-semibold">${formatCurrency(acc.capital_offer_usd)}</span>` : ''}
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${acc.notes || 'No additional notes'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Render features
+        function renderFeatures(archetypeName, selectedAccelerators) {
+            const mappingFeatures = new Set();
+            selectedAccelerators.forEach(acc => {
+                if (mappings[acc.slug]) {
+                    mappings[acc.slug].forEach(feature => mappingFeatures.add(feature));
+                }
+            });
+
+            const archetypeFeatures = features.filter(f => f.tags.includes(archetypeName));
+            const allFeatures = new Map();
+            
+            mappingFeatures.forEach(featureName => {
+                const feature = features.find(f => f.feature === featureName);
+                if (feature) {
+                    allFeatures.set(feature.feature, { ...feature, source: 'accelerator', priority: 'high' });
+                }
+            });
+
+            archetypeFeatures.forEach(feature => {
+                if (!allFeatures.has(feature.feature)) {
+                    allFeatures.set(feature.feature, { ...feature, source: 'archetype', priority: 'medium' });
+                }
+            });
+
+            const content = document.getElementById('featureContent');
+            content.innerHTML = Array.from(allFeatures.values()).map((feature, index) => `
+                <div class="bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-600 card-hover">
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="font-bold text-lg text-gray-800 dark:text-white">${feature.feature}</h4>
+                        <div class="flex space-x-1">
+                            <span class="text-xs px-2 py-1 rounded-full ${feature.priority === 'high' ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'}">
+                                ${feature.priority === 'high' ? 'High Priority' : 'Recommended'}
+                            </span>
+                            <span class="text-xs px-2 py-1 rounded-full ${feature.source === 'accelerator' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'}">
+                                ${feature.source === 'accelerator' ? 'Accelerator Match' : 'Archetype Match'}
+                            </span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">${feature.build_notes}</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${feature.tags.map(tag => `
+                            <span class="bg-primary/20 text-primary px-2 py-1 rounded text-xs font-medium">${tag}</span>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render investors
+        function renderInvestors(archetypeName, stage) {
+            let matchingInvestors = investors.filter(investor => {
+                const focusMatch = investor.focus.some(focus => 
+                    focus.toLowerCase().includes('ai') || 
+                    archetypeName.toLowerCase().includes(focus.toLowerCase()) ||
+                    focus.toLowerCase().includes(archetypeName.toLowerCase().split(' ')[0])
+                );
+                const stageMatch = !stage || investor.stage.includes(stage);
+                return focusMatch && stageMatch;
+            });
+
+            if (matchingInvestors.length === 0) {
+                matchingInvestors = investors.filter(investor => 
+                    investor.focus.some(focus => focus.toLowerCase().includes('ai'))
+                );
+            }
+
+            matchingInvestors.sort((a, b) => {
+                const aMax = Math.max(...a.check_usd_estimate);
+                const bMax = Math.max(...b.check_usd_estimate);
+                return bMax - aMax;
+            });
+
+            const content = document.getElementById('investorContent');
+            content.innerHTML = matchingInvestors.map((investor, index) => `
+                <div class="bg-gradient-to-br from-white to-gray-50 dark:from-gray-700 dark:to-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-600 card-hover">
+                    <div class="flex items-start justify-between mb-4">
+                        <h4 class="font-bold text-lg text-gray-800 dark:text-white">${investor.name}</h4>
+                        <span class="bg-accent/10 text-accent text-xs px-2 py-1 rounded-full font-medium">#${index + 1}</span>
+                    </div>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                            <span><strong>Type:</strong> ${investor.type}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                            </svg>
+                            <span><strong>Check Size:</strong> ${formatCurrency(investor.check_usd_estimate[0])} - ${formatCurrency(investor.check_usd_estimate[1])}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                            <span><strong>Stage:</strong> ${investor.stage.join(', ')}</span>
+                        </div>
+                        <div class="pt-2">
+                            <div class="flex flex-wrap gap-1">
+                                ${investor.focus.map(focus => `
+                                    <span class="bg-primary/20 text-primary px-2 py-1 rounded text-xs font-medium">${focus}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                        ${investor.notes ? `<p class="text-gray-600 dark:text-gray-400 italic text-xs pt-2 border-t border-gray-200 dark:border-gray-600">${investor.notes}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            return matchingInvestors;
+        }
+
+        // Generate hybridization plan
+        function generateHybridizationPlan(archetypeName, selectedAccelerators, features, investors) {
+            const archetype = archetypes.find(a => a.name === archetypeName);
+            const topAccelerator = selectedAccelerators[0];
+            const topInvestor = investors[0];
+
+            const plan = `
+## 🎯 Positioning Strategy
+Position as **${archetypeName}** with laser focus on "${archetype.north_star}". This archetype shows strong market validation and clear monetization paths.
+
+## ⚡ Feature Development Roadmap
+### Phase 1: MVP Core (Months 1-3)
+- **${features.slice(0, 2).map(f => f.feature).join('** and **')}**
+- Focus on core value proposition and initial user validation
+
+### Phase 2: Growth Engine (Months 4-6)
+- **${features.slice(2, 4).map(f => f.feature).join('** and **')}**
+- Scale infrastructure and expand feature set
+
+### Phase 3: Market Leadership (Months 7-12)
+- **${features.slice(4).map(f => f.feature).join('** and **')}**
+- Advanced features for competitive differentiation
+
+## 🚀 Accelerator Strategy
+**Primary Target: ${topAccelerator.name}**
+- **Funding:** ${formatCurrency(topAccelerator.capital_offer_usd || 0)}${topAccelerator.equity_pct_estimate ? ` for ${topAccelerator.equity_pct_estimate}%` : ''}
+- **Duration:** ${topAccelerator.program_length_weeks || 12} weeks intensive program
+- **Key Advantage:** ${topAccelerator.notes}
+
+## 💰 Funding Roadmap
+1. **Bootstrap/Pre-seed:** Self-funding or friends & family
+2. **Accelerator:** ${topAccelerator.name} - ${formatCurrency(topAccelerator.capital_offer_usd || 0)}
+3. **Seed Round:** ${topInvestor.name} - ${formatCurrency(topInvestor.check_usd_estimate[0])} to ${formatCurrency(topInvestor.check_usd_estimate[1])}
+
+## 📈 Success Metrics & KPIs
+- **North Star Metric:** ${archetype.north_star}
+- **Technical Stack:** ${archetype.stack.slice(0, 3).join(', ')}
+- **Growth Indicators:** User engagement, revenue growth, market penetration
+
+## 🎬 Next Actions (Next 30 Days)
+1. **Validate MVP:** Build and test ${features[0]?.feature || 'core feature'} with 10+ potential customers
+2. **Prepare Application:** Create compelling ${topAccelerator.name} application highlighting ${archetype.stack[0]} expertise
+3. **Network Building:** Connect with ${topAccelerator.name} alumni and mentors
+4. **Metrics Dashboard:** Implement tracking for ${archetype.north_star.toLowerCase()}
+
+---
+*Generated by NexusYC • All funding terms are approximate - verify current details with accelerators and investors*
+            `;
+
+            const content = document.getElementById('planContent');
+            content.innerHTML = marked.parse(plan);
+        }
+
+        // Main analysis function
+        function analyzeStartup() {
+            const description = document.getElementById('startupDescription').value.trim();
+            const selectedArchetype = document.getElementById('archetypeSelect').value;
+            const selectedStage = document.getElementById('stageSelect').value;
+            const selectedLocation = document.getElementById('locationSelect').value;
+
+            if (!description && !selectedArchetype) {
+                showCustomAlert('Please provide a startup description or select an archetype to get personalized recommendations.');
+                return;
+            }
+
+            // Show loading state
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const originalText = analyzeBtn.innerHTML;
+            analyzeBtn.innerHTML = `
+                <span class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing...
+                </span>
+            `;
+            analyzeBtn.disabled = true;
+
+            setTimeout(() => {
+                // Detect or use selected archetype
+                const archetypeName = selectedArchetype || detectArchetype(description);
+
+                // Get matching accelerators
+                let matchingAccelerators = accelerators.filter(acc => 
+                    acc.archetypes && acc.archetypes.includes(archetypeName)
+                );
+
+                // Apply location filter
+                if (selectedLocation) {
+                    matchingAccelerators = matchingAccelerators.filter(acc =>
+                        acc.location.some(loc => loc.toLowerCase().includes(selectedLocation.toLowerCase()))
+                    );
+                }
+
+                // Get matching investors
+                let matchingInvestors = investors.filter(investor => {
+                    const focusMatch = investor.focus.some(focus => 
+                        focus.toLowerCase().includes('ai') || 
+                        archetypeName.toLowerCase().includes(focus.toLowerCase()) ||
+                        focus.toLowerCase().includes(archetypeName.toLowerCase().split(' ')[0])
+                    );
+                    const stageMatch = !selectedStage || investor.stage.includes(selectedStage);
+                    return focusMatch && stageMatch;
+                }).sort((a, b) => {
+                    const aMax = Math.max(...a.check_usd_estimate);
+                    const bMax = Math.max(...b.check_usd_estimate);
+                    return bMax - aMax;
+                });
+
+                // Get recommended features
+                const mappingFeatures = new Set();
+                matchingAccelerators.forEach(acc => {
+                    if (mappings[acc.slug]) {
+                        mappings[acc.slug].forEach(feature => mappingFeatures.add(feature));
+                    }
+                });
+
+                const archetypeFeatures = features.filter(f => f.tags.includes(archetypeName));
+                const allFeatures = new Map();
+                
+                mappingFeatures.forEach(featureName => {
+                    const feature = features.find(f => f.feature === featureName);
+                    if (feature) {
+                        allFeatures.set(feature.feature, { ...feature, source: 'accelerator' });
+                    }
+                });
+
+                archetypeFeatures.forEach(feature => {
+                    if (!allFeatures.has(feature.feature)) {
+                        allFeatures.set(feature.feature, { ...feature, source: 'archetype' });
+                    }
+                });
+
+                // Update global state
+                currentResults = {
+                    archetype: archetypeName,
+                    accelerators: matchingAccelerators,
+                    investors: matchingInvestors,
+                    features: Array.from(allFeatures.values())
+                };
+
+                // Render results
+                renderArchetype(archetypeName);
+                renderAccelerators(archetypeName, matchingAccelerators);
+                renderFeatures(archetypeName, matchingAccelerators);
+                renderInvestors(archetypeName, selectedStage);
+                generateHybridizationPlan(archetypeName, matchingAccelerators, Array.from(allFeatures.values()), matchingInvestors);
+
+                // Update dashboard
+                updateDashboardStats();
+
+                // Show results
+                document.getElementById('resultsSection').classList.remove('hidden');
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Add to chat context
+                addToChatContext(archetypeName, description);
+
+                // Reset button
+                analyzeBtn.innerHTML = originalText;
+                analyzeBtn.disabled = false;
+            }, 1500);
+        }
+
+        // JoyceGPT Chat Functions
+        function showWelcomeMessage() {
+            // Welcome message is already in HTML
+        }
+
+        function addToChatContext(archetype, description) {
+            const contextMessage = `📊 Analysis Complete! Detected archetype: ${archetype}. ${description ? `User description: "${description.substring(0, 100)}..."` : ''} I'm ready to discuss your recommendations!`;
+            addChatMessage('assistant', contextMessage);
+        }
+
+        function handleChatKeypress(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addChatMessage('user', message);
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Send to JoyceGPT (Claude-Sonnet-4)
+            const context = buildContextPrompt(message);
+            sendToJoyceGPT(context);
+        }
+
+        function addChatMessage(sender, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = 'flex items-start space-x-3 justify-end';
+                messageDiv.innerHTML = `
+                    <div class="bg-primary text-white rounded-lg p-3 chat-message max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-gray-600 dark:text-gray-300 text-xs font-bold">U</span>
+                    </div>
+                `;
+            } else {
+                messageDiv.className = 'flex items-start space-x-3';
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-xs font-bold">J</span>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3 chat-message">
+                        <div class="text-sm prose dark:prose-invert max-w-none">${marked.parse(message)}</div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.className = 'flex items-start space-x-3';
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xs font-bold">J</span>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 rounded-lg p-3">
+                    <div class="flex space-x-1">
+                        <div class="typing-indicator"></div>
+                        <div class="typing-indicator"></div>
+                        <div class="typing-indicator"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function buildContextPrompt(userMessage) {
+            let context = `You are JoyceGPT, an expert startup consultant specializing in SF/Bay Area accelerators and investors. You have access to comprehensive data about accelerators, investors, archetypes, and features.
+
+Current Analysis Context:`;
+
+            if (currentResults.archetype) {
+                context += `
+- Detected Archetype: ${currentResults.archetype}
+- Matched Accelerators: ${currentResults.accelerators.map(a => a.name).join(', ')}
+- Matched Investors: ${currentResults.investors.map(i => i.name).join(', ')}
+- Recommended Features: ${currentResults.features.map(f => f.feature).join(', ')}`;
+            }
+
+            context += `
+
+Knowledge Base Summary:
+- Accelerators: Y Combinator, 500 Global, Alchemist, Plug & Play AI, Boost VC, HAX, IndieBio, Berkeley SkyDeck, StartX, Techstars SF, NVIDIA Inception, Founders Space
+- Investor Types: VC programs, Accelerator funds, Traditional VCs
+- Archetypes: Enterprise AI, Infra AI, Consumer AI, BioAI, Hardtech AI, Sci-Fi AI
+- Features: Agent Orchestrator, LLMOps & Evals, Data Ingestion & RAG, Compliance Pack, Pilot-to-Production Toolkit, Edge Vision Kit, Wet-Lab Loop, XR Live Events
+
+User Question: ${userMessage}
+
+Provide helpful, specific advice based on the knowledge base. Be concise but actionable. If asked about specific accelerators or investors, provide detailed information including funding amounts, program lengths, and strategic fit.`;
+
+            return context;
+        }
+
+        function sendToJoyceGPT(context) {
+            // Register handler for JoyceGPT responses
+            window.Poe.registerHandler("joyce-gpt-handler", (result) => {
+                const response = result.responses[0];
+                
+                if (response.status === "error") {
+                    hideTypingIndicator();
+                    addChatMessage('assistant', "I'm sorry, I encountered an error. Please try asking your question again.");
+                } else if (response.status === "complete") {
+                    hideTypingIndicator();
+                    addChatMessage('assistant', response.content);
+                } else if (response.status === "incomplete") {
+                    hideTypingIndicator();
+                    addChatMessage('assistant', response.content);
+                    showTypingIndicator();
+                }
+            });
+
+            // Send message to Claude-Sonnet-4
+            window.Poe.sendUserMessage(`@Claude-Sonnet-4 ${context}`, {
+                handler: "joyce-gpt-handler",
+                stream: true,
+                openChat: false
+            }).catch(err => {
+                hideTypingIndicator();
+                addChatMessage('assistant', "I'm having trouble connecting right now. Please try again in a moment.");
+                console.error('JoyceGPT error:', err);
+            });
+        }
+
+        function showHelpModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+                    <div class="bg-gradient-to-r from-primary to-accent p-6 rounded-t-xl">
+                        <h3 class="text-2xl font-bold text-white">NexusYC Help & Features</h3>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2 text-primary">🚀 Getting Started</h4>
+                            <ul class="text-sm space-y-1 text-gray-600 dark:text-gray-400">
+                                <li>• Describe your startup idea or select an archetype</li>
+                                <li>• Choose your funding stage and location preferences</li>
+                                <li>• Click "Analyze" to get personalized recommendations</li>
+                                <li>• Chat with JoyceGPT for detailed consultation</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2 text-accent">💡 JoyceGPT Chat Features</h4>
+                            <ul class="text-sm space-y-1 text-gray-600 dark:text-gray-400">
+                                <li>• Ask about specific accelerators or investors</li>
+                                <li>• Get advice on feature prioritization</li>
+                                <li>• Discuss fundraising strategies</li>
+                                <li>• Compare different programs</li>
+                                <li>• Get help with application strategy</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2 text-purple-600">⚡ Pro Tips</h4>
+                            <ul class="text-sm space-y-1 text-gray-600 dark:text-gray-400">
+                                <li>• Be specific about your technology stack</li>
+                                <li>• Mention your target market and business model</li>
+                                <li>• Use the export feature to save recommendations</li>
+                                <li>• Switch between grid and list views</li>
+                                <li>• Sort accelerators by funding, duration, or name</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex justify-end">
+                            <button class="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg transition-colors" onclick="this.closest('.fixed').remove()">
+                                Got it!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white hover:bg-primary-dark rounded transition-colors" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Cloud Storage Management Functions
+        async function switchSilo(siloName) {
+            cloudStorage.activeSilo = siloName;
+            
+            // Update tab states
+            document.querySelectorAll('.silo-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.silo === siloName) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Load and render silo content
+            await renderSiloContent(siloName);
+        }
+
+        async function renderSiloContent(siloName) {
+            const content = document.getElementById('siloContent');
+            
+            switch(siloName) {
+                case 'startup-data':
+                    await renderStartupDataSilo(content);
+                    break;
+                case 'accelerators':
+                    await renderAcceleratorSilo(content);
+                    break;
+                case 'investors':
+                    await renderInvestorSilo(content);
+                    break;
+                case 'memory':
+                    await renderMemorySilo(content);
+                    break;
+                case 'monorepo':
+                    await renderMonorepoSilo(content);
+                    break;
+                default:
+                    content.innerHTML = '<div class="text-center text-gray-500 py-8">Select a silo to view its contents</div>';
+            }
+        }
+
+        async function renderStartupDataSilo(content) {
+            const data = await cloudStorage.getData('startup_data') || [];
+            
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg">Startup Analysis History</h3>
+                        <button onclick="saveCurrentAnalysis()" class="bg-storage hover:bg-storage-dark text-white px-3 py-1 rounded text-sm">
+                            Save Current Analysis
+                        </button>
+                    </div>
+                    
+                    ${data.length === 0 ? `
+                        <div class="text-center py-8 text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            No startup analyses saved yet. Run an analysis to get started!
+                        </div>
+                    ` : `
+                        <div class="grid gap-3">
+                            ${data.slice(-10).reverse().map((item, index) => `
+                                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="font-semibold text-primary">${item.archetype || 'Unknown Archetype'}</h4>
+                                        <span class="text-xs text-gray-500">${new Date(item.timestamp).toLocaleDateString()}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2 line-clamp-2">${item.description || 'No description available'}</p>
+                                    <div class="flex flex-wrap gap-1">
+                                        ${(item.accelerators || []).slice(0, 3).map(acc => `
+                                            <span class="bg-primary/20 text-primary px-2 py-1 rounded text-xs">${acc}</span>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        async function renderAcceleratorSilo(content) {
+            const savedData = await cloudStorage.getData('accelerator_data') || [];
+            const allAccelerators = [...accelerators];
+            
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg">Accelerator Database</h3>
+                        <button onclick="syncAccelerators()" class="bg-storage hover:bg-storage-dark text-white px-3 py-1 rounded text-sm">
+                            Sync Latest Data
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${allAccelerators.map(acc => `
+                            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-semibold text-primary">${acc.name}</h4>
+                                    <span class="text-xs px-2 py-1 rounded-full ${acc.category === 'accelerator' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'}">${acc.category}</span>
+                                </div>
+                                <div class="text-sm space-y-1">
+                                    <div><strong>Funding:</strong> ${acc.capital_offer_usd ? formatCurrency(acc.capital_offer_usd) : 'Not disclosed'}</div>
+                                    <div><strong>Duration:</strong> ${acc.program_length_weeks ? acc.program_length_weeks + ' weeks' : 'Flexible'}</div>
+                                    <div><strong>Location:</strong> ${acc.location.join(', ')}</div>
+                                </div>
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    ${acc.focus.slice(0, 3).map(focus => `
+                                        <span class="bg-accent/20 text-accent px-2 py-1 rounded text-xs">${focus}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderInvestorSilo(content) {
+            const savedData = await cloudStorage.getData('investor_data') || [];
+            
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg">Investor Database</h3>
+                        <button onclick="syncInvestors()" class="bg-storage hover:bg-storage-dark text-white px-3 py-1 rounded text-sm">
+                            Sync Latest Data
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${investors.map(investor => `
+                            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-semibold text-primary">${investor.name}</h4>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">${investor.type}</span>
+                                </div>
+                                <div class="text-sm space-y-1">
+                                    <div><strong>Check Size:</strong> ${formatCurrency(investor.check_usd_estimate[0])} - ${formatCurrency(investor.check_usd_estimate[1])}</div>
+                                    <div><strong>Stage:</strong> ${investor.stage.join(', ')}</div>
+                                </div>
+                                <div class="flex flex-wrap gap-1 mt-2">
+                                    ${investor.focus.slice(0, 3).map(focus => `
+                                        <span class="bg-accent/20 text-accent px-2 py-1 rounded text-xs">${focus}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderMemorySilo(content) {
+            const memories = await cloudStorage.getData('ai_memory') || [];
+            const memoryStats = memories.reduce((acc, memory) => {
+                acc[memory.type] = (acc[memory.type] || 0) + 1;
+                return acc;
+            }, {});
+
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg">AI Memory System</h3>
+                        <div class="flex space-x-2">
+                            <span class="text-sm bg-memory/20 text-memory px-2 py-1 rounded">${memories.length} memories</span>
+                            <button onclick="trainMemory()" class="bg-memory hover:bg-memory-dark text-white px-3 py-1 rounded text-sm">
+                                Train AI
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                        ${Object.entries(memoryStats).map(([type, count]) => `
+                            <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg text-center">
+                                <div class="text-lg font-bold text-memory">${count}</div>
+                                <div class="text-xs text-gray-600 dark:text-gray-400">${type.replace('_', ' ')}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    ${memories.length === 0 ? `
+                        <div class="text-center py-8 text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            AI memory is empty. Interact with the system to build memory patterns!
+                        </div>
+                    ` : `
+                        <div class="space-y-3 max-h-64 overflow-y-auto">
+                            ${memories.slice(-20).reverse().map(memory => `
+                                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <span class="text-xs px-2 py-1 rounded-full bg-memory/20 text-memory">${memory.type}</span>
+                                        <span class="text-xs text-gray-500">Relevance: ${(memory.relevance * 100).toFixed(0)}%</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">${JSON.stringify(memory.data).substring(0, 100)}...</p>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        ${new Date(memory.timestamp).toLocaleDateString()} • Accessed ${memory.access_count} times
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        async function renderMonorepoSilo(content) {
+            const projects = await cloudStorage.getData('monorepo_data') || [];
+            
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-lg">Project Monorepo</h3>
+                        <button onclick="showCreateProjectModal()" class="bg-storage hover:bg-storage-dark text-white px-3 py-1 rounded text-sm">
+                            + New Project
+                        </button>
+                    </div>
+                    
+                    ${projects.length === 0 ? `
+                        <div class="text-center py-8 text-gray-500">
+                            <svg class="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            No projects yet. Create your first project to start organizing your startup assets!
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${projects.map(project => `
+                                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h4 class="font-semibold text-primary">${project.name}</h4>
+                                        <span class="text-xs px-2 py-1 rounded-full ${project.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">${project.status}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">${project.description}</p>
+                                    <div class="text-xs space-y-1">
+                                        <div><strong>Type:</strong> ${project.type}</div>
+                                        <div><strong>Created:</strong> ${new Date(project.created_at).toLocaleDateString()}</div>
+                                        <div><strong>Dependencies:</strong> ${project.dependencies.length}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // Cloud storage action handlers
+        async function manualSync() {
+            cloudStorage.updateStorageStatus('syncing');
+            
+            // Simulate sync operation
+            setTimeout(() => {
+                cloudStorage.updateStorageStatus('online');
+                showCustomAlert('Manual sync completed successfully!');
+            }, 2000);
+        }
+
+        async function exportAllCloudData() {
+            try {
+                const allData = await cloudStorage.exportAllData();
+                const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nexusyc-cloud-backup-${Date.now()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showCustomAlert('All cloud data exported successfully!');
+            } catch (error) {
+                showCustomAlert('Export failed: ' + error.message);
+            }
+        }
+
+        async function importCloudData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                try {
+                    const text = await file.text();
+                    const data = JSON.parse(text);
+                    
+                    const success = await cloudStorage.importData(data);
+                    if (success) {
+                        showCustomAlert('Cloud data imported successfully!');
+                        // Refresh current silo view
+                        await renderSiloContent(cloudStorage.activeSilo);
+                    } else {
+                        showCustomAlert('Import failed. Please check the file format.');
+                    }
+                } catch (error) {
+                    showCustomAlert('Import failed: ' + error.message);
+                }
+            };
+            
+            input.click();
+        }
+
+        async function clearAllStorage() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <h3 class="text-lg font-bold mb-4 text-red-600">Clear All Storage</h3>
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">This will permanently delete all stored data including startup analyses, AI memories, and project data. This action cannot be undone.</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded" onclick="confirmClearStorage()">Clear All</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function confirmClearStorage() {
+            try {
+                const silos = ['startup_data', 'accelerator_data', 'investor_data', 'ai_memory', 'monorepo_data'];
+                for (const silo of silos) {
+                    await cloudStorage.clearSilo(silo);
+                }
+                
+                document.querySelector('.fixed').remove();
+                showCustomAlert('All storage cleared successfully!');
+                await renderSiloContent(cloudStorage.activeSilo);
+            } catch (error) {
+                showCustomAlert('Clear failed: ' + error.message);
+            }
+        }
+
+        function showMemoryConfig() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-lg w-full">
+                    <div class="bg-gradient-to-r from-memory to-memory-dark p-6 rounded-t-xl">
+                        <h3 class="text-xl font-bold text-white">AI Memory Configuration</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <h4 class="font-semibold mb-2">Memory Type Relevance Scores</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between"><span>User Preferences:</span><span class="font-mono">0.90</span></div>
+                                <div class="flex justify-between"><span>Archetype Evolution:</span><span class="font-mono">0.85</span></div>
+                                <div class="flex justify-between"><span>Successful Recommendations:</span><span class="font-mono">0.80</span></div>
+                                <div class="flex justify-between"><span>Market Trends:</span><span class="font-mono">0.75</span></div>
+                                <div class="flex justify-between"><span>Interaction Patterns:</span><span class="font-mono">0.70</span></div>
+                                <div class="flex justify-between"><span>Failed Recommendations:</span><span class="font-mono">0.60</span></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-semibold mb-2">Memory Evolution Settings</h4>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                <p>• Automatic relevance adjustment based on access patterns</p>
+                                <p>• Memory pruning when database exceeds 200 entries</p>
+                                <p>• 30-day recency decay for optimal learning</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3">
+                            <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Close</button>
+                            <button class="px-4 py-2 bg-memory text-white hover:bg-memory-dark rounded" onclick="this.closest('.fixed').remove()">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Helper functions for silo management
+        async function saveCurrentAnalysis() {
+            if (!currentResults.archetype) {
+                showCustomAlert('No analysis to save. Please run an analysis first.');
+                return;
+            }
+            
+            const analysisData = {
+                archetype: currentResults.archetype,
+                description: document.getElementById('startupDescription').value,
+                accelerators: currentResults.accelerators.map(acc => acc.name),
+                investors: currentResults.investors.map(inv => inv.name),
+                features: currentResults.features.map(f => f.feature),
+                stage: document.getElementById('stageSelect').value,
+                location: document.getElementById('locationSelect').value
+            };
+            
+            const success = await cloudStorage.saveData('startup_data', analysisData);
+            if (success) {
+                showCustomAlert('Current analysis saved to cloud storage!');
+                if (cloudStorage.activeSilo === 'startup-data') {
+                    await renderSiloContent('startup-data');
+                }
+            }
+        }
+
+        async function syncAccelerators() {
+            cloudStorage.updateStorageStatus('syncing');
+            
+            // Save all accelerators to storage
+            for (const acc of accelerators) {
+                await cloudStorage.saveData('accelerator_data', acc);
+            }
+            
+            cloudStorage.updateStorageStatus('online');
+            showCustomAlert('Accelerator database synced successfully!');
+        }
+
+        async function syncInvestors() {
+            cloudStorage.updateStorageStatus('syncing');
+            
+            // Save all investors to storage
+            for (const investor of investors) {
+                await cloudStorage.saveData('investor_data', investor);
+            }
+            
+            cloudStorage.updateStorageStatus('online');
+            showCustomAlert('Investor database synced successfully!');
+        }
+
+        function showCreateProjectModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full">
+                    <div class="bg-gradient-to-r from-storage to-storage-dark p-6 rounded-t-xl">
+                        <h3 class="text-xl font-bold text-white">Create New Project</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Project Name</label>
+                            <input type="text" id="projectName" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-storage dark:bg-gray-700 text-base" placeholder="e.g., My AI Startup">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Project Type</label>
+                            <select id="projectType" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-storage dark:bg-gray-700 text-base">
+                                <option value="startup">Startup</option>
+                                <option value="feature">Feature</option>
+                                <option value="research">Research</option>
+                                <option value="analysis">Analysis</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Description</label>
+                            <textarea id="projectDescription" class="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-storage dark:bg-gray-700 text-base" rows="3" placeholder="Brief description of the project..."></textarea>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3">
+                            <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                            <button class="px-4 py-2 bg-storage text-white hover:bg-storage-dark rounded" onclick="createProject()">Create Project</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function createProject() {
+            const name = document.getElementById('projectName').value.trim();
+            const type = document.getElementById('projectType').value;
+            const description = document.getElementById('projectDescription').value.trim();
+            
+            if (!name) {
+                showCustomAlert('Please enter a project name.');
+                return;
+            }
+            
+            const success = await monorepoManager.createProject(name, type, description);
+            if (success) {
+                document.querySelector('.fixed').remove();
+                showCustomAlert('Project created successfully!');
+                if (cloudStorage.activeSilo === 'monorepo') {
+                    await renderSiloContent('monorepo');
+                }
+            }
+        }
+
+        async function trainMemory() {
+            cloudStorage.updateStorageStatus('syncing');
+            
+            // Record a sample memory based on current context
+            if (aiMemory && currentResults.archetype) {
+                await aiMemory.recordMemory('user_preference', {
+                    archetype: currentResults.archetype,
+                    timestamp: Date.now(),
+                    context: 'user_interaction'
+                });
+            }
+            
+            cloudStorage.updateStorageStatus('online');
+            showCustomAlert('AI memory training completed!');
+            
+            if (cloudStorage.activeSilo === 'memory') {
+                await renderSiloContent('memory');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
+

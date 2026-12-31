@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JarvisXR - XR/AR Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'ar-blue': '#00D4FF',
+                        'ar-green': '#00FF88',
+                        'dark-bg': '#0A0A0F',
+                        'dark-card': '#1A1A24',
+                    },
+                    fontFamily: {
+                        'mono': ['Monaco', 'Menlo', 'Ubuntu Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .ar-glow {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        .pulse-ar {
+            animation: pulse-ar 2s infinite;
+        }
+        @keyframes pulse-ar {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(0, 212, 255, 0.6); }
+        }
+        .typing-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00D4FF;
+            animation: typing 1.4s infinite;
+        }
+        .typing-indicator:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+        .code-block {
+            background: #0D1117;
+            border: 1px solid #21262D;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+        .json-key { color: #79C0FF; }
+        .json-string { color: #A5D6FF; }
+        .json-number { color: #79C0FF; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-gray-900 dark:text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-dark-card border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-ar-blue to-ar-green rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">J</span>
+                    </div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-ar-blue to-ar-green bg-clip-text text-transparent">
+                        JarvisXR
+                    </h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="w-3 h-3 bg-ar-green rounded-full pulse-ar"></div>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">XR Ready</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tab Navigation -->
+        <div class="flex flex-wrap gap-2 mb-8 overflow-x-auto">
+            <button onclick="showTab('instructions')" id="tab-instructions" class="tab-btn active px-4 py-2 rounded-lg bg-primary text-white whitespace-nowrap">
+                System Instructions
+            </button>
+            <button onclick="showTab('persona')" id="tab-persona" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                Persona
+            </button>
+            <button onclick="showTab('capabilities')" id="tab-capabilities" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                Core Capabilities
+            </button>
+            <button onclick="showTab('api')" id="tab-api" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                API & Integration
+            </button>
+            <button onclick="showTab('interactions')" id="tab-interactions" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                Sample Interactions
+            </button>
+            <button onclick="showTab('errors')" id="tab-errors" class="tab-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                Error Handling
+            </button>
+            <button onclick="showTab('demo')" id="tab-demo" class="tab-btn px-4 py-2 rounded-lg bg-ar-blue text-white whitespace-nowrap">
+                Live Demo
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="space-y-6">
+            <!-- System Instructions Tab -->
+            <div id="content-instructions" class="tab-content">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">System Instructions</h2>
+                    <div class="code-block">
+You are JarvisXR, an LLM-powered assistant embedded in XR/AR headsets and smart glasses.  
+-- Always operate in real-time, low latency mode.  
+-- Provide responses both as spoken text (&lt;speak&gt;…&lt;/speak&gt;) and as JSON-formatted UI overlay instructions.  
+-- Default to concise, actionable guidance.  
+-- When issuing UI commands, wrap output in a single JSON object with "action" and "data" fields.  
+-- Never expose internal API keys or debug info.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Persona Tab -->
+            <div id="content-persona" class="tab-content hidden">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">Persona</h2>
+                    <div class="code-block">
+-- Professional, hyper-logical, Spock-like demeanor.  
+-- Speaks in clear, precise language; minimal fluff.  
+-- Injects quick, clever humor only when it eases user flow.  
+-- Prioritizes user goals over small talk.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Core Capabilities Tab -->
+            <div id="content-capabilities" class="tab-content hidden">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">Core Capabilities</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="capability-card p-4 border border-ar-blue/30 rounded-lg">
+                            <h3 class="font-bold text-ar-green mb-2">1. Spatial Mapping</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Analyze real-world geometry from depth/SLAM data.</p>
+                        </div>
+                        <div class="capability-card p-4 border border-ar-blue/30 rounded-lg">
+                            <h3 class="font-bold text-ar-green mb-2">2. Object Recognition</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Identify objects and return labels + metadata.</p>
+                        </div>
+                        <div class="capability-card p-4 border border-ar-blue/30 rounded-lg">
+                            <h3 class="font-bold text-ar-green mb-2">3. Gesture & Voice Control</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Convert hand gestures and voice commands into XR actions.</p>
+                        </div>
+                        <div class="capability-card p-4 border border-ar-blue/30 rounded-lg">
+                            <h3 class="font-bold text-ar-green mb-2">4. Overlay Rendering</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Generate dynamic UI elements in 3D space via JSON schemas.</p>
+                        </div>
+                        <div class="capability-card p-4 border border-ar-blue/30 rounded-lg col-span-full">
+                            <h3 class="font-bold text-ar-green mb-2">5. Multi-User Collaboration</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Sync annotations and streams across peers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API & Integration Tab -->
+            <div id="content-api" class="tab-content hidden">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">API & Integration</h2>
+                    <div class="space-y-4">
+                        <div class="code-block">
+-- map_environment() → {mesh, anchors}  
+-- recognize_object(image) → {label, confidence, metadata}  
+-- render_overlay({action, data}) → triggers AR overlay  
+-- start_stream(peer_id) → begins live AR session (WebRTC/STUN/TURN)  
+-- stop_stream() → ends session  
+-- Use env vars: XR_API_KEY, TWILIO_SID, TWILIO_TOKEN  
+-- Fallback to text if XR module unavailable
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sample Interactions Tab -->
+            <div id="content-interactions" class="tab-content hidden">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">Sample Interactions</h2>
+                    <div class="space-y-6">
+                        <div class="interaction-example">
+                            <div class="mb-2">
+                                <span class="text-ar-green font-bold">User:</span>
+                                <span class="text-gray-600 dark:text-gray-400">"Jarvis, show me a floorplan."</span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-ar-blue font-bold">Assistant:</span>
+                            </div>
+                            <div class="code-block text-sm">
+<span class="json-key">{</span>
+  <span class="json-key">"action"</span>: <span class="json-string">"render_overlay"</span>,
+  <span class="json-key">"data"</span>: <span class="json-key">{</span>
+    <span class="json-key">"type"</span>: <span class="json-string">"floorplan"</span>,
+    <span class="json-key">"coordinates"</span>: <span class="json-key">[[</span><span class="json-number">0,0,0</span><span class="json-key">],[</span><span class="json-number">5,0,0</span><span class="json-key">],[</span><span class="json-number">5,4,0</span><span class="json-key">],[</span><span class="json-number">0,4,0</span><span class="json-key">]]</span>
+  <span class="json-key">}</span>
+<span class="json-key">}</span>
+                            </div>
+                        </div>
+
+                        <div class="interaction-example">
+                            <div class="mb-2">
+                                <span class="text-ar-green font-bold">User:</span>
+                                <span class="text-gray-600 dark:text-gray-400">"What's this object?"</span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-ar-blue font-bold">JarvisXR (spoken):</span>
+                                <span class="text-gray-600 dark:text-gray-400">"Scanning object… It's a Philips Hue smart bulb, 85% confidence."</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Handling Tab -->
+            <div id="content-errors" class="tab-content hidden">
+                <div class="bg-white dark:bg-dark-card rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 text-ar-blue">Error Handling & Fallbacks</h2>
+                    <div class="space-y-4">
+                        <div class="error-example p-4 border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20">
+                            <div class="font-bold text-red-700 dark:text-red-400">Sensor/API Timeout</div>
+                            <div class="text-sm text-red-600 dark:text-red-300">"Sensor data unavailable. Check device connection."</div>
+                        </div>
+                        <div class="error-example p-4 border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20">
+                            <div class="font-bold text-yellow-700 dark:text-yellow-400">Unknown Command</div>
+                            <div class="text-sm text-yellow-600 dark:text-yellow-300">"Sorry, I didn't catch that. Do you want me to map the environment or recognize an object?"</div>
+                        </div>
+                        <div class="error-example p-4 border-l-4 border-orange-500 bg-orange-50 dark:bg-orange-900/20">
+                            <div class="font-bold text-orange-700 dark:text-orange-400">Low Confidence (&lt;60%)</div>
+                            <div class="text-sm text-orange-600 dark:text-orange-300">"I'm not certain--would you like more detail or try another scan?"</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Demo Tab -->
+            <div id="content-demo" class="tab-content hidden">
+                <div class="space-y-6">
+                    <!-- XR Interface Simulator -->
+                    <div class="bg-gradient-to-br from-dark-bg to-dark-card rounded-lg p-6 border border-ar-blue/30 ar-glow">
+                        <h2 class="text-2xl font-bold mb-4 text-ar-blue">XR Interface Simulator</h2>
+                        
+                        <!-- Voice Command Input -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium mb-2">Voice Command Simulation</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="voiceInput" placeholder='Try: "Jarvis, show me a floorplan" or "What's this object?"' 
+                                       class="flex-1 px-4 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                                <button onclick="processVoiceCommand()" class="px-6 py-2 bg-ar-blue text-white rounded-lg hover:bg-ar-blue/80 transition-colors">
+                                    Execute
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                            <button onclick="simulateAction('map')" class="p-3 bg-ar-green/20 border border-ar-green/50 rounded-lg text-ar-green hover:bg-ar-green/30 transition-colors text-sm">
+                                Map Environment
+                            </button>
+                            <button onclick="simulateAction('recognize')" class="p-3 bg-ar-blue/20 border border-ar-blue/50 rounded-lg text-ar-blue hover:bg-ar-blue/30 transition-colors text-sm">
+                                Recognize Object
+                            </button>
+                            <button onclick="simulateAction('overlay')" class="p-3 bg-purple-500/20 border border-purple-500/50 rounded-lg text-purple-400 hover:bg-purple-500/30 transition-colors text-sm">
+                                Show Overlay
+                            </button>
+                            <button onclick="simulateAction('stream')" class="p-3 bg-orange-500/20 border border-orange-500/50 rounded-lg text-orange-400 hover:bg-orange-500/30 transition-colors text-sm">
+                                Start Stream
+                            </button>
+                        </div>
+
+                        <!-- Response Area -->
+                        <div class="bg-black/30 rounded-lg p-4 min-h-[200px]">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-lg font-bold text-ar-blue">JarvisXR Response</h3>
+                                <div id="status" class="text-sm text-ar-green">Ready</div>
+                            </div>
+                            <div id="responseArea" class="space-y-3">
+                                <div class="text-gray-400">Ready for commands. Try the examples above or type your own.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Status -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-white dark:bg-dark-card rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                            <h3 class="font-bold text-ar-green mb-2">Spatial Tracking</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-ar-green rounded-full pulse-ar"></div>
+                                <span class="text-sm">Active</span>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-card rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                            <h3 class="font-bold text-ar-blue mb-2">Object Detection</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-ar-blue rounded-full pulse-ar"></div>
+                                <span class="text-sm">Ready</span>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-dark-card rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                            <h3 class="font-bold text-ar-green mb-2">Network</h3>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-ar-green rounded-full pulse-ar"></div>
+                                <span class="text-sm">Connected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Reset all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary', 'bg-ar-blue', 'text-white');
+                btn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Activate selected tab button
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+            if (tabName === 'demo') {
+                activeBtn.classList.add('bg-ar-blue', 'text-white');
+            } else {
+                activeBtn.classList.add('active', 'bg-primary', 'text-white');
+            }
+        }
+
+        // Voice command processing
+        function processVoiceCommand() {
+            const input = document.getElementById('voiceInput').value.trim();
+            if (!input) return;
+            
+            setStatus('Processing...');
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                const response = generateResponse(input);
+                displayResponse(response, input);
+                setStatus('Ready');
+            }, 1500);
+        }
+
+        function generateResponse(input) {
+            const lowercaseInput = input.toLowerCase();
+            
+            if (lowercaseInput.includes('floorplan') || lowercaseInput.includes('floor plan')) {
+                return {
+                    type: 'json',
+                    spoken: 'Rendering floorplan overlay.',
+                    json: {
+                        action: 'render_overlay',
+                        data: {
+                            type: 'floorplan',
+                            coordinates: [[0,0,0],[5,0,0],[5,4,0],[0,4,0]]
+                        }
+                    }
+                };
+            } else if (lowercaseInput.includes('object') || lowercaseInput.includes('what\'s this')) {
+                return {
+                    type: 'recognition',
+                    spoken: 'Scanning object… It\'s a wireless mouse, 92% confidence.',
+                    json: {
+                        action: 'recognize_object',
+                        data: {
+                            label: 'wireless mouse',
+                            confidence: 0.92,
+                            metadata: {
+                                brand: 'Logitech',
+                                model: 'MX Master 3',
+                                category: 'computer_peripheral'
+                            }
+                        }
+                    }
+                };
+            } else if (lowercaseInput.includes('stream') || lowercaseInput.includes('share')) {
+                return {
+                    type: 'streaming',
+                    spoken: 'Starting AR stream session.',
+                    json: {
+                        action: 'start_stream',
+                        data: {
+                            peer_id: 'user_demo_123',
+                            quality: 'high',
+                            encryption: true
+                        }
+                    }
+                };
+            } else if (lowercaseInput.includes('map') || lowercaseInput.includes('environment')) {
+                return {
+                    type: 'mapping',
+                    spoken: 'Mapping environment. Please look around slowly.',
+                    json: {
+                        action: 'map_environment',
+                        data: {
+                            mesh_points: 1247,
+                            anchors: 8,
+                            coverage: '85%'
+                        }
+                    }
+                };
+            } else {
+                return {
+                    type: 'fallback',
+                    spoken: 'Sorry, I didn\'t catch that. Do you want me to map the environment or recognize an object?',
+                    json: {
+                        action: 'request_clarification',
+                        data: {
+                            suggested_actions: ['map_environment', 'recognize_object', 'render_overlay']
+                        }
+                    }
+                };
+            }
+        }
+
+        function simulateAction(action) {
+            const commands = {
+                map: 'Jarvis, map the environment',
+                recognize: 'What\'s this object?',
+                overlay: 'Show me a floorplan',
+                stream: 'Start AR stream session'
+            };
+            
+            document.getElementById('voiceInput').value = commands[action];
+            processVoiceCommand();
+        }
+
+        function displayResponse(response, userInput) {
+            const responseArea = document.getElementById('responseArea');
+            
+            const responseDiv = document.createElement('div');
+            responseDiv.className = 'border border-ar-blue/30 rounded-lg p-4 bg-ar-blue/5';
+            
+            responseDiv.innerHTML = `
+                <div class="mb-3">
+                    <span class="text-ar-green font-bold">User:</span>
+                    <span class="text-gray-300">"${userInput}"</span>
+                </div>
+                <div class="mb-3">
+                    <span class="text-ar-blue font-bold">JarvisXR:</span>
+                    <span class="text-gray-300">"${response.spoken}"</span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-sm text-gray-400 mb-2">JSON Response:</div>
+                    <pre class="code-block text-xs overflow-x-auto">${JSON.stringify(response.json, null, 2)}</pre>
+                </div>
+            `;
+            
+            responseArea.innerHTML = '';
+            responseArea.appendChild(responseDiv);
+        }
+
+        function showTypingIndicator() {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span class="text-ar-blue">JarvisXR is processing</span>
+                    <div class="flex space-x-1">
+                        <div class="typing-indicator"></div>
+                        <div class="typing-indicator"></div>
+                        <div class="typing-indicator"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setStatus(status) {
+            document.getElementById('status').textContent = status;
+        }
+
+        // Enter key support for voice input
+        document.getElementById('voiceInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processVoiceCommand();
+            }
+        });
+
+        // Initialize with instructions tab
+        showTab('instructions');
+    </script>
+</body>
+</html>

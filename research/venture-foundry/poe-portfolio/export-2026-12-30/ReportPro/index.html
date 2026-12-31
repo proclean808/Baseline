@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporting Hub Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-page: #fafafa;
+            --bg-surface: #ffffff;
+            --bg-elevated: #ffffff;
+            --bg-hover: #f1f5f9;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --sidebar-width: 240px;
+            --topbar-height: 64px;
+        }
+
+        .dark {
+            --primary: #22d3ee;
+            --primary-hover: #06b6d4;
+            --secondary: #0ea5e9;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --bg-page: #0a0f1a;
+            --bg-surface: #111827;
+            --bg-elevated: #1e293b;
+            --bg-hover: #1e293b;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #64748b;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        #app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        #sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .logo {
+            padding: 20px 24px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--bg-hover);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #topbar {
+            height: var(--topbar-height);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 16px;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            border: none;
+            font-size: 18px;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .kpi-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .kpi-change {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        .chart-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        .table-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-controls {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg-hover);
+        }
+
+        th {
+            padding: 12px 24px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            color: var(--text-primary);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-paused {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-draft {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--text-tertiary);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+            animation: fadeIn 0.2s;
+        }
+
+        .drawer-overlay.active {
+            display: block;
+        }
+
+        .drawer {
+            position: fixed;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 480px;
+            max-width: 90vw;
+            background: var(--bg-surface);
+            box-shadow: var(--shadow-lg);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            z-index: 1001;
+        }
+
+        .drawer.active {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            animation: slideInRight 0.3s;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast-info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .filters-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            opacity: 1;
+            transition: opacity 0.2s;
+        }
+
+        .legend-item.disabled {
+            opacity: 0.3;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .legend-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .mini-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .mini-chart-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .mini-chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .mini-chart-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .mini-chart-menu {
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .report-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .report-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .report-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .report-card-meta {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            margin-bottom: 16px;
+        }
+
+        .report-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .alert-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .alert-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .alert-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .toggle {
+            width: 48px;
+            height: 24px;
+            background: var(--border);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+
+        .toggle.active::after {
+            transform: translateX(24px);
+        }
+
+        .settings-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .settings-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-row:last-child {
+            border-bottom: none;
+        }
+
+        .settings-label {
+            font-weight: 500;
+        }
+
+        .settings-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 999;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .drawer {
+                width: 100%;
+            }
+
+            #content {
+                padding: 16px;
+            }
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            min-width: 180px;
+            z-index: 100;
+            display: none;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        .date-range-picker {
+            position: relative;
+        }
+
+        .date-range-display {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background: var(--bg-page);
+            white-space: nowrap;
+        }
+
+        .filter-chip {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            background: var(--bg-page);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip:hover {
+            background: var(--bg-hover);
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .notification-badge {
+            position: relative;
+        }
+
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .notification-badge[data-count="0"]::after {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <aside id="sidebar">
+            <div class="logo">⚡ Reporting Hub Pro</div>
+            <nav id="nav"></nav>
+        </aside>
+        <main id="main">
+            <header id="topbar">
+                <button type="button" class="icon-btn" id="menuToggle">☰</button>
+                <div class="search-box">
+                    <input type="text" placeholder="Search..." id="searchInput">
+                </div>
+                <div class="toolbar">
+                    <div class="date-range-picker">
+                        <div class="date-range-display" id="dateRangeBtn">Last 30 days</div>
+                    </div>
+                    <div class="filter-chip" id="regionFilter">All Regions</div>
+                    <div class="filter-chip" id="channelFilter">All Channels</div>
+                    <button type="button" class="btn btn-primary" id="createReportBtn">+ Create Report</button>
+                    <button type="button" class="icon-btn" id="exportBtn">📥</button>
+                    <button type="button" class="icon-btn notification-badge" id="notificationsBtn" data-count="3">🔔</button>
+                    <button type="button" class="icon-btn" id="themeToggle">🌙</button>
+                    <div class="avatar" id="avatarBtn">JD</div>
+                </div>
+            </header>
+            <section id="content"></section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Modal</h2>
+                <button type="button" class="icon-btn" id="modalClose">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h2 class="drawer-title" id="drawerTitle">Drawer</h2>
+            <button type="button" class="icon-btn" id="drawerClose">✕</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        const appState = {
+            currentRoute: 'dashboard',
+            sidebarCollapsed: false,
+            theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+            dateRange: 'last30days',
+            selectedRegion: 'all',
+            selectedChannel: 'all',
+            campaigns: [
+                { id: 1, name: 'Summer Sale 2026', status: 'active', budget: 50000, spent: 32400, clicks: 12500, conversions: 450, region: 'north-america', channel: 'social' },
+                { id: 2, name: 'Product Launch Q2', status: 'active', budget: 75000, spent: 68200, clicks: 28900, conversions: 890, region: 'europe', channel: 'search' },
+                { id: 3, name: 'Brand Awareness Campaign', status: 'paused', budget: 35000, spent: 18600, clicks: 8300, conversions: 210, region: 'asia', channel: 'display' },
+                { id: 4, name: 'Holiday Promotion', status: 'draft', budget: 100000, spent: 0, clicks: 0, conversions: 0, region: 'north-america', channel: 'email' },
+                { id: 5, name: 'Spring Collection', status: 'active', budget: 45000, spent: 41200, clicks: 15600, conversions: 520, region: 'europe', channel: 'social' },
+                { id: 6, name: 'Mobile App Install', status: 'active', budget: 60000, spent: 45300, clicks: 31200, conversions: 1240, region: 'asia', channel: 'mobile' },
+            ],
+            savedReports: [
+                { id: 1, name: 'Weekly Performance', lastModified: '2026-04-20', author: 'John Doe', version: 3 },
+                { id: 2, name: 'Campaign ROI Analysis', lastModified: '2026-04-18', author: 'Jane Smith', version: 2 },
+                { id: 3, name: 'Monthly Executive Summary', lastModified: '2026-04-15', author: 'John Doe', version: 5 },
+            ],
+            alertRules: [
+                { id: 1, name: 'Budget Overspend Alert', condition: 'Budget spent > 90%', enabled: true },
+                { id: 2, name: 'Low CTR Warning', condition: 'CTR < 1.5%', enabled: true },
+                { id: 3, name: 'High CPA Alert', condition: 'CPA > $50', enabled: false },
+                { id: 4, name: 'Conversion Drop', condition: 'Conversions drop > 20%', enabled: true },
+            ],
+            notifications: [
+                { id: 1, message: 'Summer Sale campaign exceeded 90% budget', time: '10 min ago', type: 'warning' },
+                { id: 2, message: 'New report "Q2 Analysis" was shared with you', time: '1 hour ago', type: 'info' },
+                { id: 3, message: 'Product Launch Q2 conversion rate increased by 15%', time: '3 hours ago', type: 'success' },
+            ],
+            userSettings: {
+                theme: 'auto',
+                density: 'comfortable',
+                currency: 'USD',
+                timezone: 'America/New_York',
+                refreshInterval: 30,
+            }
+        };
+
+        const routes = [
+            { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+            { id: 'campaigns', label: 'Campaigns', icon: '🎯' },
+            { id: 'analytics', label: 'Analytics', icon: '📈' },
+            { id: 'reports', label: 'Reports', icon: '📄' },
+            { id: 'alerts', label: 'Alerts', icon: '🔔' },
+            { id: 'settings', label: 'Settings', icon: '⚙️' },
+        ];
+
+        function renderNav() {
+            const nav = document.getElementById('nav');
+            nav.innerHTML = routes.map(route => `
+                <div class="nav-item ${appState.currentRoute === route.id ? 'active' : ''}" data-route="${route.id}">
+                    ${route.icon} ${route.label}
+                </div>
+            `).join('');
+
+            nav.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    navigateTo(item.dataset.route);
+                });
+            });
+        }
+
+        function navigateTo(route) {
+            appState.currentRoute = route;
+            renderNav();
+            renderContent();
+        }
+
+        function renderContent() {
+            const content = document.getElementById('content');
+            switch (appState.currentRoute) {
+                case 'dashboard':
+                    renderDashboard(content);
+                    break;
+                case 'campaigns':
+                    renderCampaigns(content);
+                    break;
+                case 'analytics':
+                    renderAnalytics(content);
+                    break;
+                case 'reports':
+                    renderReports(content);
+                    break;
+                case 'alerts':
+                    renderAlerts(content);
+                    break;
+                case 'settings':
+                    renderSettings(content);
+                    break;
+            }
+        }
+
+        function renderDashboard(container) {
+            const metrics = calculateMetrics();
+
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Overview of your campaign performance</p>
+                </div>
+                <div class="kpi-grid" id="kpiGrid"></div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Performance Trends</h3>
+                        <div class="chart-legend" id="lineLegend"></div>
+                    </div>
+                    <canvas id="lineChart" width="800" height="300"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Campaign Comparison</h3>
+                    </div>
+                    <canvas id="barChart" width="800" height="300"></canvas>
+                </div>
+                <div class="mini-charts" id="miniCharts"></div>
+            `;
+
+            renderKPICards(metrics);
+            renderLineChart();
+            renderBarChart();
+            renderMiniCharts();
+        }
+
+        function calculateMetrics() {
+            const filtered = getFilteredCampaigns();
+            return {
+                totalBudget: filtered.reduce((sum, c) => sum + c.budget, 0),
+                totalSpent: filtered.reduce((sum, c) => sum + c.spent, 0),
+                totalClicks: filtered.reduce((sum, c) => sum + c.clicks, 0),
+                totalConversions: filtered.reduce((sum, c) => sum + c.conversions, 0),
+            };
+        }
+
+        function getFilteredCampaigns() {
+            return appState.campaigns.filter(c => {
+                if (appState.selectedRegion !== 'all' && c.region !== appState.selectedRegion) return false;
+                if (appState.selectedChannel !== 'all' && c.channel !== appState.selectedChannel) return false;
+                return true;
+            });
+        }
+
+        function renderKPICards(metrics) {
+            const kpis = [
+                { label: 'Total Budget', value: `$${(metrics.totalBudget / 1000).toFixed(0)}K`, change: '+12.5%', positive: true },
+                { label: 'Total Spent', value: `$${(metrics.totalSpent / 1000).toFixed(0)}K`, change: '+8.2%', positive: true },
+                { label: 'Total Clicks', value: metrics.totalClicks.toLocaleString(), change: '-3.1%', positive: false },
+                { label: 'Conversions', value: metrics.totalConversions.toLocaleString(), change: '+15.7%', positive: true },
+            ];
+
+            const grid = document.getElementById('kpiGrid');
+            grid.innerHTML = kpis.map((kpi, idx) => `
+                <div class="kpi-card" data-kpi="${idx}">
+                    <div class="kpi-label">${kpi.label}</div>
+                    <div class="kpi-value">${kpi.value}</div>
+                    <div class="kpi-change ${kpi.positive ? 'positive' : 'negative'}">${kpi.change} vs last period</div>
+                    <canvas id="donut${idx}" width="80" height="80" style="position: absolute; right: 20px; bottom: 20px;"></canvas>
+                </div>
+            `).join('');
+
+            kpis.forEach((kpi, idx) => {
+                const canvas = document.getElementById(`donut${idx}`);
+                const percent = idx === 0 ? 0.75 : idx === 1 ? 0.62 : idx === 2 ? 0.45 : 0.88;
+                drawDonutChart(canvas, percent);
+            });
+
+            grid.querySelectorAll('.kpi-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    showDrawer('KPI Details', `<p>Detailed breakdown for ${kpis[card.dataset.kpi].label}</p><p>This would show historical data, trends, and comparisons.</p>`);
+                });
+            });
+        }
+
+        function drawDonutChart(canvas, percent) {
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 80 * dpr;
+            canvas.height = 80 * dpr;
+            canvas.style.width = '80px';
+            canvas.style.height = '80px';
+            ctx.scale(dpr, dpr);
+
+            const centerX = 40;
+            const centerY = 40;
+            const radius = 30;
+            const lineWidth = 8;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const primaryColor = isDark ? '#22d3ee' : '#0ea5e9';
+            const bgColor = isDark ? '#334155' : '#e2e8f0';
+
+            ctx.clearRect(0, 0, 80, 80);
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = bgColor;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * percent);
+            ctx.strokeStyle = primaryColor;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        function renderLineChart() {
+            const canvas = document.getElementById('lineChart');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 800 * dpr;
+            canvas.height = 300 * dpr;
+            canvas.style.width = '800px';
+            canvas.style.height = '300px';
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            const datasets = {
+                clicks: { label: 'Clicks', color: isDark ? '#22d3ee' : '#0ea5e9', visible: true, data: [1200, 1450, 1380, 1620, 1890, 2100, 2350] },
+                conversions: { label: 'Conversions', color: isDark ? '#34d399' : '#10b981', visible: true, data: [45, 52, 48, 61, 68, 75, 82] },
+                spend: { label: 'Spend (x$100)', color: isDark ? '#fbbf24' : '#f59e0b', visible: true, data: [180, 195, 210, 225, 240, 255, 270] },
+            };
+
+            window.chartData = { datasets };
+
+            const legend = document.getElementById('lineLegend');
+            legend.innerHTML = Object.entries(datasets).map(([key, ds]) => `
+                <div class="legend-item ${ds.visible ? '' : 'disabled'}" data-dataset="${key}">
+                    <div class="legend-color" style="background: ${ds.color}"></div>
+                    <div class="legend-label">${ds.label}</div>
+                </div>
+            `).join('');
+
+            legend.querySelectorAll('.legend-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const key = item.dataset.dataset;
+                    datasets[key].visible = !datasets[key].visible;
+                    item.classList.toggle('disabled');
+                    drawLineChart(canvas, datasets);
+                });
+            });
+
+            drawLineChart(canvas, datasets);
+
+            let isDragging = false;
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    canvas.style.cursor = 'grabbing';
+                }
+            });
+
+            canvas.addEventListener('mouseup', (e) => {
+                if (isDragging) {
+                    showToast('Zoom applied to selected range', 'info');
+                }
+                isDragging = false;
+                canvas.style.cursor = 'default';
+            });
+        }
+
+        function drawLineChart(canvas, datasets) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 800, 300);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            const padding = { top: 20, right: 20, bottom: 40, left: 60 };
+            const chartWidth = 800 - padding.left - padding.right;
+            const chartHeight = 300 - padding.top - padding.bottom;
+
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding.top + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(800 - padding.right, y);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = textColor;
+            ctx.font = '12px Outfit';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const maxVal = Math.max(...Object.values(datasets).flatMap(ds => ds.data));
+            for (let i = 0; i <= 5; i++) {
+                const val = maxVal - (maxVal / 5) * i;
+                const y = padding.top + (chartHeight / 5) * i;
+                ctx.fillText(Math.round(val), padding.left - 10, y);
+            }
+
+            const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            labels.forEach((label, i) => {
+                const x = padding.left + (chartWidth / (labels.length - 1)) * i;
+                ctx.fillText(label, x, 300 - padding.bottom + 10);
+            });
+
+            Object.values(datasets).forEach(ds => {
+                if (!ds.visible) return;
+
+                ctx.strokeStyle = ds.color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                ds.data.forEach((val, i) => {
+                    const x = padding.left + (chartWidth / (ds.data.length - 1)) * i;
+                    const y = padding.top + chartHeight - (val / maxVal) * chartHeight;
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+
+                ctx.stroke();
+
+                ds.data.forEach((val, i) => {
+                    const x = padding.left + (chartWidth / (ds.data.length - 1)) * i;
+                    const y = padding.top + chartHeight - (val / maxVal) * chartHeight;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = ds.color;
+                    ctx.fill();
+                });
+            });
+        }
+
+        function renderBarChart() {
+            const canvas = document.getElementById('barChart');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 800 * dpr;
+            canvas.height = 300 * dpr;
+            canvas.style.width = '800px';
+            canvas.style.height = '300px';
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+            const barColor1 = isDark ? '#22d3ee' : '#0ea5e9';
+            const barColor2 = isDark ? '#34d399' : '#10b981';
+
+            const padding = { top: 20, right: 20, bottom: 60, left: 60 };
+            const chartWidth = 800 - padding.left - padding.right;
+            const chartHeight = 300 - padding.top - padding.bottom;
+
+            const campaigns = getFilteredCampaigns().slice(0, 5);
+            const maxVal = Math.max(...campaigns.map(c => c.spent));
+
+            ctx.clearRect(0, 0, 800, 300);
+
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding.top + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(800 - padding.right, y);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = textColor;
+            ctx.font = '12px Outfit';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i <= 5; i++) {
+                const val = maxVal - (maxVal / 5) * i;
+                const y = padding.top + (chartHeight / 5) * i;
+                ctx.fillText(`$${(val / 1000).toFixed(0)}K`, padding.left - 10, y);
+            }
+
+            const barWidth = chartWidth / campaigns.length / 2.5;
+            const groupWidth = chartWidth / campaigns.length;
+
+            campaigns.forEach((campaign, i) => {
+                const x1 = padding.left + groupWidth * i + (groupWidth - barWidth * 2) / 2;
+                const x2 = x1 + barWidth;
+
+                const h1 = (campaign.spent / maxVal) * chartHeight;
+                const h2 = (campaign.budget / maxVal) * chartHeight;
+
+                ctx.fillStyle = barColor1;
+                ctx.fillRect(x1, padding.top + chartHeight - h1, barWidth * 0.9, h1);
+
+                ctx.fillStyle = barColor2;
+                ctx.fillRect(x2, padding.top + chartHeight - h2, barWidth * 0.9, h2);
+
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.save();
+                ctx.translate(padding.left + groupWidth * i + groupWidth / 2, 300 - padding.bottom + 10);
+                ctx.rotate(-Math.PI / 6);
+                ctx.fillText(campaign.name.substring(0, 15), 0, 0);
+                ctx.restore();
+            });
+
+            ctx.fillStyle = barColor1;
+            ctx.fillRect(padding.left, 10, 12, 12);
+            ctx.fillStyle = textColor;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Spent', padding.left + 18, 16);
+
+            ctx.fillStyle = barColor2;
+            ctx.fillRect(padding.left + 80, 10, 12, 12);
+            ctx.fillText('Budget', padding.left + 98, 16);
+        }
+
+        function renderMiniCharts() {
+            const container = document.getElementById('miniCharts');
+            const metrics = [
+                { label: 'Click-through Rate', value: '3.42%', trend: [2.1, 2.4, 2.8, 3.1, 3.2, 3.4, 3.42] },
+                { label: 'Conversion Rate', value: '4.18%', trend: [3.8, 3.9, 4.0, 4.1, 4.15, 4.18, 4.2] },
+                { label: 'Cost per Click', value: '$2.43', trend: [2.8, 2.7, 2.6, 2.5, 2.45, 2.43, 2.4] },
+                { label: 'Return on Ad Spend', value: '3.2x', trend: [2.5, 2.7, 2.8, 3.0, 3.1, 3.15, 3.2] },
+            ];
+
+            container.innerHTML = metrics.map((m, idx) => `
+                <div class="mini-chart-card">
+                    <div class="mini-chart-header">
+                        <div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 4px;">${m.label}</div>
+                            <div class="mini-chart-value">${m.value}</div>
+                        </div>
+                        <div class="mini-chart-menu" data-idx="${idx}">⋮</div>
+                    </div>
+                    <canvas id="miniChart${idx}" width="200" height="60"></canvas>
+                </div>
+            `).join('');
+
+            metrics.forEach((m, idx) => {
+                const canvas = document.getElementById(`miniChart${idx}`);
+                drawSparkline(canvas, m.trend);
+            });
+
+            container.querySelectorAll('.mini-chart-menu').forEach(menu => {
+                menu.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showContextMenu(e.clientX, e.clientY, [
+                        { label: 'View Details', action: () => showToast('View details clicked', 'info') },
+                        { label: 'Add to Report', action: () => showToast('Added to report', 'success') },
+                        { label: 'Export Data', action: () => showToast('Exporting data...', 'info') },
+                    ]);
+                });
+            });
+        }
+
+        function drawSparkline(canvas, data) {
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 200 * dpr;
+            canvas.height = 60 * dpr;
+            canvas.style.width = '200px';
+            canvas.style.height = '60px';
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const color = isDark ? '#22d3ee' : '#0ea5e9';
+
+            const padding = 5;
+            const width = 200 - padding * 2;
+            const height = 60 - padding * 2;
+            const maxVal = Math.max(...data);
+            const minVal = Math.min(...data);
+            const range = maxVal - minVal;
+
+            ctx.clearRect(0, 0, 200, 60);
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 60);
+            gradient.addColorStop(0, color + '40');
+            gradient.addColorStop(1, color + '00');
+
+            ctx.beginPath();
+            ctx.moveTo(padding, 60 - padding);
+            data.forEach((val, i) => {
+                const x = padding + (width / (data.length - 1)) * i;
+                const y = padding + height - ((val - minVal) / range) * height;
+                ctx.lineTo(x, y);
+            });
+            ctx.lineTo(200 - padding, 60 - padding);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            data.forEach((val, i) => {
+                const x = padding + (width / (data.length - 1)) * i;
+                const y = padding + height - ((val - minVal) / range) * height;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+        }
+
+        function renderCampaigns(container) {
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Campaigns</h1>
+                    <p class="page-subtitle">Manage your marketing campaigns</p>
+                </div>
+                <div class="table-container">
+                    <div class="table-controls">
+                        <input type="text" class="form-input" placeholder="Search campaigns..." id="campaignSearch" style="max-width: 300px;">
+                        <button type="button" class="btn btn-primary" id="createCampaignBtn">+ New Campaign</button>
+                        <button type="button" class="btn" id="pauseSelectedBtn">Pause Selected</button>
+                        <button type="button" class="btn" id="deleteSelectedBtn">Delete Selected</button>
+                    </div>
+                    <table id="campaignsTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th data-sort="name">Campaign Name ⇅</th>
+                                <th data-sort="status">Status ⇅</th>
+                                <th data-sort="budget">Budget ⇅</th>
+                                <th data-sort="spent">Spent ⇅</th>
+                                <th data-sort="clicks">Clicks ⇅</th>
+                                <th data-sort="conversions">Conversions ⇅</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaignsTableBody"></tbody>
+                    </table>
+                </div>
+            `;
+
+            renderCampaignsTable();
+
+            document.getElementById('campaignSearch').addEventListener('input', debounce(() => {
+                renderCampaignsTable();
+            }, 300));
+
+            document.getElementById('createCampaignBtn').addEventListener('click', () => {
+                showCreateCampaignModal();
+            });
+
+            document.getElementById('pauseSelectedBtn').addEventListener('click', () => {
+                const selected = getSelectedCampaigns();
+                if (selected.length === 0) {
+                    showToast('No campaigns selected', 'error');
+                    return;
+                }
+                selected.forEach(id => {
+                    const campaign = appState.campaigns.find(c => c.id === id);
+                    if (campaign) campaign.status = 'paused';
+                });
+                renderCampaignsTable();
+                showToast(`${selected.length} campaign(s) paused`, 'success');
+            });
+
+            document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+                const selected = getSelectedCampaigns();
+                if (selected.length === 0) {
+                    showToast('No campaigns selected', 'error');
+                    return;
+                }
+                showConfirmDialog(
+                    `Delete ${selected.length} campaign(s)?`,
+                    () => {
+                        appState.campaigns = appState.campaigns.filter(c => !selected.includes(c.id));
+                        renderCampaignsTable();
+                        showToast(`${selected.length} campaign(s) deleted`, 'success');
+                    }
+                );
+            });
+
+            document.querySelectorAll('#campaignsTable th[data-sort]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.dataset.sort;
+                    sortCampaignsBy(field);
+                    renderCampaignsTable();
+                });
+            });
+
+            document.getElementById('selectAll').addEventListener('change', (e) => {
+                document.querySelectorAll('.campaign-checkbox').forEach(cb => {
+                    cb.checked = e.target.checked;
+                });
+            });
+        }
+
+        function renderCampaignsTable() {
+            const search = document.getElementById('campaignSearch')?.value.toLowerCase() || '';
+            const filtered = getFilteredCampaigns().filter(c =>
+                c.name.toLowerCase().includes(search)
+            );
+
+            const tbody = document.getElementById('campaignsTableBody');
+            tbody.innerHTML = filtered.map(c => `
+                <tr>
+                    <td><input type="checkbox" class="campaign-checkbox" data-id="${c.id}"></td>
+                    <td><strong>${c.name}</strong></td>
+                    <td><span class="status-badge status-${c.status}">${c.status}</span></td>
+                    <td>$${c.budget.toLocaleString()}</td>
+                    <td>$${c.spent.toLocaleString()}</td>
+                    <td>${c.clicks.toLocaleString()}</td>
+                    <td>${c.conversions}</td>
+                    <td>
+                        <button type="button" class="btn" data-action="view" data-id="${c.id}" style="padding: 4px 12px; font-size: 13px;">View</button>
+                        <button type="button" class="btn" data-action="edit" data-id="${c.id}" style="padding: 4px 12px; font-size: 13px;">Edit</button>
+                        <button type="button" class="btn" data-action="duplicate" data-id="${c.id}" style="padding: 4px 12px; font-size: 13px;">Duplicate</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            tbody.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    const id = parseInt(btn.dataset.id);
+                    const campaign = appState.campaigns.find(c => c.id === id);
+
+                    if (action === 'view') {
+                        showCampaignDrawer(campaign);
+                    } else if (action === 'edit') {
+                        showEditCampaignModal(campaign);
+                    } else if (action === 'duplicate') {
+                        duplicateCampaign(campaign);
+                    }
+                });
+            });
+        }
+
+        function getSelectedCampaigns() {
+            return Array.from(document.querySelectorAll('.campaign-checkbox:checked'))
+                .map(cb => parseInt(cb.dataset.id));
+        }
+
+        function sortCampaignsBy(field) {
+            appState.campaigns.sort((a, b) => {
+                if (typeof a[field] === 'string') {
+                    return a[field].localeCompare(b[field]);
+                }
+                return a[field] - b[field];
+            });
+        }
+
+        function showCampaignDrawer(campaign) {
+            const content = `
+                <div class="form-group">
+                    <div class="form-label">Campaign Name</div>
+                    <input type="text" class="form-input" value="${campaign.name}" id="drawerCampaignName">
+                </div>
+                <div class="form-group">
+                    <div class="form-label">Status</div>
+                    <select class="form-select" id="drawerCampaignStatus">
+                        <option ${campaign.status === 'active' ? 'selected' : ''}>active</option>
+                        <option ${campaign.status === 'paused' ? 'selected' : ''}>paused</option>
+                        <option ${campaign.status === 'draft' ? 'selected' : ''}>draft</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="form-label">Budget</div>
+                    <input type="number" class="form-input" value="${campaign.budget}" id="drawerCampaignBudget">
+                </div>
+                <div class="form-group">
+                    <div class="form-label">Region</div>
+                    <select class="form-select" id="drawerCampaignRegion">
+                        <option ${campaign.region === 'north-america' ? 'selected' : ''}>north-america</option>
+                        <option ${campaign.region === 'europe' ? 'selected' : ''}>europe</option>
+                        <option ${campaign.region === 'asia' ? 'selected' : ''}>asia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="form-label">Channel</div>
+                    <select class="form-select" id="drawerCampaignChannel">
+                        <option ${campaign.channel === 'social' ? 'selected' : ''}>social</option>
+                        <option ${campaign.channel === 'search' ? 'selected' : ''}>search</option>
+                        <option ${campaign.channel === 'display' ? 'selected' : ''}>display</option>
+                        <option ${campaign.channel === 'email' ? 'selected' : ''}>email</option>
+                        <option ${campaign.channel === 'mobile' ? 'selected' : ''}>mobile</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-primary" id="saveCampaignBtn" style="width: 100%;">Save Changes</button>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn" id="viewAnalyticsBtn" style="width: 100%;">View Analytics</button>
+                </div>
+            `;
+
+            showDrawer(`Campaign: ${campaign.name}`, content);
+
+            document.getElementById('saveCampaignBtn').addEventListener('click', () => {
+                campaign.name = document.getElementById('drawerCampaignName').value;
+                campaign.status = document.getElementById('drawerCampaignStatus').value;
+                campaign.budget = parseInt(document.getElementById('drawerCampaignBudget').value);
+                campaign.region = document.getElementById('drawerCampaignRegion').value;
+                campaign.channel = document.getElementById('drawerCampaignChannel').value;
+                hideDrawer();
+                renderCampaignsTable();
+                showToast('Campaign updated', 'success');
+            });
+
+            document.getElementById('viewAnalyticsBtn').addEventListener('click', () => {
+                hideDrawer();
+                navigateTo('analytics');
+                showToast('Switched to Analytics view', 'info');
+            });
+        }
+
+        function showCreateCampaignModal() {
+            showModal(
+                'Create New Campaign',
+                `
+                <div class="form-group">
+                    <label class="form-label">Campaign Name</label>
+                    <input type="text" class="form-input" id="newCampaignName" placeholder="Enter campaign name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Budget</label>
+                    <input type="number" class="form-input" id="newCampaignBudget" placeholder="0" value="10000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Region</label>
+                    <select class="form-select" id="newCampaignRegion">
+                        <option value="north-america">North America</option>
+                        <option value="europe">Europe</option>
+                        <option value="asia">Asia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Channel</label>
+                    <select class="form-select" id="newCampaignChannel">
+                        <option value="social">Social</option>
+                        <option value="search">Search</option>
+                        <option value="display">Display</option>
+                        <option value="email">Email</option>
+                        <option value="mobile">Mobile</option>
+                    </select>
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Create Campaign',
+                        primary: true,
+                        action: () => {
+                            const name = document.getElementById('newCampaignName').value;
+                            const budget = parseInt(document.getElementById('newCampaignBudget').value);
+                            const region = document.getElementById('newCampaignRegion').value;
+                            const channel = document.getElementById('newCampaignChannel').value;
+
+                            if (!name) {
+                                showToast('Please enter a campaign name', 'error');
+                                return;
+                            }
+
+                            const newCampaign = {
+                                id: Math.max(...appState.campaigns.map(c => c.id)) + 1,
+                                name,
+                                status: 'draft',
+                                budget,
+                                spent: 0,
+                                clicks: 0,
+                                conversions: 0,
+                                region,
+                                channel
+                            };
+
+                            appState.campaigns.push(newCampaign);
+                            hideModal();
+                            renderCampaignsTable();
+                            showToast('Campaign created', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function showEditCampaignModal(campaign) {
+            showModal(
+                'Edit Campaign',
+                `
+                <div class="form-group">
+                    <label class="form-label">Campaign Name</label>
+                    <input type="text" class="form-input" id="editCampaignName" value="${campaign.name}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Budget</label>
+                    <input type="number" class="form-input" id="editCampaignBudget" value="${campaign.budget}">
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Save Changes',
+                        primary: true,
+                        action: () => {
+                            campaign.name = document.getElementById('editCampaignName').value;
+                            campaign.budget = parseInt(document.getElementById('editCampaignBudget').value);
+                            hideModal();
+                            renderCampaignsTable();
+                            showToast('Campaign updated', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function duplicateCampaign(campaign) {
+            const newCampaign = {
+                ...campaign,
+                id: Math.max(...appState.campaigns.map(c => c.id)) + 1,
+                name: campaign.name + ' (Copy)',
+                status: 'draft',
+                spent: 0,
+                clicks: 0,
+                conversions: 0
+            };
+            appState.campaigns.push(newCampaign);
+            renderCampaignsTable();
+            showToast('Campaign duplicated', 'success');
+        }
+
+        function renderAnalytics(container) {
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Analytics</h1>
+                    <p class="page-subtitle">Deep dive into your campaign metrics</p>
+                </div>
+                <div class="filters-panel">
+                    <h3 style="margin-bottom: 16px; font-weight: 600;">Filters</h3>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Date Range</label>
+                            <select class="form-select" id="analyticsDateRange">
+                                <option>Last 7 days</option>
+                                <option selected>Last 30 days</option>
+                                <option>Last 90 days</option>
+                                <option>Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Campaign</label>
+                            <select class="form-select" id="analyticsCampaign">
+                                <option>All Campaigns</option>
+                                ${appState.campaigns.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Metric</label>
+                            <select class="form-select" id="analyticsMetric">
+                                <option>Clicks</option>
+                                <option>Conversions</option>
+                                <option>Spend</option>
+                                <option>ROAS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn" id="applyFiltersBtn" style="margin-top: 16px;">Apply Filters</button>
+                    <button type="button" class="btn btn-primary" id="saveAsReportBtn" style="margin-top: 16px;">Save as Report</button>
+                </div>
+                <div class="tabs" id="analyticsTabs">
+                    <button type="button" class="tab active" data-tab="trends">Trends</button>
+                    <button type="button" class="tab" data-tab="breakdown">Breakdown</button>
+                    <button type="button" class="tab" data-tab="attribution">Attribution</button>
+                </div>
+                <div id="analyticsContent"></div>
+            `;
+
+            renderAnalyticsTrendsTab();
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    const tabName = tab.dataset.tab;
+                    if (tabName === 'trends') renderAnalyticsTrendsTab();
+                    else if (tabName === 'breakdown') renderAnalyticsBreakdownTab();
+                    else if (tabName === 'attribution') renderAnalyticsAttributionTab();
+                });
+            });
+
+            document.getElementById('applyFiltersBtn').addEventListener('click', () => {
+                const activeTab = document.querySelector('.tab.active').dataset.tab;
+                if (activeTab === 'trends') renderAnalyticsTrendsTab();
+                else if (activeTab === 'breakdown') renderAnalyticsBreakdownTab();
+                else if (activeTab === 'attribution') renderAnalyticsAttributionTab();
+                showToast('Filters applied', 'success');
+            });
+
+            document.getElementById('saveAsReportBtn').addEventListener('click', () => {
+                showSaveReportModal();
+            });
+        }
+
+        function renderAnalyticsTrendsTab() {
+            const content = document.getElementById('analyticsContent');
+            content.innerHTML = `
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Performance Over Time</h3>
+                    </div>
+                    <canvas id="analyticsTrendChart" width="800" height="350"></canvas>
+                </div>
+            `;
+
+            const canvas = document.getElementById('analyticsTrendChart');
+            renderLineChart();
+        }
+
+        function renderAnalyticsBreakdownTab() {
+            const content = document.getElementById('analyticsContent');
+            content.innerHTML = `
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Performance by Channel</h3>
+                    </div>
+                    <canvas id="analyticsBreakdownChart" width="800" height="350"></canvas>
+                </div>
+            `;
+
+            const canvas = document.getElementById('analyticsBreakdownChart');
+            drawPieChart(canvas);
+        }
+
+        function drawPieChart(canvas) {
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = 800 * dpr;
+            canvas.height = 350 * dpr;
+            canvas.style.width = '800px';
+            canvas.style.height = '350px';
+            ctx.scale(dpr, dpr);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const colors = isDark ?
+                ['#22d3ee', '#34d399', '#fbbf24', '#f87171', '#a78bfa'] :
+                ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+            const channels = {
+                social: 0,
+                search: 0,
+                display: 0,
+                email: 0,
+                mobile: 0
+            };
+
+            getFilteredCampaigns().forEach(c => {
+                channels[c.channel] += c.spent;
+            });
+
+            const data = Object.entries(channels).filter(([_, v]) => v > 0);
+            const total = data.reduce((sum, [_, v]) => sum + v, 0);
+
+            ctx.clearRect(0, 0, 800, 350);
+
+            const centerX = 300;
+            const centerY = 175;
+            const radius = 120;
+
+            let currentAngle = -Math.PI / 2;
+
+            data.forEach(([channel, value], i) => {
+                const sliceAngle = (value / total) * Math.PI * 2;
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = isDark ? '#111827' : '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                currentAngle += sliceAngle;
+            });
+
+            const legendX = 480;
+            let legendY = 100;
+            const textColor = isDark ? '#cbd5e1' : '#475569';
+
+            ctx.font = '14px Outfit';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            data.forEach(([channel, value], i) => {
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fillRect(legendX, legendY - 8, 16, 16);
+
+                ctx.fillStyle = textColor;
+                ctx.fillText(`${channel}: $${(value / 1000).toFixed(1)}K (${((value / total) * 100).toFixed(1)}%)`, legendX + 24, legendY);
+
+                legendY += 30;
+            });
+        }
+
+        function renderAnalyticsAttributionTab() {
+            const content = document.getElementById('analyticsContent');
+            content.innerHTML = `
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Attribution Model Comparison</h3>
+                    </div>
+                    <p style="padding: 40px; text-align: center; color: var(--text-secondary);">
+                        Attribution analysis compares how different attribution models credit conversions across touchpoints.
+                        This feature would show first-touch, last-touch, linear, and data-driven attribution comparisons.
+                    </p>
+                </div>
+            `;
+        }
+
+        function showSaveReportModal() {
+            showModal(
+                'Save as Report',
+                `
+                <div class="form-group">
+                    <label class="form-label">Report Name</label>
+                    <input type="text" class="form-input" id="reportName" placeholder="My Analytics Report">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-input" id="reportDescription" placeholder="Optional description">
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Save Report',
+                        primary: true,
+                        action: () => {
+                            const name = document.getElementById('reportName').value;
+                            if (!name) {
+                                showToast('Please enter a report name', 'error');
+                                return;
+                            }
+
+                            const newReport = {
+                                id: Math.max(...appState.savedReports.map(r => r.id)) + 1,
+                                name,
+                                lastModified: new Date().toISOString().split('T')[0],
+                                author: 'John Doe',
+                                version: 1
+                            };
+
+                            appState.savedReports.push(newReport);
+                            hideModal();
+                            showToast('Report saved successfully', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function renderReports(container) {
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Reports</h1>
+                    <p class="page-subtitle">Saved reports and templates</p>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <button type="button" class="btn btn-primary" id="createNewReportBtn">+ Create New Report</button>
+                </div>
+                <div class="reports-grid" id="reportsGrid"></div>
+            `;
+
+            renderReportsGrid();
+
+            document.getElementById('createNewReportBtn').addEventListener('click', () => {
+                showCreateReportModal();
+            });
+        }
+
+        function renderReportsGrid() {
+            const grid = document.getElementById('reportsGrid');
+            grid.innerHTML = appState.savedReports.map(report => `
+                <div class="report-card" data-id="${report.id}">
+                    <div class="report-card-title">${report.name}</div>
+                    <div class="report-card-meta">
+                        Last modified: ${report.lastModified} • v${report.version} • ${report.author}
+                    </div>
+                    <div class="report-card-actions">
+                        <button type="button" class="btn" data-action="open" data-id="${report.id}" style="padding: 6px 12px; font-size: 13px;">Open</button>
+                        <button type="button" class="btn" data-action="rename" data-id="${report.id}" style="padding: 6px 12px; font-size: 13px;">Rename</button>
+                        <button type="button" class="btn" data-action="duplicate" data-id="${report.id}" style="padding: 6px 12px; font-size: 13px;">Duplicate</button>
+                        <button type="button" class="btn" data-action="delete" data-id="${report.id}" style="padding: 6px 12px; font-size: 13px;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            grid.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const action = btn.dataset.action;
+                    const id = parseInt(btn.dataset.id);
+                    const report = appState.savedReports.find(r => r.id === id);
+
+                    if (action === 'open') {
+                        showReportEditor(report);
+                    } else if (action === 'rename') {
+                        showRenameReportModal(report);
+                    } else if (action === 'duplicate') {
+                        duplicateReport(report);
+                    } else if (action === 'delete') {
+                        deleteReport(id);
+                    }
+                });
+            });
+        }
+
+        function showCreateReportModal() {
+            showModal(
+                'Create New Report',
+                `
+                <div class="form-group">
+                    <label class="form-label">Report Name</label>
+                    <input type="text" class="form-input" id="newReportName" placeholder="Enter report name">
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Create',
+                        primary: true,
+                        action: () => {
+                            const name = document.getElementById('newReportName').value;
+                            if (!name) {
+                                showToast('Please enter a report name', 'error');
+                                return;
+                            }
+
+                            const newReport = {
+                                id: Math.max(...appState.savedReports.map(r => r.id)) + 1,
+                                name,
+                                lastModified: new Date().toISOString().split('T')[0],
+                                author: 'John Doe',
+                                version: 1
+                            };
+
+                            appState.savedReports.push(newReport);
+                            hideModal();
+                            renderReportsGrid();
+                            showToast('Report created', 'success');
+                            showReportEditor(newReport);
+                        }
+                    }
+                ]
+            );
+        }
+
+        function showReportEditor(report) {
+            showModal(
+                `Edit Report: ${report.name}`,
+                `
+                <p style="margin-bottom: 16px; color: var(--text-secondary);">
+                    This would open the report layout editor where you can add, remove, and reorder widgets like charts, tables, and KPI cards.
+                </p>
+                <div style="padding: 20px; border: 2px dashed var(--border); border-radius: 8px; text-align: center; color: var(--text-tertiary);">
+                    <div style="font-size: 48px; margin-bottom: 8px;">📊</div>
+                    <div>Drag and drop widgets here</div>
+                </div>
+                <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn" id="addChartWidget">+ Chart</button>
+                    <button type="button" class="btn" id="addTableWidget">+ Table</button>
+                    <button type="button" class="btn" id="addKPIWidget">+ KPI Card</button>
+                    <button type="button" class="btn" id="addTextWidget">+ Text</button>
+                </div>
+                `,
+                [
+                    { label: 'Close', action: hideModal },
+                    {
+                        label: 'Export Report',
+                        primary: false,
+                        action: () => {
+                            showExportModal();
+                        }
+                    },
+                    {
+                        label: 'Save Changes',
+                        primary: true,
+                        action: () => {
+                            report.version++;
+                            report.lastModified = new Date().toISOString().split('T')[0];
+                            hideModal();
+                            renderReportsGrid();
+                            showToast('Report saved', 'success');
+                        }
+                    }
+                ]
+            );
+
+            ['addChartWidget', 'addTableWidget', 'addKPIWidget', 'addTextWidget'].forEach(btnId => {
+                document.getElementById(btnId)?.addEventListener('click', () => {
+                    showToast(`${btnId.replace('add', '').replace('Widget', '')} widget added`, 'info');
+                });
+            });
+        }
+
+        function showRenameReportModal(report) {
+            showModal(
+                'Rename Report',
+                `
+                <div class="form-group">
+                    <label class="form-label">Report Name</label>
+                    <input type="text" class="form-input" id="renameReportName" value="${report.name}">
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Rename',
+                        primary: true,
+                        action: () => {
+                            const newName = document.getElementById('renameReportName').value;
+                            if (!newName) {
+                                showToast('Please enter a report name', 'error');
+                                return;
+                            }
+                            report.name = newName;
+                            hideModal();
+                            renderReportsGrid();
+                            showToast('Report renamed', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function duplicateReport(report) {
+            const newReport = {
+                ...report,
+                id: Math.max(...appState.savedReports.map(r => r.id)) + 1,
+                name: report.name + ' (Copy)',
+                version: 1
+            };
+            appState.savedReports.push(newReport);
+            renderReportsGrid();
+            showToast('Report duplicated', 'success');
+        }
+
+        function deleteReport(id) {
+            showConfirmDialog(
+                'Delete this report?',
+                () => {
+                    appState.savedReports = appState.savedReports.filter(r => r.id !== id);
+                    renderReportsGrid();
+                    showToast('Report deleted', 'success');
+                }
+            );
+        }
+
+        function showExportModal() {
+            showModal(
+                'Export Report',
+                `
+                <div class="form-group">
+                    <label class="form-label">Export Format</label>
+                    <select class="form-select" id="exportFormat">
+                        <option>PDF</option>
+                        <option>Excel (XLSX)</option>
+                        <option>CSV</option>
+                        <option>PowerPoint (PPTX)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Include</label>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" checked> Charts
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" checked> Tables
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" checked> Raw Data
+                        </label>
+                    </div>
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Export',
+                        primary: true,
+                        action: () => {
+                            const format = document.getElementById('exportFormat').value;
+                            hideModal();
+                            showToast(`Exporting as ${format}...`, 'info');
+                            setTimeout(() => {
+                                showToast('Export complete', 'success');
+                            }, 2000);
+                        }
+                    }
+                ]
+            );
+        }
+
+        function renderAlerts(container) {
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Alerts</h1>
+                    <p class="page-subtitle">Configure alert rules and notifications</p>
+                </div>
+                <div style="margin-bottom: 24px;">
+                    <button type="button" class="btn btn-primary" id="createAlertBtn">+ Create Alert Rule</button>
+                </div>
+                <div class="alerts-list" id="alertsList"></div>
+            `;
+
+            renderAlertsList();
+
+            document.getElementById('createAlertBtn').addEventListener('click', () => {
+                showCreateAlertModal();
+            });
+        }
+
+        function renderAlertsList() {
+            const list = document.getElementById('alertsList');
+            list.innerHTML = appState.alertRules.map(alert => `
+                <div class="alert-item">
+                    <div class="alert-info">
+                        <h4>${alert.name}</h4>
+                        <p>${alert.condition}</p>
+                    </div>
+                    <div class="alert-controls">
+                        <div class="toggle ${alert.enabled ? 'active' : ''}" data-id="${alert.id}"></div>
+                        <button type="button" class="btn" data-action="edit" data-id="${alert.id}" style="padding: 6px 12px; font-size: 13px;">Edit</button>
+                        <button type="button" class="btn" data-action="delete" data-id="${alert.id}" style="padding: 6px 12px; font-size: 13px;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.toggle').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const id = parseInt(toggle.dataset.id);
+                    const alert = appState.alertRules.find(a => a.id === id);
+                    alert.enabled = !alert.enabled;
+                    toggle.classList.toggle('active');
+                    showToast(`Alert ${alert.enabled ? 'enabled' : 'disabled'}`, 'info');
+                });
+            });
+
+            list.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.action;
+                    const id = parseInt(btn.dataset.id);
+                    const alert = appState.alertRules.find(a => a.id === id);
+
+                    if (action === 'edit') {
+                        showEditAlertModal(alert);
+                    } else if (action === 'delete') {
+                        deleteAlert(id);
+                    }
+                });
+            });
+        }
+
+        function showCreateAlertModal() {
+            showModal(
+                'Create Alert Rule',
+                `
+                <div class="form-group">
+                    <label class="form-label">Alert Name</label>
+                    <input type="text" class="form-input" id="alertName" placeholder="Enter alert name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condition</label>
+                    <input type="text" class="form-input" id="alertCondition" placeholder="e.g., CPA > $75">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notify via</label>
+                    <select class="form-select">
+                        <option>Email</option>
+                        <option>SMS</option>
+                        <option>Slack</option>
+                        <option>In-App</option>
+                    </select>
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Create Alert',
+                        primary: true,
+                        action: () => {
+                            const name = document.getElementById('alertName').value;
+                            const condition = document.getElementById('alertCondition').value;
+
+                            if (!name || !condition) {
+                                showToast('Please fill in all fields', 'error');
+                                return;
+                            }
+
+                            const newAlert = {
+                                id: Math.max(...appState.alertRules.map(a => a.id)) + 1,
+                                name,
+                                condition,
+                                enabled: true
+                            };
+
+                            appState.alertRules.push(newAlert);
+                            hideModal();
+                            renderAlertsList();
+                            showToast('Alert created', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function showEditAlertModal(alert) {
+            showModal(
+                'Edit Alert Rule',
+                `
+                <div class="form-group">
+                    <label class="form-label">Alert Name</label>
+                    <input type="text" class="form-input" id="editAlertName" value="${alert.name}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condition</label>
+                    <input type="text" class="form-input" id="editAlertCondition" value="${alert.condition}">
+                </div>
+                `,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    {
+                        label: 'Save Changes',
+                        primary: true,
+                        action: () => {
+                            alert.name = document.getElementById('editAlertName').value;
+                            alert.condition = document.getElementById('editAlertCondition').value;
+                            hideModal();
+                            renderAlertsList();
+                            showToast('Alert updated', 'success');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function deleteAlert(id) {
+            showConfirmDialog(
+                'Delete this alert rule?',
+                () => {
+                    appState.alertRules = appState.alertRules.filter(a => a.id !== id);
+                    renderAlertsList();
+                    showToast('Alert deleted', 'success');
+                }
+            );
+        }
+
+        function renderSettings(container) {
+            container.innerHTML = `
+                <div class="page-header">
+                    <h1 class="page-title">Settings</h1>
+                    <p class="page-subtitle">Customize your dashboard experience</p>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Appearance</h3>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Theme</div>
+                            <div class="settings-description">Choose your preferred color scheme</div>
+                        </div>
+                        <select class="form-select" id="themeSelect" style="width: 200px;">
+                            <option ${appState.userSettings.theme === 'auto' ? 'selected' : ''}>auto</option>
+                            <option ${appState.userSettings.theme === 'light' ? 'selected' : ''}>light</option>
+                            <option ${appState.userSettings.theme === 'dark' ? 'selected' : ''}>dark</option>
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Density</div>
+                            <div class="settings-description">Adjust spacing and padding</div>
+                        </div>
+                        <select class="form-select" id="densitySelect" style="width: 200px;">
+                            <option ${appState.userSettings.density === 'compact' ? 'selected' : ''}>compact</option>
+                            <option ${appState.userSettings.density === 'comfortable' ? 'selected' : ''}>comfortable</option>
+                            <option ${appState.userSettings.density === 'spacious' ? 'selected' : ''}>spacious</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Regional</h3>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Currency</div>
+                            <div class="settings-description">Display currency for financial data</div>
+                        </div>
+                        <select class="form-select" id="currencySelect" style="width: 200px;">
+                            <option ${appState.userSettings.currency === 'USD' ? 'selected' : ''}>USD</option>
+                            <option ${appState.userSettings.currency === 'EUR' ? 'selected' : ''}>EUR</option>
+                            <option ${appState.userSettings.currency === 'GBP' ? 'selected' : ''}>GBP</option>
+                            <option ${appState.userSettings.currency === 'JPY' ? 'selected' : ''}>JPY</option>
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Timezone</div>
+                            <div class="settings-description">Your local timezone</div>
+                        </div>
+                        <select class="form-select" id="timezoneSelect" style="width: 200px;">
+                            <option ${appState.userSettings.timezone === 'America/New_York' ? 'selected' : ''}>America/New_York</option>
+                            <option ${appState.userSettings.timezone === 'America/Los_Angeles' ? 'selected' : ''}>America/Los_Angeles</option>
+                            <option ${appState.userSettings.timezone === 'Europe/London' ? 'selected' : ''}>Europe/London</option>
+                            <option ${appState.userSettings.timezone === 'Asia/Tokyo' ? 'selected' : ''}>Asia/Tokyo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Data</h3>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Auto-refresh Interval</div>
+                            <div class="settings-description">How often to refresh dashboard data (seconds)</div>
+                        </div>
+                        <input type="number" class="form-input" id="refreshInterval" value="${appState.userSettings.refreshInterval}" style="width: 200px;">
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="settings-label">Reset Data</div>
+                            <div class="settings-description">Reset all campaigns and reports to defaults</div>
+                        </div>
+                        <button type="button" class="btn" id="resetDataBtn">Reset Data</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('themeSelect').addEventListener('change', (e) => {
+                appState.userSettings.theme = e.target.value;
+                showToast('Theme updated', 'success');
+            });
+
+            document.getElementById('densitySelect').addEventListener('change', (e) => {
+                appState.userSettings.density = e.target.value;
+                showToast('Density updated', 'success');
+            });
+
+            document.getElementById('currencySelect').addEventListener('change', (e) => {
+                appState.userSettings.currency = e.target.value;
+                showToast('Currency updated', 'success');
+            });
+
+            document.getElementById('timezoneSelect').addEventListener('change', (e) => {
+                appState.userSettings.timezone = e.target.value;
+                showToast('Timezone updated', 'success');
+            });
+
+            document.getElementById('refreshInterval').addEventListener('change', (e) => {
+                appState.userSettings.refreshInterval = parseInt(e.target.value);
+                showToast('Refresh interval updated', 'success');
+            });
+
+            document.getElementById('resetDataBtn').addEventListener('click', () => {
+                showConfirmDialog(
+                    'Reset all data to defaults? This cannot be undone.',
+                    () => {
+                        location.reload();
+                    }
+                );
+            });
+        }
+
+        function showModal(title, body, buttons) {
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            const modalFooter = document.getElementById('modalFooter');
+
+            modalTitle.textContent = title;
+            modalBody.innerHTML = body;
+            modalFooter.innerHTML = buttons.map((btn, idx) =>
+                `<button type="button" class="btn ${btn.primary ? 'btn-primary' : ''}" data-btn-idx="${idx}">${btn.label}</button>`
+            ).join('');
+
+            modalOverlay.classList.add('active');
+
+            modalFooter.querySelectorAll('[data-btn-idx]').forEach(btnEl => {
+                btnEl.addEventListener('click', () => {
+                    const idx = parseInt(btnEl.dataset.btnIdx);
+                    buttons[idx].action();
+                });
+            });
+
+            const focusableEls = document.getElementById('modal').querySelectorAll('button, input, select, textarea');
+            if (focusableEls.length > 0) {
+                focusableEls[0].focus();
+            }
+        }
+
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        document.getElementById('modalClose').addEventListener('click', hideModal);
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) hideModal();
+        });
+
+        function showDrawer(title, body) {
+            const drawerOverlay = document.getElementById('drawerOverlay');
+            const drawer = document.getElementById('drawer');
+            const drawerTitle = document.getElementById('drawerTitle');
+            const drawerBody = document.getElementById('drawerBody');
+
+            drawerTitle.textContent = title;
+            drawerBody.innerHTML = body;
+
+            drawerOverlay.classList.add('active');
+            drawer.classList.add('active');
+        }
+
+        function hideDrawer() {
+            document.getElementById('drawerOverlay').classList.remove('active');
+            document.getElementById('drawer').classList.remove('active');
+        }
+
+        document.getElementById('drawerClose').addEventListener('click', hideDrawer);
+        document.getElementById('drawerOverlay').addEventListener('click', hideDrawer);
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+
+            const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+            toast.innerHTML = `<span style="font-size: 18px;">${icon}</span><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            showModal(
+                'Confirm Action',
+                `<p>${message}</p>`,
+                [
+                    { label: 'Cancel', action: hideModal },
+                    { label: 'Confirm', primary: true, action: () => { hideModal(); onConfirm(); } }
+                ]
+            );
+        }
+
+        function showContextMenu(x, y, items) {
+            const existing = document.querySelector('.dropdown-menu');
+            if (existing) existing.remove();
+
+            const menu = document.createElement('div');
+            menu.className = 'dropdown-menu active';
+            menu.style.position = 'fixed';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+
+            menu.innerHTML = items.map(item =>
+                item.divider ? '<div class="dropdown-divider"></div>' :
+                `<div class="dropdown-item">${item.label}</div>`
+            ).join('');
+
+            document.body.appendChild(menu);
+
+            menu.querySelectorAll('.dropdown-item').forEach((el, idx) => {
+                el.addEventListener('click', () => {
+                    const item = items.filter(i => !i.divider)[idx];
+                    if (item && item.action) item.action();
+                    menu.remove();
+                });
+            });
+
+            setTimeout(() => {
+                document.addEventListener('click', () => menu.remove(), { once: true });
+            }, 0);
+        }
+
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            appState.sidebarCollapsed = !appState.sidebarCollapsed;
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            appState.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            document.getElementById('themeToggle').textContent = appState.theme === 'dark' ? '☀️' : '🌙';
+
+            if (appState.currentRoute === 'dashboard') {
+                renderContent();
+            }
+        });
+
+        document.getElementById('dateRangeBtn').addEventListener('click', (e) => {
+            showContextMenu(e.clientX, e.clientY, [
+                { label: 'Last 7 days', action: () => { appState.dateRange = 'last7days'; showToast('Date range updated', 'info'); } },
+                { label: 'Last 30 days', action: () => { appState.dateRange = 'last30days'; showToast('Date range updated', 'info'); } },
+                { label: 'Last 90 days', action: () => { appState.dateRange = 'last90days'; showToast('Date range updated', 'info'); } },
+                { divider: true },
+                { label: 'Custom range', action: () => showToast('Custom range picker would open', 'info') },
+            ]);
+        });
+
+        document.getElementById('regionFilter').addEventListener('click', (e) => {
+            showContextMenu(e.clientX, e.clientY, [
+                { label: 'All Regions', action: () => { appState.selectedRegion = 'all'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'North America', action: () => { appState.selectedRegion = 'north-america'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Europe', action: () => { appState.selectedRegion = 'europe'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Asia', action: () => { appState.selectedRegion = 'asia'; renderContent(); showToast('Filter applied', 'info'); } },
+            ]);
+        });
+
+        document.getElementById('channelFilter').addEventListener('click', (e) => {
+            showContextMenu(e.clientX, e.clientY, [
+                { label: 'All Channels', action: () => { appState.selectedChannel = 'all'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Social', action: () => { appState.selectedChannel = 'social'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Search', action: () => { appState.selectedChannel = 'search'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Display', action: () => { appState.selectedChannel = 'display'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Email', action: () => { appState.selectedChannel = 'email'; renderContent(); showToast('Filter applied', 'info'); } },
+                { label: 'Mobile', action: () => { appState.selectedChannel = 'mobile'; renderContent(); showToast('Filter applied', 'info'); } },
+            ]);
+        });
+
+        document.getElementById('createReportBtn').addEventListener('click', () => {
+            navigateTo('reports');
+            setTimeout(() => showCreateReportModal(), 300);
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            showExportModal();
+        });
+
+        document.getElementById('notificationsBtn').addEventListener('click', (e) => {
+            const items = appState.notifications.map(n => ({
+                label: `${n.message} <br><small style="color: var(--text-tertiary);">${n.time}</small>`,
+                action: () => showToast('Notification clicked', 'info')
+            }));
+            items.push({ divider: true });
+            items.push({ label: 'Mark all as read', action: () => { appState.notifications = []; document.getElementById('notificationsBtn').dataset.count = '0'; showToast('All notifications cleared', 'success'); } });
+
+            showContextMenu(e.clientX, e.clientY, items);
+        });
+
+        document.getElementById('avatarBtn').addEventListener('click', (e) => {
+            showContextMenu(e.clientX, e.clientY, [
+                { label: '👤 Profile', action: () => showToast('Profile clicked', 'info') },
+                { label: '⚙️ Settings', action: () => navigateTo('settings') },
+                { divider: true },
+                { label: '🚪 Sign Out', action: () => showToast('Sign out clicked', 'info') },
+            ]);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', debounce((e) => {
+            const query = e.target.value.toLowerCase();
+            if (query.length > 2) {
+                showToast(`Searching for "${query}"...`, 'info');
+            }
+        }, 500));
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('modalOverlay').classList.contains('active')) {
+                    hideModal();
+                } else if (document.getElementById('drawer').classList.contains('active')) {
+                    hideDrawer();
+                }
+            }
+        });
+
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (appState.currentRoute === 'dashboard') {
+                    renderContent();
+                }
+            }, 250);
+        });
+
+        renderNav();
+        renderContent();
+        showToast('Welcome to Reporting Hub Pro', 'success');
+    </script>
+</body>
+</html>

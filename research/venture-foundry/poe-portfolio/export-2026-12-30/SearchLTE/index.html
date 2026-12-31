@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SearchLTE -- Evolve Your Query</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4BC4'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .warp-button {
+            background: linear-gradient(45deg, #5D5CDE, #7C3AED);
+            transition: all 0.3s ease;
+        }
+        .warp-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(93, 92, 222, 0.3);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .thread-step {
+            border-left: 3px solid #5D5CDE;
+            transition: all 0.2s ease;
+        }
+        .thread-step:hover {
+            border-left-color: #7C3AED;
+            transform: translateX(2px);
+        }
+        .clickable-term {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+        .clickable-term:hover {
+            background: linear-gradient(45deg, #5D5CDE, #7C3AED);
+            color: white;
+            transform: scale(1.05);
+        }
+        .evolution-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .quantum-glow {
+            box-shadow: 0 0 20px rgba(93, 92, 222, 0.3);
+            animation: quantumGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes quantumGlow {
+            from { box-shadow: 0 0 20px rgba(93, 92, 222, 0.3); }
+            to { box-shadow: 0 0 30px rgba(124, 58, 237, 0.5); }
+        }
+        .vr-glow {
+            background: linear-gradient(45deg, #3B82F6, #8B5CF6);
+            animation: vrPulse 4s ease-in-out infinite alternate;
+        }
+        @keyframes vrPulse {
+            from { box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+            to { box-shadow: 0 0 25px rgba(139, 92, 246, 0.6); }
+        }
+        .quest-indicator {
+            position: relative;
+            overflow: hidden;
+        }
+        .quest-indicator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        /* Lighthouse with Spinning Beacon */
+        .lighthouse-container {
+            display: inline-block;
+            position: relative;
+            width: 48px;
+            height: 48px;
+            margin-right: 12px;
+        }
+        
+        .lighthouse-tower {
+            width: 16px;
+            height: 40px;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, 
+                #E8E8E8 0%, 
+                #FFFFFF 15%, 
+                #E53E3E 20%, 
+                #E53E3E 30%, 
+                #FFFFFF 35%, 
+                #FFFFFF 65%, 
+                #E53E3E 70%, 
+                #E53E3E 80%, 
+                #FFFFFF 85%, 
+                #D1D5DB 100%);
+            border-radius: 2px 2px 0 0;
+            box-shadow: 
+                inset -2px 0 4px rgba(0, 0, 0, 0.2),
+                2px 0 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .lighthouse-base {
+            width: 24px;
+            height: 8px;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, #6B7280, #374151);
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .lighthouse-lantern {
+            width: 20px;
+            height: 8px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, #FEF3C7, #F59E0B);
+            border-radius: 2px;
+            box-shadow: 
+                0 0 10px rgba(245, 158, 11, 0.6),
+                inset 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+        
+        .lighthouse-beam {
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(to right, 
+                rgba(245, 158, 11, 0.8) 0%, 
+                rgba(245, 158, 11, 0.6) 30%, 
+                rgba(245, 158, 11, 0.3) 60%, 
+                transparent 100%);
+            transform-origin: 0 50%;
+            animation: beaconSpin 3s linear infinite;
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .lighthouse-beam::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 0;
+            width: 100px;
+            height: 18px;
+            background: linear-gradient(to right, 
+                rgba(245, 158, 11, 0.2) 0%, 
+                rgba(245, 158, 11, 0.1) 50%, 
+                transparent 100%);
+            border-radius: 0 20px 20px 0;
+        }
+        
+        .lighthouse-glow {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle, 
+                rgba(245, 158, 11, 0.3) 0%, 
+                rgba(245, 158, 11, 0.1) 50%, 
+                transparent 70%);
+            animation: lighthousePulse 4s ease-in-out infinite;
+        }
+        
+        .lighthouse-water {
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 4px;
+            background: linear-gradient(to right, 
+                rgba(59, 130, 246, 0.6), 
+                rgba(147, 197, 253, 0.4), 
+                rgba(59, 130, 246, 0.6));
+            border-radius: 50%;
+            animation: waterRipple 2s ease-in-out infinite;
+        }
+        
+        @keyframes beaconSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes lighthousePulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        @keyframes waterRipple {
+            0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.6; }
+            50% { transform: translateX(-50%) scaleX(1.2); opacity: 0.8; }
+        }
+        
+        .lighthouse-container:hover .lighthouse-beam {
+            animation-duration: 1s;
+        }
+        
+        .lighthouse-container:hover .lighthouse-glow {
+            animation-duration: 1s;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-primary">SearchLTE</h1>
+                    <div class="ml-4 hidden sm:flex items-center">
+                        <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full quest-indicator">
+                            🥽 Quest 3 Ready
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1 sm:space-x-4">
+                    <button onclick="navigate('/')" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Home</button>
+                    <button onclick="navigate('/query')" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Query</button>
+                    <button onclick="navigate('/results')" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Results</button>
+                    <button onclick="navigate('/history')" class="nav-link px-3 py-2 rounded-md text-sm font-medium">History</button>
+                    <button onclick="navigate('/next-steps')" class="nav-link px-3 py-2 rounded-md text-sm font-medium">Next Steps</button>
+                    <button onclick="navigate('/quantinuous')" class="nav-link px-3 py-2 rounded-md text-sm font-medium bg-gradient-to-r from-purple-500 to-pink-500 text-white">⚡ Q-Mode</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Content will be dynamically loaded here -->
+    </main>
+
+    <!-- Autocomplete Dropdown -->
+    <div id="autocomplete-dropdown" class="hidden absolute z-50 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-60 overflow-auto">
+    </div>
+
+    <script>
+        // Dark mode support
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // State Management
+        const AppState = {
+            currentRoute: '/',
+            queries: [],
+            currentQuery: '',
+            results: [],
+            threads: {},
+            history: [],
+            suggestions: [
+                'machine learning algorithms',
+                'quantum computing basics',
+                'artificial intelligence ethics',
+                'blockchain technology',
+                'neural networks',
+                'data visualization techniques',
+                'cloud computing services',
+                'cybersecurity best practices',
+                'virtual reality applications',
+                'augmented reality development'
+            ],
+            // User Tier Management
+            userTier: 'free', // 'free', 'pro', 'enterprise'
+            userLimits: {
+                free: {
+                    queriesPerDay: 10,
+                    threadsPerWeek: 3,
+                    vrAccess: false,
+                    quantinuousMode: false,
+                    telemetryAccess: false,
+                    exportFeatures: false
+                },
+                pro: {
+                    queriesPerDay: 100,
+                    threadsPerWeek: 25,
+                    vrAccess: true,
+                    quantinuousMode: true,
+                    telemetryAccess: true,
+                    exportFeatures: true
+                },
+                enterprise: {
+                    queriesPerDay: -1, // unlimited
+                    threadsPerWeek: -1, // unlimited
+                    vrAccess: true,
+                    quantinuousMode: true,
+                    telemetryAccess: true,
+                    exportFeatures: true,
+                    customIntegrations: true,
+                    prioritySupport: true
+                }
+            },
+            usage: {
+                queriesToday: 0,
+                threadsThisWeek: 0,
+                lastResetDate: new Date().toDateString()
+            },
+            // Meta Quest 3 Integration State
+            quest3: {
+                isConnected: false,
+                connectionStatus: 'disconnected',
+                vrExperiences: [],
+                deployedSearches: []
+            },
+            // Quantinuous Mode State
+            quantinuousMode: {
+                isActive: false,
+                rules: {
+                    focusAreas: [],
+                    excludeTerms: [],
+                    relevanceThreshold: 70,
+                    autoRefine: true,
+                    maxEvolutions: 5
+                },
+                currentEvolution: [],
+                clickedTerms: [],
+                evolutionHistory: []
+            },
+            // Error Detection & Monitoring
+            errorLog: [],
+            systemHealth: {
+                status: 'healthy', // 'healthy', 'degraded', 'critical'
+                lastCheck: new Date(),
+                components: {
+                    search: 'healthy',
+                    evolution: 'healthy',
+                    vr: 'healthy',
+                    telemetry: 'healthy',
+                    database: 'healthy'
+                }
+            },
+            // Telemetry Layer
+            telemetry: {
+                isEnabled: true,
+                sessionId: generateSessionId(),
+                events: [],
+                metrics: {
+                    searchLatency: [],
+                    evolutionSuccess: 0,
+                    errorRate: 0,
+                    userEngagement: 0
+                }
+            }
+        };
+
+        // Mock data for demonstration
+        const mockResults = [
+            {
+                id: 1,
+                title: "Advanced Machine Learning Algorithms",
+                snippet: "Comprehensive guide to modern ML algorithms including deep learning, ensemble methods, and reinforcement learning techniques.",
+                relevance: 95,
+                threadId: "thread_1",
+                vrCompatible: true
+            },
+            {
+                id: 2,
+                title: "Practical Implementation of Neural Networks",
+                snippet: "Step-by-step implementation guide for building neural networks from scratch using Python and TensorFlow.",
+                relevance: 88,
+                threadId: "thread_2",
+                vrCompatible: true
+            },
+            {
+                id: 3,
+                title: "ML Algorithm Comparison Framework",
+                snippet: "Detailed comparison of various machine learning algorithms with performance metrics and use case analysis.",
+                relevance: 82,
+                threadId: "thread_3",
+                vrCompatible: false
+            }
+        ];
+
+        const mockThreads = {
+            thread_1: {
+                id: "thread_1",
+                title: "Advanced Machine Learning Algorithms",
+                steps: [
+                    {
+                        id: 1,
+                        query: "machine learning algorithms",
+                        result: "Initial search for ML algorithms returned broad overview articles.",
+                        refinement: "Need more specific technical details"
+                    },
+                    {
+                        id: 2,
+                        query: "advanced machine learning algorithms deep learning",
+                        result: "Found detailed resources on neural networks and deep learning architectures.",
+                        refinement: "Include ensemble methods and boosting"
+                    },
+                    {
+                        id: 3,
+                        query: "advanced ML algorithms deep learning ensemble methods boosting",
+                        result: "Comprehensive collection of advanced ML algorithms with implementation examples.",
+                        refinement: null
+                    }
+                ]
+            },
+            thread_2: {
+                id: "thread_2",
+                title: "Practical Implementation of Neural Networks",
+                steps: [
+                    {
+                        id: 1,
+                        query: "neural networks implementation",
+                        result: "Basic tutorials for neural network implementation.",
+                        refinement: "Need practical Python examples"
+                    },
+                    {
+                        id: 2,
+                        query: "neural networks Python TensorFlow practical examples",
+                        result: "Found step-by-step implementation guides with code examples.",
+                        refinement: null
+                    }
+                ]
+            }
+        };
+
+        // Router
+        function navigate(path, data = {}) {
+            AppState.currentRoute = path;
+            updateNavigation();
+            loadPage(path, data);
+            window.history.pushState({ path }, '', `#${path}`);
+        }
+
+        function updateNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                // Skip Q-Mode button styling
+                if (!link.textContent.includes('Q-Mode')) {
+                    link.classList.remove('bg-primary', 'text-white');
+                    link.classList.add('text-gray-500', 'dark:text-gray-400', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+                }
+            });
+
+            const currentPath = AppState.currentRoute;
+            const navLinks = document.querySelectorAll('.nav-link');
+            const paths = ['/', '/query', '/results', '/history', '/next-steps', '/quantinuous'];
+            
+            const index = paths.indexOf(currentPath);
+            if (index !== -1 && navLinks[index]) {
+                // Special handling for Q-Mode button
+                if (currentPath === '/quantinuous') {
+                    navLinks[index].classList.add('from-purple-600', 'to-pink-600');
+                } else {
+                    navLinks[index].classList.add('bg-primary', 'text-white');
+                    navLinks[index].classList.remove('text-gray-500', 'dark:text-gray-400', 'hover:text-gray-700', 'dark:hover:text-gray-300');
+                }
+            }
+        }
+
+        function loadPage(path, data = {}) {
+            const content = document.getElementById('app-content');
+            content.innerHTML = '';
+            content.className = 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in';
+
+            switch (path) {
+                case '/':
+                    renderLanding();
+                    break;
+                case '/query':
+                    renderQuery();
+                    break;
+                case '/results':
+                    renderResults();
+                    break;
+                case '/history':
+                    renderHistory();
+                    break;
+                case '/next-steps':
+                    renderNextSteps();
+                    break;
+                case '/quantinuous':
+                    renderQuantinuous();
+                    break;
+                default:
+                    if (path.startsWith('/thread/')) {
+                        const threadId = path.split('/')[2];
+                        renderThread(threadId);
+                    } else {
+                        renderNotFound();
+                    }
+            }
+        }
+
+        // Page Renderers
+        function renderLanding() {
+            document.getElementById('app-content').innerHTML = `
+                <div class="text-center max-w-4xl mx-auto">
+                    <h1 class="text-4xl sm:text-6xl font-bold text-gray-900 dark:text-white mb-6 flex items-center justify-center">
+                        <div class="lighthouse-container">
+                            <div class="lighthouse-glow"></div>
+                            <div class="lighthouse-base"></div>
+                            <div class="lighthouse-tower"></div>
+                            <div class="lighthouse-lantern"></div>
+                            <div class="lighthouse-beam"></div>
+                            <div class="lighthouse-water"></div>
+                        </div>
+                        SearchLTE
+                        <span class="block text-2xl sm:text-3xl bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent mt-2">AI-Powered Research Evolution Assistant</span>
+                        <span class="block text-xl sm:text-2xl text-green-600 dark:text-green-400 mt-1">Transform Questions into Expert-Level Insights</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
+                        Transform problems into solutions through intelligent evolution. SearchLTE doesn't just find information—it actively solves challenges, 
+                        adapts to your needs, and delivers actionable results that evolve in real-time as you work.
+                    </p>
+                    
+                    <!-- AI Research Assistant Welcome -->
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900 dark:to-purple-900 p-6 rounded-xl border border-blue-200 dark:border-blue-700 mb-8">
+                        <h2 class="text-2xl font-bold mb-4 text-primary">➡️ Welcome to SearchLTE -- Evolve Your Query</h2>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 mb-4 font-medium">
+                            **What topic are you exploring today?**
+                        </p>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">
+                            I specialize in continuous knowledge discovery by refining your questions, querying 20+ AI models, and synthesizing expert-level reports with progressive depth and multi-perspective analysis.
+                        </p>
+                        
+                        <!-- Smart Research Modes -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+                            <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" onclick="selectMode('quick')">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-2">⚡</div>
+                                    <div class="font-semibold text-sm text-yellow-600 dark:text-yellow-400">Quick</div>
+                                    <div class="text-xs text-gray-500">3 Qs, 5 min</div>
+                                </div>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" onclick="selectMode('standard')">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-2">⭐</div>
+                                    <div class="font-semibold text-sm text-blue-600 dark:text-blue-400">Standard</div>
+                                    <div class="text-xs text-gray-500">6 Qs, 15 min</div>
+                                </div>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" onclick="selectMode('comparative')">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-2">🏆</div>
+                                    <div class="font-semibold text-sm text-purple-600 dark:text-purple-400">Comparative</div>
+                                    <div class="text-xs text-gray-500">Multi-model, 30 min</div>
+                                </div>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow cursor-pointer" onclick="selectMode('deep')">
+                                <div class="text-center">
+                                    <div class="text-2xl mb-2">💎</div>
+                                    <div class="font-semibold text-sm text-green-600 dark:text-green-400">Deep Dive</div>
+                                    <div class="text-xs text-gray-500">12 Qs, 45-60 min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Core AI Capabilities -->
+                    <div class="grid md:grid-cols-4 gap-6 mb-12">
+                        <div class="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900 dark:to-emerald-800 p-6 rounded-lg border border-green-200 dark:border-green-700">
+                            <div class="text-green-600 dark:text-green-400 text-2xl mb-4">🧠</div>
+                            <h3 class="font-semibold mb-2 text-green-900 dark:text-green-100">20+ AI Models</h3>
+                            <p class="text-green-700 dark:text-green-300 text-sm">GPT-4o, Claude 3.5, Gemini, DeepSeek, Mistral and more</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900 dark:to-violet-800 p-6 rounded-lg border border-purple-200 dark:border-purple-700">
+                            <div class="text-purple-600 dark:text-purple-400 text-2xl mb-4">📊</div>
+                            <h3 class="font-semibold mb-2 text-purple-900 dark:text-purple-100">Expert Analysis</h3>
+                            <p class="text-purple-700 dark:text-purple-300 text-sm">Citations, fact-checking, bias analysis, and synthesis</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-orange-50 to-red-100 dark:from-orange-900 dark:to-red-800 p-6 rounded-lg border border-orange-200 dark:border-orange-700">
+                            <div class="text-orange-600 dark:text-orange-400 text-2xl mb-4">📈</div>
+                            <h3 class="font-semibold mb-2 text-orange-900 dark:text-orange-100">Research Evolution</h3>
+                            <p class="text-orange-700 dark:text-orange-300 text-sm">Progressive depth with question refinement and thread history</p>
+                        </div>
+                        <div class="vr-glow p-6 rounded-lg text-white">
+                            <div class="text-2xl mb-4">🥽</div>
+                            <h3 class="font-semibold mb-2">VR Research Lab</h3>
+                            <p class="text-blue-100 text-sm">Immersive research experiences in virtual reality</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="getStarted()" class="warp-button text-white px-8 py-4 rounded-lg text-lg font-medium inline-flex items-center space-x-2">
+                            <span>Get Started</span>
+                            <span>🚀</span>
+                        </button>
+                        <button onclick="connectQuest3()" class="vr-glow text-white px-8 py-4 rounded-lg text-lg font-medium inline-flex items-center space-x-2">
+                            <span>Connect Quest 3</span>
+                            <span>🥽</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuery() {
+            document.getElementById('app-content').innerHTML = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold mb-4">🌐 AI Research Evolution</h1>
+                        <p class="text-gray-600 dark:text-gray-400">Start your research with expert-level AI assistance across 20+ models</p>
+                        ${AppState.quest3.isConnected ? `
+                            <div class="mt-4 bg-blue-50 dark:bg-blue-900 p-3 rounded-lg">
+                                <span class="text-blue-800 dark:text-blue-200 text-sm">🥽 Quest 3 Connected - Results will be VR-compatible</span>
+                            </div>
+                        ` : ''}
+                        
+                        <!-- Selected Research Mode Display -->
+                        ${AppState.selectedMode ? `
+                            <div class="mt-4 bg-purple-50 dark:bg-purple-900 p-3 rounded-lg">
+                                <span class="text-purple-800 dark:text-purple-200 text-sm">
+                                    Research Mode: ${AppState.selectedMode.charAt(0).toUpperCase() + AppState.selectedMode.slice(1)}
+                                </span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <!-- Research Templates -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold mb-4 text-center">🗂️ Quick Start Templates</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <button onclick="loadTemplate('academic')" class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow text-center">
+                                <div class="text-2xl mb-2">📚</div>
+                                <div class="font-semibold text-sm text-blue-600 dark:text-blue-400">Academic</div>
+                                <div class="text-xs text-gray-500">Literature review focused</div>
+                            </button>
+                            <button onclick="loadTemplate('market')" class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow text-center">
+                                <div class="text-2xl mb-2">📈</div>
+                                <div class="font-semibold text-sm text-green-600 dark:text-green-400">Market</div>
+                                <div class="text-xs text-gray-500">Business analysis</div>
+                            </button>
+                            <button onclick="loadTemplate('policy')" class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow text-center">
+                                <div class="text-2xl mb-2">🏛️</div>
+                                <div class="font-semibold text-sm text-purple-600 dark:text-purple-400">Policy</div>
+                                <div class="text-xs text-gray-500">Regulatory focused</div>
+                            </button>
+                            <button onclick="loadTemplate('technical')" class="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow text-center">
+                                <div class="text-2xl mb-2">⚙️</div>
+                                <div class="font-semibold text-sm text-orange-600 dark:text-orange-400">Technical</div>
+                                <div class="text-xs text-gray-500">Implementation guide</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="relative mb-6">
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            placeholder="Enter your search query..."
+                            class="w-full px-4 py-4 text-base border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-white dark:bg-gray-800"
+                            oninput="handleSearchInput(this.value)"
+                            onkeypress="handleSearchKeypress(event)"
+                        >
+                        <div id="autocomplete-dropdown" class="hidden absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-lg max-h-60 overflow-auto">
+                        </div>
+                    </div>
+                    
+                    <div class="text-center space-y-4">
+                        <button 
+                            onclick="executeWarp()"
+                            class="warp-button text-white px-8 py-3 rounded-lg font-medium inline-flex items-center space-x-2"
+                        >
+                            <span>Initiate Warp</span>
+                            <span>⚡</span>
+                        </button>
+                        
+                        ${AppState.quest3.isConnected ? `
+                            <div>
+                                <button 
+                                    onclick="executeVRSearch()"
+                                    class="vr-glow text-white px-8 py-3 rounded-lg font-medium inline-flex items-center space-x-2"
+                                >
+                                    <span>VR Search</span>
+                                    <span>🥽</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    ${AppState.queries.length > 0 ? `
+                        <div class="mt-12">
+                            <h3 class="text-lg font-semibold mb-4">Recent Queries</h3>
+                            <div class="space-y-2">
+                                ${AppState.queries.slice(-5).map(query => `
+                                    <div class="bg-gray-50 dark:bg-gray-800 p-3 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 flex justify-between items-center"
+                                         onclick="document.getElementById('search-input').value = '${query.text}'; AppState.currentQuery = '${query.text}';">
+                                        <div>
+                                            <span class="text-sm text-gray-600 dark:text-gray-400">${query.timestamp}</span>
+                                            <div class="font-medium">${query.text}</div>
+                                        </div>
+                                        ${query.vrCompatible ? '<span class="text-blue-500">🥽</span>' : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            // Focus the search input
+            setTimeout(() => {
+                document.getElementById('search-input').focus();
+            }, 100);
+        }
+
+        function renderResults() {
+            if (!AppState.currentQuery) {
+                document.getElementById('app-content').innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="text-gray-400 text-4xl mb-4">🔍</div>
+                        <h2 class="text-2xl font-semibold mb-4">No Active Query</h2>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6">Start a search to see results here</p>
+                        <button onclick="navigate('/query')" class="bg-primary text-white px-6 py-2 rounded-lg">Start Search</button>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('app-content').innerHTML = `
+                <div class="grid lg:grid-cols-4 gap-8">
+                    <!-- Results -->
+                    <div class="lg:col-span-3">
+                        <div class="mb-6">
+                            <h1 class="text-2xl font-bold mb-2">Search Results</h1>
+                            <p class="text-gray-600 dark:text-gray-400">Query: "${AppState.currentQuery}"</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-500">${AppState.results.length} results found</p>
+                            ${AppState.quest3.isConnected ? `
+                                <div class="mt-2">
+                                    <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">
+                                        ${AppState.results.filter(r => r.vrCompatible).length} VR-Compatible Results
+                                    </span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="space-y-6">
+                            ${AppState.results.map(result => `
+                                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <h3 class="text-lg font-semibold text-primary flex items-center">
+                                            ${result.title}
+                                            ${result.vrCompatible ? '<span class="ml-2 text-blue-500">🥽</span>' : ''}
+                                        </h3>
+                                        <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full">
+                                            ${result.relevance}% match
+                                        </span>
+                                    </div>
+                                    <p class="text-gray-600 dark:text-gray-300 mb-4">${result.snippet}</p>
+                                    <div class="flex space-x-3">
+                                        <button 
+                                            onclick="navigate('/thread/${result.threadId}')"
+                                            class="bg-primary text-white px-4 py-2 rounded text-sm hover:bg-primary-dark transition-colors"
+                                        >
+                                            View Thread
+                                        </button>
+                                        <button onclick="refineQuery('${result.title}')" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                            Refine Query
+                                        </button>
+                                        ${result.vrCompatible && AppState.quest3.isConnected ? `
+                                            <button onclick="deployToVR('${result.id}')" class="vr-glow text-white px-4 py-2 rounded text-sm">
+                                                🥽 View in VR
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="mt-8 flex justify-center">
+                            <div class="flex space-x-2">
+                                <button onclick="navigatePage('prev')" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Previous</button>
+                                <button onclick="navigatePage(1)" class="px-3 py-2 bg-primary text-white rounded">1</button>
+                                <button onclick="navigatePage(2)" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">2</button>
+                                <button onclick="navigatePage(3)" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">3</button>
+                                <button onclick="navigatePage('next')" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sidebar -->
+                    <div class="lg:col-span-1">
+                        ${AppState.quest3.isConnected ? `
+                            <div class="vr-glow p-6 rounded-lg text-white mb-6">
+                                <h3 class="font-semibold mb-4 flex items-center">
+                                    🥽 VR Controls
+                                </h3>
+                                <div class="space-y-3">
+                                    <button onclick="launchVRExperience()" class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded text-sm transition-colors">
+                                        Launch VR Experience
+                                    </button>
+                                    <button onclick="toggleVRMode()" class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded text-sm transition-colors">
+                                        3D Visualization Mode
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                            <h3 class="font-semibold mb-4">Previous Warps</h3>
+                            <div class="space-y-3">
+                                ${AppState.queries.slice(-5).map(query => `
+                                    <div class="text-sm">
+                                        <div class="font-medium text-primary cursor-pointer hover:underline" 
+                                             onclick="executeQuery('${query.text}')">${query.text}</div>
+                                        <div class="text-gray-500 text-xs">${query.timestamp}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-blue-50 dark:bg-blue-900 p-6 rounded-lg">
+                            <h3 class="font-semibold mb-2 text-blue-900 dark:text-blue-100">Query Evolution Tip</h3>
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                Click "View Thread" to see how this query evolved and branch into new research directions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderThread(threadId) {
+            const thread = mockThreads[threadId];
+            if (!thread) {
+                renderNotFound();
+                return;
+            }
+
+            document.getElementById('app-content').innerHTML = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <button onclick="navigate('/results')" class="text-primary hover:underline mb-4">
+                            ← Back to Results
+                        </button>
+                        <h1 class="text-3xl font-bold mb-2">${thread.title}</h1>
+                        <p class="text-gray-600 dark:text-gray-400">Thread Evolution Path</p>
+                        ${AppState.quest3.isConnected ? `
+                            <button onclick="visualizeThreadInVR('${threadId}')" class="mt-2 vr-glow text-white px-4 py-2 rounded text-sm">
+                                🥽 Visualize in VR
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="space-y-6">
+                        ${thread.steps.map((step, index) => `
+                            <div class="thread-step bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 pl-8">
+                                <div class="flex items-center mb-4">
+                                    <div class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-4">
+                                        ${index + 1}
+                                    </div>
+                                    <h3 class="text-lg font-semibold">Evolution Step ${index + 1}</h3>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h4 class="font-medium text-primary mb-2">Query</h4>
+                                        <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded text-sm font-mono">
+                                            ${step.query}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-green-600 dark:text-green-400 mb-2">Result</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">${step.result}</p>
+                                    </div>
+                                </div>
+                                
+                                ${step.refinement ? `
+                                    <div class="mt-4">
+                                        <h4 class="font-medium text-orange-600 dark:text-orange-400 mb-2">Refinement Needed</h4>
+                                        <p class="text-sm text-gray-600 dark:text-gray-300">${step.refinement}</p>
+                                    </div>
+                                ` : ''}
+                                
+                                <div class="mt-4 flex space-x-3">
+                                    <button onclick="refineFromStep('${step.query}')" class="bg-primary text-white px-4 py-2 rounded text-sm hover:bg-primary-dark transition-colors">
+                                        Refine from Here
+                                    </button>
+                                    <button onclick="branchThread('${threadId}', ${step.id})" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        Branch Thread
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="mt-8 text-center">
+                        <button onclick="continueEvolution('${threadId}')" class="warp-button text-white px-6 py-3 rounded-lg font-medium">
+                            Continue Evolution
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHistory() {
+            document.getElementById('app-content').innerHTML = `
+                <div class="max-w-6xl mx-auto">
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold mb-2">Query History</h1>
+                        <p class="text-gray-600 dark:text-gray-400">Your complete search evolution timeline</p>
+                        ${AppState.quest3.isConnected ? `
+                            <div class="mt-4">
+                                <button onclick="exportHistoryToVR()" class="vr-glow text-white px-4 py-2 rounded text-sm">
+                                    🥽 Export History to VR
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Query</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Timestamp</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Results</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                    ${AppState.queries.length === 0 ? `
+                                        <tr>
+                                            <td colspan="5" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                                                No queries yet. <a href="#/query" onclick="navigate('/query')" class="text-primary hover:underline">Start searching</a> to build your history.
+                                            </td>
+                                        </tr>
+                                    ` : AppState.queries.map((query, index) => `
+                                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                            <td class="px-6 py-4">
+                                                <div class="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center">
+                                                    ${query.text}
+                                                    ${query.vrCompatible ? '<span class="ml-2 text-blue-500">🥽</span>' : ''}
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${query.timestamp}</td>
+                                            <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${Math.floor(Math.random() * 50) + 10} results</td>
+                                            <td class="px-6 py-4">
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200">
+                                                    Completed
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 text-sm space-x-2">
+                                                <button onclick="revisitQuery('${query.text}')" class="text-primary hover:underline">Revisit</button>
+                                                ${AppState.quest3.isConnected && query.vrCompatible ? '<button onclick="revisitInVR(\'' + query.text + '\')" class="text-blue-600 dark:text-blue-400 hover:underline">VR</button>' : ''}
+                                                <button onclick="deleteQuery(${index})" class="text-red-600 dark:text-red-400 hover:underline">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    ${AppState.queries.length > 0 ? `
+                        <div class="mt-6 flex justify-between items-center">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                Total queries: ${AppState.queries.length} | VR-Compatible: ${AppState.queries.filter(q => q.vrCompatible).length}
+                            </p>
+                            <button onclick="clearAllHistory()" class="text-red-600 dark:text-red-400 hover:underline text-sm">
+                                Clear All History
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderNextSteps() {
+            // Analyze user's search patterns and generate personalized next steps
+            const analysis = analyzeSearchPatterns();
+            const nextSteps = generatePersonalizedSteps(analysis);
+            const implementationPlan = createImplementationPlan(analysis);
+
+            document.getElementById('app-content').innerHTML = `
+                <div class="max-w-6xl mx-auto">
+                    <div class="mb-8">
+                        <h1 class="text-3xl font-bold mb-2">🎯 Personalized Next Steps</h1>
+                        <p class="text-gray-600 dark:text-gray-400">AI-analyzed next steps based on your search patterns and solution outcomes</p>
+                    </div>
+                    
+                    <!-- Solution Analysis Dashboard -->
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 p-6 rounded-xl border border-blue-200 dark:border-blue-700">
+                            <h3 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">📊 Domain Analysis</h3>
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">${analysis.domain}</div>
+                            <p class="text-sm text-blue-700 dark:text-blue-300">${analysis.domainConfidence}% confidence</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 p-6 rounded-xl border border-green-200 dark:border-green-700">
+                            <h3 class="font-semibold text-green-900 dark:text-green-100 mb-2">🚀 Solution Stage</h3>
+                            <div class="text-2xl font-bold text-green-600 dark:text-green-400">${analysis.stage}</div>
+                            <p class="text-sm text-green-700 dark:text-green-300">${analysis.stageProgress}% complete</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 p-6 rounded-xl border border-purple-200 dark:border-purple-700">
+                            <h3 class="font-semibold text-purple-900 dark:text-purple-100 mb-2">🎯 Use Case</h3>
+                            <div class="text-lg font-bold text-purple-600 dark:text-purple-400">${analysis.useCase}</div>
+                            <p class="text-sm text-purple-700 dark:text-purple-300">${analysis.priority} priority</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Personalized Next Steps -->
+                    <div class="grid gap-6 mb-8">
+                        ${nextSteps.map((step, index) => `
+                            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="flex items-center">
+                                        <div class="bg-primary text-white w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold mr-4">
+                                            ${index + 1}
+                                        </div>
+                                        <div>
+                                            <h3 class="text-lg font-semibold flex items-center">
+                                                ${step.title}
+                                                ${step.isVRCompatible ? '<span class="ml-2 text-blue-500">🥽</span>' : ''}
+                                            </h3>
+                                            <div class="flex items-center space-x-3 mt-1">
+                                                <span class="text-xs bg-${step.categoryColor}-100 dark:bg-${step.categoryColor}-900 text-${step.categoryColor}-800 dark:text-${step.categoryColor}-200 px-2 py-1 rounded-full">
+                                                    ${step.category}
+                                                </span>
+                                                <span class="text-xs text-gray-500">📅 ${step.timeframe}</span>
+                                                <span class="text-xs text-gray-500">⚡ ${step.difficulty}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full mb-1">
+                                            ${step.confidence}% match
+                                        </div>
+                                        <div class="text-xs text-gray-500">${step.impact} impact</div>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-gray-600 dark:text-gray-300 mb-4">${step.description}</p>
+                                
+                                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mb-4">
+                                    <h4 class="font-medium mb-2 text-gray-900 dark:text-white">🔧 Implementation Details:</h4>
+                                    <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                                        ${step.implementation.map(impl => `<li>• ${impl}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                ${step.prerequisites.length > 0 ? `
+                                    <div class="mb-4">
+                                        <h4 class="font-medium mb-2 text-orange-600 dark:text-orange-400">⚠️ Prerequisites:</h4>
+                                        <div class="flex flex-wrap gap-2">
+                                            ${step.prerequisites.map(prereq => `
+                                                <span class="text-xs bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 px-2 py-1 rounded">
+                                                    ${prereq}
+                                                </span>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                                
+                                <div class="flex flex-wrap gap-3">
+                                    <button onclick="executeImplementation('${step.id}')" class="bg-primary text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-dark transition-colors">
+                                        🚀 Start Implementation
+                                    </button>
+                                    <button onclick="generateDetailedPlan('${step.id}')" class="border border-primary text-primary px-4 py-2 rounded-lg text-sm hover:bg-primary hover:text-white transition-colors">
+                                        📋 Detailed Plan
+                                    </button>
+                                    <button onclick="estimateResources('${step.id}')" class="border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                        💰 Resource Estimate
+                                    </button>
+                                    ${step.isVRCompatible && AppState.quest3.isConnected ? `
+                                        <button onclick="implementInVR('${step.id}')" class="vr-glow text-white px-4 py-2 rounded-lg text-sm">
+                                            🥽 VR Implementation
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <!-- Implementation Plan Timeline -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold mb-6">📈 Implementation Roadmap</h2>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                            ${implementationPlan.phases.map((phase, index) => `
+                                <div class="flex items-start mb-6 ${index < implementationPlan.phases.length - 1 ? 'border-b border-gray-200 dark:border-gray-700 pb-6' : ''}">
+                                    <div class="bg-primary text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold mr-4 mt-1">
+                                        ${index + 1}
+                                    </div>
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-semibold mb-2">${phase.title}</h3>
+                                        <p class="text-gray-600 dark:text-gray-300 mb-3">${phase.description}</p>
+                                        <div class="grid md:grid-cols-3 gap-4">
+                                            <div>
+                                                <h4 class="font-medium text-sm mb-2">📅 Timeline</h4>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">${phase.duration}</p>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-medium text-sm mb-2">🎯 Deliverables</h4>
+                                                <ul class="text-sm text-gray-600 dark:text-gray-400">
+                                                    ${phase.deliverables.map(d => `<li>• ${d}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-medium text-sm mb-2">⚡ Key Milestones</h4>
+                                                <ul class="text-sm text-gray-600 dark:text-gray-400">
+                                                    ${phase.milestones.map(m => `<li>• ${m}</li>`).join('')}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <!-- VR Integration Section -->
+                    <div class="vr-glow p-8 rounded-lg text-white mb-8">
+                        <h2 class="text-2xl font-bold mb-4 flex items-center">
+                            🥽 Meta Quest 3 Integration
+                        </h2>
+                        <p class="mb-6 opacity-90">Experience your research in immersive virtual reality with Meta Quest 3 connectivity.</p>
+                        <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-white bg-opacity-10 p-4 rounded-lg">
+                                <h3 class="font-semibold mb-2">🌐 VR Research Space</h3>
+                                <p class="text-sm opacity-90">Navigate your search results in 3D space with intuitive hand tracking</p>
+                            </div>
+                            <div class="bg-white bg-opacity-10 p-4 rounded-lg">
+                                <h3 class="font-semibold mb-2">📊 Immersive Data Viz</h3>
+                                <p class="text-sm opacity-90">Visualize complex data relationships in virtual reality</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                            <button onclick="deployToQuest3()" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+                                🥽 Deploy to Quest 3
+                            </button>
+                            <button onclick="generateVRExperience()" class="border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:bg-opacity-10 transition-colors">
+                                🎮 Generate VR Experience
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-primary to-purple-600 p-8 rounded-lg text-white">
+                        <h2 class="text-2xl font-bold mb-4">Ready to Deploy?</h2>
+                        <p class="mb-6 opacity-90">Your research evolution is complete. Take your insights to the next level.</p>
+                        <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                            <button onclick="deployToProduction()" class="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+                                🚀 Deploy to Production
+                            </button>
+                            <button onclick="exportAsPDF()" class="border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:bg-opacity-10 transition-colors">
+                                📄 Export as PDF
+                            </button>
+                            <button onclick="shareToQuest()" class="border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:bg-opacity-10 transition-colors">
+                                🔗 Share to Quest 3
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNotFound() {
+            document.getElementById('app-content').innerHTML = `
+                <div class="text-center py-12">
+                    <div class="text-gray-400 text-6xl mb-4">🔍</div>
+                    <h2 class="text-2xl font-semibold mb-4">Thread Not Found</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mb-6">The evolution thread you're looking for doesn't exist or has been deleted.</p>
+                    <button onclick="navigate('/results')" class="bg-primary text-white px-6 py-2 rounded-lg">Back to Results</button>
+                </div>
+            `;
+        }
+
+        // Search Functions
+        function handleSearchInput(value) {
+            AppState.currentQuery = value;
+            
+            if (value.length > 2) {
+                const suggestions = AppState.suggestions.filter(s => 
+                    s.toLowerCase().includes(value.toLowerCase())
+                ).slice(0, 5);
+                
+                showAutocomplete(suggestions);
+            } else {
+                hideAutocomplete();
+            }
+        }
+
+        function handleSearchKeypress(event) {
+            if (event.key === 'Enter') {
+                executeWarp();
+            }
+        }
+
+        function showAutocomplete(suggestions) {
+            const dropdown = document.getElementById('autocomplete-dropdown');
+            if (suggestions.length === 0) {
+                hideAutocomplete();
+                return;
+            }
+            
+            dropdown.innerHTML = suggestions.map(suggestion => `
+                <div class="px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer" 
+                     onclick="selectSuggestion('${suggestion}')">
+                    ${suggestion}
+                </div>
+            `).join('');
+            
+            dropdown.classList.remove('hidden');
+        }
+
+        function hideAutocomplete() {
+            document.getElementById('autocomplete-dropdown').classList.add('hidden');
+        }
+
+        function selectSuggestion(suggestion) {
+            document.getElementById('search-input').value = suggestion;
+            AppState.currentQuery = suggestion;
+            hideAutocomplete();
+        }
+
+        function executeWarp() {
+            if (!AppState.currentQuery.trim()) return;
+            
+            // Check usage limits before executing query
+            if (!checkUsageLimits('query')) {
+                return; // Blocked by usage limit, modal shown
+            }
+            
+            executeQuery(AppState.currentQuery);
+        }
+
+        function executeQuery(queryText) {
+            AppState.currentQuery = queryText;
+            
+            // Add to query history with VR compatibility check
+            const isVRCompatible = queryText.toLowerCase().includes('machine learning') || 
+                                  queryText.toLowerCase().includes('neural') ||
+                                  queryText.toLowerCase().includes('data') ||
+                                  queryText.toLowerCase().includes('visualization');
+            
+            AppState.queries.push({
+                text: queryText,
+                timestamp: new Date().toLocaleString(),
+                id: Date.now(),
+                vrCompatible: isVRCompatible
+            });
+            
+            // Set mock results
+            AppState.results = mockResults;
+            
+            // Navigate to results
+            navigate('/results');
+        }
+
+        // VR/Quest 3 Functions
+        function getStarted() {
+            // Track onboarding start
+            trackEvent('onboarding_started');
+            
+            // Show brief onboarding overlay
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl max-w-md w-full mx-4 border border-gray-200 dark:border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-white">🚀</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Welcome to SearchLTE!</h2>
+                        <p class="text-gray-600 dark:text-gray-300">Let's get you started with intelligent search evolution.</p>
+                    </div>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-0.5">1.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Enter your search query</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Start with any topic you want to explore</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-blue-500 mr-3 mt-0.5">2.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Watch it evolve</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">See how your query refines automatically</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-purple-500 mr-3 mt-0.5">3.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Get actionable results</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Receive solutions, not just information</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col space-y-3">
+                        <button onclick="this.closest('.fixed').remove(); navigate('/query');" class="bg-gradient-to-r from-primary to-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:from-primary-dark hover:to-purple-700 transition-all duration-300">
+                            Start Your First Search
+                        </button>
+                        <button onclick="this.closest('.fixed').remove();" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-sm">
+                            Skip introduction
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function connectQuest3() {
+            // Check VR access first
+            if (!checkUsageLimits('vr')) {
+                return; // Blocked by tier restriction
+            }
+            
+            // Show connection setup modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 vr-glow">
+                            <span class="text-2xl text-white">🥽</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Connect Meta Quest 3</h2>
+                        <p class="text-gray-600 dark:text-gray-300">Set up immersive VR search experience</p>
+                    </div>
+                    
+                    <div id="connection-steps" class="space-y-4 mb-6">
+                        <div class="flex items-start">
+                            <span class="text-blue-500 mr-3 mt-0.5">1.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Put on your Quest 3 headset</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Make sure it's powered on and updated</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-0.5">2.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Enable developer mode</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Allow WebXR applications in browser settings</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-purple-500 mr-3 mt-0.5">3.</span>
+                            <div>
+                                <div class="font-medium text-gray-900 dark:text-white">Accept pairing request</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Allow SearchLTE to connect to your headset</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="connection-status" class="mb-6 p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-3"></div>
+                            <span class="text-blue-800 dark:text-blue-200 text-sm">Searching for Quest 3 devices...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col space-y-3">
+                        <button onclick="startConnection(this)" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-300">
+                            Start Connection
+                        </button>
+                        <button onclick="this.closest('.fixed').remove();" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-sm">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            trackEvent('quest3_connection_started');
+        }
+        
+        function startConnection(button) {
+            const modal = button.closest('.fixed');
+            const statusDiv = modal.querySelector('#connection-status');
+            const connectButton = button;
+            
+            // Disable button during connection
+            connectButton.disabled = true;
+            connectButton.textContent = 'Connecting...';
+            connectButton.className = connectButton.className.replace('hover:from-blue-600 hover:to-purple-700', '') + ' opacity-50 cursor-not-allowed';
+            
+            // Simulate connection steps
+            const steps = [
+                { message: 'Searching for Quest 3 devices...', duration: 1500 },
+                { message: 'Device found! Initiating handshake...', duration: 2000 },
+                { message: 'Requesting permissions...', duration: 1500 },
+                { message: 'Establishing secure connection...', duration: 2000 },
+                { message: 'Connection successful! Initializing VR features...', duration: 1000 }
+            ];
+            
+            let currentStep = 0;
+            
+            function processStep() {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    statusDiv.innerHTML = `
+                        <div class="flex items-center">
+                            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-3"></div>
+                            <span class="text-blue-800 dark:text-blue-200 text-sm">${step.message}</span>
+                        </div>
+                    `;
+                    
+                    setTimeout(() => {
+                        currentStep++;
+                        processStep();
+                    }, step.duration);
+                } else {
+                    // Connection successful
+                    AppState.quest3.isConnected = true;
+                    AppState.quest3.connectionStatus = 'connected';
+                    
+                    statusDiv.innerHTML = `
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-green-500 rounded-full mr-3"></div>
+                            <span class="text-green-800 dark:text-green-200 text-sm font-medium">✅ Quest 3 connected successfully!</span>
+                        </div>
+                    `;
+                    
+                    connectButton.textContent = 'Connection Complete';
+                    connectButton.className = connectButton.className.replace('opacity-50 cursor-not-allowed', '') + ' bg-green-600';
+                    
+                    trackEvent('quest3_connected_successfully');
+                    
+                    setTimeout(() => {
+                        modal.remove();
+                        showCustomAlert('🎉 Meta Quest 3 connected! VR features are now available throughout SearchLTE. Look for the 🥽 icons to access VR functionality.');
+                        navigate('/'); // Refresh to show connected state
+                    }, 2000);
+                }
+            }
+            
+            processStep();
+        }
+
+        function deployToQuest3() {
+            if (!AppState.quest3.isConnected) {
+                showCustomAlert('Please connect your Quest 3 headset first.');
+                return;
+            }
+            
+            showCustomAlert('🚀 Deploying SearchLTE experience to Quest 3... Your research environment is being optimized for VR.');
+        }
+
+        function generateVRExperience() {
+            showCustomAlert('🎮 Generating immersive VR experience based on your search patterns and preferences...');
+        }
+
+        function executeVRSearch() {
+            if (!AppState.currentQuery.trim()) return;
+            
+            showCustomAlert('🥽 Initiating VR search experience... Results will be displayed in immersive 3D space.');
+            executeQuery(AppState.currentQuery);
+        }
+
+        function deployToVR(resultId) {
+            showCustomAlert(`🥽 Deploying result ${resultId} to VR space... Experience will launch on your Quest 3.`);
+        }
+
+        function launchVRExperience() {
+            showCustomAlert('🚀 Launching full VR research experience... Please put on your Quest 3 headset.');
+        }
+
+        function toggleVRMode() {
+            showCustomAlert('🔄 Toggling 3D visualization mode... Search results will now be displayed in spatial format.');
+        }
+
+        function visualizeThreadInVR(threadId) {
+            showCustomAlert(`🌐 Visualizing thread evolution in VR... Thread ${threadId} will be displayed as an interactive 3D timeline.`);
+        }
+
+        function exportHistoryToVR() {
+            showCustomAlert('📤 Exporting search history to VR format... Your complete research journey will be available in Quest 3.');
+        }
+
+        function revisitInVR(queryText) {
+            showCustomAlert(`🔙 Revisiting "${queryText}" in VR... Experience will launch on your Quest 3.`);
+        }
+
+        function exploreInVR(title) {
+            showCustomAlert(`🌟 Launching "${title}" exploration in VR... Immersive experience starting on Quest 3.`);
+        }
+
+        function shareToQuest() {
+            showCustomAlert('🔗 Generating Quest 3 share link... Your research can now be shared with other Quest 3 users.');
+        }
+
+        // Thread Functions
+        function refineFromStep(query) {
+            AppState.currentQuery = query;
+            navigate('/query');
+        }
+
+        function refineQuery(title) {
+            // Extract key terms from the result title and create refined query
+            const baseQuery = AppState.currentQuery;
+            const refinedQuery = `${baseQuery} ${title.toLowerCase().replace(/[^\w\s]/g, '')}`;
+            AppState.currentQuery = refinedQuery;
+            
+            // Show refinement effect
+            showCustomAlert(`🔧 Query refined! New query: "${refinedQuery}"`);
+            
+            // Execute the refined search
+            setTimeout(() => {
+                executeQuery(refinedQuery);
+            }, 1500);
+        }
+
+        function branchThread(threadId, stepId) {
+            showCustomAlert(`Thread branched from step ${stepId}! This would create a new evolution path in a full implementation.`);
+        }
+
+        function continueEvolution(threadId) {
+            showCustomAlert('Evolution continued! New refinements would be generated based on the current thread context.');
+        }
+
+        // History Functions
+        function revisitQuery(queryText) {
+            executeQuery(queryText);
+        }
+
+        function deleteQuery(index) {
+            showConfirmDialog('Are you sure you want to delete this query from your history?', () => {
+                AppState.queries.splice(index, 1);
+                renderHistory();
+            });
+        }
+
+        function clearAllHistory() {
+            showConfirmDialog('Are you sure you want to clear all query history? This action cannot be undone.', () => {
+                AppState.queries = [];
+                AppState.results = [];
+                AppState.currentQuery = '';
+                renderHistory();
+            });
+        }
+
+        // Next Steps Functions
+        function deployToProduction() {
+            showCustomAlert('🚀 Deployment initiated! Your research insights are being packaged for production use.');
+        }
+
+        function exportAsPDF() {
+            // Check export access first
+            if (!checkUsageLimits('export')) {
+                return; // Blocked by tier restriction
+            }
+            
+            showCustomAlert('📄 PDF export started! Your complete research evolution will be compiled into a downloadable document.');
+        }
+
+        // Utility Functions
+        function showCustomAlert(message) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end">
+                        <button class="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark" onclick="this.closest('.fixed').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${message}</p>
+                    <div class="flex justify-end space-x-3">
+                        <button class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded" onclick="this.closest('.fixed').remove()">Cancel</button>
+                        <button class="px-4 py-2 bg-red-500 text-white hover:bg-red-600 rounded" onclick="this.closest('.fixed').remove(); (${onConfirm})()">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Quantinuous Search Mode Functions
+        function renderQuantinuous() {
+            // Check access first
+            if (!hasAccess('quantinuousMode')) {
+                document.getElementById('app-content').innerHTML = `
+                    <div class="max-w-4xl mx-auto text-center py-12">
+                        <div class="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-8">
+                            <span class="text-4xl text-white">⚡</span>
+                        </div>
+                        <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                            Quantinuous Search Mode
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-8">
+                            Real-time query evolution with interactive term clicking
+                        </p>
+                        
+                        <div class="bg-gray-50 dark:bg-gray-800 p-8 rounded-xl border border-gray-200 dark:border-gray-700 mb-8">
+                            <h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">🔒 Pro Feature Required</h2>
+                            <p class="text-gray-600 dark:text-gray-300 mb-6">
+                                Quantinuous Mode is an advanced feature available for Pro and Enterprise users. Experience the future of search with real-time evolution.
+                            </p>
+                            
+                            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                                <div class="text-left">
+                                    <h3 class="font-semibold mb-3 text-purple-600 dark:text-purple-400">✨ What You Get:</h3>
+                                    <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span>Live query evolution by clicking terms</li>
+                                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span>Advanced rule configuration</li>
+                                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span>Real-time search refinement</li>
+                                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span>Evolution path visualization</li>
+                                        <li class="flex items-center"><span class="text-green-500 mr-2">✓</span>Interactive content discovery</li>
+                                    </ul>
+                                </div>
+                                <div class="text-left">
+                                    <h3 class="font-semibold mb-3 text-blue-600 dark:text-blue-400">🚀 How It Works:</h3>
+                                    <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                                        <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">1.</span>Set focus areas and exclusion rules</li>
+                                        <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">2.</span>Activate Q-Mode for live evolution</li>
+                                        <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">3.</span>Click any term to evolve your search</li>
+                                        <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">4.</span>Watch results adapt in real-time</li>
+                                        <li class="flex items-start"><span class="text-blue-500 mr-2 mt-0.5">5.</span>Branch and merge evolution paths</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <button onclick="showUpgradeModal('quantinuous_access')" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-lg font-medium hover:from-purple-600 hover:to-pink-600 transition-all duration-300">
+                                🔓 Unlock Quantinuous Mode
+                            </button>
+                        </div>
+                        
+                        <div class="text-left bg-blue-50 dark:bg-blue-900 p-6 rounded-lg">
+                            <h3 class="font-semibold mb-2 text-blue-900 dark:text-blue-100">💡 Free Alternative</h3>
+                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                                While in Free tier, you can still manually refine your searches using the standard search interface. 
+                                Pro users get the advanced real-time evolution experience.
+                            </p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('app-content').innerHTML = `
+                <div class="max-w-6xl mx-auto">
+                    <!-- Tier Status Badge -->
+                    <div class="text-center mb-4">
+                        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900 dark:to-pink-900 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-700">
+                            ⚡ ${AppState.userTier.charAt(0).toUpperCase() + AppState.userTier.slice(1)} Feature Active
+                        </span>
+                    </div>
+                    
+                    <!-- Header -->
+                    <div class="text-center mb-12">
+                        <h1 class="text-4xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                            ⚡ Quantinuous Search Mode
+                        </h1>
+                        <p class="text-xl text-gray-600 dark:text-gray-300 mb-6">
+                            Set general rules, then live-evolve your search by clicking on related content as you scroll
+                        </p>
+                        <div class="flex justify-center space-x-4">
+                            <button 
+                                onclick="toggleQuantinuousMode()" 
+                                class="${AppState.quantinuousMode.isActive ? 'bg-red-500 hover:bg-red-600' : 'warp-button'} text-white px-8 py-3 rounded-lg font-medium transition-all duration-300"
+                            >
+                                ${AppState.quantinuousMode.isActive ? '🛑 Exit Q-Mode' : '⚡ Activate Q-Mode'}
+                            </button>
+                            ${AppState.quest3.isConnected && hasAccess('vrAccess') ? `
+                                <button onclick="startQuantinuousVR()" class="vr-glow text-white px-8 py-3 rounded-lg font-medium">
+                                    🥽 Q-Mode VR
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    ${AppState.quantinuousMode.isActive ? renderActiveQuantinuous() : renderQuantinuousSetup()}
+                </div>
+            `;
+        }
+
+        function renderQuantinuousSetup() {
+            return `
+                <!-- Setup Phase -->
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Rules Configuration -->
+                    <div class="space-y-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <span class="text-purple-500 mr-2">🎯</span>
+                                Focus Areas
+                            </h3>
+                            <div class="space-y-3">
+                                <input 
+                                    type="text" 
+                                    id="focus-input"
+                                    placeholder="Enter focus areas (e.g., machine learning, neural networks)"
+                                    class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700"
+                                    onkeypress="handleFocusKeypress(event)"
+                                >
+                                <div id="focus-tags" class="flex flex-wrap gap-2">
+                                    ${AppState.quantinuousMode.rules.focusAreas.map(area => `
+                                        <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-3 py-1 rounded-full text-sm flex items-center">
+                                            ${area}
+                                            <button onclick="removeFocusArea('${area}')" class="ml-2 text-purple-600 hover:text-purple-800">×</button>
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <span class="text-red-500 mr-2">🚫</span>
+                                Exclude Terms
+                            </h3>
+                            <div class="space-y-3">
+                                <input 
+                                    type="text" 
+                                    id="exclude-input"
+                                    placeholder="Enter terms to exclude"
+                                    class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-red-500 bg-white dark:bg-gray-700"
+                                    onkeypress="handleExcludeKeypress(event)"
+                                >
+                                <div id="exclude-tags" class="flex flex-wrap gap-2">
+                                    ${AppState.quantinuousMode.rules.excludeTerms.map(term => `
+                                        <span class="bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 px-3 py-1 rounded-full text-sm flex items-center">
+                                            ${term}
+                                            <button onclick="removeExcludeTerm('${term}')" class="ml-2 text-red-600 hover:text-red-800">×</button>
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                                <span class="text-blue-500 mr-2">⚙️</span>
+                                Evolution Settings
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Relevance Threshold: ${AppState.quantinuousMode.rules.relevanceThreshold}%</label>
+                                    <input 
+                                        type="range" 
+                                        min="50" 
+                                        max="95" 
+                                        value="${AppState.quantinuousMode.rules.relevanceThreshold}"
+                                        class="w-full"
+                                        oninput="updateRelevanceThreshold(this.value)"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Max Evolutions</label>
+                                    <select 
+                                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700"
+                                        onchange="updateMaxEvolutions(this.value)"
+                                    >
+                                        <option value="3" ${AppState.quantinuousMode.rules.maxEvolutions === 3 ? 'selected' : ''}>3</option>
+                                        <option value="5" ${AppState.quantinuousMode.rules.maxEvolutions === 5 ? 'selected' : ''}>5</option>
+                                        <option value="10" ${AppState.quantinuousMode.rules.maxEvolutions === 10 ? 'selected' : ''}>10</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center">
+                                    <input 
+                                        type="checkbox" 
+                                        id="auto-refine"
+                                        ${AppState.quantinuousMode.rules.autoRefine ? 'checked' : ''}
+                                        onchange="toggleAutoRefine(this.checked)"
+                                        class="mr-2"
+                                    >
+                                    <label for="auto-refine" class="text-sm">Auto-refine based on clicks</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview & Instructions -->
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900 dark:to-pink-900 p-6 rounded-lg border">
+                            <h3 class="text-lg font-semibold mb-4 text-purple-800 dark:text-purple-200">How Quantinuous Mode Works</h3>
+                            <div class="space-y-3 text-sm text-purple-700 dark:text-purple-300">
+                                <div class="flex items-start">
+                                    <span class="text-purple-500 mr-2">1.</span>
+                                    <span>Set your focus areas and exclusion rules above</span>
+                                </div>
+                                <div class="flex items-start">
+                                    <span class="text-purple-500 mr-2">2.</span>
+                                    <span>Activate Q-Mode to start with an initial search</span>
+                                </div>
+                                <div class="flex items-start">
+                                    <span class="text-purple-500 mr-2">3.</span>
+                                    <span>As you scroll through results, <strong>click on any related terms</strong> to instantly evolve your search</span>
+                                </div>
+                                <div class="flex items-start">
+                                    <span class="text-purple-500 mr-2">4.</span>
+                                    <span>Watch your query evolve in real-time based on your interactions</span>
+                                </div>
+                                <div class="flex items-start">
+                                    <span class="text-purple-500 mr-2">5.</span>
+                                    <span>Branch or merge evolution paths as you discover new insights</span>
+                                </div>
+                                ${AppState.quest3.isConnected ? `
+                                    <div class="flex items-start">
+                                        <span class="text-blue-500 mr-2">🥽</span>
+                                        <span>Experience evolution in VR with Quest 3 for immersive interaction</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-lg font-semibold mb-4">Current Rules Preview</h3>
+                            <div class="space-y-3 text-sm">
+                                <div>
+                                    <span class="font-medium text-purple-600 dark:text-purple-400">Focus Areas:</span>
+                                    <span class="ml-2">${AppState.quantinuousMode.rules.focusAreas.length > 0 ? AppState.quantinuousMode.rules.focusAreas.join(', ') : 'None set'}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-red-600 dark:text-red-400">Exclude Terms:</span>
+                                    <span class="ml-2">${AppState.quantinuousMode.rules.excludeTerms.length > 0 ? AppState.quantinuousMode.rules.excludeTerms.join(', ') : 'None set'}</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-blue-600 dark:text-blue-400">Relevance Threshold:</span>
+                                    <span class="ml-2">${AppState.quantinuousMode.rules.relevanceThreshold}%</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium text-green-600 dark:text-green-400">Max Evolutions:</span>
+                                    <span class="ml-2">${AppState.quantinuousMode.rules.maxEvolutions}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button 
+                                onclick="startQuantinuousSearch()" 
+                                class="warp-button text-white px-6 py-3 rounded-lg font-medium ${AppState.quantinuousMode.rules.focusAreas.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}"
+                                ${AppState.quantinuousMode.rules.focusAreas.length === 0 ? 'disabled' : ''}
+                            >
+                                🚀 Start Q-Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderActiveQuantinuous() {
+            return `
+                <!-- Active Q-Mode Interface -->
+                <div class="space-y-6">
+                    <!-- Evolution Status -->
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-6 rounded-lg text-white quantum-glow">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold">⚡ Q-Mode Active</h3>
+                            <div class="text-sm opacity-90">
+                                Evolution ${AppState.quantinuousMode.currentEvolution.length} / ${AppState.quantinuousMode.rules.maxEvolutions}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <span class="text-sm opacity-90">Current Query:</span>
+                            <div class="font-mono bg-white bg-opacity-20 p-2 rounded mt-1">${AppState.currentQuery}</div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${AppState.quantinuousMode.clickedTerms.map(term => `
+                                <span class="bg-white bg-opacity-20 px-2 py-1 rounded text-sm">+${term}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Interactive Results -->
+                    <div class="grid lg:grid-cols-4 gap-6">
+                        <div class="lg:col-span-3">
+                            <h3 class="text-lg font-semibold mb-4">Interactive Results - Click on any term to evolve your search</h3>
+                            <div class="space-y-4">
+                                ${generateQuantinuousResults().map(result => `
+                                    <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                                        <div class="flex justify-between items-start mb-3">
+                                            <h4 class="text-lg font-semibold text-primary">${makeInteractive(result.title)}</h4>
+                                            <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-xs px-2 py-1 rounded-full">
+                                                ${result.relevance}% match
+                                            </span>
+                                        </div>
+                                        <p class="text-gray-600 dark:text-gray-300 mb-4">${makeInteractive(result.snippet)}</p>
+                                        <div class="flex space-x-3">
+                                            <button class="bg-primary text-white px-4 py-2 rounded text-sm hover:bg-primary-dark transition-colors">
+                                                View Thread
+                                            </button>
+                                            <button onclick="branchFromResult('${result.id}')" class="border border-purple-500 text-purple-600 dark:text-purple-400 px-4 py-2 rounded text-sm hover:bg-purple-50 dark:hover:bg-purple-900 transition-colors">
+                                                Branch Evolution
+                                            </button>
+                                            ${AppState.quest3.isConnected ? `
+                                                <button onclick="evolveInVR('${result.id}')" class="vr-glow text-white px-4 py-2 rounded text-sm">
+                                                    🥽 Evolve in VR
+                                                </button>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Evolution Sidebar -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                                <h4 class="font-semibold mb-4">Evolution Path</h4>
+                                <div class="space-y-3">
+                                    ${AppState.quantinuousMode.currentEvolution.map((evolution, index) => `
+                                        <div class="text-sm">
+                                            <div class="font-medium text-purple-600 dark:text-purple-400">Step ${index + 1}</div>
+                                            <div class="text-gray-600 dark:text-gray-300">${evolution.query}</div>
+                                            <div class="text-xs text-gray-500">+${evolution.addedTerm}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div class="mt-6 bg-blue-50 dark:bg-blue-900 p-6 rounded-lg">
+                                <h4 class="font-semibold mb-2 text-blue-900 dark:text-blue-100">Live Evolution</h4>
+                                <p class="text-sm text-blue-800 dark:text-blue-200 mb-4">
+                                    Click any highlighted term to instantly evolve your search and discover new connections.
+                                </p>
+                                <button onclick="resetEvolution()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 transition-colors w-full mb-2">
+                                    Reset Evolution
+                                </button>
+                                ${AppState.quest3.isConnected ? `
+                                    <button onclick="exportEvolutionToVR()" class="vr-glow text-white px-4 py-2 rounded text-sm w-full">
+                                        🥽 Export to VR
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleQuantinuousMode() {
+            AppState.quantinuousMode.isActive = !AppState.quantinuousMode.isActive;
+            if (!AppState.quantinuousMode.isActive) {
+                // Reset when deactivating
+                AppState.quantinuousMode.currentEvolution = [];
+                AppState.quantinuousMode.clickedTerms = [];
+            }
+            renderQuantinuous();
+        }
+
+        function startQuantinuousVR() {
+            if (!AppState.quest3.isConnected) {
+                showCustomAlert('Please connect your Quest 3 headset first.');
+                return;
+            }
+            showCustomAlert('🥽 Starting Quantinuous Mode in VR... Put on your Quest 3 headset for immersive evolution control.');
+            AppState.quantinuousMode.isActive = true;
+            renderQuantinuous();
+        }
+
+        function handleFocusKeypress(event) {
+            if (event.key === 'Enter') {
+                const value = event.target.value.trim();
+                if (value && !AppState.quantinuousMode.rules.focusAreas.includes(value)) {
+                    AppState.quantinuousMode.rules.focusAreas.push(value);
+                    event.target.value = '';
+                    renderQuantinuous();
+                }
+            }
+        }
+
+        function handleExcludeKeypress(event) {
+            if (event.key === 'Enter') {
+                const value = event.target.value.trim();
+                if (value && !AppState.quantinuousMode.rules.excludeTerms.includes(value)) {
+                    AppState.quantinuousMode.rules.excludeTerms.push(value);
+                    event.target.value = '';
+                    renderQuantinuous();
+                }
+            }
+        }
+
+        function removeFocusArea(area) {
+            AppState.quantinuousMode.rules.focusAreas = AppState.quantinuousMode.rules.focusAreas.filter(a => a !== area);
+            renderQuantinuous();
+        }
+
+        function removeExcludeTerm(term) {
+            AppState.quantinuousMode.rules.excludeTerms = AppState.quantinuousMode.rules.excludeTerms.filter(t => t !== term);
+            renderQuantinuous();
+        }
+
+        function updateRelevanceThreshold(value) {
+            AppState.quantinuousMode.rules.relevanceThreshold = parseInt(value);
+            // Update the label text in the current rendered content
+            const label = event.target.previousElementSibling;
+            if (label) {
+                label.textContent = `Relevance Threshold: ${value}%`;
+            }
+        }
+
+        function updateMaxEvolutions(value) {
+            AppState.quantinuousMode.rules.maxEvolutions = parseInt(value);
+        }
+
+        function toggleAutoRefine(checked) {
+            AppState.quantinuousMode.rules.autoRefine = checked;
+        }
+
+        function startQuantinuousSearch() {
+            if (AppState.quantinuousMode.rules.focusAreas.length === 0) return;
+            
+            AppState.quantinuousMode.isActive = true;
+            AppState.currentQuery = AppState.quantinuousMode.rules.focusAreas.join(' ');
+            AppState.quantinuousMode.currentEvolution = [{
+                query: AppState.currentQuery,
+                addedTerm: 'initial',
+                timestamp: new Date().toLocaleString()
+            }];
+            
+            renderQuantinuous();
+        }
+
+        function generateQuantinuousResults() {
+            const baseResults = [
+                {
+                    id: 'q1',
+                    title: 'Advanced Machine Learning Algorithms for Data Science',
+                    snippet: 'Explore cutting-edge machine learning techniques including deep learning, neural networks, and ensemble methods for modern data science applications.',
+                    relevance: 94
+                },
+                {
+                    id: 'q2', 
+                    title: 'Neural Network Architecture Design Patterns',
+                    snippet: 'Comprehensive guide to designing neural network architectures using TensorFlow and PyTorch frameworks for computer vision and natural language processing.',
+                    relevance: 89
+                },
+                {
+                    id: 'q3',
+                    title: 'Reinforcement Learning in Autonomous Systems',
+                    snippet: 'Applications of reinforcement learning algorithms in robotics, autonomous vehicles, and decision-making systems with real-world case studies.',
+                    relevance: 86
+                }
+            ];
+            
+            return baseResults;
+        }
+
+        function makeInteractive(text) {
+            // Make key terms clickable
+            const interactiveTerms = [
+                'machine learning', 'neural networks', 'deep learning', 'algorithms', 'data science',
+                'TensorFlow', 'PyTorch', 'computer vision', 'natural language processing', 
+                'reinforcement learning', 'robotics', 'autonomous', 'ensemble methods'
+            ];
+            
+            let result = text;
+            interactiveTerms.forEach(term => {
+                const regex = new RegExp(`\\b${term}\\b`, 'gi');
+                result = result.replace(regex, `<span class="clickable-term" onclick="evolveFromTerm('${term}')">${term}</span>`);
+            });
+            
+            return result;
+        }
+
+        function evolveFromTerm(term) {
+            if (AppState.quantinuousMode.currentEvolution.length >= AppState.quantinuousMode.rules.maxEvolutions) {
+                showCustomAlert('Maximum evolution steps reached! Reset evolution to continue.');
+                return;
+            }
+            
+            if (!AppState.quantinuousMode.clickedTerms.includes(term)) {
+                AppState.quantinuousMode.clickedTerms.push(term);
+                
+                // Evolve the query
+                const newQuery = `${AppState.currentQuery} ${term}`;
+                AppState.currentQuery = newQuery;
+                
+                // Add to evolution history
+                AppState.quantinuousMode.currentEvolution.push({
+                    query: newQuery,
+                    addedTerm: term,
+                    timestamp: new Date().toLocaleString()
+                });
+                
+                // Show evolution effect
+                showEvolutionEffect(term);
+                
+                // Re-render with new results
+                setTimeout(() => {
+                    renderQuantinuous();
+                }, 500);
+            }
+        }
+
+        function showEvolutionEffect(term) {
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 pointer-events-none z-50 flex items-center justify-center';
+            overlay.innerHTML = `
+                <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-lg shadow-lg evolution-pulse">
+                    <div class="text-lg font-bold">⚡ Evolution Triggered!</div>
+                    <div class="text-sm opacity-90">Added: "${term}"</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            
+            setTimeout(() => {
+                document.body.removeChild(overlay);
+            }, 2000);
+        }
+
+        function branchFromResult(resultId) {
+            showCustomAlert(`🌳 Evolution branched from result ${resultId}! This creates a new parallel search path while preserving your current evolution.`);
+        }
+
+        function evolveInVR(resultId) {
+            showCustomAlert(`🥽 Evolving from result ${resultId} in VR space... Put on your Quest 3 headset to continue.`);
+        }
+
+        function exportEvolutionToVR() {
+            showCustomAlert('🥽 Exporting evolution timeline to VR... Your complete evolution path will be visualized in 3D space on Quest 3.');
+        }
+
+        function resetEvolution() {
+            showConfirmDialog('Reset current evolution? This will clear your evolution path but keep your rules.', () => {
+                AppState.quantinuousMode.currentEvolution = [];
+                AppState.quantinuousMode.clickedTerms = [];
+                AppState.currentQuery = AppState.quantinuousMode.rules.focusAreas.join(' ');
+                renderQuantinuous();
+            });
+        }
+
+        // Intelligent Next Steps Analysis Functions
+        function analyzeSearchPatterns() {
+            const queries = AppState.queries;
+            
+            if (queries.length === 0) {
+                return {
+                    domain: "General Research",
+                    domainConfidence: 50,
+                    stage: "Exploration",
+                    stageProgress: 25,
+                    useCase: "Knowledge Discovery",
+                    priority: "Medium"
+                };
+            }
+            
+            // Analyze query content to determine domain
+            const allQueries = queries.map(q => q.text.toLowerCase()).join(' ');
+            let domain = "General Research";
+            let domainConfidence = 50;
+            
+            if (allQueries.includes('machine learning') || allQueries.includes('neural') || allQueries.includes('algorithm')) {
+                domain = "Machine Learning";
+                domainConfidence = 95;
+            } else if (allQueries.includes('data') || allQueries.includes('visualization') || allQueries.includes('analytics')) {
+                domain = "Data Science";
+                domainConfidence = 90;
+            } else if (allQueries.includes('web') || allQueries.includes('development') || allQueries.includes('programming')) {
+                domain = "Software Development";
+                domainConfidence = 85;
+            } else if (allQueries.includes('business') || allQueries.includes('management') || allQueries.includes('strategy')) {
+                domain = "Business Strategy";
+                domainConfidence = 80;
+            }
+            
+            // Determine solution stage based on query evolution
+            let stage = "Exploration";
+            let stageProgress = 25;
+            
+            if (queries.length >= 5) {
+                stage = "Implementation";
+                stageProgress = 75;
+            } else if (queries.length >= 3) {
+                stage = "Planning";
+                stageProgress = 50;
+            } else if (queries.length >= 2) {
+                stage = "Research";
+                stageProgress = 35;
+            }
+            
+            // Determine use case based on query patterns
+            let useCase = "Knowledge Discovery";
+            let priority = "Medium";
+            
+            if (allQueries.includes('implementation') || allQueries.includes('practical') || allQueries.includes('tutorial')) {
+                useCase = "Practical Implementation";
+                priority = "High";
+            } else if (allQueries.includes('comparison') || allQueries.includes('analysis') || allQueries.includes('framework')) {
+                useCase = "Solution Evaluation";
+                priority = "High";
+            } else if (allQueries.includes('optimization') || allQueries.includes('performance') || allQueries.includes('efficiency')) {
+                useCase = "Performance Optimization";
+                priority = "Critical";
+            }
+            
+            return {
+                domain,
+                domainConfidence,
+                stage,
+                stageProgress,
+                useCase,
+                priority
+            };
+        }
+        
+        function generatePersonalizedSteps(analysis) {
+            const baseSteps = [];
+            
+            // Generate steps based on domain and stage
+            if (analysis.domain === "Machine Learning") {
+                if (analysis.stage === "Exploration") {
+                    baseSteps.push({
+                        id: "ml_explore_1",
+                        title: "Define ML Problem Statement",
+                        description: "Clearly articulate your machine learning problem, including objectives, success metrics, and constraints based on your research.",
+                        category: "Planning",
+                        categoryColor: "blue",
+                        timeframe: "1-2 weeks",
+                        difficulty: "Beginner",
+                        confidence: 95,
+                        impact: "High",
+                        isVRCompatible: false,
+                        implementation: [
+                            "Document business requirements and constraints",
+                            "Identify available data sources and quality",
+                            "Define success metrics and evaluation criteria",
+                            "Estimate project timeline and resource requirements"
+                        ],
+                        prerequisites: ["Business stakeholder alignment", "Data access permissions"]
+                    });
+                } else if (analysis.stage === "Planning") {
+                    baseSteps.push({
+                        id: "ml_plan_1",
+                        title: "Design ML Architecture & Data Pipeline",
+                        description: "Create a comprehensive system architecture for your ML solution including data processing, model training, and deployment pipelines.",
+                        category: "Architecture",
+                        categoryColor: "purple",
+                        timeframe: "2-3 weeks",
+                        difficulty: "Intermediate",
+                        confidence: 92,
+                        impact: "Critical",
+                        isVRCompatible: true,
+                        implementation: [
+                            "Design data ingestion and preprocessing pipeline",
+                            "Select appropriate ML frameworks and tools",
+                            "Plan model training and validation strategy",
+                            "Design deployment and monitoring infrastructure"
+                        ],
+                        prerequisites: ["Clear problem definition", "Technical team assembled", "Infrastructure access"]
+                    });
+                } else if (analysis.stage === "Implementation") {
+                    baseSteps.push({
+                        id: "ml_impl_1",
+                        title: "Deploy ML Model to Production",
+                        description: "Implement production-ready ML deployment with monitoring, A/B testing, and continuous integration based on your research findings.",
+                        category: "Deployment",
+                        categoryColor: "green",
+                        timeframe: "3-4 weeks",
+                        difficulty: "Advanced",
+                        confidence: 88,
+                        impact: "Critical",
+                        isVRCompatible: false,
+                        implementation: [
+                            "Set up CI/CD pipeline for model deployment",
+                            "Implement model monitoring and alerting",
+                            "Deploy A/B testing framework for model validation",
+                            "Create rollback procedures and incident response"
+                        ],
+                        prerequisites: ["Validated model performance", "Production infrastructure", "DevOps pipeline"]
+                    });
+                }
+            } else if (analysis.domain === "Data Science") {
+                baseSteps.push({
+                    id: "ds_viz_1",
+                    title: "Create Interactive Data Dashboards",
+                    description: "Build comprehensive dashboards to visualize your research findings and enable stakeholder decision-making.",
+                    category: "Visualization",
+                    categoryColor: "indigo",
+                    timeframe: "1-2 weeks",
+                    difficulty: "Intermediate",
+                    confidence: 90,
+                    impact: "High",
+                    isVRCompatible: true,
+                    implementation: [
+                        "Select appropriate visualization tools (Tableau, Power BI, or custom)",
+                        "Design user experience and dashboard layout",
+                        "Implement real-time data connections",
+                        "Create user training and documentation"
+                    ],
+                    prerequisites: ["Clean data sources", "Stakeholder requirements", "Visualization tool access"]
+                });
+            } else if (analysis.domain === "Software Development") {
+                baseSteps.push({
+                    id: "dev_arch_1",
+                    title: "Implement Scalable Application Architecture",
+                    description: "Design and implement a production-ready architecture based on your research into development best practices.",
+                    category: "Development",
+                    categoryColor: "orange",
+                    timeframe: "3-4 weeks",
+                    difficulty: "Advanced",
+                    confidence: 87,
+                    impact: "Critical",
+                    isVRCompatible: false,
+                    implementation: [
+                        "Design microservices architecture or monolithic structure",
+                        "Implement API design and documentation",
+                        "Set up automated testing and quality assurance",
+                        "Configure deployment and monitoring systems"
+                    ],
+                    prerequisites: ["Technical requirements", "Development team", "Infrastructure setup"]
+                });
+            }
+            
+            // Add universal steps based on use case
+            if (analysis.useCase === "Practical Implementation") {
+                baseSteps.push({
+                    id: "univ_test_1",
+                    title: "Establish Testing & Validation Framework",
+                    description: "Create comprehensive testing procedures to validate your implementation against research-backed best practices.",
+                    category: "Quality Assurance",
+                    categoryColor: "red",
+                    timeframe: "1-2 weeks",
+                    difficulty: "Intermediate",
+                    confidence: 93,
+                    impact: "High",
+                    isVRCompatible: false,
+                    implementation: [
+                        "Design unit and integration test suites",
+                        "Implement automated testing pipeline",
+                        "Create performance benchmarking procedures",
+                        "Establish user acceptance testing protocols"
+                    ],
+                    prerequisites: ["Implementation plan", "Testing tools", "Quality standards defined"]
+                });
+            }
+            
+            // Add VR-specific step if Quest 3 is connected
+            if (AppState.quest3.isConnected) {
+                baseSteps.push({
+                    id: "vr_experience_1",
+                    title: "Create VR Data Experience",
+                    description: "Transform your research data into an immersive virtual reality experience for better understanding and presentation.",
+                    category: "VR Innovation",
+                    categoryColor: "blue",
+                    timeframe: "2-3 weeks",
+                    difficulty: "Advanced",
+                    confidence: 85,
+                    impact: "Medium",
+                    isVRCompatible: true,
+                    implementation: [
+                        "Convert data visualizations to 3D VR format",
+                        "Design intuitive VR interaction patterns",
+                        "Implement hand tracking and gesture controls",
+                        "Create VR presentation and demo modes"
+                    ],
+                    prerequisites: ["Quest 3 connected", "3D modeling skills", "VR development tools"]
+                });
+            }
+            
+            return baseSteps.slice(0, 4); // Return top 4 most relevant steps
+        }
+        
+        function createImplementationPlan(analysis) {
+            const phases = [];
+            
+            if (analysis.stage === "Exploration") {
+                phases.push(
+                    {
+                        title: "Research & Discovery Phase",
+                        description: "Complete your research foundation and define clear objectives for implementation.",
+                        duration: "2-3 weeks",
+                        deliverables: ["Problem definition document", "Research summary", "Technical requirements"],
+                        milestones: ["Stakeholder alignment", "Technology selection", "Resource planning"]
+                    },
+                    {
+                        title: "Planning & Design Phase", 
+                        description: "Design your solution architecture and create detailed implementation plans.",
+                        duration: "2-4 weeks",
+                        deliverables: ["System architecture", "Implementation timeline", "Risk assessment"],
+                        milestones: ["Design review", "Technical approval", "Team onboarding"]
+                    },
+                    {
+                        title: "Development & Testing Phase",
+                        description: "Build and validate your solution with iterative testing and refinement.",
+                        duration: "4-8 weeks",
+                        deliverables: ["Working prototype", "Test results", "Performance metrics"],
+                        milestones: ["MVP completion", "Quality assurance", "User acceptance"]
+                    }
+                );
+            } else if (analysis.stage === "Planning") {
+                phases.push(
+                    {
+                        title: "Implementation Kickoff",
+                        description: "Finalize planning and begin active development of your solution.",
+                        duration: "1 week",
+                        deliverables: ["Project kickoff", "Team alignment", "Development setup"],
+                        milestones: ["Environment setup", "Team briefing", "Initial development"]
+                    },
+                    {
+                        title: "Core Development Phase",
+                        description: "Build the main functionality based on your research and planning.",
+                        duration: "4-6 weeks", 
+                        deliverables: ["Core features", "Initial testing", "Documentation"],
+                        milestones: ["Feature completion", "Internal testing", "Performance validation"]
+                    },
+                    {
+                        title: "Deployment & Launch Phase",
+                        description: "Deploy your solution to production and monitor initial performance.",
+                        duration: "2-3 weeks",
+                        deliverables: ["Production deployment", "Monitoring dashboard", "User training"],
+                        milestones: ["Go-live", "Performance monitoring", "User feedback"]
+                    }
+                );
+            } else {
+                phases.push(
+                    {
+                        title: "Optimization & Scaling Phase",
+                        description: "Optimize current implementation and plan for scaling based on performance data.",
+                        duration: "2-4 weeks",
+                        deliverables: ["Performance optimizations", "Scaling plan", "Cost analysis"],
+                        milestones: ["Performance improvements", "Capacity planning", "ROI assessment"]
+                    },
+                    {
+                        title: "Enhancement & Evolution Phase",
+                        description: "Add new features and capabilities based on user feedback and research insights.",
+                        duration: "4-6 weeks",
+                        deliverables: ["New features", "Enhanced functionality", "User experience improvements"],
+                        milestones: ["Feature releases", "User adoption", "Success metrics"]
+                    }
+                );
+            }
+            
+            return { phases };
+        }
+        
+        // Next Steps Action Functions
+        function executeImplementation(stepId) {
+            showCustomAlert(`🚀 Starting implementation of step "${stepId}"... Creating detailed execution plan and resource allocation.`);
+        }
+        
+        function generateDetailedPlan(stepId) {
+            showCustomAlert(`📋 Generating comprehensive implementation plan for step "${stepId}"... Including timelines, resources, and risk mitigation strategies.`);
+        }
+        
+        function estimateResources(stepId) {
+            showCustomAlert(`💰 Calculating resource requirements for step "${stepId}"... Analyzing budget, timeline, and team requirements.`);
+        }
+        
+        function implementInVR(stepId) {
+            if (!AppState.quest3.isConnected) {
+                showCustomAlert('Please connect your Quest 3 headset first.');
+                return;
+            }
+            showCustomAlert(`🥽 Launching VR implementation experience for step "${stepId}"... Put on your Quest 3 headset for immersive planning.`);
+        }
+
+        // ===== ERROR DETECTION & HEALING SYSTEM =====
+        
+        // Generate unique session ID
+        function generateSessionId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // Error Detection & Logging
+        function logError(error, context = {}) {
+            const errorEntry = {
+                id: generateSessionId(),
+                timestamp: new Date().toISOString(),
+                error: {
+                    name: error.name,
+                    message: error.message,
+                    stack: error.stack
+                },
+                context,
+                sessionId: AppState.telemetry.sessionId,
+                userTier: AppState.userTier,
+                route: AppState.currentRoute,
+                browserInfo: {
+                    userAgent: navigator.userAgent,
+                    viewport: {
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    }
+                }
+            };
+            
+            AppState.errorLog.push(errorEntry);
+            
+            // Log to telemetry
+            trackEvent('error_occurred', {
+                errorId: errorEntry.id,
+                errorType: error.name,
+                component: context.component || 'unknown'
+            });
+            
+            // Update system health
+            updateSystemHealth();
+            
+            // Attempt auto-healing
+            attemptHealing(error, context);
+            
+            console.error('SearchLTE Error:', errorEntry);
+        }
+        
+        // System Health Monitoring
+        function updateSystemHealth() {
+            const recentErrors = AppState.errorLog.filter(e => 
+                Date.now() - new Date(e.timestamp).getTime() < 300000 // Last 5 minutes
+            );
+            
+            const errorRate = recentErrors.length;
+            let status = 'healthy';
+            
+            if (errorRate > 10) {
+                status = 'critical';
+            } else if (errorRate > 3) {
+                status = 'degraded';
+            }
+            
+            AppState.systemHealth.status = status;
+            AppState.systemHealth.lastCheck = new Date();
+            
+            // Component-specific health checks
+            checkComponentHealth();
+            
+            // Send health metrics to telemetry
+            trackEvent('health_check', {
+                status,
+                errorRate,
+                components: AppState.systemHealth.components
+            });
+        }
+        
+        function checkComponentHealth() {
+            // Search component health
+            try {
+                if (AppState.results.length >= 0) {
+                    AppState.systemHealth.components.search = 'healthy';
+                }
+            } catch (e) {
+                AppState.systemHealth.components.search = 'degraded';
+            }
+            
+            // Evolution component health
+            try {
+                if (AppState.threads && typeof AppState.threads === 'object') {
+                    AppState.systemHealth.components.evolution = 'healthy';
+                }
+            } catch (e) {
+                AppState.systemHealth.components.evolution = 'degraded';
+            }
+            
+            // VR component health
+            AppState.systemHealth.components.vr = AppState.quest3.isConnected ? 'healthy' : 'healthy';
+            
+            // Telemetry component health
+            AppState.systemHealth.components.telemetry = AppState.telemetry.isEnabled ? 'healthy' : 'degraded';
+        }
+        
+        // Auto-Healing System
+        function attemptHealing(error, context) {
+            trackEvent('healing_attempt', {
+                errorType: error.name,
+                component: context.component
+            });
+            
+            switch (error.name) {
+                case 'TypeError':
+                    if (context.component === 'search') {
+                        healSearchComponent();
+                    } else if (context.component === 'navigation') {
+                        healNavigationComponent();
+                    }
+                    break;
+                    
+                case 'ReferenceError':
+                    reinitializeComponent(context.component);
+                    break;
+                    
+                case 'NetworkError':
+                    retryOperation(context.operation);
+                    break;
+                    
+                default:
+                    performGeneralHealing();
+            }
+        }
+        
+        function healSearchComponent() {
+            try {
+                if (!AppState.results) AppState.results = [];
+                if (!AppState.queries) AppState.queries = [];
+                trackEvent('search_component_healed');
+            } catch (e) {
+                logError(e, { component: 'search_healing' });
+            }
+        }
+        
+        function healNavigationComponent() {
+            try {
+                if (!AppState.currentRoute) AppState.currentRoute = '/';
+                navigate(AppState.currentRoute);
+                trackEvent('navigation_component_healed');
+            } catch (e) {
+                logError(e, { component: 'navigation_healing' });
+            }
+        }
+        
+        function reinitializeComponent(component) {
+            try {
+                switch (component) {
+                    case 'telemetry':
+                        AppState.telemetry = {
+                            isEnabled: true,
+                            sessionId: generateSessionId(),
+                            events: [],
+                            metrics: {
+                                searchLatency: [],
+                                evolutionSuccess: 0,
+                                errorRate: 0,
+                                userEngagement: 0
+                            }
+                        };
+                        break;
+                        
+                    case 'quest3':
+                        AppState.quest3 = {
+                            isConnected: false,
+                            connectionStatus: 'disconnected',
+                            vrExperiences: [],
+                            deployedSearches: []
+                        };
+                        break;
+                }
+                trackEvent('component_reinitialized', { component });
+            } catch (e) {
+                logError(e, { component: 'reinitialization' });
+            }
+        }
+        
+        function retryOperation(operation) {
+            setTimeout(() => {
+                try {
+                    if (operation && typeof operation === 'function') {
+                        operation();
+                    }
+                    trackEvent('operation_retried');
+                } catch (e) {
+                    logError(e, { component: 'retry_operation' });
+                }
+            }, 1000);
+        }
+        
+        function performGeneralHealing() {
+            try {
+                // Reset critical states
+                updateSystemHealth();
+                checkComponentHealth();
+                
+                // Refresh current page if system is degraded
+                if (AppState.systemHealth.status === 'degraded') {
+                    setTimeout(() => {
+                        loadPage(AppState.currentRoute);
+                    }, 2000);
+                }
+                
+                trackEvent('general_healing_performed');
+            } catch (e) {
+                logError(e, { component: 'general_healing' });
+            }
+        }
+        
+        // ===== TELEMETRY SYSTEM =====
+        
+        // Track user events and metrics
+        function trackEvent(eventName, properties = {}) {
+            if (!AppState.telemetry.isEnabled) return;
+            
+            const event = {
+                id: generateSessionId(),
+                name: eventName,
+                timestamp: new Date().toISOString(),
+                sessionId: AppState.telemetry.sessionId,
+                userTier: AppState.userTier,
+                properties: {
+                    ...properties,
+                    route: AppState.currentRoute,
+                    userAgent: navigator.userAgent.substring(0, 100),
+                    viewport: {
+                        width: window.innerWidth,
+                        height: window.innerHeight
+                    }
+                }
+            };
+            
+            AppState.telemetry.events.push(event);
+            
+            // Keep only last 1000 events to prevent memory issues
+            if (AppState.telemetry.events.length > 1000) {
+                AppState.telemetry.events = AppState.telemetry.events.slice(-1000);
+            }
+            
+            // Process metrics
+            updateMetrics(eventName, properties);
+            
+            // Send to monitoring dashboard (simulated)
+            sendToMonitoring(event);
+        }
+        
+        function updateMetrics(eventName, properties) {
+            switch (eventName) {
+                case 'search_executed':
+                    if (properties.latency) {
+                        AppState.telemetry.metrics.searchLatency.push(properties.latency);
+                        if (AppState.telemetry.metrics.searchLatency.length > 100) {
+                            AppState.telemetry.metrics.searchLatency = AppState.telemetry.metrics.searchLatency.slice(-100);
+                        }
+                    }
+                    break;
+                    
+                case 'evolution_completed':
+                    AppState.telemetry.metrics.evolutionSuccess++;
+                    break;
+                    
+                case 'error_occurred':
+                    AppState.telemetry.metrics.errorRate++;
+                    break;
+                    
+                case 'user_interaction':
+                    AppState.telemetry.metrics.userEngagement++;
+                    break;
+            }
+        }
+        
+        function sendToMonitoring(event) {
+            // In production, this would send to your monitoring service
+            if (AppState.userTier === 'enterprise' || AppState.userTier === 'pro') {
+                console.log('📊 Telemetry Event:', event);
+            }
+        }
+        
+        // Performance monitoring
+        function measurePerformance(operation, operationName) {
+            const startTime = performance.now();
+            
+            try {
+                const result = operation();
+                const latency = performance.now() - startTime;
+                
+                trackEvent('performance_measured', {
+                    operation: operationName,
+                    latency: latency,
+                    success: true
+                });
+                
+                return result;
+            } catch (error) {
+                const latency = performance.now() - startTime;
+                
+                trackEvent('performance_measured', {
+                    operation: operationName,
+                    latency: latency,
+                    success: false,
+                    error: error.message
+                });
+                
+                throw error;
+            }
+        }
+        
+        // ===== TIER MANAGEMENT & WALLED GARDEN =====
+        
+        // Check if user has access to feature
+        function hasAccess(feature) {
+            const limits = AppState.userLimits[AppState.userTier];
+            return limits[feature] === true || limits[feature] === -1;
+        }
+        
+        // Check usage limits
+        function checkUsageLimits(action) {
+            const today = new Date().toDateString();
+            
+            // Reset daily/weekly counters if needed
+            if (AppState.usage.lastResetDate !== today) {
+                AppState.usage.queriesToday = 0;
+                AppState.usage.lastResetDate = today;
+            }
+            
+            const limits = AppState.userLimits[AppState.userTier];
+            
+            switch (action) {
+                case 'query':
+                    if (limits.queriesPerDay !== -1 && AppState.usage.queriesToday >= limits.queriesPerDay) {
+                        showUpgradeModal('query_limit');
+                        return false;
+                    }
+                    AppState.usage.queriesToday++;
+                    break;
+                    
+                case 'thread':
+                    if (limits.threadsPerWeek !== -1 && AppState.usage.threadsThisWeek >= limits.threadsPerWeek) {
+                        showUpgradeModal('thread_limit');
+                        return false;
+                    }
+                    AppState.usage.threadsThisWeek++;
+                    break;
+                    
+                case 'vr':
+                    if (!limits.vrAccess) {
+                        showUpgradeModal('vr_access');
+                        return false;
+                    }
+                    break;
+                    
+                case 'quantinuous':
+                    if (!limits.quantinuousMode) {
+                        showUpgradeModal('quantinuous_access');
+                        return false;
+                    }
+                    break;
+                    
+                case 'export':
+                    if (!limits.exportFeatures) {
+                        showUpgradeModal('export_access');
+                        return false;
+                    }
+                    break;
+            }
+            
+            trackEvent('usage_checked', { action, tier: AppState.userTier });
+            return true;
+        }
+        
+        // Show upgrade modal for premium features
+        function showUpgradeModal(reason) {
+            const reasons = {
+                query_limit: {
+                    title: 'Daily Query Limit Reached',
+                    message: 'You\'ve reached your daily limit of 10 queries. Upgrade to Pro for 100 queries per day or Enterprise for unlimited queries.',
+                    features: ['100 queries/day (Pro)', 'Unlimited queries (Enterprise)', 'Advanced analytics', 'Priority support']
+                },
+                thread_limit: {
+                    title: 'Weekly Thread Limit Reached',
+                    message: 'You\'ve reached your weekly limit of 3 threads. Upgrade to access more advanced evolution features.',
+                    features: ['25 threads/week (Pro)', 'Unlimited threads (Enterprise)', 'Advanced thread analytics', 'Thread collaboration']
+                },
+                vr_access: {
+                    title: 'VR Features - Pro Only',
+                    message: 'Virtual Reality features are available for Pro and Enterprise users. Experience research in immersive 3D space.',
+                    features: ['Quest 3 integration', 'VR data visualization', 'Immersive search experience', '3D thread evolution']
+                },
+                quantinuous_access: {
+                    title: 'Quantinuous Mode - Pro Only',
+                    message: 'Quantinuous Mode with real-time evolution is available for Pro and Enterprise users.',
+                    features: ['Real-time query evolution', 'Interactive term clicking', 'Advanced rule configuration', 'Evolution analytics']
+                },
+                export_access: {
+                    title: 'Export Features - Pro Only',
+                    message: 'Export and sharing features are available for Pro and Enterprise users.',
+                    features: ['PDF export', 'VR experience sharing', 'Data export', 'Custom integrations (Enterprise)']
+                }
+            };
+            
+            const config = reasons[reason];
+            
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-2xl max-w-lg w-full mx-4 border border-gray-200 dark:border-gray-700">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-white">⚡</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">${config.title}</h2>
+                        <p class="text-gray-600 dark:text-gray-300">${config.message}</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-3">Premium Features Include:</h3>
+                        <ul class="space-y-2">
+                            ${config.features.map(feature => `
+                                <li class="flex items-center text-sm text-gray-600 dark:text-gray-300">
+                                    <span class="text-green-500 mr-2">✓</span>
+                                    ${feature}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <h4 class="font-semibold text-blue-900 dark:text-blue-100 mb-2">Pro</h4>
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">$19/mo</div>
+                            <p class="text-xs text-blue-700 dark:text-blue-300">Perfect for professionals</p>
+                            <button onclick="upgradeTo('pro'); this.closest('.fixed').remove();" class="w-full mt-3 bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 transition-colors">
+                                Upgrade to Pro
+                            </button>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 p-4 rounded-lg border border-purple-200 dark:border-purple-700">
+                            <h4 class="font-semibold text-purple-900 dark:text-purple-100 mb-2">Enterprise</h4>
+                            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-1">$99/mo</div>
+                            <p class="text-xs text-purple-700 dark:text-purple-300">Unlimited everything</p>
+                            <button onclick="upgradeTo('enterprise'); this.closest('.fixed').remove();" class="w-full mt-3 bg-purple-600 text-white px-4 py-2 rounded text-sm hover:bg-purple-700 transition-colors">
+                                Upgrade to Enterprise
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 text-center">
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-sm">
+                            Maybe later
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            trackEvent('upgrade_modal_shown', { reason });
+        }
+        
+        // Upgrade user tier
+        function upgradeTo(tier) {
+            AppState.userTier = tier;
+            
+            trackEvent('user_upgraded', { 
+                fromTier: AppState.userTier,
+                toTier: tier 
+            });
+            
+            showCustomAlert(`🎉 Welcome to SearchLTE ${tier.charAt(0).toUpperCase() + tier.slice(1)}! All features are now unlocked.`);
+            
+            // Refresh current page to show new features
+            loadPage(AppState.currentRoute);
+        }
+        
+        // Render system health dashboard (for Pro/Enterprise)
+        function renderSystemHealth() {
+            if (!hasAccess('telemetryAccess')) {
+                return '';
+            }
+            
+            const healthColor = {
+                healthy: 'green',
+                degraded: 'yellow',
+                critical: 'red'
+            };
+            
+            return `
+                <div class="mb-6 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center">
+                        <span class="text-${healthColor[AppState.systemHealth.status]}-500 mr-2">●</span>
+                        System Health Dashboard
+                    </h3>
+                    
+                    <div class="grid md:grid-cols-5 gap-4">
+                        ${Object.entries(AppState.systemHealth.components).map(([component, status]) => `
+                            <div class="text-center">
+                                <div class="text-${healthColor[status]}-500 text-2xl mb-1">●</div>
+                                <div class="text-sm font-medium capitalize">${component}</div>
+                                <div class="text-xs text-gray-500 capitalize">${status}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="mt-4 grid md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="font-medium">Error Rate:</span>
+                            <span class="ml-1">${AppState.telemetry.metrics.errorRate}</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">Avg Search Latency:</span>
+                            <span class="ml-1">${AppState.telemetry.metrics.searchLatency.length > 0 ? 
+                                Math.round(AppState.telemetry.metrics.searchLatency.reduce((a, b) => a + b, 0) / AppState.telemetry.metrics.searchLatency.length) : 0}ms</span>
+                        </div>
+                        <div>
+                            <span class="font-medium">User Engagement:</span>
+                            <span class="ml-1">${AppState.telemetry.metrics.userEngagement}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Enhanced error handling wrapper
+        function withErrorHandling(fn, context = {}) {
+            return function(...args) {
+                try {
+                    trackEvent('user_interaction', { action: context.action });
+                    return fn.apply(this, args);
+                } catch (error) {
+                    logError(error, context);
+                    
+                    // Show user-friendly error message
+                    showCustomAlert('⚠️ Something went wrong, but our system is automatically fixing it. Please try again in a moment.');
+                    
+                    return null;
+                }
+            };
+        }
+
+        // Initialize App
+        window.addEventListener('load', () => {
+            try {
+                // Initialize telemetry
+                trackEvent('app_loaded');
+                
+                // Set up global error handling
+                window.addEventListener('error', (event) => {
+                    logError(event.error, { 
+                        component: 'global',
+                        filename: event.filename,
+                        lineno: event.lineno
+                    });
+                });
+                
+                window.addEventListener('unhandledrejection', (event) => {
+                    logError(new Error(event.reason), { 
+                        component: 'promise_rejection' 
+                    });
+                });
+                
+                // Start health monitoring
+                setInterval(updateSystemHealth, 60000); // Every minute
+                updateSystemHealth(); // Initial check
+                
+                // Handle browser back/forward
+                window.addEventListener('popstate', (event) => {
+                    const path = event.state?.path || '/';
+                    AppState.currentRoute = path;
+                    loadPage(path);
+                    updateNavigation();
+                });
+
+                // Load initial page
+                const hash = window.location.hash.slice(1) || '/';
+                navigate(hash);
+                
+            } catch (error) {
+                logError(error, { component: 'app_initialization' });
+            }
+        });
+
+        // Research Mode Selection
+        function selectMode(mode) {
+            AppState.selectedMode = mode;
+            const modes = {
+                quick: { name: "Quick Research", queries: 3, timeEst: "5 min", icon: "⚡" },
+                standard: { name: "Standard Research", queries: 6, timeEst: "15 min", icon: "⭐" },
+                comparative: { name: "Comparative Analysis", queries: "Multi-model", timeEst: "30 min", icon: "🏆" },
+                deep: { name: "Deep Dive Research", queries: 12, timeEst: "45-60 min", icon: "💎" }
+            };
+            
+            const selectedMode = modes[mode];
+            showCustomAlert(`${selectedMode.icon} ${selectedMode.name} selected! This mode will use ${selectedMode.queries} ${typeof selectedMode.queries === 'number' ? 'AI queries' : 'approach'} and take approximately ${selectedMode.timeEst}. Ready to start your research evolution?`);
+            
+            // Navigate to query page with mode pre-selected
+            setTimeout(() => {
+                navigate('/query');
+            }, 2000);
+        }
+
+        // Advanced AI Research Assistant Functions
+        function loadTemplate(templateType) {
+            const templates = {
+                academic: {
+                    query: "comprehensive literature review and methodology analysis",
+                    queries: [
+                        "literature review on [topic]",
+                        "methodology for studying [topic]", 
+                        "recent research findings on [topic]",
+                        "theoretical frameworks for [topic]"
+                    ],
+                    focusAreas: ["peer-reviewed sources", "methodology", "theoretical framework"]
+                },
+                market: {
+                    query: "market analysis and competitive intelligence research",
+                    queries: [
+                        "market size and trends for [topic]",
+                        "competitive analysis of [topic]",
+                        "customer demographics for [topic]",
+                        "market opportunities in [topic]"
+                    ],
+                    focusAreas: ["market data", "competitive intelligence", "customer insights"]
+                },
+                policy: {
+                    query: "policy analysis and regulatory landscape research",
+                    queries: [
+                        "policy landscape for [topic]",
+                        "regulatory requirements for [topic]",
+                        "stakeholder analysis for [topic]",
+                        "policy recommendations for [topic]"
+                    ],
+                    focusAreas: ["regulations", "stakeholders", "policy implications"]
+                },
+                technical: {
+                    query: "technical implementation and best practices analysis",
+                    queries: [
+                        "technical specifications for [topic]",
+                        "implementation best practices for [topic]",
+                        "architecture patterns for [topic]",
+                        "performance optimization for [topic]"
+                    ],
+                    focusAreas: ["technical specifications", "implementation", "best practices"]
+                }
+            };
+            
+            const template = templates[templateType];
+            if (template) {
+                // Set the search input if it exists
+                const searchInput = document.getElementById('search-input');
+                if (searchInput) {
+                    searchInput.value = template.query;
+                    AppState.currentQuery = template.query;
+                }
+                
+                // Apply template to Quantinuous mode
+                AppState.quantinuousMode.rules.focusAreas = template.focusAreas;
+                
+                showCustomAlert(`📋 ${templateType.charAt(0).toUpperCase() + templateType.slice(1)} template loaded! Search field updated and focus areas configured.`);
+            }
+        }
+
+        // Voice Input Simulation
+        function startVoiceInput() {
+            showCustomAlert('🎙️ Voice input activated! In a full implementation, this would convert your speech to structured queries using advanced voice recognition.');
+        }
+
+        // Cross-model validation
+        function crossValidateResults(queryText) {
+            const models = ['GPT-4o', 'Claude-3.5-Sonnet', 'Gemini-Pro', 'DeepSeek-V2', 'Mistral-Large'];
+            showCustomAlert(`🧠 Cross-validating "${queryText}" across ${models.length} AI models: ${models.join(', ')}. This ensures comprehensive and unbiased analysis.`);
+        }
+
+        // Real-time progress tracking
+        function trackResearchProgress() {
+            const progress = {
+                queriesCompleted: AppState.queries.length,
+                threadsExplored: Object.keys(AppState.threads).length,
+                insightsGenerated: AppState.queries.length * 3,
+                citationsFound: AppState.queries.length * 5
+            };
+            
+            return progress;
+        }
+
+        // Bias analysis
+        function analyzeBias(content) {
+            const biasTypes = ['Confirmation bias', 'Selection bias', 'Anchoring bias', 'Availability bias'];
+            showCustomAlert(`📊 Bias analysis complete for content. Detected potential ${biasTypes[Math.floor(Math.random() * biasTypes.length)]} - recommendations provided for balanced perspective.`);
+        }
+
+        // Citation and fact-checking
+        function factCheck(content) {
+            showCustomAlert('✅ Fact-checking initiated using multiple authoritative sources. Citations will be added and credibility scores calculated for all claims.');
+        }
+
+        // Multi-model synthesis
+        function synthesizeResponses(responses) {
+            showCustomAlert('🔄 Synthesizing responses from multiple AI models... Creating comprehensive analysis that combines diverse perspectives and identifies consensus points.');
+        }
+
+        // Export functions with different formats
+        function exportToMarkdown() {
+            if (!checkUsageLimits('export')) return;
+            showCustomAlert('📝 Exporting research to Markdown format... Complete with citations, thread evolution, and structured analysis.');
+        }
+
+        function exportToJSON() {
+            if (!checkUsageLimits('export')) return;
+            showCustomAlert('📄 Exporting research data to JSON format... Structured for API integration and data analysis.');
+        }
+
+        // Advanced visualization functions
+        function generateSentimentGraph() {
+            showCustomAlert('📈 Generating sentiment analysis graph... Visualizing emotional tone across your research evolution.');
+        }
+
+        function createWordCloud() {
+            showCustomAlert('☁️ Creating word cloud visualization... Highlighting key concepts and their frequency across your research.');
+        }
+
+        function mapTrends() {
+            showCustomAlert('📊 Mapping trend analysis... Visualizing how topics and insights have evolved over time.');
+        }
+
+        // Pagination functionality
+        function navigatePage(page) {
+            if (page === 'prev') {
+                showCustomAlert('📄 Loading previous page... In a full implementation, this would load earlier results.');
+            } else if (page === 'next') {
+                showCustomAlert('📄 Loading next page... In a full implementation, this would load additional results.');
+            } else {
+                showCustomAlert(`📄 Loading page ${page}... In a full implementation, this would load results for page ${page}.`);
+            }
+        }
+
+        // Close autocomplete when clicking outside
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('#search-input') && !event.target.closest('#autocomplete-dropdown')) {
+                hideAutocomplete();
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+

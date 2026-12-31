@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Management Console</title>
+    <style>
+        /* Reset and base styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #020617; 
+            color: #f1f5f9; 
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Utility classes */
+        .p-6 { padding: 1.5rem; }
+        .p-4 { padding: 1rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-1 { padding: 0.25rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .pb-2 { padding-bottom: 0.5rem; }
+        .pb-4 { padding-bottom: 1rem; }
+        .pr-4 { padding-right: 1rem; }
+        .ml-2 { margin-left: 0.5rem; }
+        .ml-3 { margin-left: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mx-1 { margin-left: 0.25rem; margin-right: 0.25rem; }
+        .mx-4 { margin-left: 1rem; margin-right: 1rem; }
+
+        /* Layout */
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .hidden { display: none; }
+        .block { display: block; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .flex-1 { flex: 1 1 0%; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+
+        /* Grid layouts */
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        
+        @media (min-width: 768px) {
+            .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .lg\:col-span-2 { grid-column: span 2 / span 2; }
+            .lg\:col-span-3 { grid-column: span 3 / span 3; }
+        }
+        @media (min-width: 1280px) {
+            .xl\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .xl\:col-span-1 { grid-column: span 1 / span 1; }
+            .xl\:col-span-2 { grid-column: span 2 / span 2; }
+            .xl\:col-span-3 { grid-column: span 3 / span 3; }
+            .xl\:col-span-4 { grid-column: span 4 / span 4; }
+        }
+
+        /* Colors */
+        .bg-slate-950 { background-color: #020617; }
+        .bg-slate-900 { background-color: #0f172a; }
+        .bg-slate-800 { background-color: #1e293b; }
+        .bg-slate-700 { background-color: #334155; }
+        .bg-emerald-600 { background-color: #059669; }
+        .bg-emerald-700 { background-color: #047857; }
+        .bg-blue-600 { background-color: #2563eb; }
+        .bg-blue-700 { background-color: #1d4ed8; }
+        .bg-red-600 { background-color: #dc2626; }
+        .bg-red-700 { background-color: #b91c1c; }
+        .bg-amber-600 { background-color: #d97706; }
+        .bg-rose-600 { background-color: #e11d48; }
+        .text-slate-100 { color: #f1f5f9; }
+        .text-slate-200 { color: #e2e8f0; }
+        .text-slate-300 { color: #cbd5e1; }
+        .text-slate-400 { color: #94a3b8; }
+        .text-slate-500 { color: #64748b; }
+        .text-emerald-400 { color: #34d399; }
+        .text-sky-400 { color: #38bdf8; }
+        .text-amber-300 { color: #fcd34d; }
+        .text-rose-400 { color: #fb7185; }
+        .text-white { color: #ffffff; }
+
+        /* Borders */
+        .border { border-width: 1px; }
+        .border-t { border-top-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-slate-800 { border-color: #1e293b; }
+        .border-slate-700 { border-color: #334155; }
+        .border-emerald-800 { border-color: #065f46; }
+        .border-emerald-500 { border-color: #10b981; }
+        .border-amber-700 { border-color: #b45309; }
+        .border-rose-500 { border-color: #f43f5e; }
+        .rounded { border-radius: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-full { border-radius: 9999px; }
+
+        /* Spacing */
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+        .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+
+        /* Sizing */
+        .w-4 { width: 1rem; }
+        .w-5 { width: 1.25rem; }
+        .w-6 { width: 1.5rem; }
+        .w-11 { width: 2.75rem; }
+        .w-full { width: 100%; }
+        .h-4 { height: 1rem; }
+        .h-5 { height: 1.25rem; }
+        .h-6 { height: 1.5rem; }
+        .h-72 { height: 18rem; }
+        .max-w-sm { max-width: 24rem; }
+        .max-w-md { max-width: 28rem; }
+        .min-h-screen { min-height: 100vh; }
+
+        /* Typography */
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .line-through { text-decoration-line: line-through; }
+
+        /* Positioning */
+        .fixed { position: fixed; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .top-4 { top: 1rem; }
+        .right-4 { right: 1rem; }
+        .z-50 { z-index: 50; }
+
+        /* Effects */
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+        .opacity-80 { opacity: 0.8; }
+
+        /* Transitions */
+        .transition-all { transition: all 150ms ease-in-out; }
+        .transition-colors { transition: color, background-color, border-color 150ms ease-in-out; }
+
+        /* Hover states */
+        .hover\:bg-slate-700:hover { background-color: #334155; }
+        .hover\:bg-slate-800:hover { background-color: #1e293b; }
+        .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+        .hover\:bg-emerald-700:hover { background-color: #047857; }
+        .hover\:bg-red-700:hover { background-color: #b91c1c; }
+        .hover\:text-gray-200:hover { color: #e5e7eb; }
+
+        /* Form controls */
+        input[type="text"], input[type="checkbox"] {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #f1f5f9;
+        }
+        input[type="text"] {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+        input[type="text"]::placeholder {
+            color: #64748b;
+        }
+        
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: all 150ms ease-in-out;
+        }
+        button:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+        }
+
+        /* Tables */
+        table { border-collapse: collapse; width: 100%; }
+        .overflow-x-auto { overflow-x: auto; }
+
+        /* Custom components */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-button { position: relative; }
+        .tab-button.active { 
+            background-color: #1e293b;
+            color: #f1f5f9;
+        }
+        .tab-button:not(.active) {
+            color: #94a3b8;
+        }
+
+        /* Loading states */
+        .loading { opacity: 0.6; }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .animate-spin-slow { animation: spin 2.4s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toggle switch styles */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 2.75rem;
+            height: 1.5rem;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: 0.4s;
+            border-radius: 1.5rem;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 1.25rem;
+            width: 1.25rem;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #2563eb;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(1.25rem);
+        }
+
+        /* Special background classes */
+        .bg-slate-900\/40 { background-color: rgba(15, 23, 42, 0.4); }
+        .bg-slate-800\/60 { background-color: rgba(30, 41, 59, 0.6); }
+        .bg-slate-800\/40 { background-color: rgba(30, 41, 59, 0.4); }
+        .bg-emerald-900\/10 { background-color: rgba(6, 95, 70, 0.1); }
+        .bg-amber-900\/20 { background-color: rgba(120, 53, 15, 0.2); }
+        .bg-black { background-color: #000000; }
+        .bg-opacity-50 { background-color: rgba(0, 0, 0, 0.5); }
+
+        /* Screen reader only */
+        .sr-only { 
+            position: absolute; 
+            width: 1px; 
+            height: 1px; 
+            padding: 0; 
+            margin: -1px; 
+            overflow: hidden; 
+            clip: rect(0, 0, 0, 0); 
+            white-space: nowrap; 
+            border-width: 0; 
+        }
+
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 18rem;
+        }
+        .chart-canvas {
+            width: 100%;
+            height: 100%;
+            background-color: #0f172a;
+            border-radius: 0.375rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+<div class="p-6">
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <h1 class="text-2xl font-semibold tracking-tight">Deployment Management Console</h1>
+            <span class="bg-slate-800/60 border border-slate-700 text-xs rounded-full px-2 py-1 ml-2">v1.0</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs opacity-80">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.4 4.4 0 003 15z"/>
+            </svg>
+            <span>Production</span>
+            <span class="mx-1">•</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+            </svg>
+            <span>us-west</span>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="bg-slate-900/40 border border-slate-800 rounded-lg p-1 mb-6">
+        <div class="grid grid-cols-4 gap-1">
+            <button class="tab-button active px-4 py-2 text-sm rounded-md transition-all" data-tab="kpis">KPI Dashboard</button>
+            <button class="tab-button px-4 py-2 text-sm rounded-md transition-all" data-tab="status">Deployment Status</button>
+            <button class="tab-button px-4 py-2 text-sm rounded-md transition-all" data-tab="checklist">Runbook Checklist</button>
+            <button class="tab-button px-4 py-2 text-sm rounded-md transition-all" data-tab="monitoring">Monitoring</button>
+        </div>
+    </div>
+
+    <!-- KPI Dashboard Tab -->
+    <div id="kpis" class="tab-content active">
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
+            <!-- Metrics Row -->
+            <div class="xl:col-span-4 grid grid-cols-2 md:grid-cols-5 gap-4" id="metrics-row">
+                <!-- Metrics will be populated here -->
+            </div>
+
+            <!-- Latency Chart -->
+            <div class="xl:col-span-3 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        Latency Trend (p95 & p50)
+                    </h3>
+                </div>
+                <div class="p-4">
+                    <div class="chart-container">
+                        <canvas id="latencyChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Release Info -->
+            <div class="xl:col-span-1 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                        </svg>
+                        Release Channel
+                    </h3>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Environment</span>
+                        <span class="text-slate-200">production</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Region</span>
+                        <span class="text-slate-200">us-west</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Chaos Mode</span>
+                        <span class="px-2 py-1 rounded-full text-xs border border-amber-700 text-amber-300 bg-amber-900/20">OFF</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Error Budget</span>
+                        <span class="text-emerald-400">92%</span>
+                    </div>
+                    <button onclick="openServiceMap()" class="w-full mt-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md text-sm transition-colors">Open Service Map</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deployment Status Tab -->
+    <div id="status" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Rollout Phases -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Rollout Phases
+                    </h3>
+                </div>
+                <div class="p-4">
+                    <ol class="space-y-3" id="phases-list">
+                        <!-- Phases will be populated here -->
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Feature Flags -->
+            <div class="bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+                        </svg>
+                        Feature Flags
+                    </h3>
+                </div>
+                <div class="p-4 space-y-3" id="feature-flags">
+                    <!-- Feature flags will be populated here -->
+                </div>
+                <div class="px-4 pb-4 text-xs text-slate-400">
+                    Wire this to your flag service (LaunchDarkly, ConfigCat, OpenFeature, etc.).
+                </div>
+            </div>
+
+            <!-- Build Details -->
+            <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/>
+                        </svg>
+                        Build Details
+                    </h3>
+                </div>
+                <div class="p-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm" id="build-details">
+                    <!-- Build details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Runbook Checklist Tab -->
+    <div id="checklist" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Checklist -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                        </svg>
+                        Interactive Runbook
+                    </h3>
+                </div>
+                <div class="p-4">
+                    <div class="flex gap-2 mb-4">
+                        <input type="text" id="new-task-input" placeholder="Add a runbook step…" class="flex-1 text-base">
+                        <button id="add-task-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm transition-colors">Add</button>
+                        <button id="reset-checklist-btn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-md text-sm transition-colors flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Reset
+                        </button>
+                    </div>
+                    <ul id="checklist-items" class="space-y-2">
+                        <!-- Checklist items will be populated here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Checklist Settings
+                    </h3>
+                </div>
+                <div class="p-4 space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Persist to</span>
+                        <span class="px-2 py-1 rounded-full text-xs border border-slate-700 text-slate-300 bg-slate-800/40">Memory</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Sync</span>
+                        <span class="text-slate-400">Add API to sync with team</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Export</span>
+                        <button id="export-checklist-btn" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded text-xs transition-colors">Download JSON</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monitoring Tab -->
+    <div id="monitoring" class="tab-content">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <!-- Probe Form -->
+            <div class="xl:col-span-1 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Add / Edit Probe
+                    </h3>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-slate-300">Name</label>
+                        <input type="text" id="probe-name" placeholder="Homepage" class="w-full">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-slate-300">URL</label>
+                        <input type="text" id="probe-url" placeholder="https://app.example.com" class="w-full">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-medium text-slate-300">Region</label>
+                        <input type="text" id="probe-region" value="us-west-2" class="w-full">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm font-medium text-slate-300">Enabled</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="probe-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="save-probe-btn" class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm transition-colors flex items-center justify-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Save
+                        </button>
+                        <button id="clear-probe-btn" class="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-md text-sm transition-colors">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Probes Table -->
+            <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 border-b border-slate-800">
+                    <h3 class="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.4 4.4 0 003 15z"/>
+                        </svg>
+                        Synthetic Probes
+                    </h3>
+                </div>
+                <div class="p-4">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-400">
+                                    <th class="py-2 pr-4">Name</th>
+                                    <th class="py-2 pr-4">URL</th>
+                                    <th class="py-2 pr-4">Region</th>
+                                    <th class="py-2 pr-4">Status</th>
+                                    <th class="py-2 pr-4">Last (ms)</th>
+                                    <th class="py-2 pr-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="probes-table">
+                                <!-- Probes will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-3">
+                        Wire this to your probe runner (e.g., CloudWatch Synthetics, k6, Playwright) and alert router (PagerDuty, Opsgenie, Slack webhooks).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced Chart Implementation
+class DeploymentChart {
+    constructor(canvas, data) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.data = data;
+        this.init();
+        this.draw();
+    }
+
+    init() {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        
+        this.canvas.width = rect.width * dpr;
+        this.canvas.height = rect.height * dpr;
+        this.canvas.style.width = rect.width + 'px';
+        this.canvas.style.height = rect.height + 'px';
+        
+        this.ctx.scale(dpr, dpr);
+        
+        this.width = rect.width;
+        this.height = rect.height;
+        this.padding = { top: 20, right: 20, bottom: 40, left: 50 };
+        this.chartWidth = this.width - this.padding.left - this.padding.right;
+        this.chartHeight = this.height - this.padding.top - this.padding.bottom;
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        
+        // Background
+        this.ctx.fillStyle = '#0f172a';
+        this.ctx.fillRect(0, 0, this.width, this.height);
+
+        if (!this.data || !this.data.length) return;
+
+        // Calculate data ranges
+        const p95Values = this.data.map(d => d.p95);
+        const p50Values = this.data.map(d => d.p50);
+        const allValues = [...p95Values, ...p50Values];
+        
+        const minVal = Math.min(...allValues) * 0.95;
+        const maxVal = Math.max(...allValues) * 1.05;
+        const range = maxVal - minVal;
+
+        // Draw grid
+        this.drawGrid(minVal, maxVal);
+        
+        // Draw data lines
+        this.drawLine(p95Values, '#f59e0b', 'p95', minVal, range, true);
+        this.drawLine(p50Values, '#22d3ee', 'p50', minVal, range, false);
+        
+        // Draw axes
+        this.drawAxes(minVal, maxVal);
+        
+        // Draw legend
+        this.drawLegend();
+    }
+
+    drawGrid(minVal, maxVal) {
+        this.ctx.strokeStyle = '#1f2937';
+        this.ctx.lineWidth = 1;
+        
+        // Horizontal grid lines
+        for (let i = 0; i <= 5; i++) {
+            const y = this.padding.top + (this.chartHeight / 5) * i;
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.padding.left, y);
+            this.ctx.lineTo(this.padding.left + this.chartWidth, y);
+            this.ctx.stroke();
+        }
+        
+        // Vertical grid lines
+        const stepX = this.chartWidth / (this.data.length - 1);
+        for (let i = 0; i < this.data.length; i += 3) {
+            const x = this.padding.left + stepX * i;
+            this.ctx.beginPath();
+            this.ctx.moveTo(x, this.padding.top);
+            this.ctx.lineTo(x, this.padding.top + this.chartHeight);
+            this.ctx.stroke();
+        }
+    }
+
+    drawLine(values, color, label, minVal, range, fill = false) {
+        const stepX = this.chartWidth / (values.length - 1);
+        
+        this.ctx.strokeStyle = color;
+        this.ctx.lineWidth = 2;
+        
+        // Fill area if requested
+        if (fill) {
+            this.ctx.fillStyle = color + '20'; // Add transparency
+            this.ctx.beginPath();
+            
+            // Start from bottom left
+            this.ctx.moveTo(this.padding.left, this.padding.top + this.chartHeight);
+            
+            // Draw to first point
+            const firstY = this.padding.top + this.chartHeight - ((values[0] - minVal) / range) * this.chartHeight;
+            this.ctx.lineTo(this.padding.left, firstY);
+            
+            // Draw curve
+            values.forEach((value, i) => {
+                const x = this.padding.left + stepX * i;
+                const y = this.padding.top + this.chartHeight - ((value - minVal) / range) * this.chartHeight;
+                this.ctx.lineTo(x, y);
+            });
+            
+            // Close path at bottom right
+            this.ctx.lineTo(this.padding.left + this.chartWidth, this.padding.top + this.chartHeight);
+            this.ctx.closePath();
+            this.ctx.fill();
+        }
+        
+        // Draw line
+        this.ctx.beginPath();
+        values.forEach((value, i) => {
+            const x = this.padding.left + stepX * i;
+            const y = this.padding.top + this.chartHeight - ((value - minVal) / range) * this.chartHeight;
+            
+            if (i === 0) {
+                this.ctx.moveTo(x, y);
+            } else {
+                this.ctx.lineTo(x, y);
+            }
+        });
+        this.ctx.stroke();
+        
+        // Draw points
+        this.ctx.fillStyle = color;
+        values.forEach((value, i) => {
+            const x = this.padding.left + stepX * i;
+            const y = this.padding.top + this.chartHeight - ((value - minVal) / range) * this.chartHeight;
+            
+            this.ctx.beginPath();
+            this.ctx.arc(x, y, 3, 0, 2 * Math.PI);
+            this.ctx.fill();
+        });
+    }
+
+    drawAxes(minVal, maxVal) {
+        this.ctx.strokeStyle = '#334155';
+        this.ctx.lineWidth = 1;
+        
+        // Y-axis
+        this.ctx.beginPath();
+        this.ctx.moveTo(this.padding.left, this.padding.top);
+        this.ctx.lineTo(this.padding.left, this.padding.top + this.chartHeight);
+        this.ctx.stroke();
+        
+        // X-axis
+        this.ctx.beginPath();
+        this.ctx.moveTo(this.padding.left, this.padding.top + this.chartHeight);
+        this.ctx.lineTo(this.padding.left + this.chartWidth, this.padding.top + this.chartHeight);
+        this.ctx.stroke();
+        
+        // Y-axis labels
+        this.ctx.fillStyle = '#94a3b8';
+        this.ctx.font = '11px system-ui';
+        this.ctx.textAlign = 'right';
+        this.ctx.textBaseline = 'middle';
+        
+        for (let i = 0; i <= 5; i++) {
+            const value = minVal + (maxVal - minVal) * (1 - i / 5);
+            const y = this.padding.top + (this.chartHeight / 5) * i;
+            this.ctx.fillText(Math.round(value) + 'ms', this.padding.left - 10, y);
+        }
+        
+        // X-axis labels
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'top';
+        
+        const stepX = this.chartWidth / (this.data.length - 1);
+        this.data.forEach((point, i) => {
+            if (i % 3 === 0) { // Show every 3rd label to avoid crowding
+                const x = this.padding.left + stepX * i;
+                this.ctx.fillText(point.time, x, this.padding.top + this.chartHeight + 10);
+            }
+        });
+    }
+
+    drawLegend() {
+        const legendY = 15;
+        
+        // p95 legend
+        this.ctx.fillStyle = '#f59e0b';
+        this.ctx.fillRect(15, legendY, 12, 12);
+        this.ctx.fillStyle = '#94a3b8';
+        this.ctx.font = '12px system-ui';
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText('p95 (ms)', 32, legendY + 9);
+        
+        // p50 legend
+        this.ctx.fillStyle = '#22d3ee';
+        this.ctx.fillRect(100, legendY, 12, 12);
+        this.ctx.fillStyle = '#94a3b8';
+        this.ctx.fillText('p50 (ms)', 117, legendY + 9);
+    }
+
+    destroy() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+}
+
+// Utility functions
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function generateId() {
+    return Math.random().toString(36).substr(2, 9);
+}
+
+// Custom dialog functions (since alert/confirm not supported)
+function showCustomDialog(title, message, buttons) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    
+    const buttonHtml = buttons.map(btn => 
+        `<button class="px-4 py-2 ${btn.class || 'bg-slate-700 hover:bg-slate-600'} text-white rounded transition-colors" onclick="${btn.onclick}">${btn.text}</button>`
+    ).join('');
+    
+    modal.innerHTML = `
+        <div class="bg-slate-800 border border-slate-700 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold text-slate-200 mb-2">${title}</h3>
+            <p class="text-slate-300 mb-6">${message}</p>
+            <div class="flex justify-end space-x-3">
+                ${buttonHtml}
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    return modal;
+}
+
+function showAlert(message) {
+    return showCustomDialog('Alert', message, [
+        { text: 'OK', class: 'bg-blue-600 hover:bg-blue-700', onclick: 'this.closest(".fixed").remove()' }
+    ]);
+}
+
+function showConfirm(message, onConfirm) {
+    return showCustomDialog('Confirm', message, [
+        { text: 'Cancel', class: 'bg-slate-700 hover:bg-slate-600', onclick: 'this.closest(".fixed").remove()' },
+        { text: 'Confirm', class: 'bg-blue-600 hover:bg-blue-700', onclick: `this.closest(".fixed").remove(); (${onConfirm.toString()})()` }
+    ]);
+}
+
+// Enhanced notification system
+function showNotification(message, type = 'info') {
+    const colors = {
+        success: 'bg-emerald-600 border-emerald-500',
+        error: 'bg-red-600 border-red-500',
+        warning: 'bg-amber-600 border-amber-500',
+        info: 'bg-blue-600 border-blue-500'
+    };
+
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 ${colors[type]} border text-white px-4 py-3 rounded-lg shadow-lg z-50 max-w-sm transition-all`;
+    notification.innerHTML = `
+        <div class="flex items-center justify-between">
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-3 text-white hover:text-gray-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (document.body.contains(notification)) {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    document.body.removeChild(notification);
+                }
+            }, 300);
+        }
+    }, 5000);
+}
+
+function showSuccess(message) { showNotification(message, 'success'); }
+function showError(message) { showNotification(message, 'error'); }
+function showWarning(message) { showNotification(message, 'warning'); }
+function showInfo(message) { showNotification(message, 'info'); }
+
+// Tab management
+let currentTab = 'kpis';
+let latencyChart = null;
+
+function initTabs() {
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const tabId = button.dataset.tab;
+            
+            // Update button states
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            button.classList.add('active');
+            
+            // Update content visibility
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            currentTab = tabId;
+            
+            // Load tab-specific data
+            switch(tabId) {
+                case 'kpis':
+                    loadKpiData();
+                    break;
+                case 'status':
+                    loadDeploymentStatus();
+                    break;
+                case 'checklist':
+                    loadChecklist();
+                    break;
+                case 'monitoring':
+                    loadProbes();
+                    break;
+            }
+        });
+    });
+}
+
+// KPI Dashboard functions
+async function loadKpiData() {
+    setLoadingState('metrics-row', true);
+    
+    try {
+        // Simulate API call with fallback data
+        await wait(500);
+        
+        const kpiData = { 
+            activation: 0.85, 
+            acceptance: 0.78, 
+            resilience: 0.94, 
+            p95_ms: 287, 
+            build_sha: "7c9f3a2" 
+        };
+        
+        const now = Date.now();
+        const seriesData = Array.from({ length: 24 }).map((_, i) => ({
+            time: new Date(now - (23 - i) * 3600_000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            p95: 250 + Math.round(Math.sin(i / 4) * 50) + (i % 6 === 0 ? 40 : 0),
+            p50: 95 + Math.round(Math.cos(i / 3) * 25),
+        }));
+        
+        renderMetrics(kpiData);
+        renderLatencyChart(seriesData);
+        
+    } catch (error) {
+        console.error('Error loading KPI data:', error);
+        showError(`Failed to load KPI data: ${error.message}`);
+    } finally {
+        setLoadingState('metrics-row', false);
+    }
+}
+
+function renderMetrics(data) {
+    const metricsRow = document.getElementById('metrics-row');
+    
+    const metrics = [
+        { title: 'Activation', value: data.activation, format: 'pct', color: 'emerald' },
+        { title: 'Acceptance', value: data.acceptance, format: 'pct', color: 'sky' },
+        { title: 'Resilience', value: data.resilience, format: 'pct', color: 'violet' },
+        { title: 'p95 Latency', value: data.p95_ms, format: 'ms', color: 'amber' },
+        { title: 'Build', value: data.build_sha, format: 'sha', color: 'slate' }
+    ];
+
+    metricsRow.innerHTML = metrics.map(metric => {
+        let displayValue = '—';
+        if (metric.value != null) {
+            switch(metric.format) {
+                case 'pct': displayValue = `${Math.round(metric.value * 100)}%`; break;
+                case 'ms': displayValue = `${metric.value} ms`; break;
+                case 'sha': displayValue = metric.value; break;
+                default: displayValue = String(metric.value);
+            }
+        }
+
+        return `
+            <div class="bg-slate-900 border border-slate-800 rounded-lg">
+                <div class="p-4 pb-2">
+                    <h4 class="text-sm text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        ${metric.title}
+                    </h4>
+                </div>
+                <div class="px-4 pb-4 text-2xl font-semibold">${displayValue}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderLatencyChart(data) {
+    const canvas = document.getElementById('latencyChart');
+    
+    if (latencyChart) {
+        latencyChart.destroy();
+    }
+
+    latencyChart = new DeploymentChart(canvas, data);
+}
+
+// Deployment Status functions
+async function loadDeploymentStatus() {
+    try {
+        await wait(300);
+        
+        const data = {
+            environment: 'production',
+            build_sha: '7c9f3a2',
+            version: 'v2.5.1',
+            started_at: new Date(Date.now() - 2700000).toISOString(), // 45 minutes ago
+            phases: [
+                { key: 'smoke-test', label: 'Smoke Test', state: 'done' },
+                { key: 'canary-10', label: 'Canary 10%', state: 'done' },
+                { key: 'canary-50', label: 'Canary 50%', state: 'active' },
+                { key: 'full-rollout', label: 'Full Rollout', state: 'pending' },
+                { key: 'post-deploy', label: 'Post-deploy Verification', state: 'pending' }
+            ],
+            feature_flags: [
+                { key: 'new-ui-beta', label: 'New UI Beta', enabled: true },
+                { key: 'enhanced-logging', label: 'Enhanced Logging', enabled: false },
+                { key: 'experimental-cache', label: 'Experimental Cache', enabled: true },
+                { key: 'dark-mode-default', label: 'Dark Mode Default', enabled: false }
+            ]
+        };
+        
+        renderPhases(data.phases);
+        renderFeatureFlags(data.feature_flags);
+        renderBuildDetails(data);
+        
+    } catch (error) {
+        console.error('Error loading deployment status:', error);
+        showError(`Failed to load deployment status: ${error.message}`);
+    }
+}
+
+function renderPhases(phases) {
+    const phasesList = document.getElementById('phases-list');
+    
+    phasesList.innerHTML = phases.map((phase, index) => {
+        let icon = '';
+        let buttonHtml = '';
+        
+        if (phase.state === 'done') {
+            icon = `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>`;
+        } else if (phase.state === 'active') {
+            icon = `<svg class="w-5 h-5 text-sky-400 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>`;
+            buttonHtml = `
+                <div class="flex items-center gap-2">
+                    <button onclick="holdPhase('${phase.key}')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded text-sm transition-colors flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Hold
+                    </button>
+                    <button onclick="advancePhase('${phase.key}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                        Advance
+                    </button>
+                    <button onclick="rollbackPhase('${phase.key}')" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-sm transition-colors flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                        </svg>
+                        Rollback
+                    </button>
+                </div>
+            `;
+        } else {
+            icon = `<svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+            </svg>`;
+        }
+        
+        return `
+            <li class="flex items-center gap-3">
+                ${icon}
+                <div class="flex-1">
+                    <div class="text-slate-200 font-medium">${index + 1}. ${phase.label}</div>
+                    <div class="text-xs text-slate-400">state: ${phase.state}</div>
+                </div>
+                ${buttonHtml}
+            </li>
+        `;
+    }).join('');
+}
+
+function renderFeatureFlags(flags) {
+    const flagsContainer = document.getElementById('feature-flags');
+    
+    flagsContainer.innerHTML = flags.map(flag => `
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="text-slate-200 font-medium">${flag.label}</div>
+                <div class="text-xs text-slate-400">${flag.key}</div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" ${flag.enabled ? 'checked' : ''} onchange="toggleFeatureFlag('${flag.key}', this.checked)">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    `).join('');
+}
+
+function renderBuildDetails(data) {
+    const buildDetails = document.getElementById('build-details');
+    
+    buildDetails.innerHTML = `
+        <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Environment</span>
+            <span class="text-slate-200">${data.environment || '—'}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Version</span>
+            <span class="text-slate-200">${data.version || '—'}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Build SHA</span>
+            <span class="text-slate-200">${data.build_sha || '—'}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+            <span class="text-slate-400">Started</span>
+            <span class="text-slate-200">${data.started_at ? new Date(data.started_at).toLocaleString() : '—'}</span>
+        </div>
+    `;
+}
+
+// Phase control functions
+function holdPhase(phaseKey) {
+    showConfirm(`Are you sure you want to hold deployment phase "${phaseKey}"?`, () => {
+        showInfo(`Deployment phase "${phaseKey}" has been held`);
+        setTimeout(() => loadDeploymentStatus(), 1000);
+    });
+}
+
+function advancePhase(phaseKey) {
+    showConfirm(`Are you sure you want to advance deployment phase "${phaseKey}"?`, () => {
+        showSuccess(`Deployment phase "${phaseKey}" has been advanced`);
+        setTimeout(() => loadDeploymentStatus(), 1000);
+    });
+}
+
+function rollbackPhase(phaseKey) {
+    showConfirm(`⚠️ Are you sure you want to rollback deployment phase "${phaseKey}"? This action cannot be undone.`, () => {
+        showWarning(`Deployment phase "${phaseKey}" has been rolled back`);
+        setTimeout(() => loadDeploymentStatus(), 1000);
+    });
+}
+
+function toggleFeatureFlag(key, enabled) {
+    showSuccess(`Feature flag ${key} ${enabled ? 'enabled' : 'disabled'}`);
+}
+
+function openServiceMap() {
+    showInfo('Service map integration ready - configure your service map URL');
+}
+
+// Checklist functions
+const DEFAULT_CHECKLIST = [
+    { id: "c1", text: "Lock freeze window & broadcast change notice", done: false },
+    { id: "c2", text: "Verify CI artifact signatures (SLSA/Hermetic)", done: false },
+    { id: "c3", text: "Run pre-flight smoke on staging", done: true },
+    { id: "c4", text: "Initiate canary @10% traffic", done: false },
+    { id: "c5", text: "Observe SLOs & error budgets 15m", done: false },
+    { id: "c6", text: "Ramp to 50% on green", done: false },
+    { id: "c7", text: "Ramp to 100% on green", done: false },
+    { id: "c8", text: "Post-deploy verifications & roll-back plan", done: false },
+];
+
+let checklistItems = [...DEFAULT_CHECKLIST];
+
+function loadChecklist() {
+    renderChecklist();
+}
+
+function renderChecklist() {
+    const container = document.getElementById('checklist-items');
+    
+    container.innerHTML = checklistItems.map(item => `
+        <li class="flex items-center gap-3 p-3 rounded-xl border ${item.done ? 'bg-emerald-900/10 border-emerald-800' : 'bg-slate-900/40 border-slate-800'}">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="w-4 h-4">
+            <span class="flex-1 ${item.done ? 'line-through text-slate-500' : 'text-slate-200'}">${item.text}</span>
+        </li>
+    `).join('');
+}
+
+function toggleChecklistItem(id) {
+    checklistItems = checklistItems.map(item => 
+        item.id === id ? { ...item, done: !item.done } : item
+    );
+    renderChecklist();
+}
+
+function addChecklistItem() {
+    const input = document.getElementById('new-task-input');
+    const text = input.value.trim();
+    
+    if (!text) {
+        showAlert('Please enter a task description');
+        return;
+    }
+    
+    checklistItems.unshift({
+        id: generateId(),
+        text: text,
+        done: false
+    });
+    
+    input.value = '';
+    renderChecklist();
+    showSuccess('Task added to checklist');
+}
+
+function resetChecklist() {
+    showConfirm('Are you sure you want to reset the checklist to defaults?', () => {
+        checklistItems = [...DEFAULT_CHECKLIST];
+        renderChecklist();
+        showInfo('Checklist reset to defaults');
+    });
+}
+
+function exportChecklist() {
+    const data = JSON.stringify(checklistItems, null, 2);
+    const blob = new Blob([data], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `runbook-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showSuccess('Checklist exported');
+}
+
+// Monitoring functions
+let probes = [
+    { id: 'p1', name: 'Homepage', url: 'https://app.example.com', region: 'us-west-2', enabled: true, status: 'up', last_ms: 142 },
+    { id: 'p2', name: 'API Health', url: 'https://api.example.com/health', region: 'us-west-2', enabled: true, status: 'up', last_ms: 89 },
+    { id: 'p3', name: 'Login Flow', url: 'https://app.example.com/login', region: 'eu-west-1', enabled: true, status: 'up', last_ms: 234 },
+    { id: 'p4', name: 'Payment Gateway', url: 'https://payments.example.com/ping', region: 'us-west-2', enabled: false, status: 'paused', last_ms: null }
+];
+
+let currentProbe = { id: '', name: '', url: '', region: 'us-west-2', enabled: true };
+
+function loadProbes() {
+    renderProbes();
+}
+
+function renderProbes() {
+    const table = document.getElementById('probes-table');
+    
+    table.innerHTML = probes.map(probe => `
+        <tr class="border-t border-slate-800">
+            <td class="py-2 pr-4 text-slate-200">${probe.name}</td>
+            <td class="py-2 pr-4 text-slate-400">${probe.url}</td>
+            <td class="py-2 pr-4 text-slate-200">${probe.region}</td>
+            <td class="py-2 pr-4">
+                ${probe.status === 'up' ? '<span class="text-emerald-400">UP</span>' : 
+                  probe.status === 'paused' ? '<span class="text-slate-400">PAUSED</span>' : 
+                  '<span class="text-rose-400">DOWN</span>'}
+            </td>
+            <td class="py-2 pr-4">${probe.last_ms ?? '—'}</td>
+            <td class="py-2 pr-4">
+                <div class="flex items-center gap-2">
+                    <button onclick="editProbe('${probe.id}')" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded text-sm transition-colors">Edit</button>
+                    <button onclick="toggleProbe('${probe.id}')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors">
+                        ${probe.status === 'paused' ? 'Resume' : 'Pause'}
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function editProbe(id) {
+    const probe = probes.find(p => p.id === id);
+    if (probe) {
+        currentProbe = { ...probe };
+        updateProbeForm();
+    }
+}
+
+function updateProbeForm() {
+    document.getElementById('probe-name').value = currentProbe.name;
+    document.getElementById('probe-url').value = currentProbe.url;
+    document.getElementById('probe-region').value = currentProbe.region;
+    document.getElementById('probe-enabled').checked = currentProbe.enabled;
+}
+
+function clearProbeForm() {
+    currentProbe = { id: '', name: '', url: '', region: 'us-west-2', enabled: true };
+    updateProbeForm();
+}
+
+function saveProbe() {
+    const name = document.getElementById('probe-name').value.trim();
+    const url = document.getElementById('probe-url').value.trim();
+    const region = document.getElementById('probe-region').value.trim();
+    const enabled = document.getElementById('probe-enabled').checked;
+    
+    if (!name || !url) {
+        showAlert('Please enter both name and URL');
+        return;
+    }
+    
+    const probe = {
+        id: currentProbe.id || generateId(),
+        name,
+        url,
+        region,
+        enabled,
+        status: enabled ? 'up' : 'paused',
+        last_ms: enabled ? Math.floor(Math.random() * 500) + 100 : null
+    };
+    
+    const existingIndex = probes.findIndex(p => p.id === probe.id);
+    if (existingIndex >= 0) {
+        probes[existingIndex] = probe;
+        showSuccess('Probe updated successfully');
+    } else {
+        probes.unshift(probe);
+        showSuccess('Probe added successfully');
+    }
+    
+    clearProbeForm();
+    renderProbes();
+}
+
+function toggleProbe(id) {
+    probes = probes.map(probe => 
+        probe.id === id 
+            ? { 
+                ...probe, 
+                status: probe.status === 'paused' ? 'up' : 'paused',
+                enabled: probe.status === 'paused'
+              }
+            : probe
+    );
+    renderProbes();
+    
+    const probe = probes.find(p => p.id === id);
+    showInfo(`Probe "${probe.name}" ${probe.status === 'up' ? 'resumed' : 'paused'}`);
+}
+
+// Loading state management
+function setLoadingState(elementId, isLoading) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        if (isLoading) {
+            element.classList.add('loading', 'animate-pulse');
+        } else {
+            element.classList.remove('loading', 'animate-pulse');
+        }
+    }
+}
+
+// Dark mode detection
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.classList.add('dark');
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (event.matches) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+});
+
+// Initialize the app
+document.addEventListener('DOMContentLoaded', function() {
+    initTabs();
+    
+    // Checklist event listeners
+    document.getElementById('add-task-btn').addEventListener('click', addChecklistItem);
+    document.getElementById('new-task-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addChecklistItem();
+    });
+    document.getElementById('reset-checklist-btn').addEventListener('click', resetChecklist);
+    document.getElementById('export-checklist-btn').addEventListener('click', exportChecklist);
+    
+    // Monitoring event listeners
+    document.getElementById('save-probe-btn').addEventListener('click', saveProbe);
+    document.getElementById('clear-probe-btn').addEventListener('click', clearProbeForm);
+    
+    // Load initial data for the default tab
+    loadKpiData();
+    
+    showInfo('Deployment Management Console loaded successfully');
+});
+</script>
+
+</body>
+</html>

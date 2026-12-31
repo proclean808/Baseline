@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshSlice - Fractional Ownership Restaurant Franchise Tokenization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#FF6B6B',
+                        accent: '#4ECDC4',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="h-full bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-xl font-bold text-primary">🍕 FreshSlice</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="walletStatus" class="text-sm text-gray-600 dark:text-gray-400">
+                        <span id="walletAddress">Not Connected</span>
+                    </div>
+                    <button id="connectWalletBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        Connect Wallet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs - Desktop -->
+    <nav class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 hidden md:block">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8">
+                <button class="tab-btn active border-b-2 border-primary text-primary py-4 px-1 text-sm font-medium" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 py-4 px-1 text-sm font-medium" data-tab="marketplace">Marketplace</button>
+                <button class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 py-4 px-1 text-sm font-medium" data-tab="wallet">Token Wallet</button>
+                <button class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 py-4 px-1 text-sm font-medium" data-tab="governance">Governance</button>
+                <button class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 py-4 px-1 text-sm font-medium" data-tab="deals">Deals & Drops</button>
+                <button class="tab-btn border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 py-4 px-1 text-sm font-medium" data-tab="help">Help & Compliance</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation Tabs -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 md:hidden sticky top-16 z-30">
+        <div class="grid grid-cols-6 h-16">
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-primary" data-tab="dashboard">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Dashboard</span>
+            </button>
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-gray-500" data-tab="marketplace">
+                <i data-lucide="store" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Market</span>
+            </button>
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-gray-500" data-tab="wallet">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Wallet</span>
+            </button>
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-gray-500" data-tab="governance">
+                <i data-lucide="vote" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Vote</span>
+            </button>
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-gray-500" data-tab="deals">
+                <i data-lucide="gift" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Deals</span>
+            </button>
+            <button class="mobile-tab-btn flex flex-col items-center justify-center text-gray-500" data-tab="help">
+                <i data-lucide="help-circle" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Help</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Portfolio Dashboard</h2>
+                <p class="text-gray-600 dark:text-gray-400">Track your fractional restaurant investments</p>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-2">Total Portfolio Value</h3>
+                    <p class="text-3xl font-bold text-primary">$24,750.80</p>
+                    <p class="text-sm text-green-600 dark:text-green-400">+12.5% this month</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-2">Monthly Earnings</h3>
+                    <p class="text-3xl font-bold text-accent">$487.60</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Available to claim</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-2">Active Investments</h3>
+                    <p class="text-3xl font-bold">5</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Restaurant franchises</p>
+                </div>
+            </div>
+
+            <!-- Holdings -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Your Holdings</h3>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white font-bold mr-4">🍕</div>
+                            <div>
+                                <h4 class="font-semibold">Pizza Palace NYC</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">1,250 PPP tokens • 2.5% ownership</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">$12,500</p>
+                            <p class="text-sm text-green-600">+8.2% ROI</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold mr-4">🍔</div>
+                            <div>
+                                <h4 class="font-semibold">Burger Bros LA</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">800 BBL tokens • 1.6% ownership</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">$8,000</p>
+                            <p class="text-sm text-green-600">+15.3% ROI</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mr-4">🥗</div>
+                            <div>
+                                <h4 class="font-semibold">Fresh Greens Miami</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">425 FGM tokens • 0.85% ownership</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">$4,250</p>
+                            <p class="text-sm text-green-600">+6.8% ROI</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Claim Payout Button -->
+            <button id="claimPayoutBtn" class="w-full md:w-auto bg-accent text-white px-8 py-3 rounded-lg hover:bg-accent/90 transition-colors font-semibold">
+                Claim Monthly Payout ($487.60)
+            </button>
+        </div>
+
+        <!-- Marketplace Tab -->
+        <div id="marketplace" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Restaurant Marketplace</h2>
+                <p class="text-gray-600 dark:text-gray-400">Invest in fractional shares of restaurant franchises</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="flex flex-wrap gap-4">
+                    <select class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                        <option>All Cuisines</option>
+                        <option>Pizza</option>
+                        <option>Burgers</option>
+                        <option>Mexican</option>
+                        <option>Asian</option>
+                        <option>Healthy</option>
+                    </select>
+                    <select class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                        <option>Sort by Highest ROI</option>
+                        <option>Sort by Newest</option>
+                        <option>Sort by Trending</option>
+                        <option>Sort by Price Low to High</option>
+                    </select>
+                    <select class="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                        <option>All Locations</option>
+                        <option>New York</option>
+                        <option>California</option>
+                        <option>Texas</option>
+                        <option>Florida</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Restaurant Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="h-48 bg-gradient-to-r from-red-400 to-red-600 flex items-center justify-center">
+                        <span class="text-6xl">🍕</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">Mario's Pizzeria</h3>
+                            <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 px-2 py-1 rounded text-sm">New</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Authentic Italian pizzeria in downtown Chicago</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Expected Yield</span>
+                                <span class="font-semibold text-green-600">14.2%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Token Price</span>
+                                <span class="font-semibold">$25.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Available Tokens</span>
+                                <span class="font-semibold">2,450</span>
+                            </div>
+                        </div>
+                        <button class="buy-tokens-btn w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors" data-restaurant="Mario's Pizzeria" data-symbol="MPZ" data-price="25.00">
+                            Buy Tokens
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="h-48 bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center">
+                        <span class="text-6xl">🌮</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">Taco Libre</h3>
+                            <span class="bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-100 px-2 py-1 rounded text-sm">Trending</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Authentic Mexican street food in Austin, TX</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Expected Yield</span>
+                                <span class="font-semibold text-green-600">16.8%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Token Price</span>
+                                <span class="font-semibold">$18.50</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Available Tokens</span>
+                                <span class="font-semibold">1,875</span>
+                            </div>
+                        </div>
+                        <button class="buy-tokens-btn w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors" data-restaurant="Taco Libre" data-symbol="TLB" data-price="18.50">
+                            Buy Tokens
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="h-48 bg-gradient-to-r from-green-400 to-teal-500 flex items-center justify-center">
+                        <span class="text-6xl">🥗</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">Green Bowl Co</h3>
+                            <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-100 px-2 py-1 rounded text-sm">Hot</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Healthy fast-casual in Silicon Valley</p>
+                        <div class="space-y-2 mb-4">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Expected Yield</span>
+                                <span class="font-semibold text-green-600">12.5%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Token Price</span>
+                                <span class="font-semibold">$32.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Available Tokens</span>
+                                <span class="font-semibold">980</span>
+                            </div>
+                        </div>
+                        <button class="buy-tokens-btn w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors" data-restaurant="Green Bowl Co" data-symbol="GBC" data-price="32.00">
+                            Buy Tokens
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Token Wallet Tab -->
+        <div id="wallet" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Token Wallet</h2>
+                <p class="text-gray-600 dark:text-gray-400">Manage your restaurant franchise tokens</p>
+            </div>
+
+            <!-- Wallet Connection Status -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-semibold">Wallet Status</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400" id="walletStatusText">Not Connected</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button id="connectWalletBtn2" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                            Connect MetaMask
+                        </button>
+                        <button class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-secondary/90 transition-colors">
+                            Fiat Onramp
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Token Balances -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Token Balances</h3>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white font-bold mr-3">🍕</div>
+                            <div>
+                                <h4 class="font-semibold">PPP</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Pizza Palace NYC</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">1,250</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">$12,500</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold mr-3">🍔</div>
+                            <div>
+                                <h4 class="font-semibold">BBL</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Burger Bros LA</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">800</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">$8,000</p>
+                        </div>
+                    </div>
+                    <div class="p-6 flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold mr-3">🥗</div>
+                            <div>
+                                <h4 class="font-semibold">FGM</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Fresh Greens Miami</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">425</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">$4,250</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer Form -->
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold mb-4">Transfer Tokens</h3>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Token</label>
+                        <select class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                            <option>PPP - Pizza Palace NYC (1,250 tokens)</option>
+                            <option>BBL - Burger Bros LA (800 tokens)</option>
+                            <option>FGM - Fresh Greens Miami (425 tokens)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Recipient Address</label>
+                        <input type="text" placeholder="0x..." class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Amount</label>
+                        <input type="number" placeholder="0" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        Send Tokens
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Governance Tab -->
+        <div id="governance" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Governance</h2>
+                <p class="text-gray-600 dark:text-gray-400">Vote on franchise decisions and proposals</p>
+            </div>
+
+            <!-- Active Proposals -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold">Active Proposals</h3>
+                    <button id="createProposalBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        Create Proposal
+                    </button>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-semibold">Pizza Palace NYC - New Manhattan Location</h4>
+                            <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 px-2 py-1 rounded text-sm">Active</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Proposal to open a second location in Manhattan's Financial District. Estimated cost: $450,000. Expected additional revenue: $35,000/month.</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Voting Progress</span>
+                                <span>67% Yes (1,340 votes)</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 67%"></div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="vote-btn bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors" data-vote="yes">
+                                Vote Yes
+                            </button>
+                            <button class="vote-btn bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors" data-vote="no">
+                                Vote No
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Ends in 5 days • Voting power: 1,250 PPP tokens</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-semibold">Burger Bros LA - Menu Update</h4>
+                            <span class="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100 px-2 py-1 rounded text-sm">Active</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-4">Add plant-based burger options to the menu. Market research shows 30% increase in customer interest.</p>
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span>Voting Progress</span>
+                                <span>84% Yes (672 votes)</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 84%"></div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="vote-btn bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors" data-vote="yes">
+                                Vote Yes
+                            </button>
+                            <button class="vote-btn bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors" data-vote="no">
+                                Vote No
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Ends in 12 days • Voting power: 800 BBL tokens</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proposal History -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Proposal History</h3>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-semibold">Fresh Greens Miami - Organic Certification</h4>
+                            <span class="bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100 px-2 py-1 rounded text-sm">Passed</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2">Achieved USDA Organic certification for all ingredients.</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Final result: 92% Yes • Completed 2 weeks ago</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-semibold">Pizza Palace NYC - Extended Hours</h4>
+                            <span class="bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-100 px-2 py-1 rounded text-sm">Failed</span>
+                        </div>
+                        <p class="text-gray-600 dark:text-gray-400 mb-2">Proposal to stay open until 2 AM on weekends.</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Final result: 43% Yes • Completed 1 month ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deals & Drops Tab -->
+        <div id="deals" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Deals & Drops</h2>
+                <p class="text-gray-600 dark:text-gray-400">Exclusive NFT memberships and rewards</p>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="bg-gradient-to-r from-primary to-purple-600 text-white p-6 rounded-lg mb-6">
+                <h3 class="text-xl font-bold mb-2">Next Token Drop</h3>
+                <p class="mb-4">Sushi Zen Tokyo - Premium Japanese Restaurant</p>
+                <div class="flex space-x-4 text-center">
+                    <div>
+                        <div class="text-2xl font-bold" id="days">05</div>
+                        <div class="text-sm">Days</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold" id="hours">14</div>
+                        <div class="text-sm">Hours</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold" id="minutes">32</div>
+                        <div class="text-sm">Minutes</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold" id="seconds">18</div>
+                        <div class="text-sm">Seconds</div>
+                    </div>
+                </div>
+                <button class="bg-white text-primary px-6 py-2 rounded-lg font-semibold mt-4 hover:bg-gray-100 transition-colors">
+                    Get Notified
+                </button>
+            </div>
+
+            <!-- NFT Membership Tiers -->
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-4">NFT Membership Tiers</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="bg-gradient-to-r from-yellow-400 to-yellow-600 h-24 flex items-center justify-center">
+                            <span class="text-3xl">🥉</span>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-bold text-lg mb-2">Gold Member</h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">5% dining discounts at all partner restaurants</p>
+                            <ul class="text-sm space-y-1 mb-4">
+                                <li>• Priority customer support</li>
+                                <li>• Monthly newsletter</li>
+                                <li>• 500+ token requirement</li>
+                            </ul>
+                            <div class="text-center">
+                                <p class="font-bold text-lg">0.1 ETH</p>
+                                <button class="w-full bg-yellow-500 text-white py-2 rounded-lg hover:bg-yellow-600 transition-colors mt-2">
+                                    Mint Gold NFT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="bg-gradient-to-r from-gray-400 to-gray-600 h-24 flex items-center justify-center">
+                            <span class="text-3xl">🥈</span>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-bold text-lg mb-2">Platinum Member</h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">10% dining discounts + exclusive events</p>
+                            <ul class="text-sm space-y-1 mb-4">
+                                <li>• All Gold benefits</li>
+                                <li>• Quarterly meetups</li>
+                                <li>• 2,000+ token requirement</li>
+                            </ul>
+                            <div class="text-center">
+                                <p class="font-bold text-lg">0.25 ETH</p>
+                                <button class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors mt-2">
+                                    Mint Platinum NFT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-24 flex items-center justify-center">
+                            <span class="text-3xl">🏆</span>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-bold text-lg mb-2">Founder Member</h4>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">20% discounts + governance privileges</p>
+                            <ul class="text-sm space-y-1 mb-4">
+                                <li>• All Platinum benefits</li>
+                                <li>• Free branded merchandise</li>
+                                <li>• 10,000+ token requirement</li>
+                            </ul>
+                            <div class="text-center">
+                                <p class="font-bold text-lg">0.5 ETH</p>
+                                <button class="w-full bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition-colors mt-2">
+                                    Mint Founder NFT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Redeemable Rewards -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Redeemable Rewards</h3>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">Free Pizza at Pizza Palace NYC</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Valid for any large pizza • Expires in 30 days</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-accent">500 points</p>
+                            <button class="bg-accent text-white px-4 py-1 rounded hover:bg-accent/90 transition-colors text-sm">
+                                Redeem
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">Burger Bros Combo Meal</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Burger + fries + drink • Valid at any location</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-accent">750 points</p>
+                            <button class="bg-accent text-white px-4 py-1 rounded hover:bg-accent/90 transition-colors text-sm">
+                                Redeem
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold">FranchiseFi Branded T-Shirt</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Limited edition investor merchandise</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold text-accent">1,200 points</p>
+                            <button class="bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400 px-4 py-1 rounded cursor-not-allowed text-sm">
+                                Insufficient Points
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 bg-gray-50 dark:bg-gray-700">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        Your points balance: <span class="font-semibold">847 points</span>
+                        • Earn points through token holdings and dining at partner restaurants
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help & Compliance Tab -->
+        <div id="help" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">Help & Compliance</h2>
+                <p class="text-gray-600 dark:text-gray-400">Resources, support, and regulatory information</p>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Frequently Asked Questions</h3>
+                </div>
+                <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="p-6">
+                        <button class="faq-btn w-full text-left font-semibold flex justify-between items-center" data-target="faq1">
+                            How does fractional restaurant ownership work?
+                            <span class="text-xl">+</span>
+                        </button>
+                        <div id="faq1" class="faq-content hidden mt-3 text-gray-600 dark:text-gray-400">
+                            Each restaurant franchise is tokenized into ERC-20 tokens representing fractional ownership. Token holders receive proportional revenue distributions and voting rights in key business decisions.
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <button class="faq-btn w-full text-left font-semibold flex justify-between items-center" data-target="faq2">
+                            How are restaurants vetted before tokenization?
+                            <span class="text-xl">+</span>
+                        </button>
+                        <div id="faq2" class="faq-content hidden mt-3 text-gray-600 dark:text-gray-400">
+                            Our team conducts thorough due diligence including financial audits, market analysis, location assessment, and management evaluation. Only profitable, well-managed franchises are approved.
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <button class="faq-btn w-full text-left font-semibold flex justify-between items-center" data-target="faq3">
+                            When do I receive dividends?
+                            <span class="text-xl">+</span>
+                        </button>
+                        <div id="faq3" class="faq-content hidden mt-3 text-gray-600 dark:text-gray-400">
+                            Revenue distributions are calculated monthly and distributed quarterly. Payments are made in USDC directly to your connected wallet.
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <button class="faq-btn w-full text-left font-semibold flex justify-between items-center" data-target="faq4">
+                            Can I sell my tokens anytime?
+                            <span class="text-xl">+</span>
+                        </button>
+                        <div id="faq4" class="faq-content hidden mt-3 text-gray-600 dark:text-gray-400">
+                            Yes, tokens can be traded 24/7 on our marketplace or external DEXs. However, certain regulatory holding periods may apply based on your jurisdiction.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KYC/AML Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">KYC/AML Verification</h3>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mr-4">
+                            <span class="text-green-600 dark:text-green-400 text-xl">✓</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-green-600 dark:text-green-400">Verified</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Your identity has been verified</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span>Identity Document</span>
+                            <span class="text-green-600 dark:text-green-400">✓ Verified</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Address Verification</span>
+                            <span class="text-green-600 dark:text-green-400">✓ Verified</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Bank Account</span>
+                            <span class="text-yellow-600 dark:text-yellow-400">⏳ Pending</span>
+                        </div>
+                    </div>
+                    <button class="mt-4 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        Complete Bank Verification
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contact Support -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700 mb-6">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Contact Support</h3>
+                </div>
+                <div class="p-6">
+                    <form class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Subject</label>
+                            <select class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                                <option>General Question</option>
+                                <option>Technical Issue</option>
+                                <option>Token Transfer Problem</option>
+                                <option>KYC/Verification Issue</option>
+                                <option>Dividend Payment Question</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Message</label>
+                            <textarea rows="4" placeholder="Describe your issue or question..." class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Legal Documents -->
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Legal Documents</h3>
+                </div>
+                <div class="p-6 space-y-3">
+                    <a href="#" class="block text-primary hover:text-primary/80 transition-colors">📄 Terms of Service</a>
+                    <a href="#" class="block text-primary hover:text-primary/80 transition-colors">📄 Privacy Policy</a>
+                    <a href="#" class="block text-primary hover:text-primary/80 transition-colors">📄 SEC Regulation A+ Summary</a>
+                    <a href="#" class="block text-primary hover:text-primary/80 transition-colors">📄 Token Economics Whitepaper</a>
+                    <a href="#" class="block text-primary hover:text-primary/80 transition-colors">📄 Risk Disclosure Statement</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <!-- Buy Tokens Modal -->
+    <div id="buyTokensModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Buy Tokens</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">×</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-semibold" id="modalRestaurantName">Restaurant Name</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Token Symbol: <span id="modalTokenSymbol"></span></p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Price per token: $<span id="modalTokenPrice"></span></p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Quantity</label>
+                    <input type="number" id="tokenQuantity" placeholder="0" min="1" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-3 rounded">
+                    <div class="flex justify-between">
+                        <span>Total (USD):</span>
+                        <span class="font-semibold" id="totalUSD">$0.00</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Total (ETH):</span>
+                        <span class="font-semibold" id="totalETH">0.000 ETH</span>
+                    </div>
+                </div>
+                <button id="confirmPurchase" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    Confirm Purchase
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Proposal Modal -->
+    <div id="createProposalModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">Create Proposal</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">×</button>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Restaurant</label>
+                    <select class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                        <option>Pizza Palace NYC</option>
+                        <option>Burger Bros LA</option>
+                        <option>Fresh Greens Miami</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Proposal Title</label>
+                    <input type="text" placeholder="Enter proposal title" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <textarea rows="4" placeholder="Describe your proposal..." class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-base bg-white dark:bg-gray-700"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                    Submit Proposal
+                </button>
+            </form>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-3">
+                Note: You need at least 1,000 tokens to create a proposal.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode initialization
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Mock wallet state
+        let isWalletConnected = false;
+        let walletAddress = '';
+
+        // Tab functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update desktop tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-primary', 'text-primary');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            const activeDesktopBtn = document.querySelector(`[data-tab="${tabName}"]`);
+            if (activeDesktopBtn && activeDesktopBtn.classList.contains('tab-btn')) {
+                activeDesktopBtn.classList.add('active', 'border-primary', 'text-primary');
+                activeDesktopBtn.classList.remove('border-transparent', 'text-gray-500');
+            }
+            
+            // Update mobile tab buttons
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-gray-500');
+            });
+            
+            const activeMobileBtn = document.querySelector(`.mobile-tab-btn[data-tab="${tabName}"]`);
+            if (activeMobileBtn) {
+                activeMobileBtn.classList.add('text-primary');
+                activeMobileBtn.classList.remove('text-gray-500');
+            }
+        }
+
+        // Desktop tab event listeners
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                switchTab(button.dataset.tab);
+            });
+        });
+
+        // Mobile tab event listeners
+        document.querySelectorAll('.mobile-tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                switchTab(button.dataset.tab);
+            });
+        });
+
+        // Wallet connection (mock)
+        function connectWallet() {
+            // Simulate wallet connection
+            isWalletConnected = true;
+            walletAddress = '0x1234...5678';
+            
+            // Update UI
+            document.getElementById('walletAddress').textContent = walletAddress;
+            document.getElementById('walletStatusText').textContent = `Connected: ${walletAddress}`;
+            document.getElementById('connectWalletBtn').textContent = 'Disconnect';
+            document.getElementById('connectWalletBtn2').textContent = 'Connected';
+            
+            // Mock notification
+            showNotification('Wallet connected successfully!', 'success');
+        }
+
+        function disconnectWallet() {
+            isWalletConnected = false;
+            walletAddress = '';
+            
+            // Update UI
+            document.getElementById('walletAddress').textContent = 'Not Connected';
+            document.getElementById('walletStatusText').textContent = 'Not Connected';
+            document.getElementById('connectWalletBtn').textContent = 'Connect Wallet';
+            document.getElementById('connectWalletBtn2').textContent = 'Connect MetaMask';
+            
+            showNotification('Wallet disconnected', 'info');
+        }
+
+        // Wallet button event listeners
+        document.getElementById('connectWalletBtn').addEventListener('click', () => {
+            if (isWalletConnected) {
+                disconnectWallet();
+            } else {
+                connectWallet();
+            }
+        });
+
+        document.getElementById('connectWalletBtn2').addEventListener('click', () => {
+            if (!isWalletConnected) {
+                connectWallet();
+            }
+        });
+
+        // Buy tokens modal
+        let currentRestaurant = {};
+
+        document.querySelectorAll('.buy-tokens-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentRestaurant = {
+                    name: btn.dataset.restaurant,
+                    symbol: btn.dataset.symbol,
+                    price: parseFloat(btn.dataset.price)
+                };
+                
+                document.getElementById('modalRestaurantName').textContent = currentRestaurant.name;
+                document.getElementById('modalTokenSymbol').textContent = currentRestaurant.symbol;
+                document.getElementById('modalTokenPrice').textContent = currentRestaurant.price.toFixed(2);
+                
+                document.getElementById('buyTokensModal').classList.add('active');
+            });
+        });
+
+        // Token quantity calculation
+        document.getElementById('tokenQuantity').addEventListener('input', (e) => {
+            const quantity = parseInt(e.target.value) || 0;
+            const totalUSD = quantity * currentRestaurant.price;
+            const ethPrice = 2000; // Mock ETH price
+            const totalETH = totalUSD / ethPrice;
+            
+            document.getElementById('totalUSD').textContent = `$${totalUSD.toFixed(2)}`;
+            document.getElementById('totalETH').textContent = `${totalETH.toFixed(6)} ETH`;
+        });
+
+        // Confirm purchase
+        document.getElementById('confirmPurchase').addEventListener('click', () => {
+            const quantity = parseInt(document.getElementById('tokenQuantity').value);
+            if (!quantity || quantity <= 0) {
+                showNotification('Please enter a valid quantity', 'error');
+                return;
+            }
+            
+            if (!isWalletConnected) {
+                showNotification('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            // Mock purchase process
+            showNotification(`Purchasing ${quantity} ${currentRestaurant.symbol} tokens...`, 'info');
+            
+            setTimeout(() => {
+                showNotification(`Successfully purchased ${quantity} ${currentRestaurant.symbol} tokens!`, 'success');
+                document.getElementById('buyTokensModal').classList.remove('active');
+                document.getElementById('tokenQuantity').value = '';
+            }, 2000);
+        });
+
+        // Modal close functionality
+        document.querySelectorAll('.close-modal').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            });
+        });
+
+        // Voting functionality
+        document.querySelectorAll('.vote-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!isWalletConnected) {
+                    showNotification('Please connect your wallet to vote', 'error');
+                    return;
+                }
+                
+                const vote = btn.dataset.vote;
+                showNotification(`Vote "${vote}" submitted successfully!`, 'success');
+            });
+        });
+
+        // Create proposal
+        document.getElementById('createProposalBtn').addEventListener('click', () => {
+            if (!isWalletConnected) {
+                showNotification('Please connect your wallet first', 'error');
+                return;
+            }
+            document.getElementById('createProposalModal').classList.add('active');
+        });
+
+        // FAQ functionality
+        document.querySelectorAll('.faq-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = document.getElementById(btn.dataset.target);
+                const isHidden = target.classList.contains('hidden');
+                
+                // Close all FAQ items
+                document.querySelectorAll('.faq-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.querySelectorAll('.faq-btn span').forEach(span => {
+                    span.textContent = '+';
+                });
+                
+                // Open clicked item if it was closed
+                if (isHidden) {
+                    target.classList.remove('hidden');
+                    btn.querySelector('span').textContent = '−';
+                }
+            });
+        });
+
+        // Claim payout
+        document.getElementById('claimPayoutBtn').addEventListener('click', () => {
+            if (!isWalletConnected) {
+                showNotification('Please connect your wallet to claim payouts', 'error');
+                return;
+            }
+            
+            showNotification('Processing payout claim...', 'info');
+            
+            setTimeout(() => {
+                showNotification('Payout of $487.60 claimed successfully!', 'success');
+            }, 2000);
+        });
+
+        // Countdown timer for token drop
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const targetDate = new Date(now + (5 * 24 * 60 * 60 * 1000) + (14 * 60 * 60 * 1000) + (32 * 60 * 1000) + (18 * 1000)).getTime();
+            const difference = targetDate - now;
+            
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = days.toString().padStart(2, '0');
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        // Update countdown every second
+        setInterval(updateCountdown, 1000);
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Mock API calls
+        async function mockApiCall(endpoint, data = null) {
+            console.log(`Mock API call to ${endpoint}`, data);
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            return { success: true, data: 'Mock response' };
+        }
+
+        // Form submissions
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                showNotification('Form submitted successfully!', 'success');
+            });
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCountdown();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+
+

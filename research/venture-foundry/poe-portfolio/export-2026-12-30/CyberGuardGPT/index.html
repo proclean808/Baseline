@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuardAI - Advanced Threat Defense Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            50: '#f0f9ff',
+                          100: '#e0f2fe',
+                          200: '#bae6fd',
+                          300: '#7dd3fc',
+                          400: '#38bdf8',
+                          500: '#0ea5e9',
+                          600: '#0284c7',
+                          700: '#0369a1',
+                          800: '#075985',
+                          900: '#0c4a6e',
+                        },
+                        danger: {
+                          500: '#ef4444',
+                          600: '#dc2626',
+                          700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glow {
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.3);
+        }
+        .pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .threat-item {
+            transition: all 0.3s ease;
+        }
+        .threat-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        .status-blink {
+            animation: blink 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-cyber-500 to-cyber-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-cyber-500 to-cyber-600 bg-clip-text text-transparent">CyberGuardAI</h1>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Advanced Threat Defense Platform</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-green-500 rounded-full pulse-slow"></div>
+                        <span class="text-sm font-medium">System Online</span>
+                    </div>
+                    <button id="threatAnalysisBtn" class="bg-cyber-500 hover:bg-cyber-600 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center space-x-2">
+                        <i class="fas fa-brain"></i>
+                        <span>AI Analysis</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8">
+                <button class="nav-btn py-4 px-2 border-b-2 border-cyber-500 text-cyber-600 dark:text-cyber-400 font-medium" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </button>
+                <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium" data-tab="threats">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Threat Feed
+                </button>
+                <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium" data-tab="drones">
+                    <i class="fas fa-helicopter mr-2"></i>Drone Control
+                </button>
+                <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium" data-tab="vr">
+                    <i class="fas fa-vr-cardboard mr-2"></i>VR Command
+                </button>
+                <button class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium" data-tab="system">
+                    <i class="fas fa-cogs mr-2"></i>System Status
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Threat Level -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Threat Level</p>
+                            <p class="text-2xl font-bold text-orange-500" id="threatLevel">MODERATE</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-orange-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Drones -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Active Drones</p>
+                            <p class="text-2xl font-bold text-green-500" id="activeDrones">12</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-helicopter text-green-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Threats Detected -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Threats Today</p>
+                            <p class="text-2xl font-bold text-red-500" id="threatsDetected">47</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-red-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Health -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">System Health</p>
+                            <p class="text-2xl font-bold text-green-500">98%</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-heartbeat text-green-500 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Threat Activity Chart -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Threat Activity (24h)</h3>
+                    <div class="chart-container">
+                        <canvas id="threatChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Network Monitor -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4">Network Monitor</h3>
+                    <div class="chart-container">
+                        <canvas id="networkChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Feed Tab -->
+        <div id="threats-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Active Threats -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">Active Threats</h3>
+                    </div>
+                    <div class="p-6" id="threatsList">
+                        <!-- Threats will be populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Threat Analysis -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">AI Threat Analysis</h3>
+                    </div>
+                    <div class="p-6">
+                        <div id="analysisLoading" class="hidden text-center py-8">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-cyber-500 mx-auto mb-4"></div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Analyzing threats...</p>
+                        </div>
+                        <div id="analysisResults" class="space-y-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Click "AI Analysis" to get real-time threat assessment from Claude.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drone Control Tab -->
+        <div id="drones-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Tactical Map -->
+                <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold">Tactical Map</h3>
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2 text-sm">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span>Active</span>
+                                </div>
+                                <div class="flex items-center space-x-2 text-sm">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                    <span>Alert</span>
+                                </div>
+                                <div class="flex items-center space-x-2 text-sm">
+                                    <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                    <span>Threat</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div id="tacticalMap" class="relative bg-gradient-to-br from-blue-50 to-green-50 dark:from-gray-900 dark:to-gray-800 rounded-lg border-2 border-gray-300 dark:border-gray-600 overflow-hidden" style="height: 400px;">
+                            <!-- Grid lines -->
+                            <svg class="absolute inset-0 w-full h-full opacity-20">
+                                <defs>
+                                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid)" />
+                            </svg>
+                            
+                            <!-- Base Station -->
+                            <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+                                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg border-2 border-white">
+                                    <i class="fas fa-home text-white text-sm"></i>
+                                </div>
+                                <div class="text-xs text-center mt-1 font-medium">BASE</div>
+                            </div>
+                            
+                            <!-- Sector Labels -->
+                            <div class="absolute top-4 left-4 text-xs font-medium bg-white dark:bg-gray-700 px-2 py-1 rounded shadow">Sector A</div>
+                            <div class="absolute top-4 right-4 text-xs font-medium bg-white dark:bg-gray-700 px-2 py-1 rounded shadow">Sector B</div>
+                            <div class="absolute bottom-16 left-4 text-xs font-medium bg-white dark:bg-gray-700 px-2 py-1 rounded shadow">Sector C</div>
+                            <div class="absolute bottom-16 right-4 text-xs font-medium bg-white dark:bg-gray-700 px-2 py-1 rounded shadow">Sector D</div>
+                            
+                            <!-- Drone markers will be inserted here -->
+                            <div id="droneMarkers"></div>
+                            
+                            <!-- Threat markers -->
+                            <div class="absolute" style="top: 25%; left: 30%;">
+                                <div class="w-4 h-4 bg-red-500 rounded-full animate-pulse shadow-lg relative">
+                                    <div class="absolute inset-0 bg-red-500 rounded-full animate-ping"></div>
+                                </div>
+                                <div class="text-xs text-center mt-1 font-medium text-red-600">THREAT</div>
+                            </div>
+                            
+                            <!-- Patrol routes -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none">
+                                <path d="M 100 100 Q 200 50 300 100 T 500 100" stroke="#10b981" stroke-width="2" fill="none" stroke-dasharray="5,5" opacity="0.6"/>
+                                <path d="M 500 300 Q 400 250 300 300 T 100 300" stroke="#10b981" stroke-width="2" fill="none" stroke-dasharray="5,5" opacity="0.6"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drone Controls -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">Quick Controls</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <button class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-play mr-2"></i>Deploy All
+                        </button>
+                        <button class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-home mr-2"></i>Return to Base
+                        </button>
+                        <button class="w-full bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-lg transition-colors duration-200">
+                            <i class="fas fa-stop mr-2"></i>Emergency Stop
+                        </button>
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium mb-2">Patrol Radius (km)</label>
+                            <input type="range" min="1" max="50" value="10" class="w-full" id="patrolRadius">
+                            <div class="text-center text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                <span id="radiusValue">10</span> km
+                            </div>
+                        </div>
+                        
+                        <!-- Selected Drone Info -->
+                        <div id="selectedDroneInfo" class="mt-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg hidden">
+                            <h4 class="font-semibold mb-2" id="selectedDroneName">Drone Info</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Status:</span>
+                                    <span id="selectedDroneStatus" class="font-medium"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Battery:</span>
+                                    <span id="selectedDroneBattery" class="font-medium"></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Location:</span>
+                                    <span id="selectedDroneLocation" class="font-medium"></span>
+                                </div>
+                            </div>
+                            <button class="w-full mt-3 bg-cyber-500 hover:bg-cyber-600 text-white py-1 px-3 rounded text-sm transition-colors duration-200">
+                                Control Drone
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Drone Fleet Status -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold">Drone Fleet Status</h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="droneGrid">
+                        <!-- Drones will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VR Command Tab -->
+        <div id="vr-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- VR Interface -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">VR Command Interface</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="bg-gradient-to-r from-cyber-500 to-purple-600 rounded-lg p-8 text-white text-center mb-6">
+                            <i class="fas fa-vr-cardboard text-4xl mb-4"></i>
+                            <h4 class="text-xl font-bold mb-2">Immersive Command Center</h4>
+                            <p class="text-sm opacity-90">Control drones and monitor threats in virtual reality</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <button class="bg-cyber-500 hover:bg-cyber-600 text-white py-3 px-4 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-play mr-2"></i>Launch VR
+                            </button>
+                            <button class="bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg transition-colors duration-200">
+                                <i class="fas fa-cog mr-2"></i>Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VR Metrics -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">VR Session Metrics</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Headset Status</span>
+                            <span class="text-green-500 font-semibold">Connected</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Frame Rate</span>
+                            <span class="text-green-500 font-semibold">90 FPS</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Latency</span>
+                            <span class="text-green-500 font-semibold">12ms</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-medium">Session Time</span>
+                            <span class="text-gray-600 dark:text-gray-400 font-semibold">2:34:12</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status Tab -->
+        <div id="system-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- System Health -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">System Health</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">CPU Usage</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">45%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Memory Usage</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 72%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">72%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Network I/O</span>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                    <div class="bg-cyber-500 h-2 rounded-full" style="width: 28%"></div>
+                                </div>
+                                <span class="text-sm font-semibold">28%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Status -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold">Service Status</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">AI Engine</span>
+                            <span class="flex items-center text-green-500">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2 pulse-slow"></div>
+                                Online
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Drone Network</span>
+                            <span class="flex items-center text-green-500">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2 pulse-slow"></div>
+                                Online
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Thermal Imaging</span>
+                            <span class="flex items-center text-green-500">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mr-2 pulse-slow"></div>
+                                Online
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">VR Interface</span>
+                            <span class="flex items-center text-yellow-500">
+                                <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2 status-blink"></div>
+                                Standby
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dark mode detection and setup
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Tab Navigation
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                // Update navigation
+                navButtons.forEach(btn => {
+                    btn.className = 'nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium';
+                });
+                button.className = 'nav-btn py-4 px-2 border-b-2 border-cyber-500 text-cyber-600 dark:text-cyber-400 font-medium';
+                
+                // Update content
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(`${tabId}-tab`).classList.remove('hidden');
+            });
+        });
+
+        // Simulated data and updates
+        const threatData = [
+            { id: 1, type: 'Malware', severity: 'High', source: '192.168.1.45', time: '12:34:22', status: 'Active' },
+            { id: 2, type: 'Intrusion', severity: 'Critical', source: '10.0.0.15', time: '12:31:15', status: 'Blocked' },
+            { id: 3, type: 'DDoS', severity: 'Medium', source: '203.45.67.89', time: '12:28:43', status: 'Monitoring' },
+            { id: 4, type: 'Phishing', severity: 'Low', source: 'email.server.com', time: '12:25:18', status: 'Quarantined' },
+            { id: 5, type: 'Ransomware', severity: 'Critical', source: '172.16.0.33', time: '12:22:55', status: 'Active' }
+        ];
+
+        const droneData = [
+            { id: 'DRN-001', status: 'Patrol', battery: 85, location: 'Sector A', thermal: true },
+            { id: 'DRN-002', status: 'Charging', battery: 100, location: 'Base', thermal: false },
+            { id: 'DRN-003', status: 'Alert', battery: 67, location: 'Sector B', thermal: true },
+            { id: 'DRN-004', status: 'Patrol', battery: 92, location: 'Sector C', thermal: true },
+            { id: 'DRN-005', status: 'Maintenance', battery: 0, location: 'Base', thermal: false },
+            { id: 'DRN-006', status: 'Patrol', battery: 78, location: 'Sector D', thermal: true }
+        ];
+
+        // Populate threats
+        function populateThreats() {
+            const threatsList = document.getElementById('threatsList');
+            threatsList.innerHTML = threatData.map(threat => {
+                const severityColor = {
+                    'Critical': 'text-red-500 bg-red-100 dark:bg-red-900',
+                    'High': 'text-orange-500 bg-orange-100 dark:bg-orange-900',
+                    'Medium': 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900',
+                    'Low': 'text-green-500 bg-green-100 dark:bg-green-900'
+                }[threat.severity];
+
+                return `
+                    <div class="threat-item bg-gray-50 dark:bg-gray-700 p-4 rounded-lg mb-3 border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold">${threat.type}</h4>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${severityColor}">${threat.severity}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                            <p><i class="fas fa-map-marker-alt mr-2"></i>Source: ${threat.source}</p>
+                            <p><i class="fas fa-clock mr-2"></i>Time: ${threat.time}</p>
+                            <p><i class="fas fa-info-circle mr-2"></i>Status: ${threat.status}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Drone positions on map (x%, y% from top-left)
+        const dronePositions = {
+            'DRN-001': { x: 20, y: 15 },  // Sector A
+            'DRN-002': { x: 50, y: 85 },  // Base
+            'DRN-003': { x: 80, y: 20 },  // Sector B
+            'DRN-004': { x: 25, y: 70 },  // Sector C
+            'DRN-005': { x: 45, y: 85 },  // Base
+            'DRN-006': { x: 75, y: 75 }   // Sector D
+        };
+
+        // Populate drones
+        function populateDrones() {
+            const droneGrid = document.getElementById('droneGrid');
+            droneGrid.innerHTML = droneData.map(drone => {
+                const statusColor = {
+                    'Patrol': 'text-green-500 bg-green-100 dark:bg-green-900',
+                    'Alert': 'text-red-500 bg-red-100 dark:bg-red-900',
+                    'Charging': 'text-blue-500 bg-blue-100 dark:bg-blue-900',
+                    'Maintenance': 'text-gray-500 bg-gray-100 dark:bg-gray-900'
+                }[drone.status];
+
+                const batteryColor = drone.battery > 50 ? 'bg-green-500' : drone.battery > 20 ? 'bg-yellow-500' : 'bg-red-500';
+
+                return `
+                    <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-semibold">${drone.id}</h4>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${statusColor}">${drone.status}</span>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span>Battery:</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-1.5">
+                                        <div class="${batteryColor} h-1.5 rounded-full" style="width: ${drone.battery}%"></div>
+                                    </div>
+                                    <span class="text-xs">${drone.battery}%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Location:</span>
+                                <span class="font-medium">${drone.location}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Thermal:</span>
+                                <span class="${drone.thermal ? 'text-green-500' : 'text-gray-500'}">
+                                    <i class="fas fa-${drone.thermal ? 'check' : 'times'}"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update map markers
+            updateDroneMap();
+        }
+
+        // Update drone markers on the tactical map
+        function updateDroneMap() {
+            const droneMarkers = document.getElementById('droneMarkers');
+            if (!droneMarkers) return;
+            
+            droneMarkers.innerHTML = droneData.map(drone => {
+                const position = dronePositions[drone.id];
+                if (!position) return '';
+                
+                const statusColor = {
+                    'Patrol': 'bg-green-500 border-green-400',
+                    'Alert': 'bg-red-500 border-red-400',
+                    'Charging': 'bg-blue-500 border-blue-400',
+                    'Maintenance': 'bg-gray-500 border-gray-400'
+                }[drone.status];
+
+                const pulseClass = drone.status === 'Alert' ? 'animate-pulse' : '';
+                
+                return `
+                    <div class="absolute cursor-pointer drone-marker" 
+                         style="left: ${position.x}%; top: ${position.y}%; transform: translate(-50%, -50%)"
+                         data-drone-id="${drone.id}"
+                         onclick="selectDrone('${drone.id}')">
+                        <div class="w-6 h-6 ${statusColor} rounded-full flex items-center justify-center shadow-lg border-2 border-white ${pulseClass} relative">
+                            <i class="fas fa-helicopter text-white text-xs"></i>
+                            ${drone.battery < 30 ? '<div class="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full border border-white"></div>' : ''}
+                        </div>
+                        <div class="text-xs text-center mt-1 font-medium bg-white dark:bg-gray-700 px-1 rounded shadow-sm">${drone.id}</div>
+                        
+                        <!-- Tooltip -->
+                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded shadow-lg opacity-0 hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+                            ${drone.id}<br>
+                            Status: ${drone.status}<br>
+                            Battery: ${drone.battery}%<br>
+                            Location: ${drone.location}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Select drone and show details
+        function selectDrone(droneId) {
+            const drone = droneData.find(d => d.id === droneId);
+            if (!drone) return;
+            
+            const selectedDroneInfo = document.getElementById('selectedDroneInfo');
+            const selectedDroneName = document.getElementById('selectedDroneName');
+            const selectedDroneStatus = document.getElementById('selectedDroneStatus');
+            const selectedDroneBattery = document.getElementById('selectedDroneBattery');
+            const selectedDroneLocation = document.getElementById('selectedDroneLocation');
+            
+            selectedDroneName.textContent = drone.id;
+            selectedDroneStatus.textContent = drone.status;
+            selectedDroneBattery.textContent = `${drone.battery}%`;
+            selectedDroneLocation.textContent = drone.location;
+            
+            selectedDroneInfo.classList.remove('hidden');
+            
+            // Highlight selected drone
+            document.querySelectorAll('.drone-marker').forEach(marker => {
+                marker.classList.remove('ring-4', 'ring-cyber-500');
+            });
+            document.querySelector(`[data-drone-id="${droneId}"]`).classList.add('ring-4', 'ring-cyber-500');
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Threat Activity Chart
+            const threatCtx = document.getElementById('threatChart').getContext('2d');
+            new Chart(threatCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'Threats Detected',
+                        data: [5, 12, 8, 15, 23, 18, 10],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Network Monitor Chart
+            const networkCtx = document.getElementById('networkChart').getContext('2d');
+            new Chart(networkCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Normal Traffic', 'Suspicious Activity', 'Blocked Attempts'],
+                    datasets: [{
+                        data: [75, 15, 10],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Patrol radius control
+        const patrolRadius = document.getElementById('patrolRadius');
+        const radiusValue = document.getElementById('radiusValue');
+
+        patrolRadius.addEventListener('input', (e) => {
+            radiusValue.textContent = e.target.value;
+        });
+
+        // AI Threat Analysis using Poe API
+        document.getElementById('threatAnalysisBtn').addEventListener('click', async () => {
+            const analysisResults = document.getElementById('analysisResults');
+            const analysisLoading = document.getElementById('analysisLoading');
+            
+            // Show loading state
+            analysisResults.classList.add('hidden');
+            analysisLoading.classList.remove('hidden');
+            
+            // Register handler for AI responses
+            if (window.Poe && window.Poe.registerHandler) {
+                window.Poe.registerHandler('threat-analysis', (result) => {
+                    const msg = result.responses[0];
+                    
+                    if (msg.status === 'error') {
+                        analysisLoading.classList.add('hidden');
+                        analysisResults.classList.remove('hidden');
+                        analysisResults.innerHTML = `<div class="text-red-500">Error: ${msg.statusText}</div>`;
+                    } else if (msg.status === 'incomplete') {
+                        analysisLoading.classList.add('hidden');
+                        analysisResults.classList.remove('hidden');
+                        analysisResults.innerHTML = `<div class="text-gray-600 dark:text-gray-400 whitespace-pre-wrap">${msg.content}</div>`;
+                    } else if (msg.status === 'complete') {
+                        analysisLoading.classList.add('hidden');
+                        analysisResults.classList.remove('hidden');
+                        analysisResults.innerHTML = `<div class="text-gray-900 dark:text-gray-100 whitespace-pre-wrap">${msg.content}</div>`;
+                    }
+                });
+
+                try {
+                    // Prepare threat summary for analysis
+                    const threatSummary = threatData.map(t => `${t.type} (${t.severity}) from ${t.source} - ${t.status}`).join('\n');
+                    
+                    await window.Poe.sendUserMessage(
+                        `@Claude-Sonnet-4 As a cybersecurity AI analyst, analyze these current threats and provide a brief security assessment with recommendations:
+
+Current Threats:
+${threatSummary}
+
+System Status:
+- 12 drones active
+- 47 threats detected today
+- System health: 98%
+- Threat level: MODERATE
+
+Please provide:
+1. Risk assessment summary
+2. Priority recommendations
+3. Suggested actions
+
+Keep the response concise and actionable.`,
+                        {
+                            handler: 'threat-analysis',
+                            stream: true,
+                            openChat: false
+                        }
+                    );
+                } catch (err) {
+                    analysisLoading.classList.add('hidden');
+                    analysisResults.classList.remove('hidden');
+                    analysisResults.innerHTML = `<div class="text-red-500">Error: ${err.message}</div>`;
+                }
+            } else {
+                // Fallback if Poe API not available
+                analysisLoading.classList.add('hidden');
+                analysisResults.classList.remove('hidden');
+                analysisResults.innerHTML = `<div class="text-gray-600 dark:text-gray-400">Poe API not available. This demo would normally integrate with Claude for real-time threat analysis.</div>`;
+            }
+        });
+
+        // Simulate real-time updates
+        function simulateUpdates() {
+            // Update threat count
+            const threatCount = document.getElementById('threatsDetected');
+            const currentCount = parseInt(threatCount.textContent);
+            if (Math.random() < 0.1) { // 10% chance to increment
+                threatCount.textContent = currentCount + 1;
+            }
+
+            // Update drone positions randomly
+            if (Math.random() < 0.05) { // 5% chance to update
+                const randomDrone = droneData[Math.floor(Math.random() * droneData.length)];
+                randomDrone.battery = Math.max(0, randomDrone.battery - 1);
+                populateDrones();
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            populateThreats();
+            populateDrones();
+            initCharts();
+            
+            // Start real-time updates
+            setInterval(simulateUpdates, 5000);
+        });
+    </script>
+</body>
+</html>

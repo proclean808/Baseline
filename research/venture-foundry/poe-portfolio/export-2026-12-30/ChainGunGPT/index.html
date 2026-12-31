@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainGunR API Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'light-bg': '#FFFFFF',
+                        'dark-bg': '#181818'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Background Graphics */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            margin: 20px;
+            overflow: hidden;
+        }
+        
+        .dark .main-container {
+            background: rgba(24, 24, 24, 0.95);
+        }
+        
+        /* Animated Background Patterns */
+        .bg-pattern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%235D5CDE' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        /* Header Styling */
+        .header-gradient {
+            background: linear-gradient(90deg, rgba(93, 92, 222, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-bottom: 1px solid rgba(93, 92, 222, 0.2);
+        }
+        
+        /* Tab System */
+        .tab-content { 
+            display: none; 
+        }
+        .tab-content.active { 
+            display: block; 
+        }
+        .tab-button.active {
+            @apply border-primary text-primary bg-primary/10;
+            box-shadow: 0 4px 15px rgba(93, 92, 222, 0.2);
+        }
+        
+        /* Logo Styling */
+        .logo-container {
+            @apply w-12 h-12 rounded-xl overflow-hidden;
+            box-shadow: 0 8px 25px rgba(93, 92, 222, 0.3);
+            border: 2px solid rgba(93, 92, 222, 0.2);
+        }
+        .logo-image {
+            @apply w-full h-full object-cover;
+        }
+        
+        /* Dashboard Elements */
+        .dashboard-power-logo {
+            @apply w-20 h-20 rounded-xl overflow-hidden;
+            box-shadow: 0 10px 30px rgba(93, 92, 222, 0.2);
+            border: 3px solid rgba(93, 92, 222, 0.1);
+        }
+        
+        /* Status Cards with Glass Effect */
+        .status-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dark .status-card {
+            background: rgba(55, 65, 81, 0.9);
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #5D5CDE, #764ba2);
+        }
+        
+        .status-icon {
+            @apply w-10 h-10 rounded-full flex items-center justify-center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Form Cards */
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            position: relative;
+        }
+        
+        .dark .form-card {
+            background: rgba(55, 65, 81, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        /* Common Form Elements */
+        .form-input {
+            @apply w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 text-base;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(93, 92, 222, 0.2);
+        }
+        
+        .primary-button {
+            @apply bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-xl font-medium text-base transition-all duration-300;
+            box-shadow: 0 4px 15px rgba(93, 92, 222, 0.3);
+        }
+        
+        .primary-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(93, 92, 222, 0.4);
+        }
+        
+        /* Log Terminal */
+        .log-terminal {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: #00ff41;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            height: 400px;
+            overflow-y: auto;
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+        }
+        
+        /* Chart Containers */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+        
+        .dark .chart-container {
+            background: rgba(55, 65, 81, 0.95);
+            border: 1px solid rgba(55, 65, 81, 0.3);
+        }
+        
+        /* Floating Animation for Cards */
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Code Blocks */
+        .code-block {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #5D5CDE 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="text-gray-900 dark:text-gray-100 transition-colors duration-300 bg-pattern relative">
+    <div class="main-container">
+        <!-- Header with theme toggles -->
+        <header class="header-gradient sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="logo-container">
+                        <img src="https://pfst.cf2.poecdn.net/base/image/729652f5416782054a3de94ddc8df1faf5efef04c4a191be69f4ab4520e470df?w=1024&h=1024" 
+                             alt="ChainGun GPT Logo" 
+                             class="logo-image">
+                    </div>
+                    <h1 class="text-xl font-bold">ChainGunR API Manager</h1>
+                </div>
+                
+                <!-- Theme toggle buttons -->
+                <div class="flex items-center space-x-2">
+                    <button id="lightMode" class="p-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </button>
+                    <button id="darkMode" class="p-2 rounded-lg border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+        <!-- Tab Navigation -->
+        <nav class="border-b border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button class="tab-button active py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="dashboard">
+                    Dashboard
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="api-tester">
+                    API Tester
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="metrics">
+                    Metrics
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="logs">
+                    Logs
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="config">
+                    Config
+                </button>
+                <button class="tab-button py-4 px-1 border-b-2 border-transparent hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-300 whitespace-nowrap font-medium text-base" data-tab="about">
+                    About
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">Service Dashboard</h2>
+                    <div class="dashboard-power-logo">
+                        <img src="https://pfst.cf2.poecdn.net/base/image/bfbc0d6f743f3adba3a8bb0e513fc37ba9287f7b2c5cf2248aea29d466a427a7?w=1024&h=1024" 
+                             alt="ChainGun GPT Power Logo" 
+                             class="logo-image">
+                    </div>
+                </div>
+                
+                <!-- Status Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="status-card">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="status-icon bg-green-100 dark:bg-green-900">
+                                    <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Status</p>
+                                <p class="text-2xl font-bold text-gray-900 dark:text-white" id="serviceStatus">Online</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-card floating">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="status-icon bg-blue-100 dark:bg-blue-900">
+                                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Response Time</p>
+                                <p class="text-2xl font-bold gradient-text" id="responseTime">42ms</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="status-card floating" style="animation-delay: 2s;">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="status-icon bg-purple-100 dark:bg-purple-900">
+                                    <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</p>
+                                <p class="text-2xl font-bold gradient-text" id="successRate">99.7%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Health Check Button -->
+                <button id="healthCheck" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium text-base transition-colors">
+                    Run Health Check
+                </button>
+                
+                <!-- Health Results -->
+                <div id="healthResults" class="mt-4 p-4 rounded-lg bg-gray-100 dark:bg-gray-700 hidden">
+                    <h4 class="font-semibold mb-2">Health Check Results:</h4>
+                    <pre id="healthOutput" class="text-sm text-gray-700 dark:text-gray-300"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Tester Tab -->
+        <div id="api-tester" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">API Tester</h2>
+                
+                <div class="form-card">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">API Endpoint</label>
+                            <input type="text" id="apiEndpoint" value="/v1/invoke" 
+                                   class="form-input">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">API Key</label>
+                            <input type="password" id="apiKey" placeholder="Enter your CHAINGUNR_API_KEY" 
+                                   class="form-input">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Request Body (JSON)</label>
+                            <textarea id="requestBody" rows="8" 
+                                      class="form-input font-mono">
+{
+  "model_id": "parser",
+  "prompt": "hello world"
+}</textarea>
+                        </div>
+                        
+                        <button id="sendRequest" class="primary-button">
+                            Send Request
+                        </button>
+                        
+                        <div id="apiResponse" class="hidden">
+                            <h4 class="font-semibold mb-3">Response:</h4>
+                            <pre class="code-block text-sm overflow-x-auto"><code id="responseOutput"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Tab -->
+        <div id="metrics" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">Performance Metrics</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-4">Response Times</h3>
+                        <canvas id="responseChart" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3 class="text-lg font-semibold mb-4">Request Volume</h3>
+                        <canvas id="volumeChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Metrics Stats -->
+                <div class="mt-6 chart-container">
+                    <h3 class="text-lg font-semibold mb-4">Detailed Statistics</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">95ms</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">P95 Latency</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">150ms</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">P99 Latency</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">0.87</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Avg Confidence</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-primary">1,247</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Total Requests</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="logs" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">System Logs</h2>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <select id="logLevel" class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                    <option value="all">All Levels</option>
+                                    <option value="error">Error</option>
+                                    <option value="warn">Warning</option>
+                                    <option value="info">Info</option>
+                                    <option value="debug">Debug</option>
+                                </select>
+                                <button id="refreshLogs" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-base">
+                                    Refresh
+                                </button>
+                            </div>
+                            <button id="clearLogs" class="text-red-600 hover:text-red-700 dark:text-red-400 px-4 py-2 rounded-lg border border-red-300 dark:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 text-base">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div id="logContainer" class="bg-black text-green-400 rounded p-4 font-mono text-sm h-96 overflow-y-auto">
+                            <div class="log-entry">[2024-01-15 10:30:15] INFO: Service started successfully</div>
+                            <div class="log-entry">[2024-01-15 10:30:16] INFO: Database connection established</div>
+                            <div class="log-entry">[2024-01-15 10:30:17] INFO: API endpoint /v1/status registered</div>
+                            <div class="log-entry">[2024-01-15 10:30:18] INFO: Middleware configured for /v1/(?!status$).*</div>
+                            <div class="log-entry">[2024-01-15 10:32:42] INFO: POST /v1/invoke - 200 (42ms)</div>
+                            <div class="log-entry">[2024-01-15 10:33:15] INFO: GET /v1/status - 200 (8ms)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Config Tab -->
+        <div id="config" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">Configuration</h2>
+                
+                <div class="space-y-6">
+                    <!-- Environment Variables -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold mb-4">Environment Variables</h3>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">CHAINGUNR_API_KEY</label>
+                                    <input type="password" placeholder="••••••••••••••••" 
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">METRICS_DRIVER</label>
+                                    <select class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                        <option value="libsql">libsql</option>
+                                        <option value="sqlite">sqlite</option>
+                                        <option value="disabled">disabled</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">LIBSQL_URL</label>
+                                    <input type="text" placeholder="libsql://your-db.turso.io" 
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">LIBSQL_AUTH_TOKEN</label>
+                                    <input type="password" placeholder="••••••••••••••••" 
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 text-base">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Deployment Commands -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold mb-4">Quick Deployment Commands</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-sm font-medium mb-2">Health Check (Open)</p>
+                                <code class="block p-3 bg-gray-100 dark:bg-gray-700 rounded text-sm font-mono">curl /v1/status | jq</code>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium mb-2">Protected Endpoint Test</p>
+                                <code class="block p-3 bg-gray-100 dark:bg-gray-700 rounded text-sm font-mono">curl -X POST /v1/invoke -H "Content-Type: application/json" -H "X-API-Key: $CHAINGUNR_API_KEY" -d '{"model_id":"parser","prompt":"hello"}' | jq</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Tab -->
+        <div id="about" class="tab-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold mb-4">About ChainGunR</h2>
+                
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 relative overflow-hidden">
+                    <!-- Background logo -->
+                    <div class="absolute top-4 right-4 w-20 h-20 opacity-10">
+                        <img src="https://pfst.cf2.poecdn.net/base/image/729652f5416782054a3de94ddc8df1faf5efef04c4a191be69f4ab4520e470df?w=1024&h=1024" 
+                             alt="ChainGun GPT Background" 
+                             class="w-full h-full object-cover">
+                    </div>
+                    <div class="prose dark:prose-invert max-w-none relative z-10">
+                        <h3 class="text-lg font-semibold mb-3">System Overview</h3>
+                        <p class="mb-4">ChainGunR is a secure, scalable API service designed for high-performance AI model inference. This management interface provides comprehensive monitoring, testing, and configuration capabilities.</p>
+                        
+                        <h3 class="text-lg font-semibold mb-3">Architecture</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h4 class="font-semibold mb-2">Tech Stack</h4>
+                                <ul class="list-disc pl-5 space-y-1 text-sm">
+                                    <li>Next.js middleware for authentication</li>
+                                    <li>LibSQL/SQLite for metrics storage</li>
+                                    <li>Docker & Vercel deployment ready</li>
+                                    <li>RESTful API architecture</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Key Features</h4>
+                                <ul class="list-disc pl-5 space-y-1 text-sm">
+                                    <li>API key authentication</li>
+                                    <li>Real-time performance monitoring</li>
+                                    <li>Configurable metrics drivers</li>
+                                    <li>Health check endpoints</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold mb-3">Endpoints</h3>
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded p-4">
+                            <ul class="space-y-2 text-sm font-mono">
+                                <li><span class="text-green-600">GET</span> /v1/status - Health check (public)</li>
+                                <li><span class="text-blue-600">POST</span> /v1/invoke - Model inference (protected)</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">🚀 Ready for launch with secure, flexible deployment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    </div>
+
+    <script>
+        // Dark mode functionality
+        let manualThemeSet = false;
+
+        function initTheme() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+            
+            // Only listen to system changes if user hasn't manually set theme
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (!manualThemeSet) {
+                    if (event.matches) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                }
+            });
+        }
+
+        function setLightMode() {
+            manualThemeSet = true;
+            document.documentElement.classList.remove('dark');
+        }
+
+        function setDarkMode() {
+            manualThemeSet = true;
+            document.documentElement.classList.add('dark');
+        }
+
+        // Tab functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab button
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        }
+
+        // Tab button event listeners
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                switchTab(button.getAttribute('data-tab'));
+            });
+        });
+
+        // Health check functionality
+        document.getElementById('healthCheck').addEventListener('click', async () => {
+            const button = document.getElementById('healthCheck');
+            const results = document.getElementById('healthResults');
+            const output = document.getElementById('healthOutput');
+            
+            button.textContent = 'Running...';
+            button.disabled = true;
+            results.classList.remove('hidden');
+            
+            // Simulate health check
+            setTimeout(() => {
+                const healthData = {
+                    status: 'healthy',
+                    timestamp: new Date().toISOString(),
+                    latency: Math.floor(Math.random() * 100) + 20 + 'ms',
+                    uptime: '7d 14h 32m',
+                    version: '1.0.0',
+                    database: 'connected',
+                    memory_usage: '156MB',
+                    cpu_usage: '12%'
+                };
+                
+                output.textContent = JSON.stringify(healthData, null, 2);
+                button.textContent = 'Run Health Check';
+                button.disabled = false;
+            }, 2000);
+        });
+
+        // API tester functionality
+        document.getElementById('sendRequest').addEventListener('click', async () => {
+            const button = document.getElementById('sendRequest');
+            const endpoint = document.getElementById('apiEndpoint').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const requestBody = document.getElementById('requestBody').value;
+            const responseDiv = document.getElementById('apiResponse');
+            const responseOutput = document.getElementById('responseOutput');
+            
+            if (!apiKey) {
+                responseDiv.classList.remove('hidden');
+                responseOutput.textContent = 'Error: API key is required';
+                return;
+            }
+            
+            button.textContent = 'Sending...';
+            button.disabled = true;
+            responseDiv.classList.remove('hidden');
+            responseOutput.textContent = 'Sending request...';
+            
+            // Simulate API request
+            setTimeout(() => {
+                const mockResponse = {
+                    success: true,
+                    model_id: 'parser',
+                    response: 'Hello! This is a mock response from the Chaingunr API.',
+                    confidence: 0.95,
+                    processing_time: Math.floor(Math.random() * 100) + 20,
+                    timestamp: new Date().toISOString()
+                };
+                
+                responseOutput.textContent = JSON.stringify(mockResponse, null, 2);
+                button.textContent = 'Send Request';
+                button.disabled = false;
+            }, 1500);
+        });
+
+        // Logs functionality
+        document.getElementById('refreshLogs').addEventListener('click', () => {
+            const container = document.getElementById('logContainer');
+            const newLog = `[${new Date().toISOString().slice(0, 19).replace('T', ' ')}] INFO: Logs refreshed manually`;
+            const logDiv = document.createElement('div');
+            logDiv.className = 'log-entry';
+            logDiv.textContent = newLog;
+            container.appendChild(logDiv);
+            container.scrollTop = container.scrollHeight;
+        });
+
+        document.getElementById('clearLogs').addEventListener('click', () => {
+            document.getElementById('logContainer').innerHTML = '';
+        });
+
+        // Charts initialization
+        function initCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#f3f4f6' : '#374151';
+            const gridColor = isDark ? '#374151' : '#e5e7eb';
+            
+            // Response times chart
+            const responseCtx = document.getElementById('responseChart').getContext('2d');
+            new Chart(responseCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [{
+                        label: 'Response Time (ms)',
+                        data: [45, 52, 38, 61, 42, 39],
+                        borderColor: '#5D5CDE',
+                        backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+
+            // Volume chart
+            const volumeCtx = document.getElementById('volumeChart').getContext('2d');
+            new Chart(volumeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [120, 190, 300, 500, 200, 300, 450],
+                        backgroundColor: 'rgba(93, 92, 222, 0.6)',
+                        borderColor: '#5D5CDE',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            
+            // Wire up theme toggle buttons
+            document.getElementById('lightMode').addEventListener('click', setLightMode);
+            document.getElementById('darkMode').addEventListener('click', setDarkMode);
+            
+            setTimeout(initCharts, 100); // Slight delay for proper rendering
+        });
+
+        // Auto-update dashboard stats
+        setInterval(() => {
+            if (document.getElementById('dashboard').classList.contains('active')) {
+                document.getElementById('responseTime').textContent = 
+                    Math.floor(Math.random() * 50) + 20 + 'ms';
+                
+                const rates = ['99.5%', '99.7%', '99.8%', '99.9%'];
+                document.getElementById('successRate').textContent = 
+                    rates[Math.floor(Math.random() * rates.length)];
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
+
+
